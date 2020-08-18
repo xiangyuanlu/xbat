@@ -1,0 +1,6 @@
+{
+	"XBUS0": "/dev/ttyS5",
+	"XBUS1": "/dev/ttyS6",
+	"XBUS2": "/dev/ttyS10",
+	"XBUS3": "/dev/ttyS9"
+}

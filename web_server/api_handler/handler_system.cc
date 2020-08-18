@@ -1,0 +1,632 @@
+#include <algorithm>
+#include <iostream>
+#include <sstream>
+#include <thread>
+#include <stdlib.h>
+#include <handy/handy.h>
+
+#include "../component/auth_manager.h"
+#include "../../version.h"
+#include "handler.h"
+#include "../../north_server/north_service.h"
+
+template<typename T>
+bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
+    if (!reqCont.Get(key, output)) {
+        Errorf("%s param error", key.c_str());
+        setResponse(con, HTTP_BAD_REQUEST, key + " null");
+        CJsonObject respObj;
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return false;
+    }
+    return true;
+}
+
+void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString) {
+    switch (status) {
+        case HTTP_OK: //200
+            con.getResponse().setStatus(status, "ok");
+            break;
+        case HTTP_ACCEPTED:
+            con.getResponse().setStatus(status, "accepted");
+            break;
+        case HTTP_BAD_REQUEST: //400
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "bad request" : errString);
+            break;
+        case HTTP_UNAUTHORIZED: //401
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "unauthorized" : errString);
+            break;
+        case HTTP_FORBIDDEN: //403
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "forbidden" : errString);
+            break;
+        case HTTP_NOT_FOUND: //404
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "not found" : errString);
+            break;
+        case HTTP_INTERNAL_SERVER_ERROR: //500
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "internal server error" : errString);
+            break;
+        case HTTP_NOT_IMPLEMENTED: //501
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "not implemented" : errString);
+            break;
+        case HTTP_SERVICE_UNAVAILABLE: //503
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "service unavailable" : errString);
+            break;
+        case HTTP_INSUFFICIENT_STORAGE: //507
+            con.getResponse().setStatus(status, (errString.size() == 0) ? "insufficient storage" : errString);
+            break;
+        default:
+            con.getResponse().setStatus(HTTP_INTERNAL_SERVER_ERROR, (errString.size() == 0) ? "server error" : errString);
+            break;
+    }
+    return;
+}
+
+//南向通讯参数获取
+void getXbusInfoHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+
+    //读取配置信息
+    CJsonObject dataObj;
+    T_XbusInfo xbusInfo;
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->GetXbusInfo(xbusInfo);
+    int mLen = xbusInfo.model.size();
+    string version = mLen == 0 ? "蓄电池监控V3.0" : xbusInfo.model;
+    dataObj.Set(Label::VERSION, version);
+    for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+        string key = Label::S_XBUS + to_string(i + 1);
+        int iBaudrate = mLen == 0 ? 1200 : xbusInfo.xbusBaudrate[i];
+        dataObj.Set(key, iBaudrate);
+    }
+
+    string statusStr = "";
+    //先检查
+    for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
+        XBusPort *pXBusPort = XBusPort::Inst(port);
+        E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
+        if (port_status != PORT_FREE) {
+            if (statusStr != "") {
+                statusStr += ",";
+            }
+            statusStr += to_string(port + 1);
+        }
+    }
+    dataObj.Set(Label::STATUS, statusStr);
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+}
+
+//南向通讯参数配置
+void setXbusInfoHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject respObj;
+    CJsonObject reqCont(content);
+
+    //解析请求数据中的每个字段
+    T_XbusInfo xbusInfo;
+    if (!parseParamInfo<string>(reqCont, con, Label::VERSION, xbusInfo.model)) {
+        return;
+    }
+    for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+        string key = Label::S_XBUS + to_string(i + 1);
+        if (!parseParamInfo<int>(reqCont, con, key, xbusInfo.xbusBaudrate[i])) {
+            return;
+        }
+    }
+
+    //先检查
+    for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
+        XBusPort *pXBusPort = XBusPort::Inst(port);
+        E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
+        if (pXBusPort->GetPortBaudrate() == xbusInfo.xbusBaudrate[port]) {
+            continue;
+        } else {
+            if (port_status != PORT_FREE) {
+                respObj.SetFail(ERROR_UNKNOW, "端口忙，无法设置波特率");
+                con.getResponse().body = Slice(respObj.ToString());
+                return;
+            }
+        }
+    }
+
+    //再设置
+    list <string> errList;
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->SetXbusInfo(xbusInfo);
+    pBatMng->SetStatus(BAT_BAUDRATE_SET);
+
+    //暂停所有组采集线程
+    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
+        XBatGroup *pGroup = pBatMng->GetGroup(group);
+        if (pGroup != nullptr) {
+            pGroup->MeasureThreadPause();
+        }
+    }
+    for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
+        XBusPort *pXBusPort = XBusPort::Inst(port);
+        if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList)) {
+            pBatMng->SetStatus(BAT_IDLE);
+            string msg = "端口：" + to_string(port + 1) + "忙，无法设置波特率";
+            respObj.SetFail(ERROR_UNKNOW, msg.c_str());
+            con.getResponse().body = Slice(respObj.ToString());
+            //开始所有组采集线程
+            for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
+                XBatGroup *pGroup = pBatMng->GetGroup(group);
+                if (pGroup != nullptr) {
+                    pGroup->MeasureThreadRestart();
+                }
+            }
+            return;
+        }
+    }
+    //开始所有组采集线程
+    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
+        XBatGroup *pGroup = pBatMng->GetGroup(group);
+        if (pGroup != nullptr) {
+            pGroup->MeasureThreadRestart();
+        }
+    }
+    pBatMng->SetStatus(BAT_IDLE);
+
+    if (errList.size() > 0) {
+        string errMsg = "部分模块波特率修改失败:";
+        for (string &str : errList) {
+            errMsg += str + " ";
+        }
+        respObj.SetFail(ERROR_UNKNOW, errMsg.c_str());
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+}
+
+//北向通讯参数获取
+void getNorthInterHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+
+    //读取配置信息
+    T_NorthInterface northInterface;
+    T_Snmp tSnmp;
+    T_ModbusRtu tModbusRtu;
+    T_ModbusTcp tModbusTcp;
+
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->GetNorthInterface(northInterface);
+    pBatMng->GetSnmpConfig(tSnmp);
+    pBatMng->GetModbusRtuConfig(tModbusRtu);
+    pBatMng->GetModbusTcpConfig(tModbusTcp);
+
+    CJsonObject dataObj;
+    if (northInterface.iCommunicateType == NORTH_COMMUNICATE_TCP) {
+        dataObj.Add(Label::N_TYPE, 0);
+        if (northInterface.iProtocol == NORTH_PROTOCOL_SNMP) {
+            dataObj.Add(Label::PROTOCOL, "SNMP");
+            dataObj.Add(Label::PORT, tSnmp.iPort);
+            if (tSnmp.iVersion == SNMP_VER_2C) {
+                dataObj.Add(Label::N_SNMP_VER, "SNMPv2c");
+            }
+            dataObj.Add(Label::N_SNMP_READ, tSnmp.sCommunityRead);
+            dataObj.Add(Label::N_SNMP_WRITE, tSnmp.sCommunityWrite);
+        } else if (northInterface.iProtocol == NORTH_PROTOCOL_MODBUS_TCP) {
+            dataObj.Add(Label::PROTOCOL, "Modbus-TCP");
+            dataObj.Add(Label::PORT, tModbusTcp.iPort);
+        } else {
+            respObj.SetFail();
+            con.getResponse().body = Slice(respObj.ToString());
+            return;
+        }
+    } else if (northInterface.iCommunicateType == NORTH_COMMUNICATE_RTU) {
+        dataObj.Add(Label::N_TYPE, 1);
+        dataObj.Add(Label::PROTOCOL, "Modbus-RTU");
+        dataObj.Add(Label::N_SLAVEADDR, tModbusRtu.iSlaveAddr);
+        dataObj.Add(Label::N_BAUD_RATE, tModbusRtu.iBaudRate);
+        dataObj.Add(Label::N_DATA_FORMAT, "8、N、1");
+    } else {
+        respObj.SetFail();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+}
+
+//北向通讯参数配置
+void setNorthInterHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject reqCont(content);
+    BatManager *pBatMng = BatManager::Inst();
+
+    //解析请求数据中的每个字段
+    T_NorthInterface tNorthInterface;
+    int type;
+    string protocol, version;
+    if (!parseParamInfo<int>(reqCont, con, Label::N_TYPE, type)) {
+        return;
+    }
+    if (!parseParamInfo<string>(reqCont, con, "protocol", protocol)) {
+        return;
+    }
+    tNorthInterface.iCommunicateType = (E_NORTH_COMMUNICATE) type;
+
+    if (tNorthInterface.iCommunicateType == NORTH_COMMUNICATE_TCP) {
+        int port;
+        if (!parseParamInfo<int>(reqCont, con, Label::PORT, port)) {
+            return;
+        }
+        if (protocol == "SNMP") {
+            T_Snmp tSnmp;
+            pBatMng->GetSnmpConfig(tSnmp);
+            tSnmp.iPort = port;
+            tSnmp.iVersion = SNMP_VER_2C;
+            if (!parseParamInfo<string>(reqCont, con, Label::N_SNMP_READ, tSnmp.sCommunityRead)) {
+                return;
+            }
+            if (!parseParamInfo<string>(reqCont, con, Label::N_SNMP_WRITE, tSnmp.sCommunityWrite)) {
+                return;
+            }
+            pBatMng->SetSnmpConfig(tSnmp);
+            tNorthInterface.iProtocol = NORTH_PROTOCOL_SNMP;
+        } else if (protocol == "Modbus-TCP") {
+            T_ModbusTcp tModbusTcp;
+            pBatMng->GetModbusTcpConfig(tModbusTcp);
+            tModbusTcp.iPort = port;
+            pBatMng->SetModbusTcpConfig(tModbusTcp);
+            tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_TCP;
+        }
+        tNorthInterface.iCommunicateType = NORTH_COMMUNICATE_TCP;
+    } else {
+        tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_RTU;
+        tNorthInterface.iCommunicateType = NORTH_COMMUNICATE_RTU;
+
+        T_ModbusRtu tModbusRtu;
+        pBatMng->GetModbusRtuConfig(tModbusRtu);
+        if (!parseParamInfo<int>(reqCont, con, Label::N_SLAVEADDR, tModbusRtu.iSlaveAddr)) {
+            return;
+        }
+        if (!parseParamInfo<int>(reqCont, con, Label::N_BAUD_RATE, tModbusRtu.iBaudRate)) {
+            return;
+        }
+        pBatMng->SetModbusRtuConfig(tModbusRtu);
+    }
+
+    //配置信息
+    CJsonObject respObj;
+    if (!pBatMng->SetNorthInterface(tNorthInterface)) {
+        respObj.SetFail();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    NorthService *pNorthService = NorthService::Inst();
+    pNorthService->Start();
+
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+}
+
+//重启
+void sysRebootHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+
+    BatManager *pBatMag = BatManager::Inst();
+    while (true) {
+
+        E_BAT_STATUS batStatus = pBatMag->GetStatus();
+        if (batStatus == BAT_IDLE) {
+            break;
+        }
+        msleep(100);
+    }
+
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        msleep(2000); // 等待2000ms，足够回复resp给网页的时间
+        Errorf("start reboot");
+        ExecCmdWithoutResult("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.join();
+}
+
+//系统设置-恢复出厂设置
+void sysRestoreHandler(const HttpConnPtr &con) {
+    HttpResponse &resp = con.getResponse();
+    CJsonObject respObj;
+
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->Restore();
+    AuthManager *auth = AuthManager::Instance();
+    auth->ResetPassword();
+
+    respObj.SetSucceed();
+    resp.body = Slice(respObj.ToString());
+
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        msleep(2000); // 等待2000ms，足够回复resp给网页的时间
+        Errorf("start upgrade");
+        ExecCmdWithoutResult("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.detach();
+}
+
+//系统文件上传
+void sysFileUploadHandler(const HttpConnPtr &con) {
+    HttpRequest &req = con.getRequest();
+    HttpResponse &resp = con.getResponse();
+
+    if (req.method == "POST") { // 处理文件上传
+        auto contentType = req.getHeader("content-type");
+        string::size_type idx = contentType.find("boundary=");
+        string boundary = contentType.substr((int) idx + strlen("boundary="));
+
+        MultiPartParser multiPartParser(boundary);
+        multiPartParser.Bind(req.getBody().toString());
+        string file_name, file_index;
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPart(i);
+            if (parser->GetPartType() == Part_Index) {
+                file_index = parser->Content();
+            } else if (parser->GetPartType() == Part_Filename) {
+                file_name = parser->Content();
+            } else if (parser->GetPartType() == Part_File) {
+                file_name += "-" + file_index;
+                file::writeContent("/xbrother/app/" + file_name, parser->Content());
+            } else if (parser->GetPartType() == Part_End) {
+                MergeFile("/xbrother/app/", "upgrade.tgz");
+            } else {
+                Errorf("part_type: error %d", parser->GetPartType());
+            }
+        }
+    }
+
+    CJsonObject respObj;
+    respObj.SetSucceed();
+    resp.body = Slice(respObj.ToString());
+}
+
+//系统升级
+void sysUpgradeHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+    HttpResponse &resp = con.getResponse();
+
+    if (!CanAccess("/xbrother/app/upgrade.tgz")) {
+        Errorf("file not exist");
+        respObj.SetFail(ERROR_FILE_NOT_EXIST);
+        resp.body = Slice(respObj.ToString());
+        return;
+    }
+
+    respObj.SetSucceed();
+    resp.body = Slice(respObj.ToString());
+
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        //将升级包解压并将里面的升级脚本覆盖
+        ExecCmdWithoutResult("mkdir -p /xbrother/data/xbat_up");
+        ExecCmdWithoutResult("cp /xbrother/app/upgrade.tgz /xbrother/data/");
+        ExecCmdWithoutResult("gunzip -c /xbrother/data/upgrade.tgz  | tar xvf - -C /xbrother/data/xbat_up/");
+        ExecCmdWithoutResult("cp /xbrother/data/xbat_up/xbm.sh /usr/bin/");
+        ExecCmdWithoutResult("chmod 777 /usr/bin/xbm.sh");
+        ExecCmdWithoutResult("rm -rf /xbrother/data/upgrade.tgz /xbrother/data/xbat_up/");
+
+        msleep(5000); // 等待5000ms，足够回复resp给网页的时间
+        Errorf("start upgrade");
+        ExecCmdWithoutResult("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.detach();
+
+}
+
+//取消系统升级
+void sysCancelUpgrHandler(const HttpConnPtr &con) {
+    HttpResponse &resp = con.getResponse();
+    ExecCmdWithoutResult("rm -rf /tmp/upgrade.tgz");
+
+    CJsonObject respObj;
+    respObj.SetSucceed();
+    resp.body = Slice(respObj.ToString());
+}
+
+//获取系统信息
+void getSysInfoHandler(const HttpConnPtr &con) {
+    CJsonObject respObj, dataObj;
+
+    string model;
+    string fw_version;
+    string sys_version;
+
+    CJsonObject sysObj;
+    if (sysObj.BindFile("/xbrother/app/xbat/config/global/system_info.json")) {
+        sysObj.Get("sys_version", sys_version);
+        sysObj.Get("model", model);
+        sysObj.Get("fw_version", fw_version);
+    }
+
+    dataObj.Set(Label::MODEL, model);
+    dataObj.Set(Label::FW_VERSION, fw_version);
+    dataObj.Set(Label::SYS_VERSION, sys_version);
+    dataObj.Set(Label::TIME, GetSystemTime());
+
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//设置时间
+void setSysTimeHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject reqCont(content);
+    CJsonObject respObj;
+    S_SysTimeInfo sysTimeInfo;
+
+    int time_zone = 0;
+    if (!parseParamInfo<string>(reqCont, con, Label::TIME, sysTimeInfo.cur_time)) {
+        return;
+    }
+
+    if (!parseParamInfo<int>(reqCont, con, "time_zone", time_zone)) {
+        return;
+    }
+
+    sysTimeInfo.time_zone = std::to_string(time_zone);
+    sysTimeInfo.time_zone_file = "/xbrother/app/xbat/config/global/timezone.json";
+
+    //设置系统时钟 //将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
+    SetSysTimeInfo(sysTimeInfo);
+
+    //设置系统时间时  要同步更新 【采集参数配置 】 下次测试执行时间
+    BatManager *pBatMng = BatManager::Inst();
+    for (int iGrp = 0; iGrp < XBUS_MAX_GROUP_NUM; iGrp++) {
+        XBatGroup *pGroup = pBatMng->GetGroup(iGrp);
+        if (pGroup != nullptr) {
+            T_GroupParam groupParam;
+            groupParam.iGroupIndex = iGrp;
+            pGroup->GetGroupParam(groupParam);
+            if (groupParam.iRMeasurePeriod == 0) {
+                //之前设置不测试内阻
+                continue;
+            }
+            groupParam.iRMeasurNextDay = (groupParam.iRMeasurePeriod) * 24 * 3600 + groupParam.iRMeasureDayTime * 3600;
+            pGroup->SetRParam(groupParam);
+        }
+    }
+
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+    return;
+}
+
+//获取时间信息
+void getSysTimeHandler(const HttpConnPtr &con) {
+    CJsonObject respObj, dataObj;
+    dataObj.Set("current_time", GetSystemTime());
+    string timeServer = "";
+    string lastUpdate = "";
+    string updateStatus = "";
+    string autoUpdate = "";
+
+    if (CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
+        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
+        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
+        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
+        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
+    }
+
+    dataObj.Set("time_server", timeServer);
+    if (lastUpdate.size() > 0) {
+        dataObj.Set("last_update_time", atoi(lastUpdate.c_str()));
+    } else {
+        dataObj.AddNull("last_update_time");
+    }
+
+    if (updateStatus.size() > 0) {
+        dataObj.Add("update_status", (bool) atoi(updateStatus.c_str()), true);
+    } else {
+        dataObj.AddNull("update_status");
+    }
+
+    if (autoUpdate.size() > 0) {
+        dataObj.Add("auto_update", (bool) atoi(autoUpdate.c_str()), true);
+    } else {
+        dataObj.AddNull("auto_update");
+    }
+
+    string time_zone_file = "/xbrother/app/xbat/config/global/timezone.json";
+    string time_zone_number = "";
+    GetTimeZone(time_zone_file, time_zone_number);
+    if (time_zone_number.size() == 0) {
+        time_zone_number = "40";//如果查不到时区，默认为东八区
+    }
+    dataObj.Set("time_zone", atoi(time_zone_number.c_str()));
+
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//设置时间信息
+void systemTimeSyncHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject respObj;
+    CJsonObject reqCont(content);
+
+    string time_server;
+    bool auto_update;
+    bool now_update;
+    if (!parseParamInfo<string>(reqCont, con, "time_server", time_server)) {
+        return;
+    }
+
+    if (!parseParamInfo<bool>(reqCont, con, "auto_update", auto_update)) {
+        return;
+    }
+    if (!parseParamInfo<bool>(reqCont, con, "now_update", now_update)) {
+        return;
+    }
+
+    string strCmd = "";
+    if (!CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
+        if (!CanAccess("/xbrother/app/xbat/script")) {
+            strCmd = "mkdir -p /xbrother/app/xbat/script/";
+            ExecCmdWithoutResult(strCmd);
+        }
+        strCmd = "/bin/touch /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+
+        strCmd = "echo '#!/bin/sh \n\nNTP_SERVER=\nLAST_UPDATE=\nUPDATE_STATUS=\nAUTO_UPDATE=\n/usr/bin/ntpdate -b $NTP_SERVER && hwclock -w' > /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+    }
+
+    //strCmd ="/bin/touch /xbrother/app/xbat/script/crond/root";
+    //ExecCmdWithoutResult(strCmd);
+
+    if (now_update) {
+        //立即同步
+        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+        strCmd = "/usr/bin/ntpdate -b " + time_server + " && hwclock -uw";
+        ExecCmdWithoutResult(strCmd);
+    }
+    if (auto_update) {
+        //勾选自动同步 执行定时任务同步
+        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + std::to_string(GetSystemTimeCount()) + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+        string autoUpdate = "1";
+        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+        //strCmd ="echo  '*/15 * * * * /bin/sh /xbrother/app/xbat/script/sync_time.sh' > /xbrother/app/xbat/script/crond/root";
+        //ExecCmdWithoutResult(strCmd);
+        //更新时间
+        //strCmd = "/usr/bin/ntpdate -b "+ time_server+" && hwclock -w";
+        //ExecCmdWithoutResult(strCmd);
+        BatManager::Inst()->StartTimeSync();
+    } else {
+        //不勾选 删除 定时任务
+        //strCmd ="sed -i '/sync_time.sh/d'  /xbrother/app/xbat/script/crond/root";
+        //ExecCmdWithoutResult(strCmd);
+        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=0/g'  /xbrother/app/xbat/script/sync_time.sh";
+        ExecCmdWithoutResult(strCmd);
+        BatManager::Inst()->StopTimeSync();
+        respObj.SetSucceed();
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' /xbrother/app/xbat/script/sync_time.sh";
+    ExecCmdWithoutResult(strCmd);
+
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+}

@@ -1,0 +1,14 @@
+rm -rf www.tar.gz
+tar -czvf www.tar.gz www
+
+connect root xbrother 192.168.2.239
+done
+
+rm -rf /xbrother/app/xbat/www
+put www.tar.gz /xbrother/app/xbat
+cd /xbrother/app/xbat; tar -zxvf www.tar.gz
+rm -rf /xbrother/app/xbat/www.tar.gz
+release_all
+rm -rf www.tar.gz
+
+

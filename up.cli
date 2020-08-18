@@ -1,0 +1,5 @@
+connect root xbrother 192.168.2.239
+done
+
+killall xbat
+put xbat /xbrother/app/xbat
