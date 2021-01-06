@@ -241,6 +241,8 @@ void ModbusService::ReceiveData(modbus_t *ctx) {
         //处理接收到的数据并返回
         lastReqTime=std::time(nullptr);
         modbus_reply(&mCtx, buff, rc, m_ModbusMp);
+        //发送完毕后等5ms
+        msleep(5);
     }
     if (m_bIsThreadRunning && m_protocol == NORTH_PROTOCOL_MODBUS_TCP) {
         list<int>::iterator iter = m_client_list.begin();
@@ -271,7 +273,7 @@ bool ModbusService::LoadCsv(string fpath) {
 
     CsvParser_getFields(header);
     CsvRow *row;
-    bool i_line = 1;
+    int i_line = 1;
     while ((row = CsvParser_getRow(csvparser)) ) {
         const char **rowFields = CsvParser_getFields(row);//测点名称,测点ID,寄存器号,数据类型,单位,测点类型,预处理,描述,模式,初始值I,初始值F
         if (rowFields == nullptr) {

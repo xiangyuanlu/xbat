@@ -88,34 +88,29 @@ bool XBatEnv::GetEnvStatus(T_EnvStatus &env) {
 
 //采集温湿度计
 void XBatEnv::AutoMeasure() {
-    char buffer[128];
+    char buffer[128] = {0};
     int fd = open(nameT1, O_RDONLY);
     if (fd > 0) {
         int length = read(fd, buffer, 128);
-        for (int i = length - 2; i >= 0; i--) {
-            if (buffer[i] == 't' && buffer[i + 1] == '=') {
-                int temp = (buffer[i + 2] - '0') * 10000 + (buffer[i + 3] - '0') * 1000 + (buffer[i + 4] - '0') * 100 + (buffer[i + 5] - '0') * 10 + (buffer[i + 6] - '0') * 1;
-                m_tEnvStatus.fT1 = temp * 0.001;
-                updateNorth(Res_XBM_Temp1, m_tEnvStatus.fT1);
-                break;
-            }
+        string str = string(buffer, length);
+        if (str.rfind("=") != string::npos) {
+            int temp = stoi(str.substr(str.rfind("=")+1));
+            m_tEnvStatus.fT1 = temp * 0.001;
+            updateNorth(Res_XBM_Temp1, m_tEnvStatus.fT1);
         }
         close(fd);
     }
 
     fd = open(nameT2, O_RDONLY);
     if (fd > 0) {
+        memset(buffer, 0, 128);
         int length = read(fd, buffer, 128);
-        for (int i = length - 2; i >= 0; i--) {
-
-            if (buffer[i] == 't' && buffer[i + 1] == '=') {
-                int temp = (buffer[i + 2] - '0') * 10000 + (buffer[i + 3] - '0') * 1000 + (buffer[i + 4] - '0') * 100 + (buffer[i + 5] - '0') * 10 + (buffer[i + 6] - '0') * 1;
-                m_tEnvStatus.fT2 = temp * 0.001;
-                updateNorth(Res_XBM_Temp2, m_tEnvStatus.fT2);
-                break;
-            }
+        string str = string(buffer, length);
+        if (str.rfind("=") != string::npos) {
+            int temp = stoi(str.substr(str.rfind("=") + 1));
+            m_tEnvStatus.fT2 = temp * 0.001;
+            updateNorth(Res_XBM_Temp2, m_tEnvStatus.fT2);
         }
-        close(fd);
     }
 }
 

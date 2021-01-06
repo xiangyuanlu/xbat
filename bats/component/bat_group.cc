@@ -1102,13 +1102,14 @@ bool XBatGroup::autoMeasureR() {
     int RCollectTime = m_tGrp.tGroupParam.iRMeasurNextDay;
     if (RCollectTime - nowTime > 0) {
         int dayTimeCnt = 24 * 60 * 60;
-        if (RCollectTime - nowTime > m_tGrp.tGroupParam.iRMeasurePeriod * dayTimeCnt + 3600) {
+        //计算下一个测试天：从当前天加上周期天
+        int timeCnt = GetTodayMorningCount() + m_tGrp.tGroupParam.iRMeasureDayTime;
+        int iRMeasurePeriod =  m_tGrp.tGroupParam.iRMeasurePeriod * dayTimeCnt;
+        if (RCollectTime - timeCnt > iRMeasurePeriod + 3600) {
             //当前时间与下次执行时间差大于周期时间，并且超过1小时，认为是后台修改了时间，将重新计算下次执行时间
             //先获取最新数据
             m_pTableGroupParam->GetOne(m_tGrp.tGroupParam);
-            //计算下一个测试天：从当前天加上周期天
-            int timeCnt = GetTodayMorningCount();
-            m_tGrp.tGroupParam.iRMeasurNextDay = timeCnt + m_tGrp.tGroupParam.iRMeasurePeriod * dayTimeCnt + m_tGrp.tGroupParam.iRMeasureDayTime;
+            m_tGrp.tGroupParam.iRMeasurNextDay = timeCnt + iRMeasurePeriod;
 
             //更新数据库
             m_pTableGroupParam->Set(m_tGrp.tGroupParam);
@@ -2079,7 +2080,7 @@ void XBatGroup::GetBatAllVolumeAndTime() {
                 rStatus.iAllDischargeTime = (rStatus.fAllVolume / load_i) * 60 * 0.95f;
             }
 
-            if (iRemainTime <= 0 || (iRemainTime > rStatus.iAllDischargeTime && rStatus.iAllDischargeTime > 0)) {
+            if (iRemainTime <= 0 || (iRemainTime > rStatus.iAllDischargeTime && rStatus.iAllDischargeTime >= 0)) {
                 iRemainTime = rStatus.iAllDischargeTime;
             }
 

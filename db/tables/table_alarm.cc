@@ -259,7 +259,12 @@ bool TableAlarmHistory::SaveHisAlarmCsv(const string &path, int start_time, int 
     for (T_AlarmHistory &alarm : vctHisAlarm) {
         iIndex++;
         string addr = "";
-        if (alarm.iAlarmType < ALARM_T_ENV_TOO_LARGE) {
+        if (alarm.iAlarmType == ALARM_T_ENV_TOO_LARGE || alarm.iAlarmType == ALARM_T_ENV_TOO_SMALL) {
+            addr = "环境温度-" + to_string(alarm.iSensorIndex);
+        } else if (alarm.iAlarmType == ALARM_PORT_COMMUNICATION_EXCEPTION) {
+            addr = "XBUS" + to_string(alarm.iPortIndex + 1);
+            alarm.fAlarmValue = -9999; //标记为无value
+        } else {
             if (alarm.iSensorIndex != 0) {
                 switch (alarm.iSensorType) {
                     case SENSOR_R:
@@ -275,25 +280,6 @@ bool TableAlarmHistory::SaveHisAlarmCsv(const string &path, int start_time, int 
                         break;
                 }
                 addr += to_string(alarm.iSensorIndex);
-            }
-        } else {
-            switch (alarm.iAlarmType) {
-                case ALARM_T_ENV_TOO_SMALL:
-                case ALARM_T_ENV_TOO_LARGE:
-                    addr = "环境温度-" + to_string(alarm.iSensorIndex);
-                    break;
-                case ALARM_BAT_COMMUNICATION_EXCEPTION:
-                    addr = "内阻" + to_string(alarm.iSensorIndex);
-                    break;
-                case ALARM_PORT_COMMUNICATION_EXCEPTION:
-                    addr = "XBUS" + to_string(alarm.iPortIndex + 1);
-                    alarm.fAlarmValue = -9999; //标记为无value
-                    break;
-                case ALARM_BAT_MEASURE_FAIL:
-                    addr = "电压" + to_string(alarm.iSensorType);
-                    break;
-                default:
-                    continue;
             }
         }
 

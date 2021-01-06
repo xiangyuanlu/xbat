@@ -337,18 +337,15 @@ void getLatestAlarmListHandler(const HttpConnPtr &con) {
         CJsonObject tmpObj;
         tmpObj.Set(Label::ID, i);
         tmpObj.Set(Label::SENSOR_ADDR, alarm.iSensorIndex);
-        string content = "";
+        string  content = GetAlarmString((E_ALARM_TYPE) alarm.iAlarmType);
         if (alarm.iAlarmType == ALARM_T_ENV_TOO_LARGE || alarm.iAlarmType == ALARM_T_ENV_TOO_SMALL) {
             char buf[20];
             memset(buf, 0, sizeof(char) * 20);
             sprintf(buf, "%.1f", alarm.fAlarmValue);
-            content = GetAlarmString((E_ALARM_TYPE) alarm.iAlarmType);
             std::vector <string> vStr;
             vStr = SplitString(content, "|");
             if (vStr.size() >= 1) {
-                if (alarm.iAlarmType == ALARM_T_ENV_TOO_LARGE || alarm.iAlarmType == ALARM_T_ENV_TOO_SMALL) {
                     content = "环境温度-" + to_string(alarm.iSensorIndex) + ": ";
-                }
                 content += vStr[0] + ",触发值:" + buf;
                 if (vStr.size() >= 2) {
                     content += vStr[1];
@@ -357,7 +354,8 @@ void getLatestAlarmListHandler(const HttpConnPtr &con) {
                 content = content + ",触发值:" + buf;
             }
         } else if (alarm.iAlarmType == ALARM_PORT_COMMUNICATION_EXCEPTION) {
-            content = "XBUS" + to_string(alarm.iPortIndex + 1) + ": " + GetAlarmString((E_ALARM_TYPE) alarm.iAlarmType);
+            string temp = content;
+            content = "XBUS" + to_string(alarm.iPortIndex + 1) + ": " + temp;
         } else {
             tmpObj.Set(Label::PORT, alarm.iPortIndex);
             tmpObj.Set(Label::GROUP, alarm.iGroupIndex);
@@ -381,7 +379,6 @@ void getLatestAlarmListHandler(const HttpConnPtr &con) {
             }
 
             tmpObj.Set(Label::ADDR_NUM, addr);
-            content = GetAlarmString((E_ALARM_TYPE) alarm.iAlarmType);
             vector <string> vStr;
             vStr = SplitString(content, "|");
 
@@ -488,7 +485,12 @@ void getHistoryAlarmListHandler(const HttpConnPtr &con) {
         tmpObj.Set(Label::PORT, alarm.iPortIndex);
         tmpObj.Set(Label::GROUP, alarm.iGroupIndex);
         string addr = "";
-        if (alarm.iAlarmType < ALARM_T_ENV_TOO_LARGE) {
+        if (alarm.iAlarmType == ALARM_T_ENV_TOO_LARGE || alarm.iAlarmType == ALARM_T_ENV_TOO_SMALL) {
+            addr = "环境温度-" + to_string(alarm.iSensorIndex);
+        } else if (alarm.iAlarmType == ALARM_PORT_COMMUNICATION_EXCEPTION) {
+            addr = "XBUS" + to_string(alarm.iPortIndex + 1);
+            alarm.fAlarmValue = -9999; //标记为无value
+        } else {
             if (alarm.iSensorIndex != 0) {
                 switch (alarm.iSensorType) {
                     case SENSOR_R:
@@ -505,27 +507,7 @@ void getHistoryAlarmListHandler(const HttpConnPtr &con) {
                 }
                 addr += to_string(alarm.iSensorIndex);
             }
-        } else {
-            switch (alarm.iAlarmType) {
-                case ALARM_T_ENV_TOO_SMALL:
-                case ALARM_T_ENV_TOO_LARGE:
-                    addr = "环境温度-" + to_string(alarm.iSensorIndex);
-                    break;
-                case ALARM_BAT_COMMUNICATION_EXCEPTION:
-                    addr = "内阻" + to_string(alarm.iSensorIndex);
-                    break;
-                case ALARM_PORT_COMMUNICATION_EXCEPTION:
-                    addr = "XBUS" + to_string(alarm.iPortIndex + 1);
-                    alarm.fAlarmValue = -9999; //标记为无value
-                    break;
-                case ALARM_BAT_MEASURE_FAIL:
-                    addr = "电压" + to_string(alarm.iSensorType);
-                    break;
-                default:
-                    continue;
-            }
         }
-
         tmpObj.Set(Label::ADDR_NUM, addr);
         string content = GetAlarmString((E_ALARM_TYPE) alarm.iAlarmType);
         vector <string> vStr;
