@@ -111,6 +111,7 @@ void XBatEnv::AutoMeasure() {
             m_tEnvStatus.fT2 = temp * 0.001;
             updateNorth(Res_XBM_Temp2, m_tEnvStatus.fT2);
         }
+        close(fd);
     }
 }
 
