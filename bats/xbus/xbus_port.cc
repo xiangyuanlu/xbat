@@ -106,6 +106,7 @@ bool XBusPort::AutoAddressing() {
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
     Gpio::WriteGpio(GPIO_LOW);
     bool first = true;
+    Errorf("AutoAddressing start.");
     while (true) {
         gpio_in_status = Gpio::ReadGpio();
         if (gpio_in_status == GPIO_LOW) {
@@ -113,13 +114,13 @@ bool XBusPort::AutoAddressing() {
             Errorf("gpio in is low, auto address finish");
             break;
         }
-
         string send_data = PackAutoAddress(R_addr, I_addr);
         Send(send_data);
         if (first == true) {
             msleep(200);//等待200ms
             Gpio::WriteGpio(GPIO_HIGH);
             first = false;
+            Errorf("WriteGpio GPIO_HIGH end.");
         }
         string recv_data;
         Recv(recv_data, RESP_LEN_10B);
@@ -135,7 +136,7 @@ bool XBusPort::AutoAddressing() {
         int sensorAddr = HexStringToInt(addr);
         int respAddr1 = HexStringToInt(r_addr);
         int respAddr2 = HexStringToInt(i_addr);
-
+        Debugf("sensorAddr=%d  respAddr1=%d  respAddr2=%d", sensorAddr, respAddr1, respAddr2);
         if (R_addr + 1 == sensorAddr) {
             m_iRCnt++;
             R_addr++;
@@ -152,11 +153,15 @@ bool XBusPort::AutoAddressing() {
             Recv(recvAck, RESP_LEN_10B);
             if (recvAck.size() != RESP_LEN_10B * 2) {
                 m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
-                Errorf("recv data size %d != %d", recvAck.size(), RESP_LEN_10B * 2);
+                Errorf("AutoAddressing recv data size %d != %d", recvAck.size(), RESP_LEN_10B * 2);
                 break;
             }
             V_addr++;
             m_iVCnt++;
+        } else {
+            Errorf("AutoAddressing data error. recv data:%s.", recv_data.c_str());
+            m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
+            break;
         }
     }
     if (m_ePortAddrStatus == PORT_ADDRESSED_OK && (m_iICnt > 0 || m_iRCnt > 0)) {
