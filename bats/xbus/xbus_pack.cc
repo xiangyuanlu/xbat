@@ -20,10 +20,10 @@ bool XBusPack::pack(string &content) {
     }
     content = "AB" + content;
     int len = content.size() / 2;
-    char *dataHex = new char[len];
+    char *dataHex = new char[len+1];
     StringToHexIntArray(content, dataHex);
     unsigned short int crc = CheckCRC((unsigned char*)dataHex, len);
-    char crcArray[5] = {0};
+    char crcArray[6] = {0};
     ToHexString((unsigned char*)&crc, 2, crcArray);
     content += crcArray;
 
@@ -32,10 +32,6 @@ bool XBusPack::pack(string &content) {
 }
 
 string XBusPack::PackMeasure(int addr, E_XBUSPROTOCOL cmd) {
-    // if (addr <= ADDREST_ZERO || (addr > ADDREST_R_MAX && addr < ADDREST_I_MIN) || addr > ADDREST_I_MAX) {//不允许0x0000
-    //     Errorf("MeasurePack addr error");
-    //     return "";
-    // }
     if (cmd > XBUS_MeasureGV && cmd < XBUS_MeasureV) {
         Errorf("MeasurePack cmd error");
         return "";
@@ -236,7 +232,7 @@ bool XBusUnpack::UnpackGetAddrCmd(const string &respStr, string &addr, string &c
     char *dataHex = new char[len];
     StringToHexIntArray(content, dataHex);
     unsigned short int crc = CheckCRC((unsigned char *)dataHex, len);
-    char crcArray[5] = {0};
+    char crcArray[6] = {0};
     ToHexString((unsigned char *)&crc, 2, crcArray);
     delete[] dataHex;
     string calcCrc = crcArray;

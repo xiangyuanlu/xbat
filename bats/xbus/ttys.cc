@@ -93,7 +93,6 @@ bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int ti
         Close();
         return false;
     }
-
     int length = m_pCom->Recv(recvBuf, recvLen);
     if (length > 0) {
         m_errCount = 0;
@@ -111,6 +110,7 @@ bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int ti
     } else {
         m_errCount++;
         if (m_errCount >= 3) {
+            m_errCount = 0;
             Errorf("SendAndRecv %s recv fail close", m_sTtyName.c_str());
             Close();
         }
@@ -122,7 +122,6 @@ bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int ti
         }
         sprintf(outBuf + 2 * i, "%02X", recvBuf[i]);
     }
-
     Errorf("Xbus%d  Send data:%s  Send len:%d  Recv Data:%s  Recv len:%d", m_iComNum+1, (char*)sendMsg.c_str(), ret, outBuf, length);
     return false;
 }

@@ -20,6 +20,8 @@
         "file_modbus_config" : "/xbrother/app/xbat/config/global/XBM_Modbus.xlsx",
         "alarm_flash_timeout": 18000,
         "history_data_limit": 100000,
+        "period_discharge_timeout": 10,
+        "period_other_timeout": 900,
         "lcd_password": "4321",
         "north_timeout" :-1,
         "alarm_ligth": 1

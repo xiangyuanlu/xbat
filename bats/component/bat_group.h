@@ -29,7 +29,7 @@ public:
     ~XBatGroup();
 
 public:
-    void SetFlashTimeout(int timeout, int periodOnDischargeTime);
+    void SetFlashTimeout(int timeout, int periodOnDischargeTime, int iPeriodOnOtherTime);
     //阈值 接口，获取阈值，直接调用数据库GetList接口从数据库直接获取即可
     bool SetThreshold(const T_Threshold &threshold);
     bool GetThreshold(T_Threshold &threshold, bool bReadFromDb= false);
@@ -157,6 +157,7 @@ private:
     XBatDb *m_dbData;
     int m_iFlashTimeout;
     int m_iPeriodOnDischargeTime;
+    int m_iPeriodOnOtherTime;
     int m_TimeCount;
     SocParamAnalysis *m_socParam;
     E_R_TEST_STATUS m_eStatus;//每个组也需要单独的状态，手动测试状态值需要

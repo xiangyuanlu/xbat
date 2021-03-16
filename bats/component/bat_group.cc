@@ -19,6 +19,7 @@ XBatGroup::XBatGroup(int grpIdx) {
 
     m_iFlashTimeout = 18000;
     m_iPeriodOnDischargeTime = 10;
+    m_iPeriodOnOtherTime = 900;
     m_eStatus = R_TEST_IDLE;
     m_socParam = nullptr;
     m_bCaliStop = false;
@@ -1340,7 +1341,7 @@ void XBatGroup::HistoryDataThreadProcess() {
     string gi_res_id = getResourceId(Res_Group_I, 0);
     bool fist_discharge = false;
     while (m_HistoryThread.bRun) {
-        timeCount = 900;//平时15min存储一次数据
+        timeCount = m_iPeriodOnOtherTime;//默认15min存储一次数据
         curTime = GetSystemTimeCount();
         if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_DISCHARGE) {
             timeCount = m_iPeriodOnDischargeTime;//充放电情况下10s存储一次
@@ -1875,12 +1876,15 @@ void XBatGroup::parseAlarmKey(int key, int &groupIndex, int &portIndex, int &sen
     alarmType = (key & 0x000000FF);
 }
 
-void XBatGroup::SetFlashTimeout(int timeout, int periodOnDischargeTime) {
+void XBatGroup::SetFlashTimeout(int timeout, int periodOnDischargeTime, int iPeriodOnOtherTime) {
     if (timeout > 0) {
         m_iFlashTimeout = timeout;
     }
     if (periodOnDischargeTime > 0) {
         m_iPeriodOnDischargeTime = periodOnDischargeTime;
+    }
+    if (iPeriodOnOtherTime > 0) {
+        m_iPeriodOnOtherTime = iPeriodOnOtherTime;
     }
 }
 

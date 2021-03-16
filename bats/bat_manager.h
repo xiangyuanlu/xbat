@@ -46,7 +46,7 @@ public:
     void SetStatus(E_BAT_STATUS batStatus);
     E_BAT_STATUS GetStatus();
 
-    void SetFlashTimeout(int timeout, int periodOnDischargeTime, int data_limit);
+    void SetFlashTimeout(int timeout, int periodOnDischargeTime, int iPeriodOnOtherTime, int historyDataLimit);
     void Restore();
 
     /*-----------------------------North Api begin-----------------------------*/
@@ -95,6 +95,7 @@ private:
     XBatDb *m_dbData;
     int m_iFlashTimeout;
     int m_iPeriodOnDischargeTime;
+    int m_iPeriodOnOtherTime;
     int m_history_data_limit;
     NorthService *m_pNorService;
     bool m_bTimeSync;

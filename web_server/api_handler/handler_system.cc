@@ -9,6 +9,7 @@
 #include "../../version.h"
 #include "handler.h"
 #include "../../north_server/north_service.h"
+#include "../../common/file/os_file.h"
 
 template<typename T>
 bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
@@ -364,30 +365,37 @@ void sysRestoreHandler(const HttpConnPtr &con) {
 void sysFileUploadHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
-
-    if (req.method == "POST") { // 处理文件上传
-        auto contentType = req.getHeader("content-type");
-        string::size_type idx = contentType.find("boundary=");
-        string boundary = contentType.substr((int) idx + strlen("boundary="));
-
-        MultiPartParser multiPartParser(boundary);
-        multiPartParser.Bind(req.getBody().toString());
-        string file_name, file_index;
-        for (int i = 0; i < multiPartParser.PartCount(); i++) {
-            PartParser *parser = multiPartParser.GetPart(i);
-            if (parser->GetPartType() == Part_Index) {
-                file_index = parser->Content();
-            } else if (parser->GetPartType() == Part_Filename) {
-                file_name = parser->Content();
-            } else if (parser->GetPartType() == Part_File) {
-                file_name += "-" + file_index;
-                file::writeContent("/xbrother/app/" + file_name, parser->Content());
-            } else if (parser->GetPartType() == Part_End) {
-                MergeFile("/xbrother/app/", "upgrade.tgz");
-            } else {
-                Errorf("part_type: error %d", parser->GetPartType());
+    try {
+        if (req.method == "POST") { // 处理文件上传
+            auto contentType = req.getHeader("content-type");
+            string::size_type idx = contentType.find("boundary=");
+            string boundary = contentType.substr((int) idx + strlen("boundary="));
+            MultiPartParser multiPartParser(boundary);
+            multiPartParser.Bind(req.getBody().toString());
+            string filename = "/xbrother/app/upgrade.tgz";
+            for (int i = 0; i < multiPartParser.PartCount(); i++) {
+                PartParser *parser = multiPartParser.GetPart(i);
+                if (parser->GetPartType() == Part_Index) {
+                    if (atoi(parser->Content().c_str()) == 0) system("rm -rf /xbrother/app/upgrade.tgz");
+                }
+                if (parser->GetPartType() == Part_File) {
+                    OSFile file;
+                    if (!CanAccess(filename)) {
+                        file.OpenNew(filename.c_str());
+                    } else {
+                        file.OpenAdd( filename.c_str());
+                    }
+                    file.Write(parser->Content().c_str(), parser->ContentSize());
+                    file.Sync();
+                    file.Close();
+                }
             }
         }
+    } catch (...) {
+        CJsonObject respObj;
+        respObj.SetFail();
+        resp.body = Slice(respObj.ToString());
+        return;
     }
 
     CJsonObject respObj;
@@ -412,31 +420,26 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
 
     //等待超时再重启
     auto rebootHandler = [&]() {
-        //将升级包解压并将里面的升级脚本覆盖
-        ExecCmdWithoutResult("mkdir -p /xbrother/data/xbat_up");
-        ExecCmdWithoutResult("cp /xbrother/app/upgrade.tgz /xbrother/data/");
-        ExecCmdWithoutResult("gunzip -c /xbrother/data/upgrade.tgz  | tar xvf - -C /xbrother/data/xbat_up/");
-        ExecCmdWithoutResult("cp /xbrother/data/xbat_up/xbm.sh /usr/bin/");
-        ExecCmdWithoutResult("chmod 777 /usr/bin/xbm.sh");
-        ExecCmdWithoutResult("rm -rf /xbrother/data/upgrade.tgz /xbrother/data/xbat_up/");
-
-        msleep(5000); // 等待5000ms，足够回复resp给网页的时间
+        msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
         ExecCmdWithoutResult("reboot");
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();
-
 }
 
 //取消系统升级
 void sysCancelUpgrHandler(const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
-    ExecCmdWithoutResult("rm -rf /tmp/upgrade.tgz");
-
     CJsonObject respObj;
-    respObj.SetSucceed();
+    try {
+        system("rm -rf /xbrother/app/upgrade.tgz");
+        respObj.SetSucceed();
+    } catch (...) {
+        respObj.SetFail();
+    }
     resp.body = Slice(respObj.ToString());
+
 }
 
 //获取系统信息

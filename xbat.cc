@@ -114,11 +114,13 @@ int main(int argc, char** argv) {
     BatManager *batManager = BatManager::Inst();
     int flashTimeout = 18000;
     int periodOnDischargeTime = 10;
+    int periodOnOtherTime = 900;
     int data_limie = 100000;
     globalObj.Get("alarm_flash_timeout", flashTimeout);
     globalObj.Get("period_discharge_timeout", periodOnDischargeTime);
+    globalObj.Get("period_other_timeout", periodOnOtherTime);
     globalObj.Get("history_data_limit", data_limie);
-    batManager->SetFlashTimeout(flashTimeout, periodOnDischargeTime, data_limie);
+    batManager->SetFlashTimeout(flashTimeout, periodOnDischargeTime, periodOnOtherTime, data_limie);
     MultiBase base(2);
     int xbatPort = 80;
     serverObj.Get("port", xbatPort);

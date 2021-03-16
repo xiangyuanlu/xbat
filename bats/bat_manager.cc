@@ -10,6 +10,7 @@ BatManager::BatManager() {
     m_pXBatNorth = nullptr;
     m_iFlashTimeout = 18000;
     m_iPeriodOnDischargeTime = 10;
+    m_iPeriodOnOtherTime = 900;
     m_history_data_limit = 100000;
     m_pNorService = nullptr;
     m_eStatus = BAT_IDLE;
@@ -63,7 +64,7 @@ bool BatManager::GetEnvAlarmList(std::vector<T_AlarmHistory> &vctAlarm) {
 bool BatManager::AddGroup(int groupIndex) {
     if (m_pGroup[groupIndex] == nullptr) {
         m_pGroup[groupIndex] = new XBatGroup(groupIndex);
-        m_pGroup[groupIndex]->SetFlashTimeout(m_iFlashTimeout, m_iPeriodOnDischargeTime);
+        m_pGroup[groupIndex]->SetFlashTimeout(m_iFlashTimeout, m_iPeriodOnDischargeTime, m_iPeriodOnOtherTime);
     } else {
         Errorf("BatManager AddGroup fail");
         return false;
@@ -188,14 +189,15 @@ E_BAT_STATUS BatManager::GetStatus() {
     return m_eStatus;
 }
 
-void BatManager::SetFlashTimeout(int timeout, int periodOnDischargeTime, int data_limit) {
+void BatManager::SetFlashTimeout(int timeout, int periodOnDischargeTime, int iPeriodOnOtherTime, int historyDataLimit) {
     m_iFlashTimeout = timeout;
     m_iPeriodOnDischargeTime = periodOnDischargeTime;
-    m_history_data_limit = data_limit;
+    m_iPeriodOnOtherTime = iPeriodOnOtherTime;
+    m_history_data_limit = historyDataLimit;
     m_pXBatEnv->SetFlashTimeout(m_iFlashTimeout);
     for (int i = 0; i < XBUS_MAX_GROUP_NUM; i++) {
         if (m_pGroup[i] != nullptr) {
-            m_pGroup[i]->SetFlashTimeout(m_iFlashTimeout, m_iPeriodOnDischargeTime);
+            m_pGroup[i]->SetFlashTimeout(m_iFlashTimeout, m_iPeriodOnDischargeTime, m_iPeriodOnOtherTime);
         }
     }
 }
