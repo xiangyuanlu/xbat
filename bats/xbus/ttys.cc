@@ -1,5 +1,7 @@
 #include "ttys.h"
 #include "../common/crc.h"
+#include <iomanip>
+#include <sstream>
 
 TtyS::TtyS(int comNum, int iBaudrate) {
     m_iComNum = comNum;
@@ -65,14 +67,20 @@ void TtyS::Close() {
     }
 }
 
-bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int timeout) {
+bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
+    char *sendBuf = packet->sendBuf_;
+    char *recvBuf = packet->recvBuf_;
+    int sendLen = packet->sendLen_;
+    int &recvLen = packet->recvLen_;
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
-    if (sendMsg.size() == 0 || m_sTtyName.size() == 0) {
+    if (sendBuf == nullptr || sendLen == 0 || recvBuf == nullptr || m_sTtyName.size() == 0 || recvLen <= 0) {
+        recvLen = 0;
         return false;
     }
 
     if (m_pCom == nullptr) {
         if (!Open()) {
+            recvLen = 0;
             return false;
         }
     }
@@ -83,14 +91,11 @@ bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int ti
     }
     m_pCom->Flush();
 
-    int sendLength = sendMsg.size() / 2;
-    memset(m_pMsgSend, 0, 100);
-    StringToHexIntArray(sendMsg, m_pMsgSend);
-
-    int ret = m_pCom->Send((const char *)m_pMsgSend, sendLength);
+    int ret = m_pCom->Send(sendBuf, sendLen);
     if (ret < 0) {
-        Errorf("%s write fail,ret:%d", m_sTtyName.c_str(), ret);
+        Errorf("XBUS%d %s write fail,ret:%d", m_iComNum+1, m_sTtyName.c_str(), ret);
         Close();
+        recvLen = 0;
         return false;
     }
     int length = m_pCom->Recv(recvBuf, recvLen);
@@ -100,34 +105,34 @@ bool TtyS::SendAndRecv(const string &sendMsg, char *recvBuf, int recvLen, int ti
             unsigned short int crcCheck = CheckCRC((unsigned char *) recvBuf, recvLen - 2);
             unsigned short int crcValue = (unsigned short int)(recvBuf[recvLen - 1] << 8 | recvBuf[recvLen - 2]);
             if (crcCheck == crcValue) {
+                Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
                 return true;
             } else {
-                Errorf("SendAndRecv %s crcCheck fail, crcCheck:%X, crcValue:%X, recvLen:%d", m_sTtyName.c_str(), crcCheck, crcValue, recvLen);
+                crcCheck = ComputeCRC((unsigned char *) recvBuf, recvLen - 2);
+                if (crcCheck == crcValue) {
+                    Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+                    return true;
+                }
+                Errorf("XBUS%d SendAndRecv crcCheck fail.", m_iComNum+1);
             }
         } else {
-            Errorf("SendAndRecv %s length(%d) < recvLen(%d)", m_sTtyName.c_str(), length, recvLen);
+            Errorf("XBUS%d SendAndRecv length(%d) < recvLen(%d)", m_iComNum+1, length, recvLen);
         }
     } else {
         m_errCount++;
         if (m_errCount >= 3) {
             m_errCount = 0;
-            Errorf("SendAndRecv %s recv fail close", m_sTtyName.c_str());
+            Errorf("XBUS%d SendAndRecv recv fail close", m_iComNum+1);
             Close();
         }
     }
-    char outBuf[200] = {0};
-    for (int i = 0; i < length; i++) {
-        if (i > 100) {
-            break;
-        }
-        sprintf(outBuf + 2 * i, "%02X", recvBuf[i]);
-    }
-    Errorf("Xbus%d  Send data:%s  Send len:%d  Recv Data:%s  Recv len:%d", m_iComNum+1, (char*)sendMsg.c_str(), ret, outBuf, length);
+    recvLen = length;
+    Errorf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
     return false;
 }
 
-bool TtyS::Send(const string &sendMsg, int timeout) {
-    if (sendMsg.size() == 0 || m_sTtyName.size() == 0) {
+bool TtyS::Send(const char* sendBuf, int sendLen, int timeout) {
+    if (sendBuf == nullptr || sendLen <= 0 || m_sTtyName.size() == 0) {
         return false;
     }
     if (m_pCom == nullptr) {
@@ -142,11 +147,18 @@ bool TtyS::Send(const string &sendMsg, int timeout) {
     }
     m_pCom->Flush();
 
-    int sendLength = sendMsg.size() / 2;
-    memset(m_pMsgSend, 0, 100);
-    StringToHexIntArray(sendMsg, m_pMsgSend);
-
-    int ret = m_pCom->Send((const char *)m_pMsgSend, sendLength);
+    int ret = m_pCom->Send(sendBuf, sendLen);
+    if (xbrother::log::getLog().getLogLevel() >= 2) {
+        string str = "sendData:";
+        std::stringstream ss;
+        ss << std::setfill('0') << std::hex;
+        for (int i = 0; i < sendLen; i++) {
+            ss << std::setw(2) << static_cast<unsigned>((unsigned char)sendBuf[i]) << " ";
+        }
+        str += ss.str();
+        str += " sendLen:" + to_string(sendLen);
+        Warnf("XBUS%d %s", m_iComNum+1, str.c_str());
+    }
     if (ret < 0) {
         Errorf("%s write fail,ret:%d", m_sTtyName.c_str(), ret);
         Close();
@@ -156,29 +168,45 @@ bool TtyS::Send(const string &sendMsg, int timeout) {
     return true;
 }
 
-bool TtyS::Recv(string &recvMsg, int recvLen) {
+bool TtyS::Recv(char* recvBuf, int& recvLen) {
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
-    char recvBuf[COM_RECV_LEN_MAX] = {0};
-    char outBuf[COM_RECV_LEN_MAX * 2 + 1] = {0};
-    if (m_pCom == nullptr) {
+    if (recvBuf == nullptr || m_pCom == nullptr) {
+        Errorf("Recv error, recvBuf:%d m_pCom:%d", recvBuf, m_pCom);
+        recvLen = 0;
         return false;
     }
-    int length = m_pCom->Recv(recvBuf, recvLen);
-    if (length > 0) {
-        for (int i = 0; i < length; i++) {
-            sprintf(outBuf + 2 * i, "%02x", recvBuf[i]);
+
+    auto logFun = [&] () {
+        if (xbrother::log::getLog().getLogLevel() >= 2) {
+            string str = "recvData:";
+            std::stringstream ss;
+            ss << std::setfill('0') << std::hex;
+            for (int i = 0; i < recvLen; i++) {
+                ss << std::setw(2) << static_cast<unsigned>((unsigned char)recvBuf[i]) << " ";
+            }
+            str += ss.str();
+            str += " recvLen:" + to_string(recvLen);
+            Warnf("XBUS%d %s", m_iComNum+1, str.c_str());
         }
+    };
+
+    int length = m_pCom->Recv(recvBuf, recvLen);
+    if (length == recvLen) {
+        m_errCount == 0;
+        logFun();
+        return true;
+    }
+    recvLen = length;
+    if (length > 0) {
         m_errCount == 0;
     } else {
         Errorf("Recv %s recv fail close", m_sTtyName.c_str());
         m_errCount++;
         if (m_errCount >= 3) {
             Close();
+            m_errCount = 0;
         }
-        return false;
     }
-    recvMsg = outBuf;
-    recvMsg = ToUpper(recvMsg);
-
-    return true;
+    logFun();
+    return false;
 }

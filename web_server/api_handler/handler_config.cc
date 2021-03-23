@@ -5,6 +5,7 @@
 
 #include "handler.h"
 #include "../component/soc_param.h"
+#include "../../common/file/os_file.h"
 
 template <typename T>
 bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
@@ -1375,5 +1376,359 @@ void setModIndexHandler(const HttpConnPtr &con) {
         respObj.SetFail();
     }
 
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//接收升级文件
+void firmwareFileHandler(const HttpConnPtr &con) {
+    HttpRequest &req = con.getRequest();
+    HttpResponse &resp = con.getResponse();
+    CJsonObject respObj;
+
+    if (req.method == "POST") { // 处理文件上传
+        auto contentType = req.getHeader("content-type");
+        string::size_type idx = contentType.find("boundary=");
+        string boundary = contentType.substr((int) idx + strlen("boundary="));
+        MultiPartParser multiPartParser(boundary);
+        multiPartParser.Bind(req.getBody().toString());
+
+        for (int i = 0; i < multiPartParser.PartCount(); i++) {
+            PartParser *parser = multiPartParser.GetPart(i);
+            if (parser->GetPartType() == Part_File) {
+                string temp = parser->Content();
+                int rc = FirmwareManager::GetInstance().Reload(temp);
+                if (rc == 0) {
+                    respObj.SetSucceed();
+                    resp.body = Slice(respObj.ToString());
+                    return;
+                } else {
+                    respObj.SetFail(rc, "upgrade file check fail.");
+                    resp.body = Slice(respObj.ToString());
+                    return;
+                }
+            }
+        }
+    }
+
+    respObj.SetFail();
+    resp.body = Slice(respObj.ToString());
+}
+
+//模块升级
+void upgradeModeHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject reqCont(content);
+    CJsonObject respObj;
+
+    int iPort;
+    int type;
+    int addr;
+    if (!parseParamInfo<int>(reqCont, con, Label::PORT, iPort) ||
+        !parseParamInfo<int>(reqCont, con, Label::N_TYPE, type) ||
+        !parseParamInfo<int>(reqCont, con, "addr", addr)) {
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    XBusPort *pXBusPort = XBusPort::Inst(iPort);
+    if (pXBusPort == nullptr) {
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    //暂停所有组采集线程
+    BatManager *pBatMng = BatManager::Inst();
+    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
+        XBatGroup *pGroup = pBatMng->GetGroup(group);
+        if (pGroup != nullptr) {
+            pGroup->MeasureThreadPause();
+        }
+    }
+    msleep(100);
+
+    //TODO 将波特率改为9600
+    list<string> errList;
+    int curBaudrate = pXBusPort->GetPortBaudrate();
+    pXBusPort->SetPortBaudrate(9600, errList, addr);
+
+
+    int rc = FirmwareManager::GetInstance().Upgrade(iPort, type, addr);
+    if (rc == 0) {
+        respObj.SetSucceed();
+        con.getResponse().body = Slice(respObj.ToString());
+    } else {
+        respObj.SetFail(rc, "Upgrade fail.");
+        con.getResponse().body = Slice(respObj.ToString());
+    }
+
+    //TODO 将波特率改回原值
+    pXBusPort->SetPortBaudrate(curBaudrate, errList, addr);
+
+    //开始所有组采集线程
+    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
+        XBatGroup *pGroup = pBatMng->GetGroup(group);
+        if (pGroup != nullptr) {
+            pGroup->MeasureThreadRestart();
+        }
+    }
+}
+
+//获取升级结果
+void upgradeResultHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+    int size = 0;
+    int index = 0;
+    int status = 0;
+    string tempStr = con.getRequest().getArg(Label::SIZE);
+    if (tempStr.size() > 0) {
+        size = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg(Label::INDEX);
+    if (tempStr.size() > 0) {
+        index = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg(Label::STATUS);
+    if (tempStr.size() > 0) {
+        status = DecStringToInt(tempStr);
+    }
+
+    int type;
+    list<std::tuple<int, int, int>> reList;
+    FirmwareManager::GetInstance().UpgradeResult(status, type, reList);
+
+    int iCount = 1;
+    CJsonObject dataObj;
+    dataObj.AddEmptySubArray(Label::LIST);
+    for (auto &result : reList) {
+        if (size == 0 || (iCount > (index-1)*size && iCount <= (index * size))) {
+            CJsonObject tmpObj;
+            tmpObj.Set("addr", std::get<0>(result));//地址码
+            int version = std::get<1>(result);
+            if (version > 0) {
+                unsigned char* t = (unsigned char*)&version;
+                string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                vStr.insert(2, ".");
+                tmpObj.Set(Label::VERSION, vStr);
+            } else {
+                tmpObj.Set(Label::VERSION, "--");
+            }
+            tmpObj.Set(Label::STATUS, std::get<2>(result));
+            dataObj[Label::LIST].Add(tmpObj);
+        }
+        iCount++;
+    }
+
+    dataObj.Set(Label::TOTAL, reList.size());
+    dataObj.Set(Label::N_TYPE, type);
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//获取端口下模块模块列表
+void modeListHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+
+    int iPort = -1;
+    int type = -1;
+    string tempStr = con.getRequest().getArg(Label::PORT);
+    if (tempStr.size() > 0) {
+        iPort = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg(Label::N_TYPE);
+    if (tempStr.size() > 0) {
+        type = DecStringToInt(tempStr);
+    }
+
+
+    if (iPort < 0 || type < 0) {
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    XBusPort *pXBusPort = XBusPort::Inst(iPort);
+    if (pXBusPort == nullptr) {
+        Errorf("port error: %d",iPort);
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    int modeNum = 0;
+    int rNum, iNum, vNum;
+    pXBusPort->GetRICnt(rNum, iNum, vNum);
+    switch (type) {
+        case 0:
+            modeNum = rNum;
+            break;
+        case 1:
+            modeNum = iNum;
+            break;
+        case 2:
+            modeNum = vNum;
+            break;
+        default:
+            break;
+    }
+
+    CJsonObject dataObj;
+    dataObj.AddEmptySubArray(Label::LIST);
+    for (int i = 1; i <= modeNum; i++) {
+        dataObj[Label::LIST].Add(i);
+    }
+
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//获取端口下模块版本号
+void modeVersionHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+
+    int iPort = -1;
+    int type = -1;
+    int addr = -1;
+    string tempStr = con.getRequest().getArg(Label::PORT);
+    if (tempStr.size() > 0) {
+        iPort = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg(Label::N_TYPE);
+    if (tempStr.size() > 0) {
+        type = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg("addr");
+    if (tempStr.size() > 0) {
+        addr = DecStringToInt(tempStr);
+    }
+
+    int index = 0;
+    int size = 0;
+    tempStr = con.getRequest().getArg("index");
+    if (tempStr.size() > 0) {
+        index = DecStringToInt(tempStr);
+    }
+    tempStr = con.getRequest().getArg("size");
+    if (tempStr.size() > 0) {
+        size = DecStringToInt(tempStr);
+    }
+
+    if (iPort < 0 || type < 0 || addr < 0) {
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+    XBusPort *pXBusPort = XBusPort::Inst(iPort);
+    if (pXBusPort == nullptr) {
+        Errorf("port error: %d",iPort);
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    CJsonObject dataObj;
+    dataObj.AddEmptySubArray(Label::LIST);
+    if (addr == 0) {
+        int addr = 0;
+        int maxAddr, rNum, iNum, vNum;
+        pXBusPort->GetRICnt(rNum, iNum, vNum);
+        switch(type) {
+            case 0://内阻模块
+                maxAddr = rNum;
+                break;
+            case 1://电流模块
+                maxAddr = iNum;
+                break;
+            case 2://电压模块
+                maxAddr = vNum;
+                break;
+            default:
+                maxAddr = 254;
+        }
+        while (true) {
+            addr++;
+            if (size == 0 || (addr > (index-1)*size && addr <= index*size)) {
+                int version = pXBusPort->MeasureVersion(addr, type);
+                if (version == -1) {
+                    break;
+                }
+                CJsonObject tmpObj;
+                tmpObj.Set("addr", addr);//地址码
+                if (version <= 0) {
+                    tmpObj.Set(Label::VERSION, "--");
+                } else {
+                    unsigned char* t = (unsigned char*)&version;
+                    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                    vStr.insert(2, ".");
+                    tmpObj.Set(Label::VERSION, vStr);
+                }
+                dataObj[Label::LIST].Add(tmpObj);
+            }
+            if (addr > maxAddr) break;
+        }
+        dataObj.Set(Label::TOTAL, maxAddr);
+    } else {
+        CJsonObject tmpObj;
+        tmpObj.Set("addr", addr);//地址码
+        int version = pXBusPort->MeasureVersion(addr, type);
+        if (version > 0) {
+            unsigned char* t = (unsigned char*)&version;
+            string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+            vStr.insert(2, ".");
+            tmpObj.Set(Label::VERSION, vStr);
+        } else {
+            tmpObj.Set(Label::VERSION, "--");
+        }
+        dataObj[Label::LIST].Add(tmpObj);
+        dataObj.Set(Label::TOTAL, 1);
+    }
+
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+void setLogLevelHandler(const HttpConnPtr &con) {
+    string content = con.getRequest().getBody().toString();
+    CJsonObject reqCont(content);
+    CJsonObject respObj;
+
+    int level;
+    if (!parseParamInfo<int>(reqCont, con, "level", level)) {
+        respObj.SetFail(ERROR_PARAM_ERROR);
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
+    xbrother::log::getLog().setLogLevel((xbrother::log::logLevel)level);
+    switch (level) {
+        case 0:
+            Debugf("Set Log %d Success", level);
+            break;
+        case 1:
+            Infof("Set Log %d Success", level);
+            break;
+        case 2:
+            Warnf("Set Log %d Success", level);
+            break;
+        case 3:
+            Errorf("Set Log %d Success", level);
+            break;
+        case 4:
+            Fatalf("Set Log %d Success", level);
+            break;
+        default:
+            break;
+    }
+    respObj.SetSucceed();
+    con.getResponse().body = Slice(respObj.ToString());
+}
+
+//获取log level
+void getLogLevelHandler(const HttpConnPtr &con) {
+    CJsonObject respObj;
+    CJsonObject dataObj;
+    dataObj.Set("level", xbrother::log::getLog().getLogLevel());
+    respObj.SetSucceedWithData(Label::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 }

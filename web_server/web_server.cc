@@ -219,6 +219,16 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     server.onPost("/api/v3/xbat/test/clear_alarm", decorate(clearPortAlarmHandler));//清除传感器告警状态
     server.onPost("/api/v3/bat/test/setModIndex", decorate(setModIndexHandler));//设置模块编址及波特率
 
+    //----------------模块升级------------------------------------
+    server.onPost("/api/v3/upgrade/firmware", decorate(firmwareFileHandler));//接收升级文件
+    server.onPost("/api/v3/upgrade/update", decorate(upgradeModeHandler));//模块升级
+    server.onGet("/api/v3/upgrade/result", decorate(upgradeResultHandler));//获取升级结果
+    server.onGet("/api/v3/upgrade/list", decorate(modeListHandler));//获取端口下模块模块列表
+    server.onGet("/api/v3/upgrade/version", decorate(modeVersionHandler));//获取端口下模块版本号
+
+    server.onPost("/api/v3/log", decorate(setLogLevelHandler));//set log level
+    server.onGet("/api/v3/log", decorate(getLogLevelHandler));//get log level
+
     onDefault();
     return ret;
 }

@@ -58,6 +58,7 @@ enum E_XBUSPROTOCOL {
     XBUS_AddrManualReading = 0x36,
     //I-Sensor Range Setting
     XBUS_SettingISensorRange = 0x40,
+    XBUS_SettingVSensorRange = 0x44,
     //Balance Discharge Setting
     XBUS_BalanceDischargeSettingStart = 0x50,
     XBUS_BalanceDischargeSettingStop = 0x51,
@@ -71,7 +72,13 @@ enum E_XBUSPROTOCOL {
     //Address Manual Setting
     XBUS_AlarmClear = 0xB0,
     //Baudrate Setting
-    XBUS_SettingBaudrate = 0xC3
+    XBUS_SettingBaudrate = 0xC3,
+	
+ 	XBUS_GetVersion = 0xD1,
+ 	XBUS_UpgradeMode = 0x41,
+    //local define
+    XBUS_AddrSeting = 0x99
+
 };
 
 enum E_GPIO_STATUS {

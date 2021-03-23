@@ -376,7 +376,7 @@ void sysFileUploadHandler(const HttpConnPtr &con) {
             for (int i = 0; i < multiPartParser.PartCount(); i++) {
                 PartParser *parser = multiPartParser.GetPart(i);
                 if (parser->GetPartType() == Part_Index) {
-                    if (atoi(parser->Content().c_str()) == 0) system("rm -rf /xbrother/app/upgrade.tgz");
+                    if (atoi(parser->Content().c_str()) == 0) FileTool::RemoveFile("/xbrother/app/upgrade.tgz");
                 }
                 if (parser->GetPartType() == Part_File) {
                     OSFile file;
@@ -432,12 +432,8 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
 void sysCancelUpgrHandler(const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-    try {
-        system("rm -rf /xbrother/app/upgrade.tgz");
-        respObj.SetSucceed();
-    } catch (...) {
-        respObj.SetFail();
-    }
+    FileTool::RemoveFile("/xbrother/app/upgrade.tgz");
+    respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
 }

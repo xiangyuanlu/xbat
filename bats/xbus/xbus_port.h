@@ -7,7 +7,7 @@
 #include "gpio.h"
 #include "xbus_pack.h"
 #include "../../db/db.h"
-class XBusPort : public TtyS, public Gpio, private XBusPack{
+class XBusPort : public TtyS, public Gpio{
 public:
     static XBusPort *Inst(int port_index) {
         if (port_index >= XBUS_MAX_COM_NUM) {
@@ -78,12 +78,14 @@ public:
     bool ClearAlarm(int index);
 
     int GetPortBaudrate();
-    bool SetPortBaudrate(int baudrate, list<string> &errList);
+    bool SetPortBaudrate(int baudrate, list<string> &errList, int addr = 0);
     bool GetAlarmList(std::vector<T_AlarmHistory> &vctAlarm);
 
     bool SetModIndex(int type, int index ,int baudrate = 0);
     void refreshPortState(int FlashTimeout);
 
+    int MeasureVersion(int index, int type);
+    int UpgradeMode(int addr, int type);
 private:
     static XBusPort *m_pInst[XBUS_MAX_COM_NUM];
     XBusPort(int port_index, int baudrate);

@@ -1,5 +1,6 @@
 #include "xbus_port.h"
 #include "../bat_manager.h"
+#include "../FirmwareManager.h"
 
 XBusPort *XBusPort::m_pInst[XBUS_MAX_COM_NUM] = {nullptr};
 
@@ -114,29 +115,26 @@ bool XBusPort::AutoAddressing() {
             Errorf("gpio in is low, auto address finish");
             break;
         }
-        string send_data = PackAutoAddress(R_addr, I_addr);
-        Send(send_data);
+
+        auto addrAuto = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
+        Send(addrAuto->sendBuf_, addrAuto->sendLen_);
         if (first == true) {
             msleep(200);//等待200ms
             Gpio::WriteGpio(GPIO_HIGH);
             first = false;
             Errorf("WriteGpio GPIO_HIGH end.");
         }
-        string recv_data;
-        Recv(recv_data, RESP_LEN_10B);
-        if (recv_data.size() != RESP_LEN_10B * 2) {
+
+        if (!Recv(addrAuto->recvBuf_, addrAuto->recvLen_)) {
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
-            Errorf("AutoAddressing recv data size %d != %d", recv_data.size(), RESP_LEN_10B * 2);
+            Errorf("AutoAddressing recv data size %d != %d", addrAuto->recvLen_, RESP_LEN_10B * 2);
             break;
         }
-        string addr = recv_data.substr(4, 2) + recv_data.substr(2, 2);//recv_data.substr(2, 4);
-        string r_addr = recv_data.substr(10, 2) + recv_data.substr(8, 2);// recv_data.substr(8, 4);
-        string i_addr = recv_data.substr(14, 2) + recv_data.substr(12, 2);// recv_data.substr(12, 4);
 
-        int sensorAddr = HexStringToInt(addr);
-        int respAddr1 = HexStringToInt(r_addr);
-        int respAddr2 = HexStringToInt(i_addr);
-        Debugf("sensorAddr=%d  respAddr1=%d  respAddr2=%d", sensorAddr, respAddr1, respAddr2);
+        int sensorAddr = addrAuto->recvBuf_[1] | (addrAuto->recvBuf_[2] << 8);
+        int respAddr1 = addrAuto->recvBuf_[4] | (addrAuto->recvBuf_[5] << 8);
+        int respAddr2 = addrAuto->recvBuf_[6] | (addrAuto->recvBuf_[7] << 8);
+        Infof("sensorAddr=%d  respAddr1=%d  respAddr2=%d", sensorAddr, respAddr1, respAddr2);
         if (R_addr + 1 == sensorAddr) {
             m_iRCnt++;
             R_addr++;
@@ -146,20 +144,18 @@ bool XBusPort::AutoAddressing() {
         } else if (I_addr + 5 == sensorAddr) {
             //this is V sensor,mannul set address
             this_thread::sleep_for(std::chrono::milliseconds(2000));
-            send_data = PackManualAddress(XBUS_AddrManualSetting, sensorAddr, V_addr);
-            Send(send_data);
+            auto addrManu = make_shared<XBusPack>(XBUS_AddrManualSetting, sensorAddr, V_addr, RESP_LEN_10B);
+            Send(addrManu->sendBuf_, addrManu->sendLen_);
 
-            string recvAck;
-            Recv(recvAck, RESP_LEN_10B);
-            if (recvAck.size() != RESP_LEN_10B * 2) {
+            if (!Recv(addrManu->recvBuf_, addrManu->recvLen_)) {
                 m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
-                Errorf("AutoAddressing recv data size %d != %d", recvAck.size(), RESP_LEN_10B * 2);
+                Errorf("AutoAddressing recv data size %d != %d", addrManu->recvLen_, RESP_LEN_10B * 2);
                 break;
             }
             V_addr++;
             m_iVCnt++;
         } else {
-            Errorf("AutoAddressing data error. recv data:%s.", recv_data.c_str());
+            Errorf("AutoAddressing data error. recv data:%s.", addrAuto->recvBuf_);
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
             break;
         }
@@ -185,14 +181,19 @@ float XBusPort::MeasureV(int R_index) {
     if (R_index > m_iRCnt) {
         return ERROR_DATA_VALUE;
     }
-    string send_data = PackMeasure(R_index, XBUS_MeasureV);
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B)) {
-        Errorf("MeasureV V fail.Port:%d Index = %d", m_iPortIndex, R_index);
+
+    auto packet = make_shared<XBusPack>(XBUS_MeasureV, R_index, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("MeasureV V fail.Port:%d Index = %d.", m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
-    unsigned short int iValue = *(unsigned short int *) (recv_data + 4);
-    float V = iValue * 0.01;
+    unsigned short int iValue = *(unsigned short int *) (packet->recvBuf_ + 4);
+    float V;
+    if (iValue > 9999) {
+        V = iValue * 0.001;
+    } else {
+        V = iValue * 0.01;
+    }
     return V;
 }
 
@@ -200,13 +201,12 @@ float XBusPort::MeasureR(int R_index) {
     if (R_index > m_iRCnt) {
         return ERROR_DATA_VALUE;
     }
-    string send_data = PackMeasure(R_index, XBUS_MeasureR);
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B, 5000)) {
-        Errorf("MeasureR R fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_MeasureR, R_index, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
-    unsigned short int iValue = *(unsigned short int *) (recv_data + 4);
+    unsigned short int iValue = *(unsigned short int *) (packet->recvBuf_ + 4);
     float R = iValue * 0.01;
     return R;
 }
@@ -215,13 +215,13 @@ float XBusPort::MeasureT(int R_index) {
     if (R_index > m_iRCnt) {
         return ERROR_DATA_VALUE;
     }
-    string send_data = PackMeasure(R_index, XBUS_MeasureT);
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B)) {
-        Errorf("MeasureT T fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_MeasureT, R_index, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
-    short int iValue = *(short int *) (recv_data + 4);
+
+    short int iValue = *(short int *) (packet->recvBuf_ + 4);
     float T = iValue * 0.1;
     return T;
 }
@@ -230,14 +230,13 @@ float XBusPort::MeasureRCal(int R_index) {
     if (R_index > m_iRCnt) {
         return ERROR_DATA_VALUE;
     }
-    string send_data = PackMeasure(R_index, XBUS_MeasureRCal);
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B, 5000)) {
-        Errorf("MeasureRCal RCal fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_MeasureRCal, R_index, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
 
-    unsigned short int iValue = *(unsigned short int *) (recv_data + 4);
+    unsigned short int iValue = *(unsigned short int *) (packet->recvBuf_ + 4);
     float R = iValue * 0.01;
     return R;
 }
@@ -246,18 +245,22 @@ bool XBusPort::MeasureVandT(int R_index, float &V, float &T) {
     if (R_index > m_iRCnt) {
         return false;
     }
-    string send_data = PackMeasure(R_index, XBUS_MeasureVandT);
-    char recv_data[RESP_LEN_10B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_10B)) {
-        Errorf("MeasureVandT VandT fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_MeasureVandT, R_index, RESP_LEN_10B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         V = T = ERROR_DATA_VALUE;
         m_R_ErrorCount++;
         return false;
     }
+
     m_R_ErrorCount = 0;
-    unsigned short int vValue = *(unsigned short int *) (recv_data + 4);
-    V = vValue * 0.01;
-    short int tValue = *(short int *) (recv_data + 6);
+    unsigned short int vValue = *(unsigned short int *) (packet->recvBuf_ + 4);
+    if (vValue > 9999) {
+        V = vValue * 0.001;
+    } else {
+        V = vValue * 0.01;
+    }
+    short int tValue = *(short int *) (packet->recvBuf_ + 6);
     T = tValue * 0.1;
     return true;
 }
@@ -303,102 +306,86 @@ void XBusPort::refreshPortState(int FlashTimeout){
 }
 
 float XBusPort::MeasureI(int I_index) {
-    string send_data = PackMeasure(I_index + 0x8000, XBUS_MeasureI);
-    if (send_data.size() == 0) {
-        return ERROR_DATA_VALUE;
-    }
-
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    bool err = SendAndRecv(send_data, recv_data, RESP_LEN_8B);
-    if (!err) {
-        Errorf("MeasureI I fail.Port:%d Index = %d", m_iPortIndex, I_index);
-        if (recv_data[0] == 0) {//未接收到任何返回数据
+    auto packet = make_shared<XBusPack>(XBUS_MeasureI, I_index + 0x8000, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
+        if (packet->recvLen_ == 0) {//未接收到任何返回数据
             return ERROR_DATA_VALUE-1;
         }
         return ERROR_DATA_VALUE;
     }
-    short int iValue = *(short int *) (recv_data + 4);
+
+    short int iValue = *(short int *) (packet->recvBuf_ + 4);
     float I = iValue * 0.1;
     return I;
 }
 
 float XBusPort::MeasureGV(int GV_index) {
-    string send_data = PackMeasure(GV_index + 0x9000, XBUS_MeasureGV);
-    if (send_data.size() == 0) {
-        return ERROR_DATA_VALUE;
-    }
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    bool err = SendAndRecv(send_data, recv_data, RESP_LEN_8B);
-    if (!err) {
-        Errorf("MeasureGV GV fail.Port:%d Index = %d", m_iPortIndex, GV_index);
-        if (recv_data[0] == 0) {//未接收到任何返回数据
+    auto packet = make_shared<XBusPack>(XBUS_MeasureGV, GV_index + 0x9000, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, GV_index);
+        if (packet->recvLen_ == 0) {//未接收到任何返回数据
             return ERROR_DATA_VALUE-1;
         }
         return ERROR_DATA_VALUE;
     }
-    unsigned short int iValue = *(unsigned short int *) (recv_data + 4);
+    unsigned short int iValue = *(unsigned short int *) (packet->recvBuf_ + 4);
     float v = iValue * 0.1;
     return v;
 }
 
 bool XBusPort::ISensorRange(int I_index, float I) {
-    string send_data = PackMeasure(I_index + 0x8000, XBUS_SettingISensorRange);
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B)) {
-        Errorf("ISensorRange IR fail.Port:%d Index = %d", m_iPortIndex, I_index);
+    auto packet = make_shared<XBusPack>(XBUS_SettingISensorRange, I_index + 0x8000, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
         return false;
     }
     return true;
 }
 
 bool XBusPort::CaliRSensorRestoreAll(int R_index, float &ret_value) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    string send_data = PackCalibration(R_index, XBUS_CalR, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestore R fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_CalR, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s R fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
 
-    memset(recv_data, 0, RESP_LEN_12B + 1);
-    send_data = PackCalibration(R_index, XBUS_CalV, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestore V fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    packet = make_shared<XBusPack>(XBUS_CalV, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s V fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
 
-    memset(recv_data, 0, RESP_LEN_12B + 1);
-    send_data = PackCalibration(R_index, XBUS_CalT, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestore T fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    packet = make_shared<XBusPack>(XBUS_CalT, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s T fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
-    ret_value = *(float *) (recv_data + 6);
+
+    ret_value = *(float *) (packet->recvBuf_ + 6);
     return true;
 }
 
 bool XBusPort::CaliRSensorRestoreV(int R_index) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    string send_data = PackCalibration(R_index, XBUS_CalV, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestoreV fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_CalV, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
     return true;
 }
 bool XBusPort::CaliRSensorRestoreT(int R_index) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    string send_data = PackCalibration(R_index, XBUS_CalT, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestoreT fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_CalT, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
     return true;
 }
 bool XBusPort::CaliRSensorRestoreR(int R_index) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    string send_data = PackCalibration(R_index, XBUS_CalR, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensorRestoreR fail.Port:%d Index = %d", m_iPortIndex, R_index);
+    auto packet = make_shared<XBusPack>(XBUS_CalR, R_index, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
     return true;
@@ -433,10 +420,9 @@ bool XBusPort::CaliRSensor(int R_index, E_R_TEST_TYPE test_type, float cali_valu
         return false;
     }
 
-    string send_data = PackCalibration(R_index, eXbusprotocol, cali_value, factor, false);
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliRSensor fail. type：%d", (int) test_type);
+    auto packet = make_shared<XBusPack>(eXbusprotocol, R_index, cali_value, factor, RESP_LEN_12B, false);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return false;
     }
 
@@ -458,23 +444,19 @@ bool XBusPort::CaliRSensor(int R_index, E_R_TEST_TYPE test_type, float cali_valu
 }
 
 bool XBusPort::CaliISensorRestore(int I_index, float &ret_value) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    I_index += 0x8000;
-    string send_data = PackCalibration(I_index, XBUS_CalI1, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliISensorRestore XBUS_CalI1 fail");
+    auto packet = make_shared<XBusPack>(XBUS_CalI1, I_index + 0x8000, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s XBUS_CalI1 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
         return false;
     }
 
-    memset(recv_data, 0, RESP_LEN_12B + 1);
-    send_data = PackCalibration(I_index, XBUS_CalI2, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliISensorRestore XBUS_CalI2 fail");
+    packet = make_shared<XBusPack>(XBUS_CalI2, I_index + 0x8000, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s XBUS_CalI2 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
         return false;
     }
 
     msleep(1000);
-    I_index -= 0x8000;
     ret_value = MeasureI(I_index);
     return true;
 }
@@ -486,10 +468,9 @@ bool XBusPort::CaliISensor(int I_index, E_I_TEST_TYPE test_type, float cali_valu
             Errorf("XBusPort CaliISensor last_value error");
             return false;
         }
-        string send_data = PackCalibration(I_index + 0x8000, XBUS_CalI1, last_value * 10, 1);
-        char recv_data[RESP_LEN_12B + 1] = {0};
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-            Errorf("XBusPort CaliISensor XBUS_CalI1 error");
+        auto packet = make_shared<XBusPack>(XBUS_CalI1, I_index + 0x8000, last_value * 10, 1.0, RESP_LEN_12B, false);
+        if (!SendAndRecv(packet)) {
+            Errorf("%s XBUS_CalI1 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
             return false;
         }
     }
@@ -499,10 +480,9 @@ bool XBusPort::CaliISensor(int I_index, E_I_TEST_TYPE test_type, float cali_valu
             Errorf("XBusPort CaliISensor last_value error");
             return false;
         }
-        string send_data = PackCalibration(I_index + 0x8000, XBUS_CalI2, last_value * 10, cali_value);
-        char recv_data[RESP_LEN_12B + 1] = {0};
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-            Errorf("XBusPort CaliISensor XBUS_CalI2 error");
+        auto packet = make_shared<XBusPack>(XBUS_CalI2, I_index + 0x8000, last_value * 10, cali_value, RESP_LEN_12B, false);
+        if (!SendAndRecv(packet)) {
+            Errorf("%s XBUS_CalI2 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
             return false;
         }
     }
@@ -513,65 +493,59 @@ bool XBusPort::CaliISensor(int I_index, E_I_TEST_TYPE test_type, float cali_valu
 }
 
 
-bool XBusPort::CaliVSensorRestore(int I_index, float &ret_value) {
-    char recv_data[RESP_LEN_12B + 1] = {0};
-    I_index += 0x9000;
-    string send_data = PackCalibration(I_index, XBUS_CalV1, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliVSensorRestore XBUS_CalV1 fail");
+bool XBusPort::CaliVSensorRestore(int V_index, float &ret_value) {
+    auto packet = make_shared<XBusPack>(XBUS_CalV1, V_index + 0x9000, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s XBUS_CalV1 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, V_index);
         return false;
     }
 
-    memset(recv_data, 0, RESP_LEN_12B + 1);
-    send_data = PackCalibration(I_index, XBUS_CalV2, 0, 1.0, true);
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-        Errorf("CaliISensorRestore XBUS_CalV2 fail");
+    packet = make_shared<XBusPack>(XBUS_CalV2, V_index + 0x9000, 0, 1.0, RESP_LEN_12B, true);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s XBUS_CalV2 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, V_index);
         return false;
     }
 
     msleep(1000);
-    I_index -= 0x9000;
-    ret_value = MeasureGV(I_index);
+    ret_value = MeasureGV(V_index);
     return true;
 }
 
-bool XBusPort::CaliVSensor(int I_index, E_I_TEST_TYPE test_type, float cali_value, float &ret_value) {
+bool XBusPort::CaliVSensor(int V_index, E_I_TEST_TYPE test_type, float cali_value, float &ret_value) {
     if (test_type == TEST_I_ZERO) {
-        float last_value = MeasureGV(I_index);
+        float last_value = MeasureGV(V_index);
         if (last_value <= ERROR_DATA_VALUE) {
             Errorf("XBusPort CaliVSensor last_value error");
             return false;
         }
-        string send_data = PackCalibration(I_index + 0x9000, XBUS_CalV1, last_value * 10, 1);
-        char recv_data[RESP_LEN_12B + 1] = {0};
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-            Errorf("XBusPort CaliVSensor XBUS_CalI1 error");
+
+        auto packet = make_shared<XBusPack>(XBUS_CalV1, V_index + 0x9000, last_value * 10, 1.0, RESP_LEN_12B, false);
+        if (!SendAndRecv(packet)) {
+            Errorf("%s XBUS_CalV1 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, V_index);
             return false;
         }
     }
     if (test_type == TEST_I_TWICE) {
-        float last_value = MeasureGV(I_index);
+        float last_value = MeasureGV(V_index);
         if (last_value <= ERROR_DATA_VALUE) {
             Errorf("XBusPort CaliVSensor last_value error");
             return false;
         }
-        string send_data = PackCalibration(I_index + 0x9000, XBUS_CalV2, last_value * 10, cali_value);
-        char recv_data[RESP_LEN_12B + 1] = {0};
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_12B)) {
-            Errorf("XBusPort CaliVSensor XBUS_CalI2 error");
+        auto packet = make_shared<XBusPack>(XBUS_CalV2, V_index + 0x9000, last_value * 10, cali_value, RESP_LEN_12B, false);
+        if (!SendAndRecv(packet)) {
+            Errorf("%s XBUS_CalV2 fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, V_index);
             return false;
         }
     }
     msleep(3000);
-    ret_value = MeasureGV(I_index);
+    ret_value = MeasureGV(V_index);
     return true;
 }
 
 bool XBusPort::SetAlarm(int sensor_index, E_XBUSPROTOCOL cmd_code) {
-    string send_data = PackAlarmSet(sensor_index, cmd_code);
-    char recv_data[RESP_LEN_6B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_6B)) {
-        Errorf("SetAlarm error, sensorIndex:%d", sensor_index);
+    auto packet = make_shared<XBusPack>(cmd_code, sensor_index, RESP_LEN_6B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, sensor_index);
         return false;
     }
     return true;
@@ -579,50 +553,38 @@ bool XBusPort::SetAlarm(int sensor_index, E_XBUSPROTOCOL cmd_code) {
 
 bool XBusPort::ClearAlarm() {
     //清除每个内阻模块告警
-    string send_data = "AB0000B0B253";
-    char recv_data[RESP_LEN_6B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_6B)) {
-        Errorf("ClearAlarm error.");
+    auto packet = make_shared<XBusPack>(XBUS_AlarmClear, 0, RESP_LEN_6B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d.", __FUNCTION__, m_iPortIndex);
     }
     return true;
 }
 
 bool XBusPort::ClearAlarm(int index) {
-    string send_data = PackAlarmClear(index);
-    if (send_data.size() == 0) {
-        return false;//组包失败
-    }
-    char recv_data[RESP_LEN_6B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_6B)) {
-        Errorf("ClearAlarm error.index:%d", index);
+    auto packet = make_shared<XBusPack>(XBUS_AlarmClear, index, RESP_LEN_6B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, index);
         return false;
     }
     return true;
 }
 
 bool XBusPort::SetIRange(int I_index, float range) {
-    string send_data = PackISensorRange(I_index + 0x8000, range);
-    if (send_data.size() == 0) {
-        return false;
-    }
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B)) {
-        Errorf("XBusPort SetIRange error");
+    auto packet = make_shared<XBusPack>(XBUS_SettingISensorRange, I_index + 0x8000, (int)range, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, I_index);
         return false;
     }
     return true;
 }
 
-bool XBusPort::SetVRange(int I_index, float range) {
-    string send_data = PackVSensorRange(I_index + 0x9000, range);
-    if (send_data.size() == 0) {
+bool XBusPort::SetVRange(int V_index, float range) {
+    auto packet = make_shared<XBusPack>(XBUS_SettingVSensorRange, V_index + 0x9000, (int)range, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, V_index);
         return false;
     }
-    char recv_data[RESP_LEN_8B + 1] = {0};
-    if (!SendAndRecv(send_data, recv_data, RESP_LEN_8B)) {
-        Errorf("XBusPort SetIRange error");
-        return false;
-    }
+
     return true;
 }
 
@@ -631,7 +593,7 @@ int XBusPort::GetPortBaudrate() {
 }
 
 //循环设置每个内阻和电流模块波特率，完成后再修改自身波特率
-bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList) {
+bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
     int baudrateArr[4] = {1200, 2400, 4800, 9600};
     int curBaudrate = GetBaudrate();//当前波特率
     if (baudrate == curBaudrate) {
@@ -643,21 +605,19 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList) {
     }
 
     auto setModBaudrate = [&](int index) {
-        string send_data = PackSettingBaudrate(index, baudrate);
-        char recv_data[RESP_LEN_7B + 1] = {0};
-
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_7B)) {
+        auto packet = make_shared<XBusPack>(XBUS_SettingBaudrate, index, baudrate, RESP_LEN_7B);
+        if (!SendAndRecv(packet)) {
             for (int j = 0; j < 4; j++) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
                 if (baudrateArr[j] == curBaudrate) {
                     continue;
                 }
                 SetBaudrate(baudrateArr[j]);
-                memset(recv_data, 0, RESP_LEN_7B + 1);
-                if (SendAndRecv(send_data, recv_data, RESP_LEN_7B)) {
+                packet->recvLen_ = RESP_LEN_7B;
+                if (SendAndRecv(packet)) {
                     SetBaudrate(curBaudrate);
                     return true;
                 }
-                Errorf("SetModIndex sendMsg:%s   recvMsg:error", send_data.c_str());
+//                Errorf("SetModIndex sendMsg:%s   recvMsg:error", packet->sendBuf_, packet->recvBuf_);
             }
             //发送完之后，重新将波特率修改回来
             SetBaudrate(curBaudrate);
@@ -666,6 +626,14 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList) {
         }
         return false;
     };
+
+    if (addr > 0) {
+        if (!setModBaudrate(addr)) {
+            return false;
+        }
+        SetBaudrate(baudrate);
+        return true;
+    }
 
     m_ePortStatus = PORT_BUSY;
     //设置每个内阻模块波特率
@@ -760,29 +728,24 @@ bool XBusPort::SetModIndex(int type, int index ,int baudrate) {
     int baudrateArr[4] = {1200, 2400, 4800, 9600};
     int curBaudrate = GetBaudrate();//当前波特率
     //设置地址
-    //组包
-    string send_data = PackSettingModIndex(index, type);
-    if (send_data.size() == 0) {
-        return false;//组包失败
-    }
-    char recv_data[RESP_LEN_10B + 1] = {0};
-    bool bRet = SendAndRecv(send_data, recv_data, RESP_LEN_10B);
     short int rcIndex = 0;
-    if (bRet) {
-        rcIndex = *(short int *) (recv_data + 1);
+    auto packet = make_shared<XBusPack>(XBUS_AddrSeting, index, type, RESP_LEN_10B);
+    if (SendAndRecv(packet)) {
+        rcIndex = *(short int *) (packet->recvBuf_ + 1);
     } else {
         for (int j = 0; j < 4; j++) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
             if (baudrateArr[j] == curBaudrate) {
                 continue;
             }
             SetBaudrate(baudrateArr[j]);
-            memset(recv_data, 0, RESP_LEN_10B + 1);
-            if (SendAndRecv(send_data, recv_data, RESP_LEN_10B)) {
-                rcIndex = *(short int *) (recv_data + 1);
+            packet->recvLen_ = RESP_LEN_10B;
+            if (SendAndRecv(packet)) {
+                rcIndex = *(short int *) (packet->recvBuf_ + 1);
                 break;
             }
         }
     }
+
     if (rcIndex == 0) {
         SetBaudrate(curBaudrate);
         Errorf("SetModIndex rcIndex = 0");
@@ -791,16 +754,141 @@ bool XBusPort::SetModIndex(int type, int index ,int baudrate) {
 
     //根据波特率判断是否要设置波特率
     if (baudrate > 0) {//设置波特率及地址
-        send_data = PackSettingBaudrate(rcIndex, baudrate);
-        if (send_data.size() == 0) {
-            return false;//组包失败
-        }
-        memset(recv_data, 0, RESP_LEN_10B + 1);
-        if (!SendAndRecv(send_data, recv_data, RESP_LEN_7B)) {
+        packet = make_shared<XBusPack>(XBUS_SettingBaudrate, rcIndex, baudrate, RESP_LEN_7B);
+        if (!SendAndRecv(packet)) {
             SetBaudrate(curBaudrate);
             return false;
         }
     }
     SetBaudrate(curBaudrate);
     return true;
+}
+
+int XBusPort::MeasureVersion(int index, int type) {
+    switch(type) {
+        case 0://内阻模块
+            if (index > m_iRCnt) return -1;
+            break;
+        case 1://电流模块
+            if (index > m_iICnt) return -1;
+            index += 0x8000;
+            break;
+        case 2://电压模块
+            if (index > m_iVCnt) return -1;
+            index += 0x9000;
+            break;
+        default:
+            return -1;
+    }
+    auto packet = make_shared<XBusPack>(XBUS_GetVersion, index, RESP_LEN_8B);
+    if (!SendAndRecv(packet)) {
+        Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, index);
+        return -2;
+    }
+    int version = ((unsigned)(packet->recvBuf_[4]) << 8) | (unsigned)(packet->recvBuf_[5]);
+    return version;
+}
+
+int XBusPort::UpgradeMode(int addr, int type) {
+    if (m_ePortStatus != PORT_FREE) {
+        return -1;
+    }
+    int curBaudrate = GetBaudrate();//当前波特率
+    int baudrateArr[4] = {1200, 2400, 4800, 9600};
+    auto sendData = [&](shared_ptr<XBusPack> packet) {
+        if (addr == 0) {
+            Send(packet->sendBuf_, packet->sendLen_);
+            packet->recvLen_ = 0;
+            int timeout = 2 * (packet->sendLen_ * 10000) / curBaudrate;
+            if (timeout < 500) timeout = 500;
+            if (timeout > 2500) timeout = 2500;
+            Warnf("Addr 0 UpgradeMode timeout:%d", timeout);
+            msleep(timeout);
+            return 0;
+        } else {
+            int count = 3;
+            int recLen = packet->recvLen_;
+            int timeout = 2 * (packet->sendLen_ * 10000) / curBaudrate;
+            if (timeout < 500) timeout = 500;
+            if (timeout > 2500) timeout = 2500;
+
+            while (count > 0) {
+                if (SendAndRecv(packet, timeout) || recLen == 6 || recLen == 9) {
+                    break;
+                }
+                packet->recvLen_ = recLen;
+                count--;
+            }
+            if (count == 0) {
+                Errorf("Addr %d UpgradeMode timeout:%d", addr, timeout);
+                return -3;
+            }
+            Warnf("Addr %d UpgradeMode timeout:%d", addr, timeout);
+            return 0;
+        }
+    };
+
+    if (addr != 0) {
+        switch(type) {
+            case 0://内阻模块
+                if (addr > m_iRCnt) return -1;
+                break;
+            case 1://电流模块
+                if (addr > m_iICnt) return -1;
+                addr += 0x8000;
+                break;
+            case 2://电压模块
+                if (addr > m_iVCnt) return -1;
+                addr += 0x9000;
+                break;
+            default:
+                return -2;
+        }
+    }
+    m_ePortStatus = PORT_BUSY;
+
+    auto& fm = FirmwareManager::GetInstance();
+    auto firmFrm = fm.GetBegin();
+    auto args = std::get<0>(firmFrm);
+    auto len = std::get<1>(firmFrm);
+    auto packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 12);
+    int rc = sendData(packet);
+    if (rc != 0) {
+        m_ePortStatus = PORT_FREE;
+        return rc;
+    }
+
+    int frmNum = 0;
+    while (true) {
+        firmFrm = fm.GetData(frmNum);
+        args = std::get<0>(firmFrm);
+        len = std::get<1>(firmFrm);
+        if (args == nullptr) {
+            break;
+        }
+        packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 10);
+        rc = sendData(packet);
+        if (rc != 0) {
+            m_ePortStatus = PORT_FREE;
+            return rc;
+        }
+        frmNum++;
+    }
+
+    firmFrm = fm.GetFinish();
+    args = std::get<0>(firmFrm);
+    len = std::get<1>(firmFrm);
+    packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 9);
+    rc = sendData(packet);
+//    if (rc != 0) return rc;
+
+    firmFrm = fm.GetActive();
+    args = std::get<0>(firmFrm);
+    len = std::get<1>(firmFrm);
+    packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 6);
+    rc = sendData(packet);
+    msleep(5000);
+
+    m_ePortStatus = PORT_FREE;
+    return 0;
 }

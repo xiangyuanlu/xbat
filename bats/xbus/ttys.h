@@ -3,6 +3,8 @@
 
 #include "../../common/transfer/transfer.h"
 #include "../bat_define.h"
+#include "xbus_pack.h"
+#include <memory>
 #include <mutex>
 using namespace xbrother::transfer;
 
@@ -15,9 +17,9 @@ public:
     void SetBaudrate(int baudrate);
     bool Open();
     void Close();
-    bool SendAndRecv(const string &sendMsg, char* recvBuf, int recvLen, int timeout = 500);
-    bool Send(const string &sendMsg, int timeout = 3000);
-    bool Recv(string &recvMsg, int recvLen = COM_RECV_LEN_MAX);
+    bool SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout = 500);
+    bool Send(const char* sendBuf, int sendLen, int timeout = 3000);
+    bool Recv(char* recvBuf, int& recvLen);
 
 private:
     mutex m_mutex;
@@ -27,7 +29,6 @@ private:
     ITransfer *m_pCom;
     int m_errCount;
     int m_timeout;
-    char m_pMsgSend[100] = {0};
 };
 
 #endif //XBROTHER_TTY_H

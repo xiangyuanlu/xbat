@@ -11,6 +11,7 @@
 #include "../../common/http/http_define.h"
 #include "../../xbat_define.h"
 #include "../../bats/bat_manager.h"
+#include "../../bats/FirmwareManager.h"
 #include "../../bats/xbus/xbus_port.h"
 using namespace handy;
 
@@ -107,6 +108,15 @@ void modTestHandler(const HttpConnPtr &con);//采集模块测试 POST/api/v3/xbat/test
 void clearPortAlarmHandler(const HttpConnPtr &con);//清除传感器告警状态 POST/api/v3/xbat/test/clear_alarm
 void setModIndexHandler(const HttpConnPtr &con);//设置模块编址及波特率 POST/api/v3/bat/test/setModIndex
 
+//内阻模块升级
+void firmwareFileHandler(const HttpConnPtr &con);//接收升级文件
+void upgradeModeHandler(const HttpConnPtr &con);//升级模块
+void upgradeResultHandler(const HttpConnPtr &con);//获取升级进度、结果
+void modeListHandler(const HttpConnPtr &con);//获取端口下模块模块列表
+void modeVersionHandler(const HttpConnPtr &con);//获取端口下模块版本号
+
+void setLogLevelHandler(const HttpConnPtr &con);//设置日志等级
+void getLogLevelHandler(const HttpConnPtr &con);//获取日志等级
 
 void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString);
 bool whitelistCheck(string host);
