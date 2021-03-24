@@ -189,11 +189,7 @@ float XBusPort::MeasureV(int R_index) {
     }
     unsigned short int iValue = *(unsigned short int *) (packet->recvBuf_ + 4);
     float V;
-    if (iValue > 9999) {
-        V = iValue * 0.001;
-    } else {
-        V = iValue * 0.01;
-    }
+    V = iValue * 0.01;
     return V;
 }
 
@@ -255,11 +251,7 @@ bool XBusPort::MeasureVandT(int R_index, float &V, float &T) {
 
     m_R_ErrorCount = 0;
     unsigned short int vValue = *(unsigned short int *) (packet->recvBuf_ + 4);
-    if (vValue > 9999) {
-        V = vValue * 0.001;
-    } else {
-        V = vValue * 0.01;
-    }
+    V = vValue * 0.01;
     short int tValue = *(short int *) (packet->recvBuf_ + 6);
     T = tValue * 0.1;
     return true;

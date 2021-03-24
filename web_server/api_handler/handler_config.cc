@@ -1431,6 +1431,26 @@ void upgradeModeHandler(const HttpConnPtr &con) {
         return;
     }
 
+    //获取整体编址状态，如果处于编址中返回错误
+    BatManager *pBatMng = BatManager::Inst();
+    E_BAT_STATUS bat_status = pBatMng->GetStatus();
+    switch (bat_status) {
+        case BAT_AUTO_ADDRESS:
+            respObj.SetFail(ERROR_UNKNOW, "编址中，无法进行升级");
+            con.getResponse().body = Slice(respObj.ToString());
+            return;
+        case BAT_R_TEST:
+            respObj.SetFail(ERROR_UNKNOW, "内阻测试中，无法进行升级");
+            con.getResponse().body = Slice(respObj.ToString());
+            return;
+        case BAT_BAUDRATE_SET:
+            respObj.SetFail(ERROR_UNKNOW, "波特率设置中，无法进行升级");
+            con.getResponse().body = Slice(respObj.ToString());
+            return;
+        default:
+            break;
+    }
+
     XBusPort *pXBusPort = XBusPort::Inst(iPort);
     if (pXBusPort == nullptr) {
         respObj.SetFail(ERROR_PARAM_ERROR);
@@ -1438,8 +1458,14 @@ void upgradeModeHandler(const HttpConnPtr &con) {
         return;
     }
 
+    E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
+    if (PORT_BUSY == port_status) {
+        respObj.SetFail(ERROR_UNKNOW, "端口忙，无法进行升级");
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
     //暂停所有组采集线程
-    BatManager *pBatMng = BatManager::Inst();
     for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
         XBatGroup *pGroup = pBatMng->GetGroup(group);
         if (pGroup != nullptr) {
@@ -1452,7 +1478,7 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     list<string> errList;
     int curBaudrate = pXBusPort->GetPortBaudrate();
     pXBusPort->SetPortBaudrate(9600, errList, addr);
-
+    msleep(500);
 
     int rc = FirmwareManager::GetInstance().Upgrade(iPort, type, addr);
     if (rc == 0) {
