@@ -198,7 +198,7 @@ float XBusPort::MeasureR(int R_index) {
         return ERROR_DATA_VALUE;
     }
     auto packet = make_shared<XBusPack>(XBUS_MeasureR, R_index, RESP_LEN_8B);
-    if (!SendAndRecv(packet)) {
+    if (!SendAndRecv(packet, 5000)) {
         Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
@@ -227,7 +227,7 @@ float XBusPort::MeasureRCal(int R_index) {
         return ERROR_DATA_VALUE;
     }
     auto packet = make_shared<XBusPack>(XBUS_MeasureRCal, R_index, RESP_LEN_8B);
-    if (!SendAndRecv(packet)) {
+    if (!SendAndRecv(packet, 5000)) {
         Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
         return ERROR_DATA_VALUE;
     }
