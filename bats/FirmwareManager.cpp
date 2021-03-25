@@ -5,6 +5,7 @@
 #include "FirmwareManager.h"
 #include "xbus/xbus_port.h"
 #include "bat_manager.h"
+#include "../common/crc.h"
 #include <fstream>
 
 using namespace std;
@@ -28,6 +29,7 @@ int FirmwareManager::Reload(string& content) {
         return 2;
     }
 
+    int crc = ((unsigned)(tmpBuffer_[1]) << 8) | (unsigned)(tmpBuffer_[2]);
     version_ = ((unsigned)(tmpBuffer_[5]) << 8) | (unsigned)(tmpBuffer_[4]);
     unsigned char* t = (unsigned char*)&version_;
     string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
@@ -41,6 +43,11 @@ int FirmwareManager::Reload(string& content) {
         frameNum_++;
     }
 
+    if (crc != CheckCRC((unsigned char *) buffer_, fileSize_)) {
+        fileSize_ = 0;
+        frameNum_ = 0;
+        return 3;
+    }
     fileCRC_ = 0;
     for (int i = 0; i < fileSize_; i++) {
         fileCRC_ += buffer_[i];
