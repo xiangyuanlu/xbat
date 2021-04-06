@@ -17,12 +17,14 @@ public:
             return m_pInst[port_index];
         }
         int baudrate = 1200;
+        int version = 2;
         TableXbusInfo *pTableXbusInfo = dynamic_cast<TableXbusInfo *>(XBatDb::Inst(DB_CONFIG)->GetTable(TABLE_XbusInfo));
         T_XbusInfo t_xbusInfo;
         if (pTableXbusInfo->Get(t_xbusInfo) == true) {
             baudrate = t_xbusInfo.xbusBaudrate[port_index];
+            version = atoi(t_xbusInfo.model.c_str());
         }
-        m_pInst[port_index] = new XBusPort(port_index, baudrate);
+        m_pInst[port_index] = new XBusPort(port_index, baudrate, version);
         return m_pInst[port_index];
     }
 
@@ -79,6 +81,7 @@ public:
 
     int GetPortBaudrate();
     bool SetPortBaudrate(int baudrate, list<string> &errList, int addr = 0);
+    void SetModeVersion(int version) { m_ModeVersion = version; } ;
     bool GetAlarmList(std::vector<T_AlarmHistory> &vctAlarm);
 
     bool SetModIndex(int type, int index ,int baudrate = 0);
@@ -88,7 +91,7 @@ public:
     int UpgradeMode(int addr, int type);
 private:
     static XBusPort *m_pInst[XBUS_MAX_COM_NUM];
-    XBusPort(int port_index, int baudrate);
+    XBusPort(int port_index, int baudrate, int version);
     ~XBusPort();
 
     int getAlarmKey();
@@ -107,6 +110,7 @@ private:
     int m_iICnt;
     int m_iVCnt;
     XBatDb *m_db;
+    int m_ModeVersion;//模块协议版本//0:V2.0, 1:V2.1, 2:V2.2, 3:V3.0
 
     //由于涉及自动编址，因此对port表数据库的操作放在该模块内
     TablePortRInfo *m_pTablePortRInfo;

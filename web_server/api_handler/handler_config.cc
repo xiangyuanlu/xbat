@@ -1420,6 +1420,21 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     CJsonObject reqCont(content);
     CJsonObject respObj;
 
+    //判断当前模块协议版本是否支持升级
+    int version = 2;
+    T_XbusInfo xbusInfo;
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->GetXbusInfo(xbusInfo);
+    if (xbusInfo.model.size() == 1) {
+        version = atoi(xbusInfo.model.c_str());
+    }
+
+    if (version < 2) {
+        respObj.SetFail(ERROR_UNKNOW, "当前南向协议版本不支持升级");
+        con.getResponse().body = Slice(respObj.ToString());
+        return;
+    }
+
     int iPort;
     int type;
     int addr;
@@ -1432,7 +1447,6 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     }
 
     //获取整体编址状态，如果处于编址中返回错误
-    BatManager *pBatMng = BatManager::Inst();
     E_BAT_STATUS bat_status = pBatMng->GetStatus();
     switch (bat_status) {
         case BAT_AUTO_ADDRESS:

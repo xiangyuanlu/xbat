@@ -394,7 +394,7 @@ struct T_NorthInterface {
 
 //南向端口信息
 struct T_XbusInfo {
-    std::string model;
+    std::string model;//0:V2.0, 1:V2.1, 2:V2.2, 3:V3.0
     int xbusBaudrate[XBUS_MAX_COM_NUM];
 };
 

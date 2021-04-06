@@ -72,14 +72,26 @@ void getXbusInfoHandler(const HttpConnPtr &con) {
     T_XbusInfo xbusInfo;
     BatManager *pBatMng = BatManager::Inst();
     pBatMng->GetXbusInfo(xbusInfo);
-    int mLen = xbusInfo.model.size();
-    string version = mLen == 0 ? "蓄电池监控V3.0" : xbusInfo.model;
-    dataObj.Set(Label::VERSION, version);
-    for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
-        string key = Label::S_XBUS + to_string(i + 1);
-        int iBaudrate = mLen == 0 ? 1200 : xbusInfo.xbusBaudrate[i];
-        dataObj.Set(key, iBaudrate);
+    if (xbusInfo.model.size() == 0) {//没有设置，使用默认配置信息
+        dataObj.Set(Label::VERSION, 2);
+        for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+            string key = Label::S_XBUS + to_string(i + 1);
+            dataObj.Set(key, 1200);
+        }
+    } else if (xbusInfo.model.size() == 1) {//新协议版本
+        dataObj.Set(Label::VERSION, atoi(xbusInfo.model.c_str()));
+        for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+            string key = Label::S_XBUS + to_string(i + 1);
+            dataObj.Set(key, xbusInfo.xbusBaudrate[i]);
+        }
+    } else {//旧协议版本
+        dataObj.Set(Label::VERSION, 2);
+        for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+            string key = Label::S_XBUS + to_string(i + 1);
+            dataObj.Set(key, xbusInfo.xbusBaudrate[i]);
+        }
     }
+
 
     string statusStr = "";
     //先检查
@@ -106,10 +118,12 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
     CJsonObject reqCont(content);
 
     //解析请求数据中的每个字段
-    T_XbusInfo xbusInfo;
-    if (!parseParamInfo<string>(reqCont, con, Label::VERSION, xbusInfo.model)) {
+    int model = 2;
+    if (!parseParamInfo<int>(reqCont, con, Label::VERSION, model)) {
         return;
     }
+    T_XbusInfo xbusInfo;
+    xbusInfo.model = to_string(model);
     for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
         string key = Label::S_XBUS + to_string(i + 1);
         if (!parseParamInfo<int>(reqCont, con, key, xbusInfo.xbusBaudrate[i])) {
@@ -145,9 +159,12 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
             pGroup->MeasureThreadPause();
         }
     }
+
+    //V2.2版本之前的模块没有波特率修改功能，只使用默认1200波特率
+    int addr = model < 2 ? -1 : 0;
     for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
         XBusPort *pXBusPort = XBusPort::Inst(port);
-        if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList)) {
+        if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList, addr)) {
             pBatMng->SetStatus(BAT_IDLE);
             string msg = "端口：" + to_string(port + 1) + "忙，无法设置波特率";
             respObj.SetFail(ERROR_UNKNOW, msg.c_str());
