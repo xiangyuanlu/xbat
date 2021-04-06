@@ -106,7 +106,6 @@ bool XBusPort::AutoAddressing() {
     m_iICnt = 0;
     m_iVCnt = 0;
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
-    cout<<"ReadGpio:"<<Gpio::ReadGpio()<<endl;
     Gpio::WriteGpio(GPIO_LOW);
     bool first = true;
     Errorf("AutoAddressing start.");
@@ -118,7 +117,6 @@ bool XBusPort::AutoAddressing() {
             break;
         }
 
-        char test[20] = {0};
         auto addrAuto = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         Send(addrAuto->sendBuf_, addrAuto->sendLen_);
 
@@ -134,7 +132,9 @@ bool XBusPort::AutoAddressing() {
             Errorf("AutoAddressing recv data size %d != %d", addrAuto->recvLen_, RESP_LEN_10B);
             break;
         }
-        msleep(50);
+        if (m_ModeVersion < 2) {
+            msleep(50);
+        }
         int sensorAddr = addrAuto->recvBuf_[1] | (addrAuto->recvBuf_[2] << 8);
         int respAddr1 = addrAuto->recvBuf_[4] | (addrAuto->recvBuf_[5] << 8);
         int respAddr2 = addrAuto->recvBuf_[6] | (addrAuto->recvBuf_[7] << 8);

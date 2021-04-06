@@ -22,7 +22,9 @@ public:
         T_XbusInfo t_xbusInfo;
         if (pTableXbusInfo->Get(t_xbusInfo) == true) {
             baudrate = t_xbusInfo.xbusBaudrate[port_index];
-            version = atoi(t_xbusInfo.model.c_str());
+            if (t_xbusInfo.model.length() == 1) {
+                version = atoi(t_xbusInfo.model.c_str());
+            }
         }
         m_pInst[port_index] = new XBusPort(port_index, baudrate, version);
         return m_pInst[port_index];
