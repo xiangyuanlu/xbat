@@ -1,6 +1,7 @@
 #include "xbus_port.h"
 #include "../bat_manager.h"
 #include "../FirmwareManager.h"
+#include <sys/time.h>
 
 XBusPort *XBusPort::m_pInst[XBUS_MAX_COM_NUM] = {nullptr};
 
@@ -113,6 +114,16 @@ bool XBusPort::AutoAddressing() {
         gpio_in_status = Gpio::ReadGpio();
         if (gpio_in_status == GPIO_LOW) {
             m_ePortAddrStatus = PORT_ADDRESSED_OK;
+            int iCnt = 3;
+            while (iCnt > 0)
+            {
+                iCnt--;
+                gpio_in_status = Gpio::ReadGpio();
+                if (gpio_in_status == GPIO_HIGH) {
+                    break;
+                }
+                msleep(1000);
+            }
             Errorf("gpio in is low, auto address finish");
             break;
         }
@@ -120,8 +131,8 @@ bool XBusPort::AutoAddressing() {
         auto addrAuto = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         Send(addrAuto->sendBuf_, addrAuto->sendLen_);
 
-        if (first == true) {
-            msleep(200);//等待200ms
+        if (m_ModeVersion >= 2 && first == true) {
+            msleep(200);
             Gpio::WriteGpio(GPIO_HIGH);
             first = false;
             Errorf("WriteGpio GPIO_HIGH end.");
@@ -130,11 +141,33 @@ bool XBusPort::AutoAddressing() {
         if (!Recv(addrAuto->recvBuf_, addrAuto->recvLen_)) {
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
             Errorf("AutoAddressing recv data size %d != %d", addrAuto->recvLen_, RESP_LEN_10B);
+            if (first == true) {
+                Gpio::WriteGpio(GPIO_HIGH);
+                first = false;
+                Errorf("WriteGpio GPIO_HIGH end.");
+            }
             break;
         }
+
         if (m_ModeVersion < 2) {
-            msleep(50);
+            if (first == true) {
+                Gpio::WriteGpio(GPIO_HIGH);
+                first = false;
+                Errorf("WriteGpio GPIO_HIGH end.");
+            }
+//            struct timeval start;
+//            struct timeval end;
+//            gettimeofday(&start, NULL);
+//            while (true) {
+//                msleep(2);
+//                gettimeofday(&end, NULL);
+//                int useTime = ((end.tv_sec - start.tv_sec)*1000000 + (end.tv_usec - start.tv_usec)) / 1000;
+//                if (useTime > 100) {
+//                    break;
+//                }
+//            }
         }
+
         int sensorAddr = addrAuto->recvBuf_[1] | (addrAuto->recvBuf_[2] << 8);
         int respAddr1 = addrAuto->recvBuf_[4] | (addrAuto->recvBuf_[5] << 8);
         int respAddr2 = addrAuto->recvBuf_[6] | (addrAuto->recvBuf_[7] << 8);
@@ -165,7 +198,7 @@ bool XBusPort::AutoAddressing() {
         }
     }
 
-    if (m_ePortAddrStatus == PORT_ADDRESSED_OK && (m_iICnt > 0 || m_iRCnt > 0)) {
+    if (m_ePortAddrStatus == PORT_ADDRESSED_OK && (m_iICnt > 0 || m_iRCnt > 0 || m_iVCnt > 0)) {
         m_ePortAddrStatus = PORT_ADDRESSED;
         ClearAlarm();//编址完成后清除所有模块告警灯
     } else {

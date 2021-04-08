@@ -72,26 +72,39 @@ void getXbusInfoHandler(const HttpConnPtr &con) {
     T_XbusInfo xbusInfo;
     BatManager *pBatMng = BatManager::Inst();
     pBatMng->GetXbusInfo(xbusInfo);
-    if (xbusInfo.model.size() == 0) {//没有设置，使用默认配置信息
-        dataObj.Set(Label::VERSION, 2);
+    if (xbusInfo.model.size() == 1) {
+        switch (atoi(xbusInfo.model.c_str())) {
+            case 0:
+                dataObj.Set(Label::VERSION, "采集模块V2.0");
+                break;
+            case 1:
+                dataObj.Set(Label::VERSION, "采集模块V2.1");
+                break;
+            case 2:
+                dataObj.Set(Label::VERSION, "采集模块V2.2");
+                break;
+            case 3:
+                dataObj.Set(Label::VERSION, "采集模块V3.0");
+                break;
+            default:
+                dataObj.Set(Label::VERSION, "采集模块V2.2");
+                break;
+        }
+    } else {
+        dataObj.Set(Label::VERSION, "采集模块V2.2");
+    }
+
+    if (xbusInfo.model.size() == 0) {//没有设置，使用默认波特率
         for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
             string key = Label::S_XBUS + to_string(i + 1);
             dataObj.Set(key, 1200);
         }
-    } else if (xbusInfo.model.size() == 1) {//新协议版本
-        dataObj.Set(Label::VERSION, atoi(xbusInfo.model.c_str()));
-        for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
-            string key = Label::S_XBUS + to_string(i + 1);
-            dataObj.Set(key, xbusInfo.xbusBaudrate[i]);
-        }
-    } else {//旧协议版本
-        dataObj.Set(Label::VERSION, 2);
+    } else {
         for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
             string key = Label::S_XBUS + to_string(i + 1);
             dataObj.Set(key, xbusInfo.xbusBaudrate[i]);
         }
     }
-
 
     string statusStr = "";
     //先检查
@@ -118,12 +131,10 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
     CJsonObject reqCont(content);
 
     //解析请求数据中的每个字段
-    int model = 2;
-    if (!parseParamInfo<int>(reqCont, con, Label::VERSION, model)) {
+    T_XbusInfo xbusInfo;
+    if (!parseParamInfo<string>(reqCont, con, Label::VERSION, xbusInfo.model)) {
         return;
     }
-    T_XbusInfo xbusInfo;
-    xbusInfo.model = to_string(model);
     for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
         string key = Label::S_XBUS + to_string(i + 1);
         if (!parseParamInfo<int>(reqCont, con, key, xbusInfo.xbusBaudrate[i])) {
@@ -161,7 +172,7 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
     }
 
     //V2.2版本之前的模块没有波特率修改功能，只使用默认1200波特率
-    int addr = model < 2 ? -1 : 0;
+    int addr = atoi(xbusInfo.model.c_str()) < 2 ? -1 : 0;
     for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
         XBusPort *pXBusPort = XBusPort::Inst(port);
         if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList, addr)) {
