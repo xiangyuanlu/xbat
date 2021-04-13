@@ -73,26 +73,32 @@ void getXbusInfoHandler(const HttpConnPtr &con) {
     BatManager *pBatMng = BatManager::Inst();
     pBatMng->GetXbusInfo(xbusInfo);
     if (xbusInfo.model.size() == 1) {
-        switch (atoi(xbusInfo.model.c_str())) {
-            case 0:
-                dataObj.Set(Label::VERSION, "采集模块V2.0");
-                break;
-            case 1:
-                dataObj.Set(Label::VERSION, "采集模块V2.1");
-                break;
-            case 2:
-                dataObj.Set(Label::VERSION, "采集模块V2.2");
-                break;
-            case 3:
-                dataObj.Set(Label::VERSION, "采集模块V3.0");
-                break;
-            default:
-                dataObj.Set(Label::VERSION, "采集模块V2.2");
-                break;
-        }
+        dataObj.Set(Label::VERSION, xbusInfo.model);
     } else {
-        dataObj.Set(Label::VERSION, "采集模块V2.2");
+        dataObj.Set(Label::VERSION, "2");
     }
+
+//    if (xbusInfo.model.size() == 1) {
+//        switch (atoi(xbusInfo.model.c_str())) {
+//            case 0:
+//                dataObj.Set(Label::VERSION, "采集模块V2.0");
+//                break;
+//            case 1:
+//                dataObj.Set(Label::VERSION, "采集模块V2.1");
+//                break;
+//            case 2:
+//                dataObj.Set(Label::VERSION, "采集模块V2.2");
+//                break;
+//            case 3:
+//                dataObj.Set(Label::VERSION, "采集模块V3.0");
+//                break;
+//            default:
+//                dataObj.Set(Label::VERSION, "采集模块V2.2");
+//                break;
+//        }
+//    } else {
+//        dataObj.Set(Label::VERSION, "采集模块V2.2");
+//    }
 
     if (xbusInfo.model.size() == 0) {//没有设置，使用默认波特率
         for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
@@ -175,6 +181,7 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
     int addr = atoi(xbusInfo.model.c_str()) < 2 ? -1 : 0;
     for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
         XBusPort *pXBusPort = XBusPort::Inst(port);
+        pXBusPort->SetModeVersion(atoi(xbusInfo.model.c_str()));
         if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList, addr)) {
             pBatMng->SetStatus(BAT_IDLE);
             string msg = "端口：" + to_string(port + 1) + "忙，无法设置波特率";

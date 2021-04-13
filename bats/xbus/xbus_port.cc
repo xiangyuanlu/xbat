@@ -296,6 +296,11 @@ bool XBusPort::MeasureVandT(int R_index, float &V, float &T) {
     } else {
         V = MeasureV(R_index);
         T = MeasureT(R_index);
+        if (V <= ERROR_DATA_VALUE+1 && T <= ERROR_DATA_VALUE+1) {
+            m_R_ErrorCount++;
+        } else {
+            m_R_ErrorCount = 0;
+        }
     }
 
     return true;
