@@ -480,6 +480,10 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
         return;
     }
 
+    if (access(string(upgradeDir + "config").c_str(), F_OK) == 0) {
+        system(string("cp -rf " + upgradeDir + "/config/* " + curDir + "config/").c_str());
+    }
+
     system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
     system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
     system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
