@@ -15,7 +15,7 @@ arm-build: version
 x86-build: version
 	cd build/x86_64; cmake .; make -j8
 	mv build/x86_64/xbat ./
-	#strip xbat
+	strip xbat
 
 version:
 	sed -i "/VERSION/d" version.h

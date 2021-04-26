@@ -4,6 +4,9 @@
 #include <thread>
 #include <stdlib.h>
 #include <handy/handy.h>
+#ifdef DOCKER
+#include <assert.h>
+#endif
 
 #include "../component/auth_manager.h"
 #include "../../version.h"
@@ -411,7 +414,7 @@ void sysFileUploadHandler(const HttpConnPtr &con) {
             for (int i = 0; i < multiPartParser.PartCount(); i++) {
                 PartParser *parser = multiPartParser.GetPart(i);
                 if (parser->GetPartType() == Part_Index) {
-                    if (atoi(parser->Content().c_str()) == 0) FileTool::RemoveFile("/xbrother/app/upgrade.tgz");
+                    if (atoi(parser->Content().c_str()) == 0) FileTool::RemoveFile(filename.c_str());
                 }
                 if (parser->GetPartType() == Part_File) {
                     OSFile file;
@@ -443,12 +446,45 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
     HttpResponse &resp = con.getResponse();
 
-    if (!CanAccess("/xbrother/app/upgrade.tgz")) {
-        Errorf("file not exist");
-        respObj.SetFail(ERROR_FILE_NOT_EXIST);
+    auto GetVersion = [&](string path, string& version) {
+        if (access(path.c_str(), F_OK) != 0) {
+            return;
+        }
+        ExecCmdWithoutResult("chmod 777 " + path);
+        ExecCmdWithResultNoEndl(path + " -v", version);
+    };
+
+    //将升级包解压并将里面的升级脚本覆盖
+    string filePath = "/xbrother/app/upgrade.tgz";
+    string curDir = "/xbrother/app/xbat/";
+    string upgradeDir = curDir + "upgrade/";
+    system(string("rm -rf " + upgradeDir).c_str());
+    system(string("mkdir -p " + upgradeDir).c_str());
+    system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
+    system(("rm -rf " + filePath).c_str());
+
+    //获取旧版本号
+    string versionOld = "";
+    GetVersion(curDir + "xbat", versionOld);
+
+    //运行一次获取版本号，然后将文件夹改为版本名称
+    string versionNew = "";
+    GetVersion(upgradeDir + "xbat", versionNew);
+
+    if (versionNew == "" || versionOld == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
+        //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
+        system(string("rm -rf " + upgradeDir).c_str());
+        CJsonObject respObj;
+        respObj.SetFail();
         resp.body = Slice(respObj.ToString());
         return;
     }
+
+    system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+    system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
+    system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
+
+    system(string("rm -rf " + curDir + versionOld).c_str());
 
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
@@ -457,7 +493,10 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
-        ExecCmdWithoutResult("reboot");
+        system("reboot");
+#ifdef DOCKER
+        assert(true);
+#endif
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();

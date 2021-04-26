@@ -99,6 +99,8 @@ foreach(src ${allSrc})
     list(APPEND execSrc ${src})
 endforeach()
 
+add_definitions(-D DOCKER)
+
 link_directories("../../../third_party/lib/x86/release" "/usr/local/lib/")
 
 add_executable(${PROJECT_NAME} ${execSrc})
