@@ -78,7 +78,6 @@ enum E_XBUSPROTOCOL {
  	XBUS_UpgradeMode = 0xFE,
     //local define
     XBUS_AddrSeting = 0x99
-
 };
 
 enum E_GPIO_STATUS {

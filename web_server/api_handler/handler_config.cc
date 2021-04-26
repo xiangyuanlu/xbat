@@ -1560,7 +1560,7 @@ void upgradeResultHandler(const HttpConnPtr &con) {
         iCount++;
     }
 
-    dataObj.Set(Label::TOTAL, reList.size());
+    dataObj.Set(Label::TOTAL, (int)reList.size());
     dataObj.Set(Label::N_TYPE, type);
     respObj.SetSucceedWithData(Label::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());

@@ -3,7 +3,7 @@
 //
 
 #include "com_transfer.h"
-#include "lib/log/log.h"
+#include "log.h"
 #include "utils.h"
 
 using namespace std;

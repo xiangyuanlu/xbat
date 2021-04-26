@@ -7,7 +7,7 @@
 #include <cstring>
 #include <math.h>
 
-#include "lib/log/log.h"
+#include "log.h"
 
 #include "tlv_pool.h"
 #include "usm.h"

@@ -15,7 +15,7 @@
 #include "com_transfer.h"
 #include "udp_transfer.h"
 #include "version.h"
-#include "lib/log/log.h"
+#include "log.h"
 using namespace std;
 using namespace xbrother;
 

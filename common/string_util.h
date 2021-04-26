@@ -6,7 +6,7 @@
 #include <vector>
 #include <algorithm>
 
-#include "lib/log/log.h"
+#include "log.h"
 
 using namespace std;
 using namespace xbrother;

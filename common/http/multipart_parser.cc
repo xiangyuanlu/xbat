@@ -1,6 +1,5 @@
 #include "multipart_parser.h"
-//#include "../../common/log.h"
-#include "lib/log/log.h"
+#include "log.h"
 /*-----------------------------------MultiPartParser Begin---------------------------------------*/
 MultiPartParser::MultiPartParser(const string &boundary) {
     m_sBoundary = "--" + boundary;

@@ -11,7 +11,7 @@
 #include <map>
 #include <mutex>
 #include "modbus_define.h"
-#include "lib/excel/excel_reader.h"
+#include "excel/excel_reader.h"
 extern "C" {
 #include "../../common/modbus/modbus.h"
 };

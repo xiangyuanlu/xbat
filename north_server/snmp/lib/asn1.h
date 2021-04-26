@@ -7,7 +7,7 @@
 
 #include <cstdint>
 #include <vector>
-#include "lib/log/log.h"
+#include "log.h"
 
 using namespace xbrother;
 using namespace std;

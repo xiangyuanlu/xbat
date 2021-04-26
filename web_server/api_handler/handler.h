@@ -3,7 +3,7 @@
 #include <handy/handy.h>
 
 #include "../component/component.h"
-#include "lib/log/log.h"
+#include "../../common/log/log.h"
 #include "../../common/json/CJsonObject.h"
 #include "../../common/typedef.h"
 #include "../../common/time_util.h"

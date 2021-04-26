@@ -8,14 +8,24 @@ TtyS::TtyS(int comNum, int iBaudrate) {
     CJsonObject obj;
     string xbusName = "XBUS" + to_string(comNum);
     if(obj.BindFile("/xbrother/app/xbat/config/global/xbus2ttys.json")){
-        obj.Get(xbusName,m_sTtyName);
+        string ttyName = "";
+        obj.Get(xbusName,ttyName);
+        auto index = ttyName.find(":");
+        if (index != string::npos) {
+            m_sTtyName = ttyName.substr(0, index);
+            m_transfAddr = atoi(ttyName.substr(index+1).c_str());
+        }
     }else{
         m_sTtyName = "";
     }
     m_timeout = 500;
     m_errCount = 0;
     m_pCom = nullptr;
-    m_iBaudrate = iBaudrate;
+    if (m_transfAddr > 0 && iBaudrate == 1200) {
+        m_iBaudrate = 9600;
+    } else {
+        m_iBaudrate = iBaudrate;
+    }
 }
 
 TtyS::~TtyS() {
@@ -68,6 +78,9 @@ void TtyS::Close() {
 }
 
 bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
+    if (m_transfAddr > 0) {
+        packet->SendPacketTransform(m_transfAddr);
+    }
     char *sendBuf = packet->sendBuf_;
     char *recvBuf = packet->recvBuf_;
     int sendLen = packet->sendLen_;
@@ -106,11 +119,17 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
             unsigned short int crcValue = (unsigned short int)(recvBuf[recvLen - 1] << 8 | recvBuf[recvLen - 2]);
             if (crcCheck == crcValue) {
                 Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+                if (m_transfAddr > 0) {
+                    packet->RecvPacketTransform();
+                }
                 return true;
             } else {
                 crcCheck = ComputeCRC((unsigned char *) recvBuf, recvLen - 2);
                 if (crcCheck == crcValue) {
                     Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+                    if (m_transfAddr > 0) {
+                        packet->RecvPacketTransform();
+                    }
                     return true;
                 }
                 Errorf("XBUS%d SendAndRecv crcCheck fail.", m_iComNum+1);
@@ -210,3 +229,4 @@ bool TtyS::Recv(char* recvBuf, int& recvLen) {
     logFun();
     return false;
 }
+

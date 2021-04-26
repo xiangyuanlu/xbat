@@ -15,12 +15,15 @@ public:
     ~XBusPack();
 
     string Dump();
-
+    bool SendPacketTransform(int tAddr);//G3000 Transform G2100, tAddr: Address Transformer
+    bool RecvPacketTransform();//G2100 Transform G3000
+    char CmdTransform();//G3000 Transform G2100
 private:
     char *sendBuf_;
     int sendLen_;
     char *recvBuf_;
     int recvLen_;
+    E_XBUSPROTOCOL cmd_;
 };
 
 

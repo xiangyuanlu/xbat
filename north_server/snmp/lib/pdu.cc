@@ -3,7 +3,7 @@
 //
 
 #include "pdu.h"
-#include "lib/log/log.h"
+#include "log.h"
 #include "string.h"
 #include "tlv_pool.h"
 

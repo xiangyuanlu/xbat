@@ -3,7 +3,6 @@
 #include "string_util.h"
 #include "file_util.h"
 #include "time_util.h"
-#include "algorithm.h"
 #include "json/CJsonObject.h"
 #include "sqlite_util.h"
 #include "crc.h"

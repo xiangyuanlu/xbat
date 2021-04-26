@@ -1,5 +1,7 @@
 #include "bat_manager.h"
+#ifdef TSDB
 #include "../common/xstd/include/xtsdb_api.h"
+#endif
 
 BatManager *BatManager::m_pInst = nullptr;
 std::mutex BatManager::m_mutex;
@@ -32,7 +34,10 @@ void BatManager::init() {
     if (m_pXBatNorth == nullptr) {
         m_pXBatNorth = new XBatNorth();
     }
+
+#ifdef TSDB
     XtsdbInit("/xbrother/app/xbat/config/global/xtsdb.json");
+#endif
     m_pXBatEnv->SetFlashTimeout(m_iFlashTimeout);
     std::vector<T_GroupInfo> vctGroupInfo;
     m_dbData = XBatDb::Inst(DB_DATA);
@@ -260,6 +265,7 @@ bool BatManager::SetModbusRtuConfig(const T_ModbusRtu &tModbusRtu) {
 
 /*-----------------------------HistoryData Api Start----------------------*/
 bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_time, vector<string> &groups, int type, int &data_cnt, int &total) {
+#ifdef TSDB
     TWebParam tWebParam;
     tWebParam.iTsStart = start_time;
     tWebParam.iTsEnd = end_time;
@@ -273,6 +279,7 @@ bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_ti
     total = 0;
     std::map<std::string,std::vector<TDataUnit>> dataMap;
     XtsdbGetData(tWebParam, dataMap);//获取数据
+
     for (auto &spotId : tWebParam.spotIdList) {
         auto mapIter = dataMap.find(spotId);
         if (mapIter == dataMap.end()) {
@@ -321,11 +328,13 @@ bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_ti
         }
         dataMap.erase(mapIter);
     }
+#endif
 
     return true;
 }
 
 bool BatManager::ExportGroupHistory(map<unsigned int, vector<T_GroupHistoryData>> &mHistory, int start_time, int end_time, vector<string> &groups, int type) {
+#ifdef TSDB
     TWebParam tWebParam;
     tWebParam.iTsStart = start_time;
     tWebParam.iTsEnd = end_time;
@@ -355,10 +364,12 @@ bool BatManager::ExportGroupHistory(map<unsigned int, vector<T_GroupHistoryData>
             mHistory[iTime].push_back(gData);
         }
     }
+#endif
     return true;
 }
 
 bool BatManager::GetBatHistoryList(string &dataStr, int start_time, int end_time, vector<string> &bats, int type, int &data_cnt, int &total) {
+#ifdef TSDB
     E_RESOURCE_BAT_TYPE batType;
     switch (type) {
         case 2://电压
@@ -446,10 +457,12 @@ bool BatManager::GetBatHistoryList(string &dataStr, int start_time, int end_time
         }
         dataMap.erase(mapIter);
     }
+#endif
     return true;
 }
 
 bool BatManager::ExportBatHistory(map<unsigned int, vector<T_BatHistoryData>> &mHistory, int start_time, int end_time, vector<string> &bats, int type) {
+#ifdef TSDB
     E_RESOURCE_BAT_TYPE batType;
     switch (type) {
         case 2://电压
@@ -502,7 +515,7 @@ bool BatManager::ExportBatHistory(map<unsigned int, vector<T_BatHistoryData>> &m
             mHistory[iTime].push_back(bData);
         }
     }
-
+#endif
     return true;
 }
 

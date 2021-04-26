@@ -6,7 +6,9 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include "../bat_manager.h"
+#ifdef TSDB
 #include "../../common/xstd/include/xtsdb_api.h"
+#endif
 
 XBatGroup::XBatGroup(int grpIdx) {
     if (grpIdx >= XBUS_MAX_GROUP_NUM) {
@@ -168,9 +170,12 @@ void XBatGroup::init() {
     std::thread tAlarmProcess(&XBatGroup::AlarmThreadProcess, this);
     tAlarmProcess.detach();
 
+#ifdef TSDB
     m_HistoryThread.set(true, false, false, false);
     std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
     tHistoryMeasure.detach();
+#endif
+
 }
 
 /*--------------------------------电池组信息，Get / Set / Delete-----------------------------------*/
@@ -1321,6 +1326,7 @@ void XBatGroup::MeasureThreadProcess() {
 }
 
 void XBatGroup::HistoryDataThreadProcess() {
+#ifdef TSDB
     int r_cnt, i_cnt;
     GetRICnt(r_cnt, i_cnt);
     if (r_cnt == 0 && i_cnt == 0) {
@@ -1429,6 +1435,7 @@ void XBatGroup::HistoryDataThreadProcess() {
     }
     Errorf("HistoryDataThreadProcess threadStop, group %d", m_iGroupIndex);
     m_HistoryThread.bFinishFlag = true;
+#endif
 }
 
 void XBatGroup::AlarmThreadProcess() {

@@ -8,7 +8,7 @@
 #include <list>
 #include <mutex>
 #include "../../xbat_define.h"
-#include "lib/excel/excel_reader.h"
+#include "excel/excel_reader.h"
 #include "../../common/string_util.h"
 
 using namespace std;

@@ -9,8 +9,8 @@
 #include <unistd.h>
 #include <netinet/in.h>
 
-#include "lib/log/log.h"
-#include "lib/excel/excel_reader.h"
+#include "log.h"
+#include "excel/excel_reader.h"
 #include "lib/snmp.h"
 #include <iostream>
 #include "../../bats/bat_manager.h"

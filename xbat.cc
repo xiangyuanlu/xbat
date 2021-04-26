@@ -1,6 +1,5 @@
 #include <thread>
 #include <iostream>
-#include <unordered_map>
 #include <fstream>
 #include <cmdline/cmdline.h>
 #include <signal.h>
@@ -11,7 +10,7 @@
 #include <glog/logging.h>
 #include <handy/handy.h>
 
-#include "lib/log/log.h"
+#include "log.h"
 #include "common/file_util.h"
 #include "common/string_util.h"
 #include "common/json/CJsonObject.h"
@@ -83,13 +82,28 @@ void sig_handler(int signo) {
     exit(0);
 }
 
-int main(int argc, char** argv) {
-    //signal(SIGSEGV, sig_handler);
-    //将硬件时间同步到系统时间
+string CurrentDir() {
+    char buffer[128];
+    int i;
+    int rslt = readlink("/proc/self/exe", buffer, 128);
+    if (rslt < 0 || (rslt >= 128)) {
+        return nullptr;
+    }
+    buffer[rslt] = '\0';
+    for (i = rslt; i >= 0; i--) {
+        if (buffer[i] == '/') {
+            buffer[i + 1] = '\0';
+            break;
+        }
+    }
 
+    return string(buffer);
+}
+
+int main(int argc, char** argv) {
     cmdline::parser p;
 
-    p.add<string>("cfg", 'f', "config file path", false, "config/global/config.json");
+    p.add<string>("cfg", 'f', "config file path", false, "/xbrother/app/xbat/config/global/config.json");
     p.add("version", 'v', "show version");
 
     p.parse_check(argc, argv);
@@ -98,6 +112,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     string configPath = p.get<string>("cfg");
+    cout<<"CurrentDir:"<<CurrentDir<<" configPath"<<configPath<<endl;
     CJsonObject configObj;
     configObj.BindFile(configPath);
     CJsonObject loggerObj = configObj["logger"];
@@ -126,8 +141,12 @@ int main(int argc, char** argv) {
     serverObj.Get("port", xbatPort);
     XBatServer xbatServer(&base);
     xbatServer.ServerBind(configObj);
+
+#ifdef XBMUI
     XbmUI *ui = new XbmUI();
     ui->Run();
+#endif
+
     /*start north service*/
     int northTimeout = -1;
     globalObj.Get("north_timeout", northTimeout);
@@ -138,6 +157,7 @@ int main(int argc, char** argv) {
     pNorth->SetModbusConfigPath(modbusConfigFile);
     pNorth->SetNorthTimeout(northTimeout);
     pNorth->Start();
+
     Signal::signal(SIGTERM, [&] {
         Infof("receive signal exit");
         base.exit();

@@ -107,6 +107,31 @@ bool XBusPort::AutoAddressing() {
     m_iICnt = 0;
     m_iVCnt = 0;
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
+
+    if (GetTransfAddr() > 0) {//该端口连接的是G2100
+        auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
+        packet->SendPacketTransform(GetTransfAddr());
+        Send(packet->sendBuf_, packet->sendLen_, 120000);
+        m_ePortAddrStatus = PORT_ADDRESSED_OK;
+        if (!Recv(packet->recvBuf_, packet->recvLen_)) {
+            m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
+            Errorf("AutoAddressing recv data error");
+        }
+
+        m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
+        m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6);
+        initSensorStatus();
+        BatManager::Inst()->SetStatus(BAT_IDLE);
+        m_ePortStatus = PORT_FREE;
+
+        if (m_ePortAddrStatus == PORT_ADDRESSED_OK && (m_iICnt > 0 || m_iRCnt > 0 || m_iVCnt > 0)) {
+            m_ePortAddrStatus = PORT_ADDRESSED;
+            ClearAlarm();//编址完成后清除所有模块告警灯
+            return true;
+        }
+        return false;
+    }
+
     Gpio::WriteGpio(GPIO_LOW);
     bool first = true;
     Errorf("AutoAddressing start.");
@@ -141,31 +166,13 @@ bool XBusPort::AutoAddressing() {
         if (!Recv(addrAuto->recvBuf_, addrAuto->recvLen_)) {
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
             Errorf("AutoAddressing recv data size %d != %d", addrAuto->recvLen_, RESP_LEN_10B);
-            if (first == true) {
-                Gpio::WriteGpio(GPIO_HIGH);
-                first = false;
-                Errorf("WriteGpio GPIO_HIGH end.");
-            }
             break;
         }
 
-        if (m_ModeVersion < 2) {
-            if (first == true) {
-                Gpio::WriteGpio(GPIO_HIGH);
-                first = false;
-                Errorf("WriteGpio GPIO_HIGH end.");
-            }
-//            struct timeval start;
-//            struct timeval end;
-//            gettimeofday(&start, NULL);
-//            while (true) {
-//                msleep(2);
-//                gettimeofday(&end, NULL);
-//                int useTime = ((end.tv_sec - start.tv_sec)*1000000 + (end.tv_usec - start.tv_usec)) / 1000;
-//                if (useTime > 100) {
-//                    break;
-//                }
-//            }
+        if (m_ModeVersion < 2 && first == true) {
+            Gpio::WriteGpio(GPIO_HIGH);
+            first = false;
+            Errorf("WriteGpio GPIO_HIGH end.");
         }
 
         int sensorAddr = addrAuto->recvBuf_[1] | (addrAuto->recvBuf_[2] << 8);
@@ -647,6 +654,9 @@ int XBusPort::GetPortBaudrate() {
 
 //循环设置每个内阻和电流模块波特率，完成后再修改自身波特率
 bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
+    if (GetTransfAddr() > 0)
+        return true;
+
     int baudrateArr[4] = {1200, 2400, 4800, 9600};
     int curBaudrate = GetBaudrate();//当前波特率
     if (baudrate == curBaudrate) {

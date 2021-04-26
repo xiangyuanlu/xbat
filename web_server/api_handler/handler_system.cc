@@ -477,20 +477,9 @@ void sysCancelUpgrHandler(const HttpConnPtr &con) {
 void getSysInfoHandler(const HttpConnPtr &con) {
     CJsonObject respObj, dataObj;
 
-    string model;
-    string fw_version;
-    string sys_version;
-
-    CJsonObject sysObj;
-    if (sysObj.BindFile("/xbrother/app/xbat/config/global/system_info.json")) {
-        sysObj.Get("sys_version", sys_version);
-        sysObj.Get("model", model);
-        sysObj.Get("fw_version", fw_version);
-    }
-
-    dataObj.Set(Label::MODEL, model);
-    dataObj.Set(Label::FW_VERSION, fw_version);
-    dataObj.Set(Label::SYS_VERSION, sys_version);
+    dataObj.Set(Label::MODEL, "XBM-G3000");
+    dataObj.Set(Label::FW_VERSION, "XBM_GATE_V3100");
+    dataObj.Set(Label::SYS_VERSION, XBAT_VERSION);
     dataObj.Set(Label::TIME, GetSystemTime());
 
     respObj.SetSucceedWithData(Label::DATA, dataObj);

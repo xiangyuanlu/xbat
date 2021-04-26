@@ -3,22 +3,15 @@
 #include <unordered_map>
 
 #include <handy/handy.h>
-#include <Poco/StreamCopier.h>
-#include "Poco/Net/HTTPRequest.h"
-#include "Poco/Net/HTTPResponse.h"
-#include "Poco/Net/HTTPClientSession.h"
 
 #include "../common/http/multipart_parser.h"
 #include "web_server.h"
 #include "api_handler/handler.h"
 
 using namespace std;
-using  namespace Poco;
 using namespace std::placeholders;
 using namespace handy;
-using Poco::Net::HTTPRequest;
-using Poco::Net::HTTPResponse;
-using Poco::Net::HTTPClientSession;
+
 void parseAddr(const string& addr, string &host, unsigned int &port){
     auto vs = SplitString(addr, ":");
     if (vs.size()==1){
@@ -120,6 +113,7 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     int port = 80;
     serverObj.Get("port", port);
 
+    setloglevel("TRACE");
     int ret = server.bind("", port);
     if (ret) {
         Errorf("bind failed %d %s", errno, strerror(errno));
@@ -129,6 +123,7 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     serverFile("/", dir_web_root);
     redirect("/", "/index.html");
     cout <<"root:"<<dir_web_root<<endl;
+
     //---------------------------鉴权------------------------------------------------
     server.onPost("/api/v2/auth/login", decorate(loginHandler));//登录
     server.onPost("/api/v2/auth/logout", decorate(logoutHandler));//注销
@@ -233,32 +228,6 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     return ret;
 }
 
-void redirectRequest(std::string &host, unsigned int port, HttpRequest &req, HttpResponse &resp){
-    HTTPClientSession s(host, port);
-    string uri = req.uri;
-    if (req.args.size() > 0) {
-        uri += "?";
-        auto iter = req.args.begin();
-        for (; iter != req.args.end(); iter++) {
-            uri += iter->first + "=" + iter->second;
-            if (++iter != req.args.end()) {
-                uri += "&";
-            }
-            iter--;
-        }
-    }
-
-    HTTPRequest request(req.method, uri);
-    request.setContentLength((int) req.getBody().toString().length());
-    s.sendRequest(request) << req.getBody().toString();
-
-    HTTPResponse response;
-    std::istream& rs = s.receiveResponse(response);
-    std::ostringstream ostr;
-    StreamCopier::copyStream(rs, ostr);
-    resp.body = ostr.str();
-}
-
 void XBatServer::onDefault() {
     // onDefault 用于处理默认，由于serveFile可以多次调用，以便代理多个目录
     server.onDefault([this](const HttpConnPtr &con) {
@@ -275,21 +244,6 @@ void XBatServer::onDefault() {
                 return;
             }
 
-            //处理重定向，不修改uri
-            for (auto r : m_mapStreamRedirect) {
-                if (StringStartWith(req.uri, r.first)) {
-                    string host = "127.0.0.1";
-                    unsigned int port = 80;
-                    parseAddr(r.second, host, port);
-
-                    resp.headers["Content-Type"] = "application/json";
-                    resp.setStatus(200, "OK");
-
-                    redirectRequest(host, port, req, resp);
-                    con.sendResponse();
-                    return;
-                }
-            }
             if (m_mapRedirect.find(req.uri) != m_mapRedirect.end()){
                 resp.setStatus(302);
                 resp.headers["Location"] = m_mapRedirect[req.uri];

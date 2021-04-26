@@ -3,5 +3,5 @@
 
 #include "auth_manager.h"
 #include "net_manage.h"
-#include "lib/log/log.h"
+#include "../../common/log/log.h"
 #endif

@@ -3,7 +3,7 @@
 #include <vector>
 #include <map>
 
-#include "lib/log/log.h"
+#include "log.h"
 
 #include "common/typedef.h"
 #include "common/string_util.h"
@@ -11,7 +11,6 @@
 #include "common/file_util.h"
 #include "common/time_util.h"
 #include "common/json/CJsonObject.h"
-#include "common/algorithm.h"
 
 using namespace std;
 using namespace  xbrother;
