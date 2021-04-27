@@ -4,9 +4,7 @@
 #include <thread>
 #include <stdlib.h>
 #include <handy/handy.h>
-#ifdef DOCKER
 #include <assert.h>
-#endif
 
 #include "../component/auth_manager.h"
 #include "../../version.h"
@@ -498,9 +496,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
         msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
         system("reboot");
-#ifdef DOCKER
-        assert(true);
-#endif
+        assert(false);
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();
