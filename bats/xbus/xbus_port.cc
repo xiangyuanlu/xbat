@@ -1,6 +1,8 @@
 #include "xbus_port.h"
 #include "../bat_manager.h"
-#include "../FirmwareManager.h"
+#ifndef XBAT_X86
+#include "../bats/FirmwareManager.h"
+#endif
 #include "xbus_pack.h"
 #include <sys/time.h>
 #include "../../config/config/XbusConfig.h"
@@ -881,6 +883,7 @@ int XBusPort::MeasureVersion(int index, int type) {
 }
 
 int XBusPort::UpgradeMode(int addr, int type) {
+#ifndef XBAT_X86
     if (m_ePortStatus != PORT_FREE) {
         return -1;
     }
@@ -981,5 +984,6 @@ int XBusPort::UpgradeMode(int addr, int type) {
     msleep(5000);
 
     m_ePortStatus = PORT_FREE;
+#endif
     return 0;
 }

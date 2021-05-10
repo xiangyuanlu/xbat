@@ -165,8 +165,8 @@ void SocParamAnalysis::ParseI(xbrother::excel::ExcelSheet *i_sheet) {
             m_parseResult = false;
             char tempC[100];
             memset(tempC, 0, 100);
-            sprintf(tempC, "时率：%.1f 截止电压：%.2f 对应电流有误", iter->T, iter->V);
-            error_info = tempC;
+            //sprintf(tempC, "时率：%.1f 截止电压：%.2f 对应电流有误", iter->T, iter->V);
+            error_info = "时率 截止电压 对应电流有误";//tempC;
         }
     }
 }

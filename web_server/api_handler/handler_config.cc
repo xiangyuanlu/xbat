@@ -1408,7 +1408,7 @@ void firmwareFileHandler(const HttpConnPtr &con) {
     HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-
+#ifndef XBAT_X86
     if (req.method == "POST") { // 处理文件上传
         auto contentType = req.getHeader("content-type");
         string::size_type idx = contentType.find("boundary=");
@@ -1433,7 +1433,7 @@ void firmwareFileHandler(const HttpConnPtr &con) {
             }
         }
     }
-
+#endif
     respObj.SetFail();
     resp.body = Slice(respObj.ToString());
 }
@@ -1444,6 +1444,7 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     CJsonObject reqCont(content);
     CJsonObject respObj;
 
+#ifndef XBAT_X86
     //判断当前模块协议版本是否支持升级
     int version = XbusConfig::Inst()->GetVersion(0);
     if (version < 2 || version > 3) {
@@ -1531,6 +1532,7 @@ void upgradeModeHandler(const HttpConnPtr &con) {
             pGroup->MeasureThreadRestart();
         }
     }
+#endif
 }
 
 //获取升级结果
@@ -1552,12 +1554,13 @@ void upgradeResultHandler(const HttpConnPtr &con) {
         status = DecStringToInt(tempStr);
     }
 
+    CJsonObject dataObj;
+#ifndef XBAT_X86
     int type;
     list<std::tuple<int, int, int>> reList;
     FirmwareManager::GetInstance().UpgradeResult(status, type, reList);
 
     int iCount = 1;
-    CJsonObject dataObj;
     dataObj.AddEmptySubArray(Label::LIST);
     for (auto &result : reList) {
         if (size == 0 || (iCount > (index-1)*size && iCount <= (index * size))) {
@@ -1580,6 +1583,7 @@ void upgradeResultHandler(const HttpConnPtr &con) {
 
     dataObj.Set(Label::TOTAL, (int)reList.size());
     dataObj.Set(Label::N_TYPE, type);
+#endif
     respObj.SetSucceedWithData(Label::DATA, dataObj);
     con.getResponse().body = Slice(respObj.ToString());
 }
@@ -1761,7 +1765,7 @@ void setLogLevelHandler(const HttpConnPtr &con) {
     xbrother::log::getLog().setLogLevel((xbrother::log::logLevel)level);
     switch (level) {
         case 0:
-            setloglevel("TRACE");
+            //setloglevel("TRACE");
             Debugf("Set Log %d Success", level);
             break;
         case 1:

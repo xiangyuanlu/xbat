@@ -7,7 +7,9 @@
 #include "../component/auth_manager.h"
 #include "../../common/http/multipart_parser.h"
 #include "../../common/http/http_define.h"
+#ifndef XBAT_X86
 #include "../../bats/FirmwareManager.h"
+#endif
 #include "../../bats/xbus/xbus_port.h"
 using namespace handy;
 
