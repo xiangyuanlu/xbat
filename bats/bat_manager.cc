@@ -49,7 +49,9 @@ void BatManager::init() {
     for (T_GroupInfo &groupInfo : vctGroupInfo) {
         AddGroup(groupInfo.iGroupIndex);
     }
+#ifndef XBAT_X86
     threadHandler();
+#endif
 }
 
 bool BatManager::GetEnvStatus(T_EnvStatus &envStatus) {

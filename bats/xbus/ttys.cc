@@ -76,12 +76,9 @@ void TtyS::Close() {
 }
 
 bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
-    cout<<"SendAndRecv 11111"<<endl;
-
     if (m_transfAddr > 0) {
         packet->SendPacketTransform(m_transfAddr);
     }
-    cout<<"SendAndRecv 222222"<<endl;
 
     char *sendBuf = packet->sendBuf_;
     char *recvBuf = packet->recvBuf_;

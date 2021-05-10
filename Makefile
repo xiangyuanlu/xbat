@@ -6,6 +6,7 @@ arm: arm-build #recover
 
 x86: x86-build
 
+armv7l: armv7l-build
 arm-build: version
 	#cd build/arm; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xbat
 	cd build/arm; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
@@ -16,6 +17,10 @@ x86-build: version
 	cd build/x86_64; cmake .; make -j8
 	mv build/x86_64/xbat ./
 	strip xbat
+
+armv7l-build: version
+	cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8
+	mv build/armv7/xbat ./
 
 version:
 	sed -i "/VERSION/d" version.h
