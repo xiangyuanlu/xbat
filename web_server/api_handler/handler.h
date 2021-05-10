@@ -2,15 +2,11 @@
 #define XBAT_HANDLER_H
 #include <handy/handy.h>
 
-#include "../component/component.h"
-#include "../../common/log/log.h"
-#include "../../common/json/CJsonObject.h"
-#include "../../common/typedef.h"
-#include "../../common/time_util.h"
+#include "../../bats/bat_manager.h"
+#include "../component/net_manage.h"
+#include "../component/auth_manager.h"
 #include "../../common/http/multipart_parser.h"
 #include "../../common/http/http_define.h"
-#include "../../xbat_define.h"
-#include "../../bats/bat_manager.h"
 #include "../../bats/FirmwareManager.h"
 #include "../../bats/xbus/xbus_port.h"
 using namespace handy;

@@ -11,6 +11,7 @@
 #include "handler.h"
 #include "../../north_server/north_service.h"
 #include "../../common/file/os_file.h"
+#include "../../config/config/XbusConfig.h"
 
 template<typename T>
 bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
@@ -70,46 +71,25 @@ void getXbusInfoHandler(const HttpConnPtr &con) {
 
     //读取配置信息
     CJsonObject dataObj;
-    T_XbusInfo xbusInfo;
-    BatManager *pBatMng = BatManager::Inst();
-    pBatMng->GetXbusInfo(xbusInfo);
-    if (xbusInfo.model.size() == 1) {
-        dataObj.Set(Label::VERSION, xbusInfo.model);
-    } else {
-        dataObj.Set(Label::VERSION, "2");
-    }
-
-//    if (xbusInfo.model.size() == 1) {
-//        switch (atoi(xbusInfo.model.c_str())) {
-//            case 0:
-//                dataObj.Set(Label::VERSION, "采集模块V2.0");
-//                break;
-//            case 1:
-//                dataObj.Set(Label::VERSION, "采集模块V2.1");
-//                break;
-//            case 2:
-//                dataObj.Set(Label::VERSION, "采集模块V2.2");
-//                break;
-//            case 3:
-//                dataObj.Set(Label::VERSION, "采集模块V3.0");
-//                break;
-//            default:
-//                dataObj.Set(Label::VERSION, "采集模块V2.2");
-//                break;
-//        }
-//    } else {
-//        dataObj.Set(Label::VERSION, "采集模块V2.2");
-//    }
-
-    if (xbusInfo.model.size() == 0) {//没有设置，使用默认波特率
+    XbusConfig *xbus = XbusConfig::Inst();
+    dataObj.Set(Label::VERSION, xbus->GetVersion(0));
+    if (xbus->GetVersion(0) > 3) {
+        dataObj.AddEmptySubArray("port_list");
         for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
-            string key = Label::S_XBUS + to_string(i + 1);
-            dataObj.Set(key, 1200);
+            CJsonObject obj;
+            if (xbus->GetType(i) == 0) {
+                obj.Set("port", xbus->GetName(i) + "波特率(bps) ");
+                obj.Set("param", xbus->GetBaudrate(i));
+            } else {
+                obj.Set("port", xbus->GetName(i));
+                obj.Set("param", xbus->GetIp(i) + ":" + to_string(xbus->GetPort(i)));
+            }
+            dataObj["port_list"].Add(obj);
         }
     } else {
         for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
             string key = Label::S_XBUS + to_string(i + 1);
-            dataObj.Set(key, xbusInfo.xbusBaudrate[i]);
+            dataObj.Set(key, xbus->GetBaudrate(i));
         }
     }
 
@@ -157,7 +137,7 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
             continue;
         } else {
             if (port_status != PORT_FREE) {
-                respObj.SetFail(ERROR_UNKNOW, "端口忙，无法设置波特率");
+                respObj.SetFail(ERROR_UNKNOWN, "端口忙，无法设置波特率");
                 con.getResponse().body = Slice(respObj.ToString());
                 return;
             }
@@ -166,10 +146,15 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
 
     //再设置
     list <string> errList;
-    BatManager *pBatMng = BatManager::Inst();
-    pBatMng->SetXbusInfo(xbusInfo);
-    pBatMng->SetStatus(BAT_BAUDRATE_SET);
+    XbusConfig *xbus = XbusConfig::Inst();
+    for (int port = 0; port < XBUS_MAX_COM_NUM; port++) {
+        xbus->SetBaudrate(port, xbusInfo.xbusBaudrate[port]);
+        xbus->SetVersion(port, atoi(xbusInfo.model.c_str()));
+    }
+    xbus->SaveFile();
 
+    BatManager *pBatMng = BatManager::Inst();
+    pBatMng->SetStatus(BAT_BAUDRATE_SET);
     //暂停所有组采集线程
     for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
         XBatGroup *pGroup = pBatMng->GetGroup(group);
@@ -186,7 +171,7 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
         if (!pXBusPort->SetPortBaudrate(xbusInfo.xbusBaudrate[port], errList, addr)) {
             pBatMng->SetStatus(BAT_IDLE);
             string msg = "端口：" + to_string(port + 1) + "忙，无法设置波特率";
-            respObj.SetFail(ERROR_UNKNOW, msg.c_str());
+            respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
             con.getResponse().body = Slice(respObj.ToString());
             //开始所有组采集线程
             for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
@@ -212,7 +197,7 @@ void setXbusInfoHandler(const HttpConnPtr &con) {
         for (string &str : errList) {
             errMsg += str + " ";
         }
-        respObj.SetFail(ERROR_UNKNOW, errMsg.c_str());
+        respObj.SetFail(ERROR_UNKNOWN, errMsg.c_str());
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -673,14 +658,12 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
         //更新时间
         //strCmd = "/usr/bin/ntpdate -b "+ time_server+" && hwclock -w";
         //ExecCmdWithoutResult(strCmd);
-        BatManager::Inst()->StartTimeSync();
     } else {
         //不勾选 删除 定时任务
         //strCmd ="sed -i '/sync_time.sh/d'  /xbrother/app/xbat/script/crond/root";
         //ExecCmdWithoutResult(strCmd);
         strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=0/g'  /xbrother/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
-        BatManager::Inst()->StopTimeSync();
         respObj.SetSucceed();
         con.getResponse().body = Slice(respObj.ToString());
         return;

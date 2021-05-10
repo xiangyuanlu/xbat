@@ -8,10 +8,6 @@
 #include <resolv.h>
 
 #include "net_manage.h"
-#include "../../common/file_util.h"
-#include "../../common/string_util.h"
-#include "../../common/shell_util.h"
-#include "../../common/time_util.h"
 NetManager::NetManager() {
 
 }

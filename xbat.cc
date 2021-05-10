@@ -1,25 +1,13 @@
-#include <thread>
-#include <iostream>
-#include <fstream>
 #include <cmdline/cmdline.h>
-#include <signal.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <execinfo.h>
-
 #include <glog/logging.h>
-#include <handy/handy.h>
 
-#include "log.h"
-#include "common/file_util.h"
-#include "common/string_util.h"
-#include "common/json/CJsonObject.h"
 #include "version.h"
 #include "web_server/web_server.h"
-#include "db/db.h"
 #include "bats/bat_manager.h"
-#include "north_server/north_service.h"
+#ifndef XBAT_X86
 #include "display/XbmUI.h"
+#endif
+#include "config/config/XbusConfig.h"
 
 using namespace std;
 using namespace xbrother;
@@ -47,6 +35,7 @@ bool initLog(const CJsonObject &loggerObj) {
         flush_ttl = 5;
     }
 
+    ExecCmdWithoutResult("mkdir -p " + log_path);
     log::getLog().installLog(log_path, (log::logLevel)level, b_console, log_size, file_count, flush_ttl, "xbat");
     Infof("log init");
     return true;
@@ -62,24 +51,6 @@ void initConfigDir(CJsonObject &globalObj) {
             }
         }
     }
-}
-
-void sig_handler(int signo) {
-    Errorf("sig_no:%d\n", signo);
-    int j, nptrs;
-    void *buffer[100];
-    char **strings;
-    nptrs = backtrace(buffer, 100);
-    strings = backtrace_symbols(buffer, nptrs);
-    if (strings == NULL) {
-        perror("backtrace_symbols");
-        exit(EXIT_FAILURE);
-    }
-    for (int i = 0; i < nptrs; i++) {
-        Errorf("%s\n", strings[i]);
-    }
-    free(strings);
-    exit(0);
 }
 
 string CurrentDir() {
@@ -111,8 +82,8 @@ int main(int argc, char** argv) {
         cout << XBAT_VERSION << endl;
         return 0;
     }
+    XbusConfig::Inst();
     string configPath = p.get<string>("cfg");
-    cout<<"CurrentDir:"<<CurrentDir<<" configPath"<<configPath<<endl;
     CJsonObject configObj;
     configObj.BindFile(configPath);
     CJsonObject loggerObj = configObj["logger"];
@@ -142,7 +113,7 @@ int main(int argc, char** argv) {
     XBatServer xbatServer(&base);
     xbatServer.ServerBind(configObj);
 
-#ifdef XBMUI
+#ifndef XBAT_X86
     XbmUI *ui = new XbmUI();
     ui->Run();
 #endif

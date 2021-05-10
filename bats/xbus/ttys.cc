@@ -2,70 +2,68 @@
 #include "../common/crc.h"
 #include <iomanip>
 #include <sstream>
+#include "../../config/config/XbusConfig.h"
 
-TtyS::TtyS(int comNum, int iBaudrate) {
-    m_iComNum = comNum;
-    CJsonObject obj;
-    string xbusName = "XBUS" + to_string(comNum);
-    if(obj.BindFile("/xbrother/app/xbat/config/global/xbus2ttys.json")){
-        string ttyName = "";
-        obj.Get(xbusName,ttyName);
-        auto index = ttyName.find(":");
-        if (index != string::npos) {
-            m_sTtyName = ttyName.substr(0, index);
-            m_transfAddr = atoi(ttyName.substr(index+1).c_str());
-        }
-    }else{
-        m_sTtyName = "";
-    }
+TtyS::TtyS(int comNum) {
+    m_comNum = comNum;
     m_timeout = 500;
     m_errCount = 0;
+    m_baudrate = 0;
     m_pCom = nullptr;
-    if (m_transfAddr > 0 && iBaudrate == 1200) {
-        m_iBaudrate = 9600;
-    } else {
-        m_iBaudrate = iBaudrate;
-    }
+    Open();
 }
 
 TtyS::~TtyS() {
     Close();
 }
 
-int TtyS::GetBaudrate() {
-    return m_iBaudrate;
-}
-
 void TtyS::SetBaudrate(int baudrate) {
-    if (baudrate == m_iBaudrate) {
+    if (baudrate == m_baudrate) {
         return;
     }
     std::lock_guard<std::mutex> guard(m_mutex);
+    m_baudrate = baudrate;
     Close();
-    m_iBaudrate = baudrate;
 }
 
 bool TtyS::Open() {
-    if (m_sTtyName.size() == 0) {
+    if (m_comNum < 0)
         return false;
+
+    XbusConfig *xbus = XbusConfig::Inst();
+    string param = "";
+    if (xbus->GetType(m_comNum) > 0) {
+        param = "transfer=TcpTransfer;";
+        param += "ip=" + xbus->GetIp(m_comNum) + ";";
+        param += "port=" + to_string(xbus->GetPort(m_comNum)) + ";";
+        param += "timeout=" + to_string(m_timeout);
+    } else {
+        param = "transfer=ComTransfer;";
+        param += "com=" + xbus->GetDevice(m_comNum) + ";";
+        if (m_baudrate == 0) {
+            m_baudrate = xbus->GetBaudrate(m_comNum);
+        }
+        param += "baudrate=" + to_string(m_baudrate) + ";";
+        param += "timeout=" + to_string(m_timeout) + ";";
+        param += "addr=13;"; //该字段目前是出于无用处状态，可写为任意值
+        param += "parity=None;";
+        param += "databits=8;";
+        param += "stopbits=1;";
+        param += "flow_control=None";
     }
-    string param = "transfer=ComTransfer;";
-    param += "com=" + m_sTtyName + ";";
-    param += "baudrate=" + to_string(m_iBaudrate) + ";";
-    param += "timeout=" + to_string(m_timeout) + ";";
-    param += "addr=13;"; //该字段目前是出于无用处状态，可写为任意值
-    param += "parity=None;";
-    param += "databits=8;";
-    param += "stopbits=1;";
-    param += "flow_control=None";
+    m_transfAddr = xbus->GetAddr(m_comNum);
+    cout<<"m_transfAddr:"<<m_transfAddr<<endl;
     m_pCom = CreateTransfer(param.c_str());
-    if (m_pCom->Connect() < 0) {
-        Errorf("%s open fail", m_sTtyName.c_str());
+    if (m_pCom == nullptr) {
+        Errorf("Create fail. param error. param:%s ", param.c_str());
+    }
+    int err = m_pCom->Connect();
+    if (err < 0) {
+        Errorf("%s open fail, err:%d", param.c_str(), err);
         Close();
         return false;
     }
     m_pCom->Flush();
-
     return true;
 }
 
@@ -78,15 +76,19 @@ void TtyS::Close() {
 }
 
 bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
+    cout<<"SendAndRecv 11111"<<endl;
+
     if (m_transfAddr > 0) {
         packet->SendPacketTransform(m_transfAddr);
     }
+    cout<<"SendAndRecv 222222"<<endl;
+
     char *sendBuf = packet->sendBuf_;
     char *recvBuf = packet->recvBuf_;
     int sendLen = packet->sendLen_;
     int &recvLen = packet->recvLen_;
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
-    if (sendBuf == nullptr || sendLen == 0 || recvBuf == nullptr || m_sTtyName.size() == 0 || recvLen <= 0) {
+    if (sendBuf == nullptr || sendLen <= 0 || recvBuf == nullptr || recvLen <= 0) {
         recvLen = 0;
         return false;
     }
@@ -106,7 +108,7 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
 
     int ret = m_pCom->Send(sendBuf, sendLen);
     if (ret < 0) {
-        Errorf("XBUS%d %s write fail,ret:%d", m_iComNum+1, m_sTtyName.c_str(), ret);
+        Errorf("XBUS%d write fail,ret:%d", m_comNum+1, ret);
         Close();
         recvLen = 0;
         return false;
@@ -118,7 +120,7 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
             unsigned short int crcCheck = CheckCRC((unsigned char *) recvBuf, recvLen - 2);
             unsigned short int crcValue = (unsigned short int)(recvBuf[recvLen - 1] << 8 | recvBuf[recvLen - 2]);
             if (crcCheck == crcValue) {
-                Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+                Warnf("XBUS%d %s", m_comNum+1, packet->Dump().c_str());
                 if (m_transfAddr > 0) {
                     packet->RecvPacketTransform();
                 }
@@ -126,32 +128,32 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
             } else {
                 crcCheck = ComputeCRC((unsigned char *) recvBuf, recvLen - 2);
                 if (crcCheck == crcValue) {
-                    Warnf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+                    Warnf("XBUS%d %s", m_comNum+1, packet->Dump().c_str());
                     if (m_transfAddr > 0) {
                         packet->RecvPacketTransform();
                     }
                     return true;
                 }
-                Errorf("XBUS%d SendAndRecv crcCheck fail.", m_iComNum+1);
+                Errorf("XBUS%d SendAndRecv crcCheck fail.", m_comNum+1);
             }
         } else {
-            Errorf("XBUS%d SendAndRecv length(%d) < recvLen(%d)", m_iComNum+1, length, recvLen);
+            Errorf("XBUS%d SendAndRecv length(%d) < recvLen(%d)", m_comNum+1, length, recvLen);
         }
     } else {
         m_errCount++;
         if (m_errCount >= 3) {
             m_errCount = 0;
-            Errorf("XBUS%d SendAndRecv recv fail close", m_iComNum+1);
+            Errorf("XBUS%d SendAndRecv recv fail close", m_comNum+1);
             Close();
         }
     }
     recvLen = length;
-    Errorf("XBUS%d %s", m_iComNum+1, packet->Dump().c_str());
+    Errorf("XBUS%d %s", m_comNum+1, packet->Dump().c_str());
     return false;
 }
 
 bool TtyS::Send(const char* sendBuf, int sendLen, int timeout) {
-    if (sendBuf == nullptr || sendLen <= 0 || m_sTtyName.size() == 0) {
+    if (sendBuf == nullptr || sendLen <= 0) {
         return false;
     }
     if (m_pCom == nullptr) {
@@ -176,10 +178,10 @@ bool TtyS::Send(const char* sendBuf, int sendLen, int timeout) {
         }
         str += ss.str();
         str += " sendLen:" + to_string(sendLen);
-        Warnf("XBUS%d %s", m_iComNum+1, str.c_str());
+        Warnf("XBUS%d %s", m_comNum+1, str.c_str());
     }
     if (ret < 0) {
-        Errorf("%s write fail,ret:%d", m_sTtyName.c_str(), ret);
+        Errorf("XBUS%d write fail,ret:%d", m_comNum+1, ret);
         Close();
         return false;
     }
@@ -205,7 +207,7 @@ bool TtyS::Recv(char* recvBuf, int& recvLen) {
             }
             str += ss.str();
             str += " recvLen:" + to_string(recvLen);
-            Warnf("XBUS%d %s", m_iComNum+1, str.c_str());
+            Warnf("XBUS%d %s", m_comNum+1, str.c_str());
         }
     };
 
@@ -219,7 +221,7 @@ bool TtyS::Recv(char* recvBuf, int& recvLen) {
     if (length > 0) {
         m_errCount == 0;
     } else {
-        Errorf("Recv %s recv fail close", m_sTtyName.c_str());
+        Errorf("Recv XBUS%d recv fail close", m_comNum+1);
         m_errCount++;
         if (m_errCount >= 3) {
             Close();

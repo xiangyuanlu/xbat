@@ -113,7 +113,6 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     int port = 80;
     serverObj.Get("port", port);
 
-    setloglevel("TRACE");
     int ret = server.bind("", port);
     if (ret) {
         Errorf("bind failed %d %s", errno, strerror(errno));

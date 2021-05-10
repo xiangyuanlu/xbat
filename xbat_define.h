@@ -3,8 +3,7 @@
 #include <vector>
 #include <map>
 
-#include "log.h"
-
+#include "common/log/log.h"
 #include "common/typedef.h"
 #include "common/string_util.h"
 #include "common/shell_util.h"
@@ -27,7 +26,7 @@ using namespace  xbrother;
 #define COM_RECV_LEN_MAX 1000
 #define XBUS_WAIT_TIMEOUT 350 //350ms
 #define XBUS_MAX_GROUP_NUM 16 //从0开始
-#define XBUS_MAX_COM_NUM 4  //从0开始
+    #define XBUS_MAX_COM_NUM 4  //从0开始
 #define XBUS_MAX_BAT_INDEX   254//组最大限制修改(依据告警模块编号最大值放宽，无法再修改)
 
 #define ERROR_DATA_VALUE -99998 //数据采集错误返回值

@@ -1,17 +1,11 @@
 #ifndef XBAT_MODBUSMANAGER_H
 #define XBAT_MODBUSMANAGER_H
-#include <stdio.h>
-#include <unistd.h>
-#include <string.h>
-#include <stdlib.h>
-#include <errno.h>
-#include <modbus.h>
-#include <sys/socket.h>
 #include <thread>
-#include <map>
 #include <mutex>
-#include "modbus_define.h"
-#include "excel/excel_reader.h"
+#include <sys/socket.h>
+
+#include "../../xbat_define.h"
+
 extern "C" {
 #include "../../common/modbus/modbus.h"
 };
@@ -20,7 +14,6 @@ enum E_POIT_TYPE {
     E_INT16 = 0,
     E_FLOAT = 1,
 };
-
 
 struct ModbusPoit {
     unsigned short addr;  //寄存器地址

@@ -3,7 +3,6 @@
 #include <thread>
 #include <stdlib.h>
 #include "../../common/error_util.h"
-#include "excel/excel_reader.h"
 #include "handler.h"
 
 #include <unistd.h>
@@ -845,7 +844,7 @@ void batCollectRTestHandler(const HttpConnPtr &con) {
         return;
     }
     if (BAT_R_TEST == eStatus) {
-        respObj.SetFail(ERROR_UNKNOW, "内阻测试中，无法再进行手动测试");
+        respObj.SetFail(ERROR_UNKNOWN, "内阻测试中，无法再进行手动测试");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }

@@ -1,5 +1,7 @@
 #include "bat_manager.h"
-#ifdef TSDB
+#include <string.h>
+#include <fstream>
+#ifndef XBAT_X86
 #include "../common/xstd/include/xtsdb_api.h"
 #endif
 
@@ -35,7 +37,7 @@ void BatManager::init() {
         m_pXBatNorth = new XBatNorth();
     }
 
-#ifdef TSDB
+#ifndef XBAT_X86
     XtsdbInit("/xbrother/app/xbat/config/global/xtsdb.json");
 #endif
     m_pXBatEnv->SetFlashTimeout(m_iFlashTimeout);
@@ -47,7 +49,7 @@ void BatManager::init() {
     for (T_GroupInfo &groupInfo : vctGroupInfo) {
         AddGroup(groupInfo.iGroupIndex);
     }
-    StartTimeSync();
+    threadHandler();
 }
 
 bool BatManager::GetEnvStatus(T_EnvStatus &envStatus) {
@@ -124,14 +126,6 @@ bool BatManager::DelWhiteList(T_WhiteList tWhiteList) {
 
 bool BatManager::DelAllWhiteList() {
     return m_pXBatSystem->DelAllWhiteList();
-}
-
-bool BatManager::GetXbusInfo(T_XbusInfo &tXbusInfo) {
-    return m_pXBatSystem->GetXbusInfo(tXbusInfo);
-}
-
-bool BatManager::SetXbusInfo(T_XbusInfo tXbusInfo) {
-    return m_pXBatSystem->SetXbusInfo(tXbusInfo);
 }
 
 bool BatManager::SaveThresholdCsv(const string &path) {
@@ -265,7 +259,7 @@ bool BatManager::SetModbusRtuConfig(const T_ModbusRtu &tModbusRtu) {
 
 /*-----------------------------HistoryData Api Start----------------------*/
 bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_time, vector<string> &groups, int type, int &data_cnt, int &total) {
-#ifdef TSDB
+#ifndef XBAT_X86
     TWebParam tWebParam;
     tWebParam.iTsStart = start_time;
     tWebParam.iTsEnd = end_time;
@@ -334,7 +328,7 @@ bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_ti
 }
 
 bool BatManager::ExportGroupHistory(map<unsigned int, vector<T_GroupHistoryData>> &mHistory, int start_time, int end_time, vector<string> &groups, int type) {
-#ifdef TSDB
+#ifndef XBAT_X86
     TWebParam tWebParam;
     tWebParam.iTsStart = start_time;
     tWebParam.iTsEnd = end_time;
@@ -369,7 +363,7 @@ bool BatManager::ExportGroupHistory(map<unsigned int, vector<T_GroupHistoryData>
 }
 
 bool BatManager::GetBatHistoryList(string &dataStr, int start_time, int end_time, vector<string> &bats, int type, int &data_cnt, int &total) {
-#ifdef TSDB
+#ifndef XBAT_X86
     E_RESOURCE_BAT_TYPE batType;
     switch (type) {
         case 2://电压
@@ -462,7 +456,7 @@ bool BatManager::GetBatHistoryList(string &dataStr, int start_time, int end_time
 }
 
 bool BatManager::ExportBatHistory(map<unsigned int, vector<T_BatHistoryData>> &mHistory, int start_time, int end_time, vector<string> &bats, int type) {
-#ifdef TSDB
+#ifndef XBAT_X86
     E_RESOURCE_BAT_TYPE batType;
     switch (type) {
         case 2://电压
@@ -629,36 +623,88 @@ void BatManager::updateNorth(E_RESOURCE_XBM_TYPE batType, float value) {
 }
 /*----------------------------Modbus XBM Data Poit Api End-----------------------*/
 
-//时间同步接口
-void BatManager::StartTimeSync() {
-    auto timeSyncHandler = [&]() {
-        string timeServer = "";
-        string autoUpdate = "";
-        if (!CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
-            return;
-        }
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
-        if (timeServer.size() == 0 || autoUpdate.size() == 0) {
-            return;
-        }
-
-        if (autoUpdate == "0") {
-            return;
-        }
-
-        m_bTimeSync = true;
-        string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
-        while (m_bTimeSync) {
-            ExecCmdWithoutResult(strCmd);
-            std::this_thread::sleep_for(std::chrono::seconds(900));
+void BatManager::threadHandler() {
+    int iCount = 0;
+    auto tHandler = [&]() {
+        while (true) {
+            updateAlarmState();
+            iCount++;
+            if (iCount >= 900) {
+                iCount = 0;
+                TimeSync();
+            }
+            std::this_thread::sleep_for(std::chrono::seconds(1));
         }
     };
-    std::thread th(timeSyncHandler);
+    std::thread th(tHandler);
     th.detach();
 }
 
-void BatManager::StopTimeSync() {
-    m_bTimeSync = false;
+//SET继电器常开触点状态
+void BatManager::updateAlarmState() {
+    //查询所有组
+    for (int i = 0; i < XBUS_MAX_GROUP_NUM; i++) {
+        XBatGroup *pGroup = m_pInst->GetGroup(i);
+        if (pGroup != nullptr) {
+            std::vector <T_AlarmHistory> vctAlarm;
+            pGroup->GetAlarmList(vctAlarm);
+            for (T_AlarmHistory &alarm : vctAlarm) {
+                if (alarm.iRestoreTime == 0) {
+                    m_pXBatEnv->SetAlarmState(true);
+                    return;
+                }
+            }
+        }
+    }
+
+    //查询环境告警
+    std::vector <T_AlarmHistory> vctAlarm;
+    m_pXBatEnv->GetAlarmList(vctAlarm);
+    for (T_AlarmHistory &alarm : vctAlarm) {
+        if (alarm.iRestoreTime == 0) {
+            m_pXBatEnv->SetAlarmState(true);
+            return;
+        }
+    }
+    m_pXBatEnv->SetAlarmState(false);
+}
+
+//时间同步接口
+void BatManager::TimeSync() {
+    if (!CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
+        return;
+    }
+    string timeServer = "";
+    string autoUpdate = "";
+
+    std::ifstream fileS;
+    fileS.open("/xbrother/app/xbat/script/sync_time.sh");      // open input file
+    if(fileS.is_open()==false) {
+        return;
+    }
+    fileS.seekg(0, std::ios::end);
+    int length = fileS.tellg();
+    fileS.seekg(0, std::ios::beg);
+    char *buffer = new char[length+1];
+    memset(buffer, 0, length+1);
+    fileS.read(buffer, length);
+    fileS.close();
+
+    vector<string> tempV =  SplitString(buffer, "\n");
+    delete []buffer;
+    for (auto &s : tempV) {
+        if (s.find("NTP_SERVER=") != string::npos) {
+            timeServer = s.substr(s.find("=")+1);
+        }
+        if (s.find("AUTO_UPDATE=") != string::npos) {
+            autoUpdate = s.substr(s.find("=")+1);
+        }
+    }
+    if (timeServer.size() == 0 || autoUpdate.size() == 0 || autoUpdate == "0") {
+        return;
+    }
+
+    string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
+    ExecCmdWithoutResult(strCmd);
 }
 

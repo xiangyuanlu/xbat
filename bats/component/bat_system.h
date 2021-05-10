@@ -4,10 +4,6 @@
 
 #ifndef XBAT_BAT_SYSTEM_H
 #define XBAT_BAT_SYSTEM_H
-#include "../common/typedef.h"
-#include "../common/crc.h"
-#include "xbus/ttys.h"
-#include "../db/db.h"
 #include "../bat_define.h"
 
 
@@ -24,9 +20,6 @@ public:
     bool DelWhiteList(T_WhiteList tWhiteList);
     bool DelAllWhiteList();
 
-    bool GetXbusInfo(T_XbusInfo &tXbusInfo);
-    bool SetXbusInfo(T_XbusInfo tXbusInfo);
-
     void AutoMeasure();
 
 private:
@@ -36,7 +29,6 @@ private:
     T_XbusInfo m_tXbusInfo;
     XBatDb *m_db;
     TableWhiteList *m_pTableWhiteList;
-    TableXbusInfo *m_pTableXbusInfo;
 };
 
 class XBatNorth {

@@ -9,7 +9,6 @@
 #include <mutex>
 #include "../../xbat_define.h"
 #include "excel/excel_reader.h"
-#include "../../common/string_util.h"
 
 using namespace std;
 const string SOC_MIN = "min";

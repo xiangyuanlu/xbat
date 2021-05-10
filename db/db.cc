@@ -53,10 +53,6 @@ TableProduct* XBatDb::GetTable(E_TABLE_TYPE tableType) {
                 TableThresholdEnv::Inst()->Init(m_db);
                 return TableThresholdEnv::Inst();
 
-            case TABLE_XbusInfo:
-                TableXbusInfo::Inst()->Init(m_db);
-                return TableXbusInfo::Inst();
-
             case TABLE_WhiteList:
                 TableWhiteList::Inst()->Init(m_db);
                 return TableWhiteList::Inst();

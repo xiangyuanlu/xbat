@@ -1,12 +1,13 @@
 #include "north_service.h"
 #include "../bats/bat_manager.h"
-#include "../common/json/CJsonObject.h"
 
 NorthService *NorthService::m_pInst = nullptr;
 
 NorthService::NorthService() {
     m_pModbusService = NULL;
+#ifndef XBAT_X86
     m_pSnmpService = NULL;
+#endif
     northTimeout = -1;
 }
 
@@ -15,11 +16,12 @@ NorthService::~NorthService() {
         delete m_pModbusService;
         m_pModbusService = nullptr;
     }
-
+#ifndef XBAT_X86
     if (m_pSnmpService != nullptr) {
         delete m_pSnmpService;
         m_pSnmpService = nullptr;
     }
+#endif
 }
 
 void NorthService::SetNorthTimeout(int to) {
@@ -30,7 +32,11 @@ bool NorthService::NorthTimeout() {
     if (m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_TCP || m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_RTU) {
         return m_pModbusService == nullptr ? false : m_pModbusService->NorthTimeout();
     } else if (m_tNorthInterface.iProtocol == NORTH_PROTOCOL_SNMP) {
+#ifndef XBAT_X86
         return m_pSnmpService == nullptr ? false : m_pSnmpService->NorthTimeout();
+#else
+        return false;
+#endif
     }
 
     return false;
@@ -83,6 +89,7 @@ void NorthService::SetModbusConfigPath(const string &configFile) {
 
 void NorthService::UpdateValue(const string &resource_id, const string &value) {
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
+#ifndef XBAT_X86
     if (m_pSnmpService != nullptr) {
         m_pSnmpService->UpdateValue(resource_id, value);
         //更新数据时间戳
@@ -108,7 +115,7 @@ void NorthService::UpdateValue(const string &resource_id, const string &value) {
         tStr += tempZ;
         m_pSnmpService->UpdateValue("0_0_7", tStr);
     }
-
+#endif
     if (m_pModbusService != nullptr) {
         m_pModbusService->UpdateValue(resource_id, value);
     }
@@ -116,10 +123,11 @@ void NorthService::UpdateValue(const string &resource_id, const string &value) {
 
 void NorthService::DeleteGroup(int group) {
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
+#ifndef XBAT_X86
     if (m_pSnmpService != nullptr) {
         //m_pSnmpService->DeleteGroup(group);
     }
-
+#endif
     if (m_pModbusService != nullptr) {
         m_pModbusService->DeleteGroup(group);
     }
@@ -139,13 +147,14 @@ void NorthService::startSnmpService() {
     for (string key : keys) {
         params[key] = obj(key);
     }
-
+#ifndef XBAT_X86
     if (m_pSnmpService == nullptr) {
         m_pSnmpService = new SnmpService;
     }
     m_pSnmpService->Init(params);
     m_pSnmpService->SetNorthTimeout(northTimeout);
     m_pSnmpService->Start();
+#endif
 }
 
 void NorthService::stop() {
@@ -155,9 +164,11 @@ void NorthService::stop() {
         delete m_pModbusService;
         m_pModbusService = nullptr;
     }
+#ifndef XBAT_X86
     if (m_pSnmpService != nullptr) {
         m_pSnmpService->Stop();
         delete m_pSnmpService;
         m_pSnmpService = nullptr;
     }
+#endif
 }

@@ -4,8 +4,7 @@
 #include "component/bat_group.h"
 #include "component/bat_env.h"
 #include "component/bat_system.h"
-#include "../xbat_define.h"
-#include "../db/db.h"
+#include "bat_define.h"
 
 class BatManager {
 public:
@@ -36,8 +35,6 @@ public:
     bool SetWhiteList(T_WhiteList tWhiteList);
     bool DelAllWhiteList();
     bool DelWhiteList(T_WhiteList tWhiteList);
-    bool GetXbusInfo(T_XbusInfo &tXbusInfo);
-    bool SetXbusInfo(T_XbusInfo tXbusInfo);
     bool SaveThresholdCsv(const string& path);
     bool LoadThresholdCsv(const string& path);
     bool DeleteGroupByPort(int port);
@@ -72,8 +69,9 @@ public:
     void GetRemainingTime();
 
     //time sync
-    void StartTimeSync();
-    void StopTimeSync();
+    void TimeSync();
+    void updateAlarmState();
+    void threadHandler();
 
 private:
     static BatManager *m_pInst;
@@ -98,7 +96,6 @@ private:
     int m_iPeriodOnOtherTime;
     int m_history_data_limit;
     NorthService *m_pNorService;
-    bool m_bTimeSync;
 };
 
 

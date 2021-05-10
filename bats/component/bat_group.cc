@@ -1,12 +1,11 @@
 #include "bat_group.h"
 #include "../xbus/xbus_port.h"
-#include "../../common/json/CJsonObject.h"
 #include <cmath>
 #include <thread>
 #include <unistd.h>
 #include <stdlib.h>
 #include "../bat_manager.h"
-#ifdef TSDB
+#ifndef XBAT_X86
 #include "../../common/xstd/include/xtsdb_api.h"
 #endif
 
@@ -170,11 +169,9 @@ void XBatGroup::init() {
     std::thread tAlarmProcess(&XBatGroup::AlarmThreadProcess, this);
     tAlarmProcess.detach();
 
-#ifdef TSDB
     m_HistoryThread.set(true, false, false, false);
     std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
     tHistoryMeasure.detach();
-#endif
 
 }
 
@@ -195,6 +192,7 @@ bool XBatGroup::SetGroupInfo(const T_GroupInfo &groupInfo) {
         delete m_socParam;
         m_socParam = nullptr;
     }
+
     //重启一次历史数据线程，重新计算放电容量和时间
     if (m_HistoryThread.bRun) {
         m_HistoryThread.bRun = false;
@@ -205,6 +203,7 @@ bool XBatGroup::SetGroupInfo(const T_GroupInfo &groupInfo) {
         std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
         tHistoryMeasure.detach();
     }
+
     return true;
 }
 
@@ -1326,7 +1325,6 @@ void XBatGroup::MeasureThreadProcess() {
 }
 
 void XBatGroup::HistoryDataThreadProcess() {
-#ifdef TSDB
     int r_cnt, i_cnt;
     GetRICnt(r_cnt, i_cnt);
     if (r_cnt == 0 && i_cnt == 0) {
@@ -1354,19 +1352,22 @@ void XBatGroup::HistoryDataThreadProcess() {
             if (!fist_discharge) {
                 fist_discharge = true;
                 GetBatAllVolumeAndTime();
+#ifndef XBAT_X86
                 TConfigParam param;
                 XtsdbGetConfig(param);//获取配置
                 param.iMaxSpotMemoryCount = 10;
                 XtsdbSetConfig(param);//更新配置
-
+#endif
             }
         } else {
             if (fist_discharge) {
                 fist_discharge = false;
+#ifndef XBAT_X86
                 TConfigParam param;
                 XtsdbGetConfig(param);//获取配置
                 param.iMaxSpotMemoryCount = 1;
                 XtsdbSetConfig(param);//更新配置
+#endif
             }
 
             if (curTime - updateTime > 10) {
@@ -1383,6 +1384,19 @@ void XBatGroup::HistoryDataThreadProcess() {
             continue;
         }
 
+        if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_DISCHARGE) {
+            m_tGrp.tGroupStatus.iDischargeTime += timeCount;
+            m_tGrp.tGroupStatus.iDischargeVolume += timeCount * fabs(m_tGrp.tGroupStatus.fI);
+            string writeStr = to_string( m_tGrp.tGroupStatus.iDischargeVolume) + "_" + to_string( m_tGrp.tGroupStatus.iDischargeTime);
+            if (!CanAccess(path)) {
+                string cmd = "touch " + path;
+                ExecCmdWithoutResult(cmd);
+            }
+            WriteFile(path, writeStr);
+        }
+        UpdateRemainVolume();
+
+#ifndef XBAT_X86
         std::list<TDataUnit> dataList;
         TDataUnit dataUnit;
         dataUnit.iTstamp = curTime;
@@ -1395,18 +1409,6 @@ void XBatGroup::HistoryDataThreadProcess() {
         dataUnit.val_.floatVal = m_tGrp.tGroupStatus.fI;
         dataList.push_back(dataUnit);
 
-        if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_DISCHARGE) {
-            m_tGrp.tGroupStatus.iDischargeTime += timeCount;
-            m_tGrp.tGroupStatus.iDischargeVolume += timeCount * fabs(m_tGrp.tGroupStatus.fI);
-            string writeStr = to_string( m_tGrp.tGroupStatus.iDischargeVolume) + "_" + to_string( m_tGrp.tGroupStatus.iDischargeTime);
-            if (!CanAccess(path)) {
-                string cmd = "touch " + path;
-                ExecCmdWithoutResult(cmd);
-            }
-            WriteFile(path, writeStr);
-        }
-
-        UpdateRemainVolume();
         int batIndex = 1;
         for (auto &iter : m_tGrp.mapPortR) {
             T_PortR &portR = iter.second;
@@ -1431,11 +1433,11 @@ void XBatGroup::HistoryDataThreadProcess() {
             }
         }
         XtsdbAddData(dataList);
+#endif
         msleep(8000);
     }
     Errorf("HistoryDataThreadProcess threadStop, group %d", m_iGroupIndex);
     m_HistoryThread.bFinishFlag = true;
-#endif
 }
 
 void XBatGroup::AlarmThreadProcess() {

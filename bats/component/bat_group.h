@@ -1,9 +1,6 @@
 #ifndef BAT_GROUP_H
 #define BAT_GROUP_H
 
-#include "../common/typedef.h"
-#include "../common/crc.h"
-#include "xbus/ttys.h"
 #include "../bat_define.h"
 #include "../../north_server/north_service.h"
 #include "../../web_server/component/soc_param.h"

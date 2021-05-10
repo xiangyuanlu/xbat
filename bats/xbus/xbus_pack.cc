@@ -1,15 +1,19 @@
 #include "xbus_pack.h"
+#include "../../common/crc.h"
 #include <iomanip>
 #include <sstream>
 
-XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
+XBusPack::XBusPack(int cmd, int i_param1, int i_param2,
         int recvLen): recvLen_(recvLen), cmd_(cmd){
-    recvBuf_ = new char[recvLen];
+
+    recvBuf_ = new char[recvLen+1];
     switch (cmd) {
         case XBUS_AddrAutoSetting:
+        case 0x81:
         {
-            sendBuf_ = new char[10];
             sendLen_ = 10;
+            sendBuf_ = new char[sendLen_+1];
+            memset(sendBuf_, 0, sendLen_+1);
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = 0x00;
             sendBuf_[2] = 0x00;
@@ -25,8 +29,9 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
         }
         case XBUS_AddrManualSetting:
         {
-            sendBuf_ = new char[10];
             sendLen_ = 10;
+            sendBuf_ = new char[sendLen_+1];
+            memset(sendBuf_, 0, sendLen_+1);
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = (i_param1 >> 0) & 0xff;
             sendBuf_[2] = (i_param1 >> 8) & 0xff;
@@ -43,8 +48,9 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
         case XBUS_SettingISensorRange:
         case XBUS_SettingVSensorRange:
         {
-            sendBuf_ = new char[8];
             sendLen_ = 8;
+            sendBuf_ = new char[sendLen_+1];
+            memset(sendBuf_, 0, sendLen_+1);
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = (i_param1 >> 0) & 0xff;
             sendBuf_[2] = (i_param1 >> 8) & 0xff;
@@ -58,8 +64,9 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
         }
         case XBUS_SettingBaudrate:
         {
-            sendBuf_ = new char[7];
             sendLen_ = 7;
+            sendBuf_ = new char[sendLen_+1];
+            memset(sendBuf_, 0, sendLen_+1);
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = (i_param1 >> 0) & 0xff;
             sendBuf_[2] = (i_param1 >> 8) & 0xff;
@@ -87,8 +94,9 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
         }
         case XBUS_AddrSeting:
         {
-            sendBuf_ = new char[10];
             sendLen_ = 10;
+            sendBuf_ = new char[sendLen_+1];
+            memset(sendBuf_, 0, sendLen_+1);
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = 0x00;
             sendBuf_[2] = 0x00;
@@ -131,10 +139,11 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int i_param1, int i_param2,
 }
 
 
-XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int addr, int recvLen): recvLen_(recvLen), cmd_(cmd){
-    sendBuf_ = new char[6];
+XBusPack::XBusPack(int cmd, int addr, int recvLen): recvLen_(recvLen), cmd_(cmd){
     sendLen_ = 6;
-    recvBuf_ = new char[recvLen];
+    sendBuf_ = new char[sendLen_+1];
+    memset(sendBuf_, 0, sendLen_+1);
+    recvBuf_ = new char[recvLen+1];
     sendBuf_[0] = 0xAB;
     sendBuf_[1] = (addr >> 0) & 0xff;
     sendBuf_[2] = (addr >> 8) & 0xff;
@@ -145,11 +154,12 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int addr, int recvLen): recvLen_(recvLen)
     return;
 }
 
-XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int addr, int caliPoint,
+XBusPack::XBusPack(int cmd, int addr, int caliPoint,
         float factor, int recvLen, bool isRestore): recvLen_(recvLen), cmd_(cmd) {
-    sendBuf_ = new char[12];
     sendLen_ = 12;
-    recvBuf_ = new char[recvLen];
+    sendBuf_ = new char[sendLen_+1];
+    memset(sendBuf_, 0, sendLen_+1);
+    recvBuf_ = new char[recvLen+1];
     sendBuf_[0] = 0xAB;
     sendBuf_[1] = (addr >> 0) & 0xff;
     sendBuf_[2] = (addr >> 8) & 0xff;
@@ -177,11 +187,12 @@ XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int addr, int caliPoint,
     sendBuf_[11] = (crc >> 8) & 0xff;
 }
 
-XBusPack::XBusPack(E_XBUSPROTOCOL cmd, int addr, const char* data,
+XBusPack::XBusPack(int cmd, int addr, const char* data,
         int dataLen, int recvLen):recvLen_(recvLen), cmd_(cmd) {
-    sendBuf_ = new char[4 + dataLen];
     sendLen_ = 4 + dataLen;
-    recvBuf_ = new char[recvLen];
+    sendBuf_ = new char[sendLen_+1];
+    memset(sendBuf_, 0, sendLen_+1);
+    recvBuf_ = new char[recvLen+1];
     sendBuf_[0] = addr;
     sendBuf_[1] = cmd;
     for (int i = 0; i < dataLen; i++) {
@@ -226,27 +237,16 @@ XBusPack::~XBusPack() {
 }
 
 bool XBusPack::SendPacketTransform(int tAddr) {
-    char* newSend = new char[sendLen_+1];
-    int index = 0;
-    newSend[index++] = 0xAB;
-    newSend[index++] = tAddr;
-    newSend[index++] = sendBuf_[1];
-    newSend[index++] = sendBuf_[2];
-    newSend[index++] = CmdTransform();
-    for (int  i = 0;  i < sendLen_ - 6; i++) {
-        newSend[index++] = sendBuf_[4 + i];
-    }
+    memmove(sendBuf_+2, sendBuf_+1, sendLen_-3);
+    sendBuf_[1] = tAddr;
+    sendBuf_[3] = CmdTransform();
 
-    auto crc = ComputeCRC((const unsigned char*)newSend, index);
-    newSend[index++] = (crc >> 0) & 0xff;
-    newSend[index++] = (crc >> 8) & 0xff;
-    delete[] sendBuf_;
-    sendBuf_ = newSend;
     sendLen_++;
+    auto crc = CheckCRC((unsigned char*)sendBuf_, sendLen_-2);
+    sendBuf_[sendLen_-2] = (crc >> 0) & 0xff;
+    sendBuf_[sendLen_-1] = (crc >> 8) & 0xff;
 
-    delete[] recvBuf_;
     recvLen_++;
-    recvBuf_ = new char[recvLen_];
     return true;
 }
 
@@ -325,6 +325,6 @@ char XBusPack::CmdTransform() {
         case XBUS_AddrSeting:
             return 0;
         default:
-            return 0;
+            return cmd_;
     }
 }

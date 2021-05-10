@@ -99,8 +99,6 @@ foreach(src ${allSrc})
     list(APPEND execSrc ${src})
 endforeach()
 
-add_definitions(-D TSDB)
-add_definitions(-D XBMUI)
 link_directories("../../../third_party/lib/armv5-glibc/release")
 link_directories("../../common/xstd/lib/arm")
 add_executable(${PROJECT_NAME} ${execSrc})

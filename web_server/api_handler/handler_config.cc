@@ -6,6 +6,7 @@
 #include "handler.h"
 #include "../component/soc_param.h"
 #include "../../common/file/os_file.h"
+#include "../../config/config/XbusConfig.h"
 
 template <typename T>
 bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
@@ -339,6 +340,9 @@ void getBatPortListHandler(const HttpConnPtr &con) {
 
         CJsonObject tmpObj;
         tmpObj.Set(Label::PORT, i);
+        if (XbusConfig::Inst()->GetVersion(i)>3) {
+            tmpObj.Set(Label::NAME, XbusConfig::Inst()->GetName(i));
+        }
         tmpObj.Set(Label::I_COUNT, I_cnt);//电流模块数量
         tmpObj.Set(Label::R_COUNT, R_cnt);//内阻模块数量
         tmpObj.Set(Label::V_COUNT, V_cnt);//组电压模块数量
@@ -369,18 +373,18 @@ void autoBatAddrHandler(const HttpConnPtr &con) {
     BatManager *pBatManager = BatManager::Inst();
     E_BAT_STATUS bat_status = pBatManager->GetStatus();
     if (BAT_AUTO_ADDRESS == bat_status) {
-        respObj.SetFail(ERROR_UNKNOW, "编址中，无法再进行编址");
+        respObj.SetFail(ERROR_UNKNOWN, "编址中，无法再进行编址");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
     if (BAT_R_TEST == bat_status) {
-        respObj.SetFail(ERROR_UNKNOW, "内阻测试中，无法进行编址");
+        respObj.SetFail(ERROR_UNKNOWN, "内阻测试中，无法进行编址");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
     if (BAT_BAUDRATE_SET == bat_status) {
-        respObj.SetFail(ERROR_UNKNOW, "波特率设置中，无法进行编址");
+        respObj.SetFail(ERROR_UNKNOWN, "波特率设置中，无法进行编址");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -390,7 +394,7 @@ void autoBatAddrHandler(const HttpConnPtr &con) {
 
     E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
     if (PORT_BUSY == port_status) {
-        respObj.SetFail(ERROR_UNKNOW, "端口忙，无法进行编址");
+        respObj.SetFail(ERROR_UNKNOWN, "端口忙，无法进行编址");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -449,9 +453,14 @@ void getBatModGroupListHandler(const HttpConnPtr &con) {
                 if (typeStr.size()) {
                     typeStr += "+";
                 }
-                typeStr += "XBUS" + to_string(j + 1);
+                if (XbusConfig::Inst()->GetVersion(i)>3) {
+                    typeStr += XbusConfig::Inst()->GetName(i);
+                } else {
+                    typeStr += "XBUS" + to_string(j + 1);
+                }
             }
         }
+
         tmpObj.Set(Label::PORT_COMBINE_TYPE, typeStr);
 
         tmpObj.Set(Label::R_COUNT, groupInfo.iRCnt);//内阻模块数
@@ -634,21 +643,36 @@ void addBatGroupHandler(const HttpConnPtr &con) {
             }
 
             if ((startIndex + size - 1) > vctRinfo.size()) {
-                string eMsg = "内阻模块编号数量大于可用编号数量：XBUS" + to_string(portIndex + 1);
+                string eMsg = "内阻模块编号数量大于可用编号数量：";
+                if (XbusConfig::Inst()->GetVersion(portIndex) > 3) {
+                    eMsg += XbusConfig::Inst()->GetName(portIndex);
+                } else {
+                    eMsg += "XBUS" + to_string(portIndex + 1);
+                }
                 respObj.SetFail(ERROR_PARAM_ERROR, eMsg);
                 con.getResponse().body = Slice(respObj.ToString());
                 return;
             }
             for (T_RInfo &tRinfo : vctRinfo) {
                 if (tRinfo.iRIndex >= startIndex && tRinfo.iRIndex < (startIndex + size) && tRinfo.bOccupied && tRinfo.iGroupIndex != groupInfo.iGroupIndex) {
-                    string eMsg = "内阻模块起始编号已被占用：XBUS" + to_string(portIndex + 1);
+                    string eMsg = "内阻模块起始编号已被占用：";
+                    if (XbusConfig::Inst()->GetVersion(portIndex) > 3) {
+                        eMsg += XbusConfig::Inst()->GetName(portIndex);
+                    } else {
+                        eMsg += "XBUS" + to_string(portIndex + 1);
+                    }
                     respObj.SetFail(ERROR_PARAM_ERROR, eMsg);
                     con.getResponse().body = Slice(respObj.ToString());
                     return;
                 }
             }
         } else {
-            string eMsg = "端口非法：XBUS" + to_string(portIndex + 1);
+            string eMsg = "端口非法：";
+            if (XbusConfig::Inst()->GetVersion(portIndex) > 3) {
+                eMsg += XbusConfig::Inst()->GetName(portIndex);
+            } else {
+                eMsg += "XBUS" + to_string(portIndex + 1);
+            }
             respObj.SetFail(ERROR_PARAM_ERROR, eMsg);
             con.getResponse().body = Slice(respObj.ToString());
             return;
@@ -1421,16 +1445,9 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     CJsonObject respObj;
 
     //判断当前模块协议版本是否支持升级
-    int version = 2;
-    T_XbusInfo xbusInfo;
-    BatManager *pBatMng = BatManager::Inst();
-    pBatMng->GetXbusInfo(xbusInfo);
-    if (xbusInfo.model.size() == 1) {
-        version = atoi(xbusInfo.model.c_str());
-    }
-
-    if (version < 2) {
-        respObj.SetFail(ERROR_UNKNOW, "当前南向协议版本不支持升级");
+    int version = XbusConfig::Inst()->GetVersion(0);
+    if (version < 2 || version > 3) {
+        respObj.SetFail(ERROR_UNKNOWN, "当前南向协议版本不支持升级");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -1447,18 +1464,19 @@ void upgradeModeHandler(const HttpConnPtr &con) {
     }
 
     //获取整体编址状态，如果处于编址中返回错误
+    BatManager *pBatMng = BatManager::Inst();
     E_BAT_STATUS bat_status = pBatMng->GetStatus();
     switch (bat_status) {
         case BAT_AUTO_ADDRESS:
-            respObj.SetFail(ERROR_UNKNOW, "编址中，无法进行升级");
+            respObj.SetFail(ERROR_UNKNOWN, "编址中，无法进行升级");
             con.getResponse().body = Slice(respObj.ToString());
             return;
         case BAT_R_TEST:
-            respObj.SetFail(ERROR_UNKNOW, "内阻测试中，无法进行升级");
+            respObj.SetFail(ERROR_UNKNOWN, "内阻测试中，无法进行升级");
             con.getResponse().body = Slice(respObj.ToString());
             return;
         case BAT_BAUDRATE_SET:
-            respObj.SetFail(ERROR_UNKNOW, "波特率设置中，无法进行升级");
+            respObj.SetFail(ERROR_UNKNOWN, "波特率设置中，无法进行升级");
             con.getResponse().body = Slice(respObj.ToString());
             return;
         default:
@@ -1474,7 +1492,7 @@ void upgradeModeHandler(const HttpConnPtr &con) {
 
     E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
     if (PORT_BUSY == port_status) {
-        respObj.SetFail(ERROR_UNKNOW, "端口忙，无法进行升级");
+        respObj.SetFail(ERROR_UNKNOWN, "端口忙，无法进行升级");
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
@@ -1743,6 +1761,7 @@ void setLogLevelHandler(const HttpConnPtr &con) {
     xbrother::log::getLog().setLogLevel((xbrother::log::logLevel)level);
     switch (level) {
         case 0:
+            setloglevel("TRACE");
             Debugf("Set Log %d Success", level);
             break;
         case 1:

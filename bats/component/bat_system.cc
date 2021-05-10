@@ -1,7 +1,6 @@
 #include "bat_system.h"
 XBatSystem::XBatSystem() {
     m_pTableWhiteList = nullptr;
-    m_pTableXbusInfo = nullptr;
     m_db = XBatDb::Inst(DB_CONFIG);
     init();
 }
@@ -12,8 +11,6 @@ XBatSystem::~XBatSystem() {
 
 void XBatSystem::init() {
     m_pTableWhiteList = dynamic_cast<TableWhiteList *>(m_db->GetTable(TABLE_WhiteList));
-    m_pTableXbusInfo = dynamic_cast<TableXbusInfo *>(m_db->GetTable(TABLE_XbusInfo));
-    m_pTableXbusInfo->Get(m_tXbusInfo);
 }
 
 bool XBatSystem::GetWhiteList(std::vector<T_WhiteList> &vctWhiteList) {
@@ -33,16 +30,6 @@ bool XBatSystem::DelWhiteList(T_WhiteList tWhiteList) {
 
 bool XBatSystem::DelAllWhiteList() {
     return m_pTableWhiteList->DeleteAll();
-}
-
-bool XBatSystem::GetXbusInfo(T_XbusInfo &tXbusInfo) {
-    tXbusInfo = m_tXbusInfo;
-    return true;
-}
-
-bool XBatSystem::SetXbusInfo(T_XbusInfo tXbusInfo) {
-    m_tXbusInfo = tXbusInfo;
-    return m_pTableXbusInfo->Set(m_tXbusInfo);
 }
 
 /*---------------------------North-----------------------------*/

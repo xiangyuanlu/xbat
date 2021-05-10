@@ -7,36 +7,6 @@
 
 #include "table_define.h"
 
-class TableXbusInfo : public TableProduct{
-public:
-    static TableXbusInfo *Inst() {
-        if (m_pInst != nullptr) {
-            return m_pInst;
-        }
-        m_pInst = new TableXbusInfo();
-        return m_pInst;
-    }
-
-    bool Init(Database *db);
-    bool Create() override;
-    bool Drop() override;
-    bool Delete(int id);
-    bool Set(T_XbusInfo data);
-    bool Get(T_XbusInfo &data);
-
-private:
-    TableXbusInfo();
-    ~TableXbusInfo();
-    static TableXbusInfo *m_pInst;
-
-    bool insert(T_XbusInfo data);
-    bool update(T_XbusInfo data);
-
-private:
-    Database *m_pDb;
-    string m_sTableName;
-};
-
 class TableWhiteList : public TableProduct{
 public:
     static TableWhiteList *Inst() {

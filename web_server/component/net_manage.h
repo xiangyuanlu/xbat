@@ -1,9 +1,8 @@
 #ifndef XWEB_NET_MANAGE
 #define XWEB_NET_MANAGE
 
-#include "component.h"
-#include "../../common/typedef.h"
-#include "../../common/json/CJsonObject.h"
+#include "../../xbat_define.h"
+
 typedef struct NetConfig {
     string m_sInterfaceId;
     string m_sHwaddr;

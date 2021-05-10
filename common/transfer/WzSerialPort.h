@@ -36,7 +36,7 @@ namespace xbrother{
             void close();
 
             bool isConnected(){
-                return pHandle!=-1;
+                return pHandle>0;
             }
 
             void reset(std::string commName,
@@ -54,9 +54,7 @@ namespace xbrother{
 
             void reset_timeout(int timeout);
         private:
-            bool poll(int timeout,int mode);
-            //设置
-            bool setRts(unsigned int dataSize);
+
             enum SelectMode{
                 SELECT_READ  = 1,
                 SELECT_WRITE = 2,
@@ -99,7 +97,7 @@ namespace xbrother{
             } flowcontrol_t;
             //重新连接
             bool reconnection();
-            int pHandle;
+            int pHandle = -1;
             std::string commName_; //串口名
             int baudrate_; //波特率
             int parity_; //校验位

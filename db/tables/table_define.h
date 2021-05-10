@@ -2,12 +2,10 @@
 #define XTABLE_DEFINE_H
 #include <mutex>
 
-#include "../../common/sqlite_util.h"
-using namespace SQLite;
-using namespace std;
-#include "typedef.h"
 #include "../../xbat_define.h"
-#include "../../common/csv/include/csvparser.h"
+#include "../../common/sqlite_util.h"
+
+using namespace SQLite;
 
 //Table产品类
 class TableProduct {

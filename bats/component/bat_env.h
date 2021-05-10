@@ -1,10 +1,6 @@
 #ifndef BAT_ENV_H
 #define BAT_ENV_H
 
-#include "../common/typedef.h"
-#include "../common/crc.h"
-#include "xbus/ttys.h"
-#include "../db/db.h"
 #include "../bat_define.h"
 #include "../../north_server/north_service.h"
 
@@ -21,6 +17,7 @@ public:
     void AutoMeasure();
     bool GetAlarmList(std::vector<T_AlarmHistory> &vctAlarm);
     void SetFlashTimeout(int iFlashTimeout);
+    void SetAlarmState(bool status);
 
 private:
     void init();
@@ -29,7 +26,6 @@ private:
     int getAlarmKey(int portIndex, int sensorType, int sensorIndex, int alarmType);
     void parseAlarmKey(int key, int &groupIndex, int &portIndex, int &sensorType, int &sensorIndex, int &alarmType);
     void updateAlarmTable();
-    void updateAlarmState();
     void updateNorth(E_RESOURCE_XBM_TYPE xbmType, float value);
     void gpioSet(int num, const char *valTxt);
     int gpioGet(int num);

@@ -1,12 +1,8 @@
 #ifndef XBAT_AUTH_H
 #define XBAT_AUTH_H
-#include <uuid/uuid.h>
-
-#include <vector>
 #include <mutex>
 #include <unordered_map>
-#include "../../common/typedef.h"
-#include "../../common/json/CJsonObject.h"
+#include "../../xbat_define.h"
 
 using namespace std;
 

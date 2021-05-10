@@ -5,9 +5,11 @@
 #ifndef XBAT_NORTH_SERVER_H
 #define XBAT_NORTH_SERVER_H
 
-#include "modbus/modbus_service.h"
 #include "north_define.h"
+#include "modbus/modbus_service.h"
+#ifndef XBAT_X86
 #include "snmp/snmp_service.h"
+#endif
 
 class NorthService {
 public:
@@ -37,7 +39,9 @@ private:
 
 private:
     ModbusService *m_pModbusService;
+#ifndef XBAT_X86
     SnmpService *m_pSnmpService;
+#endif
 
     string m_sSnmpConfigFile;
     string m_sModbusConfigFile;

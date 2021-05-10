@@ -3,6 +3,7 @@
 #include "../../common/modbus/modbus-private.h"
 #include "../north_define.h"
 #include "../../bats/bat_manager.h"
+#include "../../common/csv/include/csvparser.h"
 
 using namespace std;
 

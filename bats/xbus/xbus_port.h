@@ -1,11 +1,8 @@
 #ifndef XBUS_PORT_H
 #define XBUS_PORT_H
 
-#include "../common/typedef.h"
-#include "../common/crc.h"
-#include "ttys.h"
 #include "gpio.h"
-#include "xbus_pack.h"
+#include "ttys.h"
 #include "../../db/db.h"
 class XBusPort : public TtyS, public Gpio{
 public:
@@ -16,17 +13,7 @@ public:
         if (m_pInst[port_index] != nullptr) {
             return m_pInst[port_index];
         }
-        int baudrate = 1200;
-        int version = 2;
-        TableXbusInfo *pTableXbusInfo = dynamic_cast<TableXbusInfo *>(XBatDb::Inst(DB_CONFIG)->GetTable(TABLE_XbusInfo));
-        T_XbusInfo t_xbusInfo;
-        if (pTableXbusInfo->Get(t_xbusInfo) == true) {
-            baudrate = t_xbusInfo.xbusBaudrate[port_index];
-            if (t_xbusInfo.model.length() == 1) {
-                version = atoi(t_xbusInfo.model.c_str());
-            }
-        }
-        m_pInst[port_index] = new XBusPort(port_index, baudrate, version);
+        m_pInst[port_index] = new XBusPort(port_index);
         return m_pInst[port_index];
     }
 
@@ -82,7 +69,7 @@ public:
     bool ClearAlarm(int index);
 
     int GetPortBaudrate();
-    bool SetPortBaudrate(int baudrate, list<string> &errList, int addr = 0);
+    bool SetPortBaudrate(int newBaudrate, list<string> &errList, int addr = 0);
     void SetModeVersion(int version) { m_ModeVersion = version; } ;
     bool GetAlarmList(std::vector<T_AlarmHistory> &vctAlarm);
 
@@ -93,7 +80,7 @@ public:
     int UpgradeMode(int addr, int type);
 private:
     static XBusPort *m_pInst[XBUS_MAX_COM_NUM];
-    XBusPort(int port_index, int baudrate, int version);
+    XBusPort(int port_index);
     ~XBusPort();
 
     int getAlarmKey();

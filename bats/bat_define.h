@@ -2,8 +2,8 @@
 #define XBUS_DEFINE_H
 
 #include "../xbat_define.h"
-#include "../db/db.h"
 #include "../common/error_util.h"
+#include "../db.h"
 #define RESP_LEN_12B 12
 #define RESP_LEN_10B 10
 #define RESP_LEN_8B 8
@@ -84,14 +84,5 @@ enum E_GPIO_STATUS {
     GPIO_LOW = 0,
     GPIO_HIGH,
 };
-
-
-
-/*-----------------------------电池组及相关组件 数据结构-----------------------------*/
-
-
-
-
-
 
 #endif //XBUS_DEFINE_H

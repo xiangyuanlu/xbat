@@ -1,27 +1,11 @@
 #include <stdio.h>
 #include <iostream>
 #include <map>
-#include <uuid/uuid.h>
 #include <arpa/inet.h>
 #include "auth_manager.h"
-#include "../../xbat_define.h"
 #include "../../bats/bat_manager.h"
-#include "../../common/string_util.h"
-#include "../../common/shell_util.h"
 
 using namespace std;
-void genUUID(string &guid){
-    guid.clear();
-    uuid_t uu;
-    int i;
-    uuid_generate(uu);
-
-    char buf[3] = {0};
-    for (i=0; i<16; i++) {
-        sprintf(buf, "%02x", uu[i]);
-        guid.append(buf, 2);
-    }
-}
 
 unsigned long getIpInt(string& strIp) {
 
@@ -134,7 +118,7 @@ E_ERROR AuthManager::Login(const string &host, const string &account, const stri
     if (passwd != password){
         return ERROR_AUTH_FAILED;
     }
-    genUUID(session);
+    session = "123456789";
     m_mt.lock();
     // 每次登陆，先扫描一次，清理掉过期的session
     int now =  time(NULL);

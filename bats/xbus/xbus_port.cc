@@ -1,18 +1,20 @@
 #include "xbus_port.h"
 #include "../bat_manager.h"
 #include "../FirmwareManager.h"
+#include "xbus_pack.h"
 #include <sys/time.h>
+#include "../../config/config/XbusConfig.h"
 
 XBusPort *XBusPort::m_pInst[XBUS_MAX_COM_NUM] = {nullptr};
 
-XBusPort::XBusPort(int port_index, int baudrate, int version) : TtyS(port_index, baudrate), Gpio(port_index) {
+XBusPort::XBusPort(int port_index) : TtyS(port_index), Gpio(port_index) {
     m_iPortIndex = port_index;
     m_iRCnt = 0;
     m_iICnt = 0;
     m_iVCnt = 0;
     m_R_ErrorCount = 0;
     m_TimeCount = 0;
-    m_ModeVersion = version;
+    m_ModeVersion = XbusConfig::Inst()->GetVersion(port_index);//TODO -------------------------
     m_ePortAddrStatus = PORT_ADDRESS_NONE;
     m_ePortStatus = PORT_FREE;
     m_db = XBatDb::Inst(DB_CONFIG);
@@ -103,35 +105,57 @@ bool XBusPort::AutoAddressing() {
     }
     m_ePortStatus = PORT_BUSY;
     m_ePortAddrStatus = PORT_ADDRESSING;
-    m_iRCnt = 0;
-    m_iICnt = 0;
-    m_iVCnt = 0;
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
 
     if (GetTransfAddr() > 0) {//该端口连接的是G2100
+        //如果当前内阻模块为0，优先执行从G2100读取编址结果，而不必直接发起自动编址
+        if (m_iRCnt == 0) {
+            auto packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
+            if (SendAndRecv(packet)) {
+                m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
+                m_iICnt = *(short int *) (packet->recvBuf_ + 6);
+            }
+
+            if ((m_iRCnt > 0 || m_iICnt > 0) && (m_iICnt != 0x8000)) {
+                m_ePortAddrStatus = PORT_ADDRESSED_OK;
+                initSensorStatus();
+                BatManager::Inst()->SetStatus(BAT_IDLE);
+                m_ePortStatus = PORT_FREE;
+                return true;
+            }
+        }
+
+        m_iRCnt = 0;
+        m_iICnt = 0;
+        m_iVCnt = 0;
         auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         packet->SendPacketTransform(GetTransfAddr());
         Send(packet->sendBuf_, packet->sendLen_, 120000);
-        m_ePortAddrStatus = PORT_ADDRESSED_OK;
         if (!Recv(packet->recvBuf_, packet->recvLen_)) {
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
             Errorf("AutoAddressing recv data error");
         }
 
-        m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
-        m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6);
+        if (m_ePortAddrStatus != PORT_ADDRESSED_FAIL) {
+            m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
+            m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6);
+        }
+
+        if ((m_iICnt > 0 || m_iRCnt > 0) && (m_iICnt != 0x8000)) {
+            m_ePortAddrStatus = PORT_ADDRESSED;
+            ClearAlarm();//编址完成后清除所有模块告警灯
+        } else {
+            m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
+        }
         initSensorStatus();
         BatManager::Inst()->SetStatus(BAT_IDLE);
         m_ePortStatus = PORT_FREE;
-
-        if (m_ePortAddrStatus == PORT_ADDRESSED_OK && (m_iICnt > 0 || m_iRCnt > 0 || m_iVCnt > 0)) {
-            m_ePortAddrStatus = PORT_ADDRESSED;
-            ClearAlarm();//编址完成后清除所有模块告警灯
-            return true;
-        }
-        return false;
+        return true;
     }
 
+    m_iRCnt = 0;
+    m_iICnt = 0;
+    m_iVCnt = 0;
     Gpio::WriteGpio(GPIO_LOW);
     bool first = true;
     Errorf("AutoAddressing start.");
@@ -286,7 +310,7 @@ bool XBusPort::MeasureVandT(int R_index, float &V, float &T) {
     if (R_index > m_iRCnt) {
         return false;
     }
-    if (m_ModeVersion >= 2) {
+    if (m_ModeVersion >= 2 && m_ModeVersion < 4) {
         auto packet = make_shared<XBusPack>(XBUS_MeasureVandT, R_index, RESP_LEN_10B);
         if (!SendAndRecv(packet)) {
             Errorf("%s fail.Port:%d Index = %d.", __FUNCTION__, m_iPortIndex, R_index);
@@ -369,7 +393,7 @@ float XBusPort::MeasureI(int I_index) {
 }
 
 float XBusPort::MeasureGV(int GV_index) {
-    if (m_ModeVersion < 2) {
+    if (m_ModeVersion < 2 || m_ModeVersion > 3) {
         return ERROR_DATA_VALUE;
     }
     auto packet = make_shared<XBusPack>(XBUS_MeasureGV, GV_index + 0x9000, RESP_LEN_8B);
@@ -545,7 +569,7 @@ bool XBusPort::CaliISensor(int I_index, E_I_TEST_TYPE test_type, float cali_valu
 
 
 bool XBusPort::CaliVSensorRestore(int V_index, float &ret_value) {
-    if (m_ModeVersion < 2) {
+    if (m_ModeVersion < 2 || m_ModeVersion > 3) {
         return false;
     }
     auto packet = make_shared<XBusPack>(XBUS_CalV1, V_index + 0x9000, 0, 1.0, RESP_LEN_12B, true);
@@ -566,7 +590,7 @@ bool XBusPort::CaliVSensorRestore(int V_index, float &ret_value) {
 }
 
 bool XBusPort::CaliVSensor(int V_index, E_I_TEST_TYPE test_type, float cali_value, float &ret_value) {
-    if (m_ModeVersion < 2) {
+    if (m_ModeVersion < 2 || m_ModeVersion > 3) {
         return false;
     }
     if (test_type == TEST_I_ZERO) {
@@ -636,7 +660,7 @@ bool XBusPort::SetIRange(int I_index, float range) {
 }
 
 bool XBusPort::SetVRange(int V_index, float range) {
-    if (m_ModeVersion < 2) {
+    if (m_ModeVersion < 2 || m_ModeVersion > 3) {
         return false;
     }
     auto packet = make_shared<XBusPack>(XBUS_SettingVSensorRange, V_index + 0x9000, (int)range, RESP_LEN_8B);
@@ -653,13 +677,13 @@ int XBusPort::GetPortBaudrate() {
 }
 
 //循环设置每个内阻和电流模块波特率，完成后再修改自身波特率
-bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
+bool XBusPort::SetPortBaudrate(int newBaudrate, list<string> &errList, int addr) {
     if (GetTransfAddr() > 0)
         return true;
 
     int baudrateArr[4] = {1200, 2400, 4800, 9600};
     int curBaudrate = GetBaudrate();//当前波特率
-    if (baudrate == curBaudrate) {
+    if (newBaudrate == curBaudrate) {
         return true;
     }
 
@@ -668,7 +692,7 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
     }
 
     auto setModBaudrate = [&](int index) {
-        auto packet = make_shared<XBusPack>(XBUS_SettingBaudrate, index, baudrate, RESP_LEN_7B);
+        auto packet = make_shared<XBusPack>(XBUS_SettingBaudrate, index, newBaudrate, RESP_LEN_7B);
         if (!SendAndRecv(packet)) {
             for (int j = 0; j < 4; j++) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
                 if (baudrateArr[j] == curBaudrate) {
@@ -680,7 +704,6 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
                     SetBaudrate(curBaudrate);
                     return true;
                 }
-//                Errorf("SetModIndex sendMsg:%s   recvMsg:error", packet->sendBuf_, packet->recvBuf_);
             }
             //发送完之后，重新将波特率修改回来
             SetBaudrate(curBaudrate);
@@ -694,12 +717,12 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
         if (!setModBaudrate(addr)) {
             return false;
         }
-        SetBaudrate(baudrate);
+        SetBaudrate(newBaudrate);
         return true;
     }
 
     if (addr < 0) {
-        SetBaudrate(baudrate);
+        SetBaudrate(newBaudrate);
         return true;
     }
 
@@ -707,7 +730,7 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
     //设置每个内阻模块波特率
     for (int i = 1; i <= m_iRCnt; i++) {
         if (!setModBaudrate(i)) {
-            Errorf("SetPortBaudrate Error. port:%d  rIndex:%d", m_iPortIndex, i);
+            Errorf("Set baudrate error. port:%d  rIndex:%d", m_iPortIndex, i);
             string str = "r_" + to_string(m_iPortIndex+1) + "_" + to_string(i);
             errList.push_back(str);
         }
@@ -716,7 +739,7 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
     //设置电流模块波特率，流程与内阻模块一致
     for (int i = 1; i <= m_iICnt; i++) {
         if (!setModBaudrate(i + 0x8000)) {
-            Errorf("SetPortBaudrate Error. port:%d  iIndex:%d", m_iPortIndex, i);
+            Errorf("Set baudrate error. port:%d  iIndex:%d", m_iPortIndex, i);
             string str = "i_" + to_string(m_iPortIndex+1) + "_" + to_string(i);
             errList.push_back(str);
         }
@@ -724,13 +747,13 @@ bool XBusPort::SetPortBaudrate(int baudrate, list<string> &errList, int addr) {
 
     for (int i = 1; i <= m_iVCnt; i++) {
         if (!setModBaudrate(i + 0x9000)) {
-            Errorf("SetPortBaudrate Error. port:%d  iIndex:%d", m_iPortIndex, i);
+            Errorf("Set baudrate error. port:%d  iIndex:%d", m_iPortIndex, i);
             string str = "v_" + to_string(m_iPortIndex+1) + "_" + to_string(i);
             errList.push_back(str);
         }
     }
 
-    SetBaudrate(baudrate);
+    SetBaudrate(newBaudrate);
     m_ePortStatus = PORT_FREE;
 
     return true;

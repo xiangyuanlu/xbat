@@ -1,8 +1,8 @@
 #include <thread>
 #include <unistd.h>
 #include <stdlib.h>
+#include <fcntl.h>
 #include "bat_env.h"
-#include "../bat_manager.h"
 
 XBatEnv::XBatEnv() {
     init();
@@ -124,7 +124,6 @@ void XBatEnv::MeasureThreadProcess() {
         AutoMeasure();
         updateAlarmCache();
         std::this_thread::sleep_for(std::chrono::seconds(5));
-        updateAlarmState();
         updateNorth( Res_XBM_RelayState, gpioGet(226));
     }
 
@@ -263,32 +262,11 @@ void XBatEnv::updateAlarmTable() {
     m_pTableAlarmHistory->SetList(alarmsHistoryList);
 }
 
-void XBatEnv::updateAlarmState() {
+void XBatEnv::SetAlarmState(bool status) {
     if (m_tThresholdEnv.iRelay == 0) {
         return;
     }
-
-    std::vector <T_AlarmHistory> vctAlarm;
-    BatManager *pBatMng = BatManager::Inst();
-    //查询所有组
-    for (int i = 0; i < XBUS_MAX_GROUP_NUM; i++) {
-        XBatGroup *pGroup = pBatMng->GetGroup(i);
-        if (pGroup != nullptr) {
-            pGroup->GetAlarmList(vctAlarm);
-        }
-    }
-
-    //查询环境告警
-    bool isAlarm = false;
-    GetAlarmList(vctAlarm);
-    for (T_AlarmHistory &alarm : vctAlarm) {
-        if (alarm.iRestoreTime == 0) {
-            isAlarm = true;
-            break;
-        }
-    }
-
-    if (isAlarm) {
+    if (status) {
         gpioSet(226, "1"); // to 1
         gpioSet(97, "0");
         gpioSet(98, "1");
