@@ -89,5 +89,5 @@ link_directories("../../../third_party/lib/armv7l/release" "/usr/local/lib/")
 
 add_executable(${PROJECT_NAME} ${execSrc})
 
-target_link_libraries(${PROJECT_NAME} glog gflags handy tinyxml2 minizip z pthread dl)
+target_link_libraries(${PROJECT_NAME} glog handy tinyxml2 minizip z pthread dl)
 

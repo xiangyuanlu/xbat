@@ -118,7 +118,7 @@ bool XBusPort::AutoAddressing() {
                 m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
             }
 
-            if ((m_iRCnt > 0 || m_iICnt > 0) {
+            if (m_iRCnt > 0 || m_iICnt > 0) {
                 m_ePortAddrStatus = PORT_ADDRESSED;
                 initSensorStatus();
                 BatManager::Inst()->SetStatus(BAT_IDLE);
@@ -137,13 +137,13 @@ bool XBusPort::AutoAddressing() {
             m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
             Errorf("AutoAddressing recv data error");
         }
-
+        packet->RecvPacketTransform();
         if (m_ePortAddrStatus != PORT_ADDRESSED_FAIL) {
             m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
-            m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6);
+            m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
         }
 
-        if ((m_iICnt > 0 || m_iRCnt > 0) && (m_iICnt != 0x8000)) {
+        if (m_iICnt > 0 || m_iRCnt > 0) {
             m_ePortAddrStatus = PORT_ADDRESSED;
             ClearAlarm();//编址完成后清除所有模块告警灯
         } else {
