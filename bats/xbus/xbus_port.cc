@@ -115,11 +115,11 @@ bool XBusPort::AutoAddressing() {
             auto packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
             if (SendAndRecv(packet)) {
                 m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
-                m_iICnt = *(short int *) (packet->recvBuf_ + 6);
+                m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
             }
 
-            if ((m_iRCnt > 0 || m_iICnt > 0) && (m_iICnt != 0x8000)) {
-                m_ePortAddrStatus = PORT_ADDRESSED_OK;
+            if ((m_iRCnt > 0 || m_iICnt > 0) {
+                m_ePortAddrStatus = PORT_ADDRESSED;
                 initSensorStatus();
                 BatManager::Inst()->SetStatus(BAT_IDLE);
                 m_ePortStatus = PORT_FREE;

@@ -239,7 +239,7 @@ XBusPack::~XBusPack() {
 bool XBusPack::SendPacketTransform(int tAddr) {
     memmove(sendBuf_+2, sendBuf_+1, sendLen_-3);
     sendBuf_[1] = tAddr;
-    sendBuf_[3] = CmdTransform();
+    sendBuf_[4] = CmdTransform();
 
     sendLen_++;
     auto crc = CheckCRC((unsigned char*)sendBuf_, sendLen_-2);
