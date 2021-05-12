@@ -1212,68 +1212,16 @@ bool XBatGroup::autoMeasureI() {
                 } else {
                     totalCurrent += fI;
                 }
-                int key = getAlarmKey(tPort, SENSOR_I, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-                restoreAlarm(key);
-                key = getAlarmKey(tPort, SENSOR_I, tIndex, ALARM_BAT_MEASURE_FAIL);
-                restoreAlarm(key);
             } else if (fI <= ERROR_DATA_VALUE-1) {
                 //totalCurrent = ERROR_DATA_VALUE;
-                int key = getAlarmKey(tPort, SENSOR_I, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
                 bWorking = false;
-                setAlarm(key, 0);
             } else {
                 bWorking = false;
-                int key = getAlarmKey(tPort, SENSOR_I, tIndex, ALARM_BAT_MEASURE_FAIL);
-                setAlarm(key, 0);
-                key = getAlarmKey(tPort, SENSOR_I, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-                restoreAlarm(key);
             }
         }
     }
     m_tGrp.tGroupStatus.fI = totalCurrent;
     updateNorth(Res_Group_I, m_tGrp.tGroupStatus.fI, 0);
-    SetChargeStatus();
-
-    sensorAddr = m_tGrp.tGroupInfo.iV_Index;
-    sensorPort = m_tGrp.tGroupInfo.iVPortIndex;
-    float totalVolt = 0;
-    for (int i = 0; i < 4; i++) {
-        int tIndex = (sensorAddr >> (i * 4)) & 0x0F;
-        if (tIndex != 0) {
-            int tPort = (sensorPort >> (i * 4)) & 0x0F;
-            float fV = ERROR_DATA_VALUE;
-            XBusPort* pXbus = XBusPort::Inst(tPort);
-            if (pXbus == nullptr) {
-                continue;
-            }
-
-            fV = pXbus->MeasureGV(tIndex);
-            if (fV >= 0) {//采集电压成功，则将数值改变
-                totalVolt += fV;
-                int key = getAlarmKey(tPort, SENSOR_V, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-                restoreAlarm(key);
-                key = getAlarmKey(tPort, SENSOR_V, tIndex, ALARM_BAT_MEASURE_FAIL);
-                restoreAlarm(key);
-                Errorf("MeasureGV fv > 0");
-            } else if (fV <= ERROR_DATA_VALUE-1) {//没有接收到任何数据，判断为通讯异常
-                totalVolt = ERROR_DATA_VALUE;
-                int key = getAlarmKey(tPort, SENSOR_V, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-                bWorking = false;
-                setAlarm(key, 0);
-            } else {//接收到数据，但是数据不正确，判断为模块与传感器连接异常
-                bWorking = false;
-                totalVolt = ERROR_DATA_VALUE;
-                int key = getAlarmKey(tPort, SENSOR_V, tIndex, ALARM_BAT_MEASURE_FAIL);
-                setAlarm(key, 0);
-                key = getAlarmKey(tPort, SENSOR_V, tIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-                restoreAlarm(key);
-            }
-        }
-    }
-    if (sensorAddr != 0) {
-        m_tGrp.tGroupStatus.fV = totalVolt;
-        updateNorth(Res_Group_V, m_tGrp.tGroupStatus.fV, 0);
-    }
     m_tGrp.tGroupStatus.bWorking = bWorking;
     SetChargeStatus();
     return true;
