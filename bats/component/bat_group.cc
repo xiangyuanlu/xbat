@@ -1130,20 +1130,6 @@ bool XBatGroup::autoMeasureR() {
     if (m_tGrp.tGroupStatus.eChargeStatus != BAT_STATUS_CHARGE_FC) {
         return false;
     }
-    //组内电池有温度告警，不做测试
-    for (auto &iter : m_tGrp.mapAlarmList) {
-        T_AlarmHistory alarmHistory;
-        parseAlarmKey(iter.first, alarmHistory.iGroupIndex, alarmHistory.iPortIndex, alarmHistory.iSensorType,
-                      alarmHistory.iSensorIndex, alarmHistory.iAlarmType);
-        if (alarmHistory.iAlarmType != ALARM_T_BATTERY_TOO_LARGE && alarmHistory.iAlarmType != ALARM_T_BATTERY_TOO_SMALL) {
-            continue;
-        }
-        for (auto &acIter : iter.second) {
-            if (acIter.iRestoreTime <= 0) {
-                return false;
-            }
-        }
-    }
 
     m_eStatus = R_AUTO_TEST;
     int batIndex = 0;
