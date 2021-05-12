@@ -73,7 +73,8 @@ enum E_XBUSPROTOCOL {
     XBUS_AlarmClear = 0xB0,
     //Baudrate Setting
     XBUS_SettingBaudrate = 0xC3,
-	
+    XBUS_SettingG2100Baudrate = 0xC4,
+
  	XBUS_GetVersion = 0xD1,
  	XBUS_UpgradeMode = 0xFE,
     //local define

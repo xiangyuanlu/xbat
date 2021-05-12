@@ -55,12 +55,13 @@ XBusPack::XBusPack(int cmd, int i_param1, int i_param2,
             break;
         }
         case XBUS_SettingBaudrate:
+        case XBUS_SettingG2100Baudrate:
         {
             sendLen_ = 7;
             sendBuf_[0] = 0xAB;
             sendBuf_[1] = (i_param1 >> 0) & 0xff;
             sendBuf_[2] = (i_param1 >> 8) & 0xff;
-            sendBuf_[3] = 0xc3;
+            sendBuf_[3] = cmd_;
             switch (i_param2) {
                 case 1200:
                     sendBuf_[4] = 0x01;
@@ -292,6 +293,7 @@ char XBusPack::CmdTransform() {
             return cmd_;
 
         case XBUS_SettingBaudrate://Baudrate Setting
+        case XBUS_SettingG2100Baudrate:
         case XBUS_GetVersion:
             return cmd_;
         case XBUS_UpgradeMode:

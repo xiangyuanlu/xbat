@@ -107,6 +107,11 @@ bool XBusPort::AutoAddressing() {
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
 
     if (GetTransfAddr() > 0) {//该端口连接的是G2100
+        //set g2100 south baudrate
+        {
+            auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
+            SendAndRecv(packet);
+        }
         //如果当前内阻模块为0，优先执行从G2100读取编址结果，而不必直接发起自动编址
         if (m_iRCnt == 0) {
             auto packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
