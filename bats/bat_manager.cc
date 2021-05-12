@@ -306,16 +306,6 @@ bool BatManager::GetWorkingStatus() {
 
     }
 
-    //查询环境告警
-    vctAlarm.clear();
-    GetEnvAlarmList(vctAlarm);
-    for (T_AlarmHistory &alarm : vctAlarm) {
-        if (alarm.iRestoreTime <= 0) {
-            updateNorth(Res_XBM_Alarm, 1);
-            return b_working;
-        }
-    }
-
     updateNorth(Res_XBM_Alarm, 0);
     return b_working;
 }

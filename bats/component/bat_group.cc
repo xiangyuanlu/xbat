@@ -1058,6 +1058,7 @@ bool XBatGroup::autoMeasureVandT() {
         int portIndex = iter.first;
         T_PortR &portR = iter.second;
         XBusPort *xbusPort = XBusPort::Inst(portIndex);
+        if (xbusPort == nullptr) continue;
         for (T_RStatus &rStatus : portR.vctRStatus) {
             if (!m_MeasureThread.bRun || m_MeasureThread.m_bPause) {
                 return false;
@@ -1489,37 +1490,6 @@ void XBatGroup::updateAlarmCache() {
     //如果设置了告警参数，检测组电压上下限
     int batGroupChargeCurrentH = 0;//充电电流过高 正常=0，告警=1
     int batGroupDischargeCurrentH = 0;//放电电流过高 正常=0，告警=1
-    if (m_tGrp.tThreshold.fVGroupMax > ERROR_DATA_VALUE) {
-        key = getAlarmKey(0, SENSOR_R, 0, ALARM_V_GROUP_TOO_LARGE);
-        if (m_tGrp.tGroupStatus.fV > m_tGrp.tThreshold.fVGroupMax) {
-            setAlarm(key, m_tGrp.tGroupStatus.fV);
-        } else {
-            restoreAlarm(key);
-        }
-        key = getAlarmKey(0, SENSOR_R, 0, ALARM_V_GROUP_TOO_SMALL);
-        if (m_tGrp.tGroupStatus.fV < m_tGrp.tThreshold.fVGroupMin && m_tGrp.tGroupStatus.fV > ERROR_DATA_VALUE) {
-            setAlarm(key, m_tGrp.tGroupStatus.fV);
-        } else {
-            restoreAlarm(key);
-        }
-
-        key = getAlarmKey(0, SENSOR_R, 0, ALARM_I_CHARGE_TOO_LARGE);
-        if (m_tGrp.tGroupStatus.fI > m_tGrp.tThreshold.fIChargeMax) {//充电电流过高
-            setAlarm(key, m_tGrp.tGroupStatus.fI);
-            batGroupChargeCurrentH = 1;
-        } else {
-            restoreAlarm(key);
-        }
-
-        key = getAlarmKey(0, SENSOR_R, 0, ALARM_I_DISCHARGE_TOO_LARGE);
-        if (m_tGrp.tGroupStatus.fI < 0 && m_tGrp.tGroupStatus.fI > ERROR_DATA_VALUE
-            && fabs(m_tGrp.tGroupStatus.fI) > m_tGrp.tThreshold.fIDischargeMax) {//放电电流过高
-            batGroupDischargeCurrentH = 1;
-            setAlarm(key, m_tGrp.tGroupStatus.fI);
-        } else {
-            restoreAlarm(key);
-        }
-    }
     updateNorth(Res_Group_ChargeCurrentH, batGroupChargeCurrentH, 0);
     updateNorth(Res_Group_DischargeCurrentH, batGroupDischargeCurrentH, 0);
 
@@ -1544,141 +1514,11 @@ void XBatGroup::updateAlarmCache() {
             rStatus.fRChangeRate = calcRChangeRate(rStatus.fR);
             rStatus.fREquilibrium = calcREquilibrium(rStatus.fR);
             rStatus.fVEquilibrium = calcVEquilibrium(rStatus.fV);
-
-            //判断电压、温度、内阻值是否正常，如果值全部小于0，判断为通讯异常
-            key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_BAT_COMMUNICATION_EXCEPTION);
-            if (rStatus.fV <= ERROR_DATA_VALUE && rStatus.fT <= ERROR_DATA_VALUE) {
-                setAlarm(key, 0);
-                continue;
-            } else {
-                restoreAlarm(key);
-            }
-
-            //没有设置阀值参数，跳过告警检查
-            if (m_tGrp.tThreshold.fVGroupMax <= ERROR_DATA_VALUE) {
-                continue;
-            }
-            alarmCount = 0;
-            eCode = XBUS_AlarmClear;
-
-            if (rStatus.fR > 0) {//内阻小于0的时候意味着尚未采集到内阻值，不做检查
-                //检查电阻告警
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_R_CHANGE_TOO_LARGE);
-                if (rStatus.fRChangeRate > m_tGrp.tThreshold.fRChangeMax) {
-                    setAlarm(key, rStatus.fRChangeRate);
-                    eCode = XBUS_AlarmRPreSettingLevel;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-
-                //电阻均衡度
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_R_EQUILIBRIUM_TOO_LARGE);
-                if (fabs(rStatus.fREquilibrium) > m_tGrp.tThreshold.fREquilibriumMax &&
-                    rStatus.fREquilibrium > ERROR_DATA_VALUE) {
-                    setAlarm(key, rStatus.fREquilibrium);
-                    batGroupResistanceUneven = 1;
-                    updateNorth(Res_Group_ResistanceUneven, batGroupResistanceUneven, 0);
-                    eCode = XBUS_AlarmRPreSettingLevel;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-            }
-
-            //检查电压告警
-            //电压均衡度
-            key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_V_EQUILIBRIUM_TOO_LARGE);
-            if (fabs(rStatus.fVEquilibrium) > m_tGrp.tThreshold.fVEquilibriumMax &&
-                rStatus.fVEquilibrium > ERROR_DATA_VALUE) {
-                setAlarm(key, rStatus.fVEquilibrium);
-                batGroupVoltUneven = 1;
-                updateNorth(Res_Group_VoltUneven, batGroupVoltUneven, 0);
-                eCode = XBUS_AlarmVHigh;
-                alarmCount++;
-            } else {
-                restoreAlarm(key);
-            }
-
-            //浮充状态
-            if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_CHARGE_FC) {
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_V_FC_TOO_LARGE);
-                if (rStatus.fV > m_tGrp.tThreshold.fVFcMax) {
-                    setAlarm(key, rStatus.fV);
-                    eCode = XBUS_AlarmVHigh;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_V_FC_TOO_SMALL);
-                if (rStatus.fV < m_tGrp.tThreshold.fVFcMin && rStatus.fV > ERROR_DATA_VALUE) {
-                    setAlarm(key, rStatus.fV);
-                    eCode = XBUS_AlarmVLow;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-            }
-
-            //充电状态
-            if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_CHARGE_JC) {
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_V_CHARGE_TOO_LARGE);
-                if (rStatus.fV > m_tGrp.tThreshold.fVChargeMax) {
-                    setAlarm(key, rStatus.fV);//充电电压过大
-                    eCode = XBUS_AlarmVHigh;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-            }
-
-            //放电状态
-            if (m_tGrp.tGroupStatus.eChargeStatus == BAT_STATUS_DISCHARGE) {
-                key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_V_DISCHARGE_TOO_SMALL);
-                if (rStatus.fV > 0 && rStatus.fV < m_tGrp.tThreshold.fVDischargeMin) {
-                    setAlarm(key, rStatus.fV);//放电电压过小
-                    eCode = XBUS_AlarmVHigh;
-                    alarmCount++;
-                } else {
-                    restoreAlarm(key);
-                }
-            }
-
-            //检查温度告警
-            key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_T_BATTERY_TOO_LARGE);
-            if (rStatus.fT > m_tGrp.tThreshold.fTMax) {
-                setAlarm(key, rStatus.fT);//电池温度过高
-                alarmCount++;
-            } else {
-                restoreAlarm(key);
-            }
-
-            key = getAlarmKey(portIndex, SENSOR_R, batIndex, ALARM_T_BATTERY_TOO_SMALL);
-            if (rStatus.fT < m_tGrp.tThreshold.fTMin && rStatus.fT > ERROR_DATA_VALUE) {
-                setAlarm(key, rStatus.fT);//电池温度过低
-                alarmCount++;
-            } else {
-                restoreAlarm(key);
-            }
-
-            if (alarmCount == 0) {
-                rStatus.alarmStatus = 0;
-            } else {
-                rStatus.alarmStatus = 1;
-            }
         }
     }
 
     updateNorth(Res_Group_VoltUneven, batGroupVoltUneven, 0);
     updateNorth(Res_Group_ResistanceUneven, batGroupResistanceUneven, 0);
-
-    //定时刷一次告警列表
-    int timeCnt = GetSystemTimeCount();
-    if (timeCnt < m_TimeCount || timeCnt - m_TimeCount > m_iFlashTimeout) {//判断时间是否到或者时间是否修改了
-        m_TimeCount = timeCnt;
-        updateAlarmTable();
-    }
 }
 
 void XBatGroup::updateRAverage() {
@@ -1869,7 +1709,8 @@ void XBatGroup::updateNorth(E_RESOURCE_BAT_TYPE batType, float value, int batInd
     }
 
     string buf_s = buf;
-    m_pNorService->UpdateValue(resource_id, buf_s);
+    if (m_pNorService != nullptr)
+        m_pNorService->UpdateValue(resource_id, buf_s);
 }
 
 //返回各个测点对应的resource id
@@ -2097,10 +1938,11 @@ void XBatGroup::SetStatus(E_R_TEST_STATUS eStatus) {
 
 void XBatGroup::UpdateVandT() {
     if (m_socParam == nullptr) {
-        string fileName = "Group_" + to_string(m_iGroupIndex) + ".xlsx";
         string fpath = SOC_FILE_PATH;
-        fpath += "/" + fileName;
-        m_socParam = new SocParamAnalysis(fpath);
+        fpath += "/Group_" + to_string(m_iGroupIndex) + ".xlsx";
+        if (CanAccess(fpath)) {
+            m_socParam = new SocParamAnalysis(fpath);
+        }
     }
     autoMeasureVandT();//采集一次温度数据用于计算
     GetBatAllVolumeAndTime();
