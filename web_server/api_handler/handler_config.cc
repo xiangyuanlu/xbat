@@ -63,61 +63,20 @@ void getThresholdHandler(const HttpConnPtr &con) {
         T_Threshold threshold;
         obj.Set(Label::GROUP, i);
 
-        if (pGroup->GetThreshold(threshold, true) == true) {
-            string valStr = "";
-            FloatToString(threshold.fVGroupMax, 3, valStr);
-            obj.Set(Label::GROUP_V_MAX, valStr);//组电压上限
+        obj.AddNull(Label::GROUP_V_MAX);//组电压上限
+        obj.AddNull(Label::GROUP_V_MIN);//组电压下限
+        obj.AddNull(Label::FC_V_MAX);//浮充电压上限
+        obj.AddNull(Label::FC_V_MIN);//浮充电压下限
+        obj.AddNull(Label::CHARGE_V_MAX);//充电电压上限
+        obj.AddNull(Label::DISCHARGE_V_MIN);//放电电压下限
+        obj.AddNull(Label::V_EQUILIBRIUM_MAX);//电压均衡度门限
+        obj.AddNull(Label::T_MAX);//温度上限
+        obj.AddNull(Label::T_MIN);//温度下限
+        obj.AddNull(Label::I_CHARGE_MAX);//充电电流上限
+        obj.AddNull(Label::I_DISCHARGE_MAX);//放电电流上限
+        obj.AddNull(Label::R_CHANGE_MAX);//电阻变化率上限
+        obj.AddNull(Label::R_EQUILIBRIUM_MAX);//内阻均衡度上限
 
-            FloatToString(threshold.fVGroupMin, 3, valStr);
-            obj.Set(Label::GROUP_V_MIN, valStr);//组电压下限
-
-            FloatToString(threshold.fVFcMax, 3, valStr);
-            obj.Set(Label::FC_V_MAX, valStr);//浮充电压上限
-
-            FloatToString(threshold.fVFcMin, 3, valStr);
-            obj.Set(Label::FC_V_MIN, valStr);//浮充电压下限
-
-            FloatToString(threshold.fVChargeMax, 3, valStr);
-            obj.Set(Label::CHARGE_V_MAX, valStr);//充电电压上限
-
-            FloatToString(threshold.fVDischargeMin, 3, valStr);
-            obj.Set(Label::DISCHARGE_V_MIN, valStr);//放电电压下限
-
-            FloatToString(threshold.fVEquilibriumMax, 3, valStr);
-            obj.Set(Label::V_EQUILIBRIUM_MAX, valStr);//电压均衡度门限
-
-            FloatToString(threshold.fTMax, 1, valStr);
-            obj.Set(Label::T_MAX, valStr);//温度上限
-
-            FloatToString(threshold.fTMin, 1, valStr);
-            obj.Set(Label::T_MIN, valStr);//温度下限
-
-            FloatToString(threshold.fIChargeMax, 1, valStr);
-            obj.Set(Label::I_CHARGE_MAX, valStr);//充电电流上限
-
-            FloatToString(threshold.fIDischargeMax, 1, valStr);
-            obj.Set(Label::I_DISCHARGE_MAX, valStr);//放电电流上限
-
-            FloatToString(threshold.fRChangeMax, 1, valStr);
-            obj.Set(Label::R_CHANGE_MAX, valStr);//电阻变化率上限
-
-            FloatToString(threshold.fREquilibriumMax, 2, valStr);
-            obj.Set(Label::R_EQUILIBRIUM_MAX, valStr);//内阻均衡度上限
-        } else {
-            obj.AddNull(Label::GROUP_V_MAX);//组电压上限
-            obj.AddNull(Label::GROUP_V_MIN);//组电压下限
-            obj.AddNull(Label::FC_V_MAX);//浮充电压上限
-            obj.AddNull(Label::FC_V_MIN);//浮充电压下限
-            obj.AddNull(Label::CHARGE_V_MAX);//充电电压上限
-            obj.AddNull(Label::DISCHARGE_V_MIN);//放电电压下限
-            obj.AddNull(Label::V_EQUILIBRIUM_MAX);//电压均衡度门限
-            obj.AddNull(Label::T_MAX);//温度上限
-            obj.AddNull(Label::T_MIN);//温度下限
-            obj.AddNull(Label::I_CHARGE_MAX);//充电电流上限
-            obj.AddNull(Label::I_DISCHARGE_MAX);//放电电流上限
-            obj.AddNull(Label::R_CHANGE_MAX);//电阻变化率上限
-            obj.AddNull(Label::R_EQUILIBRIUM_MAX);//内阻均衡度上限
-        }
         dataObj[Label::LIST].Add(obj);
     }
 
