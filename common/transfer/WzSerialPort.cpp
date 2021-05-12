@@ -173,20 +173,13 @@ namespace xbrother{
             if(!reconnection()){
                 return -1;
             }
-            auto ReadData = [&] (char *buffer, int length) {
-                int ret = read(pHandle, buffer, length);
-                if (ret == 0) {
-                    ret = access(commName_.c_str(), F_OK);
-                }
-                return ret;
-            };
 
             int iCount = 0;
             int dataLen = 0;
+            char tb[128] = {0};
             while (iCount < timeout_) {
                 iCount += 100;
-                char tb[128] = {0};
-                int len = ReadData(tb, 128);
+                int len = read(pHandle, tb, 128);
                 if (len <= 0) {
                     continue;
                 } else {

@@ -68,8 +68,8 @@ build:
 	else \
 		git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
 		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
-        mv build/armv7/xbat ./; \
-        arm-poky-linux-gnueabi-strip xbat; \
+        mv xbat ../../; \
+        arm-poky-linux-gnueabi-strip ../../xbat; \
 	fi; \
 	echo "$(shell pwd)"
 	rm -rf dist

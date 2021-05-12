@@ -976,20 +976,25 @@ bool XBatGroup::MeasureVandT() {
     int R_cnt = 0;
     int batIndex = 1;
     for (auto &iter : m_tGrp.mapPortR) {
+        cout<<"MeasureVandT 11111111111"<<endl;
         int portIndex = iter.first;
         T_PortR &portR = iter.second;
         for (T_RStatus &rStatus : portR.vctRStatus) {
             XBusPort::Inst(portIndex)->MeasureVandT(rStatus.iIndex, rStatus.fV, rStatus.fT);
+            cout<<"MeasureVandT 2222222222"<<endl;
 
             rStatus.iUpdatedTime = GetSystemTimeCount();
             if (rStatus.fV > 0.000001) {
                 V_sum += rStatus.fV;
                 R_cnt++;
             }
+            cout<<"MeasureVandT 33333333333"<<endl;
             updateNorth(Res_Single_BAT_V, rStatus.fV, batIndex);
             updateNorth(Res_Single_BAT_T, rStatus.fT, batIndex);
             batIndex++;
+            cout<<"MeasureVandT 444444444444"<<endl;
         }
+        cout<<"MeasureVandT 555555555555555555"<<endl;
     }
 
     int sensorAddr = m_tGrp.tGroupInfo.iV_Index;
@@ -998,6 +1003,8 @@ bool XBatGroup::MeasureVandT() {
     }
     updateNorth(Res_Group_V, m_tGrp.tGroupStatus.fV, 0);
     m_tGrp.tGroupStatus.fVAverage = V_sum / R_cnt;
+    cout<<"MeasureVandT 6666666666"<<endl;
+
     return true;
 }
 
