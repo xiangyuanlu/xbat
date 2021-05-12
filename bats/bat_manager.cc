@@ -1,9 +1,7 @@
 #include "bat_manager.h"
 #include <string.h>
 #include <fstream>
-#ifndef XBAT_X86
-#include "../common/xstd/include/xtsdb_api.h"
-#endif
+
 
 BatManager *BatManager::m_pInst = nullptr;
 std::mutex BatManager::m_mutex;
@@ -37,9 +35,6 @@ void BatManager::init() {
         m_pXBatNorth = new XBatNorth();
     }
 
-#ifndef XBAT_X86
-    XtsdbInit("/xbrother/app/xbat/config/global/xtsdb.json");
-#endif
     m_pXBatEnv->SetFlashTimeout(m_iFlashTimeout);
     std::vector<T_GroupInfo> vctGroupInfo;
     m_dbData = XBatDb::Inst(DB_DATA);
@@ -49,9 +44,7 @@ void BatManager::init() {
     for (T_GroupInfo &groupInfo : vctGroupInfo) {
         AddGroup(groupInfo.iGroupIndex);
     }
-#ifndef XBAT_X86
-    threadHandler();
-#endif
+
 }
 
 bool BatManager::GetEnvStatus(T_EnvStatus &envStatus) {
@@ -261,257 +254,18 @@ bool BatManager::SetModbusRtuConfig(const T_ModbusRtu &tModbusRtu) {
 
 /*-----------------------------HistoryData Api Start----------------------*/
 bool BatManager::GetGroupHistoryList(string &dataStr, int start_time, int end_time, vector<string> &groups, int type, int &data_cnt, int &total) {
-#ifndef XBAT_X86
-    TWebParam tWebParam;
-    tWebParam.iTsStart = start_time;
-    tWebParam.iTsEnd = end_time;
-    for (auto &str: groups) {
-        int group = DecStringToInt(str) + 1;
-        string spotId = to_string(group) + "_" + to_string(type+1) + "_0";
-        tWebParam.spotIdList.push_back(spotId);
-    }
-    int data_limit = 100000;
-    data_cnt = 0;
-    total = 0;
-    std::map<std::string,std::vector<TDataUnit>> dataMap;
-    XtsdbGetData(tWebParam, dataMap);//获取数据
-
-    for (auto &spotId : tWebParam.spotIdList) {
-        auto mapIter = dataMap.find(spotId);
-        if (mapIter == dataMap.end()) {
-            continue;
-        }
-        int vctSize = mapIter->second.size();
-        if (vctSize == 0) {
-            continue;
-        }
-        total += vctSize;
-        if (data_cnt >= data_limit) {
-            continue;
-        }
-        size_t pos = mapIter->first.find("_");
-        string str_group = mapIter->first.substr(0, pos);
-        int group = DecStringToInt(str_group);
-        str_group = to_string(group-1);
-
-        std::vector<TDataUnit> &dataVct = mapIter->second;
-        for (int i = 0; i < vctSize; i++) {
-            if (data_cnt >= data_limit) {
-                break;
-            }
-            data_cnt++;
-            if (!StringEndWith(dataStr, "[")) {
-                dataStr += ",";
-            }
-            dataStr += "\"";
-
-            dataStr += str_group;
-            dataStr += "|";
-
-            dataVct[i].val_.floatVal = dataVct[i].val_.floatVal <= ERROR_DATA_VALUE ? 0 : dataVct[i].val_.floatVal;
-            char temC[10] = {0};
-            if (type == 0) {
-                sprintf(temC, "%.3f", dataVct[i].val_.floatVal);
-            } else {
-                sprintf(temC, "%.2f", dataVct[i].val_.floatVal);
-            }
-
-            dataStr += temC;//to_string(dataVct[i].val_.floatVal);
-            dataStr += "|";
-
-            dataStr += to_string(dataVct[i].iTstamp);
-            dataStr += "\"";
-        }
-        dataMap.erase(mapIter);
-    }
-#endif
-
     return true;
 }
 
 bool BatManager::ExportGroupHistory(map<unsigned int, vector<T_GroupHistoryData>> &mHistory, int start_time, int end_time, vector<string> &groups, int type) {
-#ifndef XBAT_X86
-    TWebParam tWebParam;
-    tWebParam.iTsStart = start_time;
-    tWebParam.iTsEnd = end_time;
-    for (auto &str: groups) {
-        int group = DecStringToInt(str) + 1;
-        string spotId = to_string(group) + "_" + to_string(type+1) + "_0";
-        tWebParam.spotIdList.push_back(spotId);
-    }
-
-    std::map<std::string,std::vector<TDataUnit>> dataMap;
-    XtsdbGetData(tWebParam, dataMap);//获取数据
-    for (auto &mapIter : dataMap) {
-        int vctSize = mapIter.second.size();
-        if (vctSize == 0) {
-            continue;
-        }
-        size_t pos = mapIter.first.find("_");
-        string str_group = mapIter.first.substr(0, pos);
-        int group = DecStringToInt(str_group)-1;
-
-        std::vector<TDataUnit> &dataVct = mapIter.second;
-        for (int i = 0; i < dataVct.size(); i++) {
-            int iTime = dataVct[i].iTstamp;
-            T_GroupHistoryData gData;
-            gData.group = group;
-            gData.value = dataVct[i].val_.floatVal <= ERROR_DATA_VALUE ? 0 : dataVct[i].val_.floatVal;
-            mHistory[iTime].push_back(gData);
-        }
-    }
-#endif
     return true;
 }
 
 bool BatManager::GetBatHistoryList(string &dataStr, int start_time, int end_time, vector<string> &bats, int type, int &data_cnt, int &total) {
-#ifndef XBAT_X86
-    E_RESOURCE_BAT_TYPE batType;
-    switch (type) {
-        case 2://电压
-            batType = Res_Single_BAT_V;
-            break;
-        case 3://内阻
-            batType = Res_Single_BAT_R;
-            break;
-        case 4://温度
-            batType = Res_Single_BAT_T;
-            break;
-        default:
-            return true;
-    }
-    TWebParam tWebParam;
-    tWebParam.iTsStart = start_time;
-    tWebParam.iTsEnd = end_time;
-    string patternBat = "_";
-    for (auto &strs: bats) {
-        size_t offset = strs.find(patternBat);
-        int iGroup = DecStringToInt(strs.substr(0, offset));
-        int iBatIndex = DecStringToInt(strs.substr(offset + patternBat.size()));
-
-        string spotId = to_string(iGroup+1) + "_" + to_string(batType) + "_" + to_string(iBatIndex);
-        tWebParam.spotIdList.push_back(spotId);
-    }
-
-    int data_limit = 100000;
-    data_cnt = 0;
-    total = 0;
-    std::map<std::string,std::vector<TDataUnit>> dataMap;
-    XtsdbGetData(tWebParam, dataMap);//获取数据
-    for (auto &spotId : tWebParam.spotIdList) {
-        auto mapIter = dataMap.find(spotId);
-        if (mapIter == dataMap.end()) {
-            continue;
-        }
-        int vctSize = mapIter->second.size();
-        if (vctSize == 0) {
-            continue;
-        }
-        total += vctSize;
-        if (data_cnt >= data_limit) {
-            continue;
-        }
-
-        size_t pos = spotId.find("_");
-        int group = DecStringToInt(spotId.substr(0, pos))-1;
-        pos = spotId.rfind("_");
-        int batIndex = DecStringToInt(spotId.substr(pos+1));
-
-        char tempChar[20];
-        string iStr = "";
-        memset(tempChar, 0, 20);
-        sprintf(tempChar, "\"%d|%d|", group, batIndex);
-        iStr += tempChar;
-
-        std::vector<TDataUnit> &dataVct = mapIter->second;
-        for (int i = 0; i < vctSize; i++) {
-            if (data_cnt >= data_limit) {
-                break;
-            }
-            data_cnt++;
-            if (!StringEndWith(dataStr, "[")) {
-                dataStr += ",";
-            }
-
-            dataStr += iStr;
-            float fVal = dataVct[i].val_.floatVal;
-            memset(tempChar, 0, 20);
-            switch (type) {
-                case 2://电压
-                    sprintf(tempChar, "%.3f|%d\"", fVal > ERROR_DATA_VALUE ? fVal : 0, dataVct[i].iTstamp);
-                    break;
-                case 3://内阻
-                    sprintf(tempChar, "%.2f|%d\"", fVal > ERROR_DATA_VALUE ? fVal : 0, dataVct[i].iTstamp);
-                    break;
-                case 4://温度
-                    sprintf(tempChar, "%.1f|%d\"", fVal > ERROR_DATA_VALUE ? fVal : 0, dataVct[i].iTstamp);
-                    break;
-                default:
-                    break;
-            }
-            dataStr += tempChar;
-        }
-        dataMap.erase(mapIter);
-    }
-#endif
     return true;
 }
 
 bool BatManager::ExportBatHistory(map<unsigned int, vector<T_BatHistoryData>> &mHistory, int start_time, int end_time, vector<string> &bats, int type) {
-#ifndef XBAT_X86
-    E_RESOURCE_BAT_TYPE batType;
-    switch (type) {
-        case 2://电压
-            batType = Res_Single_BAT_V;
-            break;
-        case 3://内阻
-            batType = Res_Single_BAT_R;
-            break;
-        case 4://温度
-            batType = Res_Single_BAT_T;
-            break;
-        default:
-            return true;
-    }
-
-    TWebParam tWebParam;
-    tWebParam.iTsStart = start_time;
-    tWebParam.iTsEnd = end_time;
-    string patternBat = "_";
-    for (auto &strs: bats) {
-        size_t offset = strs.find(patternBat);
-        int iGroup = DecStringToInt(strs.substr(0, offset));
-        int iBatIndex = DecStringToInt(strs.substr(offset + patternBat.size()));
-
-        string spotId = to_string(iGroup+1) + "_" + to_string(batType) + "_" + to_string(iBatIndex);
-        tWebParam.spotIdList.push_back(spotId);
-    }
-
-    std::map<std::string,std::vector<TDataUnit>> dataMap;
-    XtsdbGetData(tWebParam, dataMap);//获取数据
-    for (auto &mapIter : dataMap) {
-        int vctSize = mapIter.second.size();
-        if (vctSize == 0) {
-            continue;
-        }
-
-        string spotId = mapIter.first;
-        size_t pos = spotId.find("_");
-        int group = DecStringToInt(spotId.substr(0, pos))-1;
-        pos = spotId.rfind("_");
-        int batIndex = DecStringToInt(spotId.substr(pos+1));
-
-        T_BatHistoryData bData;
-        bData.group = group;
-        bData.batIndex = batIndex;
-        std::vector<TDataUnit> &dataVct = mapIter.second;
-        for (int i = 0; i < vctSize; i++) {
-            int iTime =  dataVct[i].iTstamp;
-            bData.value = dataVct[i].val_.floatVal;
-            mHistory[iTime].push_back(bData);
-        }
-    }
-#endif
     return true;
 }
 

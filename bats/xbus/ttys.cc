@@ -52,7 +52,6 @@ bool TtyS::Open() {
         param += "flow_control=None";
     }
     m_transfAddr = xbus->GetAddr(m_comNum);
-    cout<<"m_transfAddr:"<<m_transfAddr<<endl;
     m_pCom = CreateTransfer(param.c_str());
     if (m_pCom == nullptr) {
         Errorf("Create fail. param error. param:%s ", param.c_str());
@@ -76,6 +75,9 @@ void TtyS::Close() {
 }
 
 bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
+    if (packet == nullptr) {
+        return false;
+    }
     if (m_transfAddr > 0) {
         packet->SendPacketTransform(m_transfAddr);
     }

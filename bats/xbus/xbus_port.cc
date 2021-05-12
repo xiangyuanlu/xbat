@@ -1,8 +1,5 @@
 #include "xbus_port.h"
 #include "../bat_manager.h"
-#ifndef XBAT_X86
-#include "../bats/FirmwareManager.h"
-#endif
 #include "xbus_pack.h"
 #include <sys/time.h>
 #include "../../config/config/XbusConfig.h"
@@ -129,7 +126,6 @@ bool XBusPort::AutoAddressing() {
 
         m_iRCnt = 0;
         m_iICnt = 0;
-        m_iVCnt = 0;
         auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         packet->SendPacketTransform(GetTransfAddr());
         Send(packet->sendBuf_, packet->sendLen_, 120000);
@@ -883,107 +879,5 @@ int XBusPort::MeasureVersion(int index, int type) {
 }
 
 int XBusPort::UpgradeMode(int addr, int type) {
-#ifndef XBAT_X86
-    if (m_ePortStatus != PORT_FREE) {
-        return -1;
-    }
-    int curBaudrate = GetBaudrate();//当前波特率
-    int baudrateArr[4] = {1200, 2400, 4800, 9600};
-    auto sendData = [&](shared_ptr<XBusPack> packet) {
-        if (addr == 0) {
-            Send(packet->sendBuf_, packet->sendLen_);
-            packet->recvLen_ = 0;
-            int timeout = 2 * (packet->sendLen_ * 10000) / curBaudrate;
-            if (timeout < 500) timeout = 500;
-            if (timeout > 2500) timeout = 2500;
-            Warnf("Addr 0 UpgradeMode timeout:%d", timeout);
-            msleep(timeout);
-            return 0;
-        } else {
-            int count = 3;
-            int recLen = packet->recvLen_;
-            int timeout = 2 * (packet->sendLen_ * 10000) / curBaudrate;
-            if (timeout < 500) timeout = 500;
-            if (timeout > 2500) timeout = 2500;
-
-            while (count > 0) {
-                if (SendAndRecv(packet, timeout) || recLen == 6 || recLen == 9) {
-                    break;
-                }
-                packet->recvLen_ = recLen;
-                count--;
-            }
-            if (count == 0) {
-                Errorf("Addr %d UpgradeMode timeout:%d", addr, timeout);
-                return -3;
-            }
-            Warnf("Addr %d UpgradeMode timeout:%d", addr, timeout);
-            return 0;
-        }
-    };
-
-    if (addr != 0) {
-        switch(type) {
-            case 0://内阻模块
-                if (addr > m_iRCnt) return -1;
-                break;
-            case 1://电流模块
-                if (addr > m_iICnt) return -1;
-                addr += 0x8000;
-                break;
-            case 2://电压模块
-                if (addr > m_iVCnt) return -1;
-                addr += 0x9000;
-                break;
-            default:
-                return -2;
-        }
-    }
-    m_ePortStatus = PORT_BUSY;
-
-    auto& fm = FirmwareManager::GetInstance();
-    auto firmFrm = fm.GetBegin();
-    auto args = std::get<0>(firmFrm);
-    auto len = std::get<1>(firmFrm);
-    auto packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 12);
-    int rc = sendData(packet);
-    if (rc != 0) {
-        m_ePortStatus = PORT_FREE;
-        return rc;
-    }
-
-    int frmNum = 0;
-    while (true) {
-        firmFrm = fm.GetData(frmNum);
-        args = std::get<0>(firmFrm);
-        len = std::get<1>(firmFrm);
-        if (args == nullptr) {
-            break;
-        }
-        packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 10);
-        rc = sendData(packet);
-        if (rc != 0) {
-            m_ePortStatus = PORT_FREE;
-            return rc;
-        }
-        frmNum++;
-    }
-
-    firmFrm = fm.GetFinish();
-    args = std::get<0>(firmFrm);
-    len = std::get<1>(firmFrm);
-    packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 9);
-    rc = sendData(packet);
-//    if (rc != 0) return rc;
-
-    firmFrm = fm.GetActive();
-    args = std::get<0>(firmFrm);
-    len = std::get<1>(firmFrm);
-    packet = make_shared<XBusPack>(XBUS_UpgradeMode, addr, args, len, 6);
-    rc = sendData(packet);
-    msleep(5000);
-
-    m_ePortStatus = PORT_FREE;
-#endif
     return 0;
 }

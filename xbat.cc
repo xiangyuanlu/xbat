@@ -4,9 +4,6 @@
 #include "version.h"
 #include "web_server/web_server.h"
 #include "bats/bat_manager.h"
-#ifndef XBAT_X86
-#include "display/XbmUI.h"
-#endif
 #include "config/config/XbusConfig.h"
 
 using namespace std;
@@ -113,18 +110,11 @@ int main(int argc, char** argv) {
     XBatServer xbatServer(&base);
     xbatServer.ServerBind(configObj);
 
-#ifndef XBAT_X86
-    XbmUI *ui = new XbmUI();
-    ui->Run();
-#endif
-
     /*start north service*/
     int northTimeout = -1;
     globalObj.Get("north_timeout", northTimeout);
-    string snmpConfigFile = globalObj("file_snmp_config");
     string modbusConfigFile = globalObj("file_modbus_config");
     NorthService *pNorth = NorthService::Inst();
-    pNorth->SetSnmpConfigPath(snmpConfigFile);
     pNorth->SetModbusConfigPath(modbusConfigFile);
     pNorth->SetNorthTimeout(northTimeout);
     pNorth->Start();

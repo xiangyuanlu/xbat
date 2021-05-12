@@ -31,10 +31,7 @@ private:
     int gpioGet(int num);
 
 private:
-    TableThresholdEnv *m_pTableThresholdEnv;
     TableAlarmHistory *m_pTableAlarmHistory;
-    T_EnvStatus m_tEnvStatus;
-    T_ThresholdEnv m_tThresholdEnv;
     XBatDb *m_configDB;
     XBatDb *m_dataDB;
     NorthService *m_pNorService;

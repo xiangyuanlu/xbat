@@ -18,9 +18,9 @@ public:
     bool RecvPacketTransform();//G2100 Transform G3000
     char CmdTransform();//G3000 Transform G2100
 //private:
-    char *sendBuf_ = nullptr;
+    char sendBuf_[32] = {0};// = nullptr;
     int sendLen_ = 0;
-    char *recvBuf_ = nullptr;
+    char recvBuf_[32] = {0};// = nullptr;
     int recvLen_ = 0;
     int cmd_ = 0;
 };

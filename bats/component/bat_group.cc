@@ -5,9 +5,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include "../bat_manager.h"
-#ifndef XBAT_X86
-#include "../../common/xstd/include/xtsdb_api.h"
-#endif
+
 
 XBatGroup::XBatGroup(int grpIdx) {
     if (grpIdx >= XBUS_MAX_GROUP_NUM) {
@@ -16,6 +14,9 @@ XBatGroup::XBatGroup(int grpIdx) {
     m_iGroupIndex = grpIdx;
     m_dbConfig = XBatDb::Inst(DB_CONFIG);
     m_dbData = XBatDb::Inst(DB_DATA);
+    if (m_dbConfig == nullptr || m_dbData == nullptr) {
+        Errorf("DB_CONFIG DB_DATA init error!!!");
+    }
     m_tGrp.iGroupIndex = grpIdx;
 
     m_iFlashTimeout = 18000;
@@ -42,16 +43,16 @@ XBatGroup::~XBatGroup() {
     std::thread deleteThread(deleteHandler);
     deleteThread.detach();
 
-    m_pTableGroupInfo->Delete(m_iGroupIndex);
-    m_pTableGroupParam->Delete(m_iGroupIndex);
-    m_pTableThreshold->Delete(m_iGroupIndex);
-    if (m_socParam != nullptr) {
-        delete m_socParam;
-    }
+    if (m_pTableGroupInfo != nullptr)  m_pTableGroupInfo->Delete(m_iGroupIndex);
+    if (m_pTableGroupParam != nullptr) m_pTableGroupParam->Delete(m_iGroupIndex);
+    if (m_pTableThreshold != nullptr) m_pTableThreshold->Delete(m_iGroupIndex);
+    if (m_socParam != nullptr) delete m_socParam;
+
     updateNorth( Res_Group_R_Count, 0, 0);
     //将内阻状态清零
     for (auto &iter : m_tGrp.mapPortR) {
         int portIndex = iter.first;
+        if (portIndex >= XBUS_MAX_COM_NUM) continue;
         XBusPort::Inst(portIndex)->ResetRInfoListByGroup(m_iGroupIndex);
     }
     //将电流模块状态清零
@@ -149,8 +150,6 @@ void XBatGroup::init() {
         m_tGrp.tGroupInfo.iRCnt += portR.iRCount;
     }
     //初始化组的电流模块信息
-    //m_tGrp.tGroupInfo.iIPortIndex = 0xff;
-    //m_tGrp.tGroupInfo.iI_Index = 0;
     m_tGrp.tGroupInfo.iICnt = 0;
     for (int portIndex = 0; portIndex < XBUS_MAX_COM_NUM; portIndex++) {
         std::vector <T_IInfo> vctIInfo;
@@ -1352,22 +1351,10 @@ void XBatGroup::HistoryDataThreadProcess() {
             if (!fist_discharge) {
                 fist_discharge = true;
                 GetBatAllVolumeAndTime();
-#ifndef XBAT_X86
-                TConfigParam param;
-                XtsdbGetConfig(param);//获取配置
-                param.iMaxSpotMemoryCount = 10;
-                XtsdbSetConfig(param);//更新配置
-#endif
             }
         } else {
             if (fist_discharge) {
                 fist_discharge = false;
-#ifndef XBAT_X86
-                TConfigParam param;
-                XtsdbGetConfig(param);//获取配置
-                param.iMaxSpotMemoryCount = 1;
-                XtsdbSetConfig(param);//更新配置
-#endif
             }
 
             if (curTime - updateTime > 10) {
@@ -1395,45 +1382,6 @@ void XBatGroup::HistoryDataThreadProcess() {
             WriteFile(path, writeStr);
         }
         UpdateRemainVolume();
-
-#ifndef XBAT_X86
-        std::list<TDataUnit> dataList;
-        TDataUnit dataUnit;
-        dataUnit.iTstamp = curTime;
-        dataUnit.dataType = 4;
-        dataUnit.sPointId = gv_res_id;//组电压
-        dataUnit.val_.floatVal = m_tGrp.tGroupStatus.fV;
-        dataList.push_back(dataUnit);
-
-        dataUnit.sPointId = gi_res_id;//组电流
-        dataUnit.val_.floatVal = m_tGrp.tGroupStatus.fI;
-        dataList.push_back(dataUnit);
-
-        int batIndex = 1;
-        for (auto &iter : m_tGrp.mapPortR) {
-            T_PortR &portR = iter.second;
-            for (T_RStatus &rStatus : portR.vctRStatus) {
-                if (!m_HistoryThread.bRun) {
-                    Errorf("HistoryDataThreadProcess threadStop");
-                    m_HistoryThread.bFinishFlag = true;
-                    return;
-                }
-                dataUnit.sPointId = getResourceId(Res_Single_BAT_V, batIndex);//电压
-                dataUnit.val_.floatVal = rStatus.fV;
-                dataList.push_back(dataUnit);
-
-                dataUnit.sPointId = getResourceId(Res_Single_BAT_R, batIndex);//内阻
-                dataUnit.val_.floatVal = rStatus.fR;
-                dataList.push_back(dataUnit);
-
-                dataUnit.sPointId = getResourceId(Res_Single_BAT_T, batIndex);//温度
-                dataUnit.val_.floatVal = rStatus.fT;
-                dataList.push_back(dataUnit);
-                batIndex++;
-            }
-        }
-        XtsdbAddData(dataList);
-#endif
         msleep(8000);
     }
     Errorf("HistoryDataThreadProcess threadStop, group %d", m_iGroupIndex);

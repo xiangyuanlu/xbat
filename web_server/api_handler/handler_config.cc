@@ -1405,187 +1405,26 @@ void setModIndexHandler(const HttpConnPtr &con) {
 
 //接收升级文件
 void firmwareFileHandler(const HttpConnPtr &con) {
-    HttpRequest &req = con.getRequest();
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-#ifndef XBAT_X86
-    if (req.method == "POST") { // 处理文件上传
-        auto contentType = req.getHeader("content-type");
-        string::size_type idx = contentType.find("boundary=");
-        string boundary = contentType.substr((int) idx + strlen("boundary="));
-        MultiPartParser multiPartParser(boundary);
-        multiPartParser.Bind(req.getBody().toString());
-
-        for (int i = 0; i < multiPartParser.PartCount(); i++) {
-            PartParser *parser = multiPartParser.GetPart(i);
-            if (parser->GetPartType() == Part_File) {
-                string temp = parser->Content();
-                int rc = FirmwareManager::GetInstance().Reload(temp);
-                if (rc == 0) {
-                    respObj.SetSucceed();
-                    resp.body = Slice(respObj.ToString());
-                    return;
-                } else {
-                    respObj.SetFail(rc, "upgrade file check fail.");
-                    resp.body = Slice(respObj.ToString());
-                    return;
-                }
-            }
-        }
-    }
-#endif
     respObj.SetFail();
     resp.body = Slice(respObj.ToString());
 }
 
 //模块升级
 void upgradeModeHandler(const HttpConnPtr &con) {
-    string content = con.getRequest().getBody().toString();
-    CJsonObject reqCont(content);
+    HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-
-#ifndef XBAT_X86
-    //判断当前模块协议版本是否支持升级
-    int version = XbusConfig::Inst()->GetVersion(0);
-    if (version < 2 || version > 3) {
-        respObj.SetFail(ERROR_UNKNOWN, "当前南向协议版本不支持升级");
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-
-    int iPort;
-    int type;
-    int addr;
-    if (!parseParamInfo<int>(reqCont, con, Label::PORT, iPort) ||
-        !parseParamInfo<int>(reqCont, con, Label::N_TYPE, type) ||
-        !parseParamInfo<int>(reqCont, con, "addr", addr)) {
-        respObj.SetFail(ERROR_PARAM_ERROR);
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-
-    //获取整体编址状态，如果处于编址中返回错误
-    BatManager *pBatMng = BatManager::Inst();
-    E_BAT_STATUS bat_status = pBatMng->GetStatus();
-    switch (bat_status) {
-        case BAT_AUTO_ADDRESS:
-            respObj.SetFail(ERROR_UNKNOWN, "编址中，无法进行升级");
-            con.getResponse().body = Slice(respObj.ToString());
-            return;
-        case BAT_R_TEST:
-            respObj.SetFail(ERROR_UNKNOWN, "内阻测试中，无法进行升级");
-            con.getResponse().body = Slice(respObj.ToString());
-            return;
-        case BAT_BAUDRATE_SET:
-            respObj.SetFail(ERROR_UNKNOWN, "波特率设置中，无法进行升级");
-            con.getResponse().body = Slice(respObj.ToString());
-            return;
-        default:
-            break;
-    }
-
-    XBusPort *pXBusPort = XBusPort::Inst(iPort);
-    if (pXBusPort == nullptr) {
-        respObj.SetFail(ERROR_PARAM_ERROR);
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-
-    E_PORT_STATUS port_status = pXBusPort->GetPortStatus();
-    if (PORT_BUSY == port_status) {
-        respObj.SetFail(ERROR_UNKNOWN, "端口忙，无法进行升级");
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-
-    //暂停所有组采集线程
-    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
-        XBatGroup *pGroup = pBatMng->GetGroup(group);
-        if (pGroup != nullptr) {
-            pGroup->MeasureThreadPause();
-        }
-    }
-    msleep(100);
-
-    //TODO 将波特率改为9600
-    list<string> errList;
-    int curBaudrate = pXBusPort->GetPortBaudrate();
-    pXBusPort->SetPortBaudrate(9600, errList, addr);
-    msleep(500);
-
-    int rc = FirmwareManager::GetInstance().Upgrade(iPort, type, addr);
-    if (rc == 0) {
-        respObj.SetSucceed();
-        con.getResponse().body = Slice(respObj.ToString());
-    } else {
-        respObj.SetFail(rc, "Upgrade fail.");
-        con.getResponse().body = Slice(respObj.ToString());
-    }
-
-    //TODO 将波特率改回原值
-    pXBusPort->SetPortBaudrate(curBaudrate, errList, addr);
-
-    //开始所有组采集线程
-    for (int group = 0; group < XBUS_MAX_GROUP_NUM; group++) {
-        XBatGroup *pGroup = pBatMng->GetGroup(group);
-        if (pGroup != nullptr) {
-            pGroup->MeasureThreadRestart();
-        }
-    }
-#endif
+    respObj.SetFail();
+    resp.body = Slice(respObj.ToString());
 }
 
 //获取升级结果
 void upgradeResultHandler(const HttpConnPtr &con) {
+    HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-    int size = 0;
-    int index = 0;
-    int status = 0;
-    string tempStr = con.getRequest().getArg(Label::SIZE);
-    if (tempStr.size() > 0) {
-        size = DecStringToInt(tempStr);
-    }
-    tempStr = con.getRequest().getArg(Label::INDEX);
-    if (tempStr.size() > 0) {
-        index = DecStringToInt(tempStr);
-    }
-    tempStr = con.getRequest().getArg(Label::STATUS);
-    if (tempStr.size() > 0) {
-        status = DecStringToInt(tempStr);
-    }
-
-    CJsonObject dataObj;
-#ifndef XBAT_X86
-    int type;
-    list<std::tuple<int, int, int>> reList;
-    FirmwareManager::GetInstance().UpgradeResult(status, type, reList);
-
-    int iCount = 1;
-    dataObj.AddEmptySubArray(Label::LIST);
-    for (auto &result : reList) {
-        if (size == 0 || (iCount > (index-1)*size && iCount <= (index * size))) {
-            CJsonObject tmpObj;
-            tmpObj.Set("addr", std::get<0>(result));//地址码
-            int version = std::get<1>(result);
-            if (version > 0) {
-                unsigned char* t = (unsigned char*)&version;
-                string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
-                vStr.insert(2, ".");
-                tmpObj.Set(Label::VERSION, vStr);
-            } else {
-                tmpObj.Set(Label::VERSION, "--");
-            }
-            tmpObj.Set(Label::STATUS, std::get<2>(result));
-            dataObj[Label::LIST].Add(tmpObj);
-        }
-        iCount++;
-    }
-
-    dataObj.Set(Label::TOTAL, (int)reList.size());
-    dataObj.Set(Label::N_TYPE, type);
-#endif
-    respObj.SetSucceedWithData(Label::DATA, dataObj);
-    con.getResponse().body = Slice(respObj.ToString());
+    respObj.SetFail();
+    resp.body = Slice(respObj.ToString());
 }
 
 //获取端口下模块模块列表
