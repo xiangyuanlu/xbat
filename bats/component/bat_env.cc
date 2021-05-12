@@ -19,8 +19,6 @@ void XBatEnv::init() {
     m_TimeCount = GetSystemTimeCount();
     m_dataDB = XBatDb::Inst(DB_DATA);
     m_pTableAlarmHistory = dynamic_cast<TableAlarmHistory *>(m_dataDB->GetTable(TABLE_AlarmHistory));
-    m_tEnvStatus.fT1 = ERROR_DATA_VALUE;
-    m_tEnvStatus.fT2 = ERROR_DATA_VALUE;
 }
 
 bool XBatEnv::GetEnvThreshold(T_ThresholdEnv &thresholdEnv, bool bReadFromDb) {
@@ -33,7 +31,8 @@ bool XBatEnv::SetEnvThreshold(T_ThresholdEnv thresholdEnv) {
 }
 
 bool XBatEnv::GetEnvStatus(T_EnvStatus &env) {
-    env = m_tEnvStatus;
+    env.fT1 = ERROR_DATA_VALUE;
+    env.fT2 = ERROR_DATA_VALUE;
     return true;
 }
 
