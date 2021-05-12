@@ -168,7 +168,7 @@ namespace xbrother{
             }
         }
 
-        int WzSerialPort::receive(void *buf,int maxlen){
+        int WzSerialPort::receive(char *buf,int maxlen){
             if(!reconnection()){
                 return -1;
             }

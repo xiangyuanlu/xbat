@@ -50,7 +50,7 @@ namespace xbrother{
             int send(const void *buf,int len);
 
             //接受数据或读数据，成功返回读取实际数据的长度，失败返回0
-            int receive(void *buf,int maxlen);
+            int receive(char *buf,int maxlen);
 
             void reset_timeout(int timeout);
         private:
