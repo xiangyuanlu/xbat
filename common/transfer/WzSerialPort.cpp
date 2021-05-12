@@ -169,7 +169,6 @@ namespace xbrother{
         }
 
         int WzSerialPort::receive(void *buf,int maxlen){
-            unsigned char* cBuf = (unsigned char*)buf;
             if(!reconnection()){
                 return -1;
             }
@@ -185,9 +184,9 @@ namespace xbrother{
                     index += len;
                     if (index >= maxlen) {
                         return index;
-                    } else if (cBuf[0] == 0xab) {
-                        unsigned short int crcCheck = CheckCRC((unsigned char *) cBuf, index - 2);
-                        unsigned short int crcValue = (unsigned short int)(cBuf[index - 1] << 8 | cBuf[index - 2]);
+                    } else if (buf[0] == 0xab) {
+                        unsigned short int crcCheck = CheckCRC((unsigned char *) buf, index - 2);
+                        unsigned short int crcValue = (unsigned short int)(buf[index - 1] << 8 | buf[index - 2]);
                         if (crcCheck == crcValue) {
                             return index;
                         }
