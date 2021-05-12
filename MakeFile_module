@@ -83,7 +83,7 @@ build:
 
 	##打包模块
 	rm -f $(PACKAGE_NAME).tgz $(PACKAGE_NAME).md5
-	$(if $(filter release,$(PACKAGE_MODEL)),; tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
+	$(if $(filter release,$(PACKAGE_MODEL)), tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
 	@echo "Output package $(PACKAGE_NAME).tgz Success"
 	echo "Time:`date +%s`" > $(PACKAGE_NAME).md5
 	echo "MD5:`md5sum $(PACKAGE_NAME).tgz | awk -F ' ' '{print $$1}'`" >> $(PACKAGE_NAME).md5
