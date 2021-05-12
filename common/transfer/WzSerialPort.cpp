@@ -186,8 +186,8 @@ namespace xbrother{
                     if (index >= maxlen) {
                         return index;
                     } else if (cBuf[0] == 0xab) {
-                        unsigned short int crcCheck = CheckCRC((unsigned char *) cBuf, dataLen - 2);
-                        unsigned short int crcValue = (unsigned short int)(cBuf[dataLen - 1] << 8 | cBuf[dataLen - 2]);
+                        unsigned short int crcCheck = CheckCRC((unsigned char *) cBuf, index - 2);
+                        unsigned short int crcValue = (unsigned short int)(cBuf[index - 1] << 8 | cBuf[index - 2]);
                         if (crcCheck == crcValue) {
                             return index;
                         }
@@ -195,7 +195,7 @@ namespace xbrother{
                 }
 
             }
-            return dataLen;
+            return index;
         }
     }
 }
