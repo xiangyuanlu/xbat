@@ -164,10 +164,6 @@ void XBatGroup::init() {
     std::thread tDataMeasure(&XBatGroup::MeasureThreadProcess, this);
     tDataMeasure.detach();
 
-    //m_AlarmThread.set(true, false, false, false);
-    //std::thread tAlarmProcess(&XBatGroup::AlarmThreadProcess, this);
-    //tAlarmProcess.detach();
-
     m_HistoryThread.set(true, false, false, false);
     std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
     tHistoryMeasure.detach();
@@ -1314,11 +1310,22 @@ void XBatGroup::MeasureThreadProcess() {
             continue;
         }
         lastMeasureTime = curTime;
+        cout<<"11111111"<<endl;
         autoMeasureVandT();
+        cout<<"222222222"<<endl;
+
         autoMeasureI();
+        cout<<"3333333333"<<endl;
+
         autoMeasureR();
+        cout<<"444444444444"<<endl;
+
         BatManager::Inst()->GetWorkingStatus();
+        cout<<"5555555555"<<endl;
+
         updateAlarmCache();
+        cout<<"666666"<<endl;
+
     }
 
     Errorf("MeasureThreadProcess threadStop, group:%d", m_iGroupIndex);
