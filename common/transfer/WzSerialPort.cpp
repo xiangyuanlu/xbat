@@ -175,28 +175,25 @@ namespace xbrother{
             }
 
             int iCount = 0;
-            int dataLen = 0;
-            char tb[128] = {0};
+            int index = 0;
             while (iCount < timeout_) {
                 iCount += 100;
-                int len = read(pHandle, tb, 128);
+                int len = read(pHandle, buf + index, maxlen);
                 if (len <= 0) {
                     continue;
                 } else {
-                    for (int i = 0; i < len; i++) {
-                        cBuf[dataLen++] = tb[i];
-                        if (dataLen >= maxlen) {
-                            return dataLen;
+                    index += len;
+                    if (index >= maxlen) {
+                        return index;
+                    } else if (cBuf[0] == 0xab) {
+                        unsigned short int crcCheck = CheckCRC((unsigned char *) cBuf, dataLen - 2);
+                        unsigned short int crcValue = (unsigned short int)(cBuf[dataLen - 1] << 8 | cBuf[dataLen - 2]);
+                        if (crcCheck == crcValue) {
+                            return index;
                         }
                     }
                 }
-                if(cBuf[0] == 0xab) {
-                    unsigned short int crcCheck = CheckCRC((unsigned char *) cBuf, dataLen - 2);
-                    unsigned short int crcValue = (unsigned short int)(cBuf[dataLen - 1] << 8 | cBuf[dataLen - 2]);
-                    if (crcCheck == crcValue) {
-                        return dataLen;
-                    }
-                }
+
             }
             return dataLen;
         }
