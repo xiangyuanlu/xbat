@@ -1,0 +1,82 @@
+#!/bin/sh
+
+export PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/bin:/usr/local/sbin
+SVRNAME="xbat"
+MAINPATH=$(cd "$(dirname "$0")"; pwd)
+echo MAINPATH
+echo $MAINPATH
+
+SVRBIN=$(realpath ${MAINPATH}/${SVRNAME})
+echo SVRBIN
+echo $SVRBIN
+
+USAGE="Usage: $0 {start|stop|restart}"
+if [[ $# -ne 1 ]]; then
+	echo $USAGE
+	exit 1
+fi
+SVRCONF=$(realpath ${MAINPATH}/config/global/config.json)
+CMDLINE="${SVRBIN} -f $SVRCONF"
+DAEMON="start-stop-daemon --start -m --exec $SVRBIN --pidfile /tmp/${SVRNAME}.pid --background -- -f $SVRCONF"
+if [[ ! -e $SVRCONF ]]; then
+	echo "$SVRCONF is not exist"
+	exit 1
+fi
+
+do_start()
+{
+	$DAEMON
+	echo "started $SVRNAME service"
+}
+
+do_stop()
+{
+    procnum=`ps -ef | grep "$CMDLINE" | grep -v "grep" | wc -l`
+    if [[ $procnum -eq 0 ]]
+    then
+        break
+    else
+        count=0
+        while [ $count -le 10 ]; do
+            ps -ef | grep "$CMDLINE" | grep -v "grep" | awk '{print $2}' | while read pid
+            do
+                kill -15 $pid
+            done
+            procnum=`ps -ef | grep "$CMDLINE" | grep -v "grep" | wc -l`
+            if [[ $procnum -eq 0 ]]
+            then
+                count=10
+		        echo "killed $SVRNAME"
+            fi
+            count=$((count+1))
+            sleep 1
+        done
+        ps -ef | grep "$CMDLINE" | grep -v "grep" | awk '{print $2}' | while read pid
+        do
+            if [ ! -z $pid ]; then
+                kill -9 $pid
+                echo "killed 9 $pid"
+            fi
+        done
+    fi
+
+	echo "stopped $SVRNAME service"
+}
+
+case "$1" in
+	start)
+		do_start
+		;;
+	stop)
+		do_stop
+		;;
+	restart)
+		do_stop
+		do_start
+		;;
+	*)
+		echo $1
+		echo $USAGE
+		;;
+esac
+

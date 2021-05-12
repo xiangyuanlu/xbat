@@ -9,7 +9,8 @@ SERVICE_PRODUCT_NAME = au gu ke
 # 打包参数
 PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)
 PACKAGE_FILES = dist \
-				Makefile
+				Makefile\
+				xbatConsole
 PACKAGE_MODEL = $(PACKAGES_MODEL)
 PACKAGE_MODEL_LIST = release debug
 TAG_VERSION := $(TAG_VERSION)
@@ -23,7 +24,7 @@ UPGRADE_SCRIPT_LIST = $(wildcard ./etc/upgrade/*)
 PLATFORM := $(PLATFORM)
 HARDWARE := $(HARDWARE)
 LANGUAGE := $(LANGUAGE)
-INSTALL_PATH := $(INSTALL_PATH)
+INSTALL_PATH := /opt/xbrother/xbat
 PRODUCT_NAME := $(PRODUCT_NAME)
 
 ifeq ($(PRODUCT_NAME),au)
@@ -61,30 +62,31 @@ build:
 	echo "Tag:$(TAG_VERSION)" >> VERSION
 
 	if [ "$(PLATFORM)" == "centos" ]; then \
-	    git checkout version.h;sed -i "s/@BATVERSION@/$(BAT_VERSION)/g" version.h;\
+	    git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
 		cd build/x86_64; cmake .; make -j8; \
         mv build/x86_64/xbat ./; \
         strip xbat; \
 	else \
-		git checkout version.h;sed -i "s/@BATVERSION@/$(BAT_VERSION)/g" version.h;\
+		git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
 		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
         mv build/armv7/xbat ./; \
         arm-poky-linux-gnueabi-strip xbat; \
 	fi; \
 	echo "$(shell pwd)"
-	rm dist
-	mkdir dist
-	cp -rf www dist
-	cp -rf config dist
-	rm -rf dist/config/config
-	cp -rf script dist
+	rm -rf dist
+	mkdir -p dist/xbat
+	cp -rf www dist/xbat
+	cp -rf config dist/xbat
+	rm -rf dist/xbat/config/config
+	cp -rf script dist/xbat
+	cp -rf xbat dist/xbat
 
 	##打包模块
 	rm -f $(PACKAGE_NAME).tgz $(PACKAGE_NAME).md5
-	$(if $(filter release,$(PACKAGE_MODEL)); tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
+	$(if $(filter release,$(PACKAGE_MODEL)),; tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
 	@echo "Output package $(PACKAGE_NAME).tgz Success"
-	@cd xboard && echo "Time:`date +%s`" > $(PACKAGE_NAME).md5
-	@cd xboard && echo "MD5:`md5sum $(PACKAGE_NAME).tgz | awk -F ' ' '{print $$1}'`" >> $(PACKAGE_NAME).md5
+	echo "Time:`date +%s`" > $(PACKAGE_NAME).md5
+	echo "MD5:`md5sum $(PACKAGE_NAME).tgz | awk -F ' ' '{print $$1}'`" >> $(PACKAGE_NAME).md5
 	@echo "Output MD5 $(PACKAGE_NAME).md5 Success"
 
 deploy_env backup upgrade: TAG_VERSION := $(shell if [ -f 'VERSION' ]; then cat VERSION | grep 'Tag' | awk -F ':' '{print $$2}'; fi)
@@ -105,38 +107,20 @@ dbinit:
 
 install: deploy_env
 	##安装服务相关配置
-	rm -rf $(INSTALL_PATH)/$(SERVICE); ln -sf $(shell realpath $(shell pwd)) $(INSTALL_PATH)/$(SERVICE)
-	mv bin/$(SERVICE)_$(PLATFORM) bin/$(SERVICE)
-	mv bin/lua_$(PLATFORM) bin/lua
-	rm -rf bin/$(SERVICE)_*
-	rm -rf bin/lua_*
-	sed -i 's#INSTALL_PATH#$(INSTALL_PATH)#g' config/board_manager*.json
-	sed -i 's#INSTALL_PATH#$(INSTALL_PATH)#g' config/collect_app*.json*
-	cp -f config/board_manager_ke.json config/board_manager.json
-	cp -f config/collect_app_ke.json config/collect_app.json
-	cp -f config/collect_app_ke.json.tmpl /etc/confd/templates/collect_app_ke.json.tmpl
-	cp -f config/xboard.toml /etc/confd/conf.d/xboard.toml
-	cp -rf plugins_$(PLATFORM)/ plugins
-	rm -rf plugins_*
-	##  同步plugins
-	mkdir -p /opt/data/glusterfsdata/mount/xboard/plugins
-	cp -rf plugins/* /opt/data/glusterfsdata/mount/xboard/plugins
-	#if [ "$(PRODUCT_NAME)" == "au" ]; then \
-	#	cp -f config/config_$(HARDWARE)_au.json config/config.json; \
-	#else \
-	#	cp -f config/config_$(HARDWARE).json config/config.json; \
-	#fi; \
+	mkdir -p $(INSTALL_PATH)
+	rm -rf $(INSTALL_PATH)/*
+	mv dist $(INSTALL_PATH)/
+	cd $(INSTALL_PATH); mv dist app;
+	ln -sf $(INSTALL_PATH) /xbrother_xbat
+
 	##安装服务monit配置
-	cp -rf etc/monitrc/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
-	cp -f config/ctl_$(SERVICE).yaml /etc/xnomd/pod/ctl_$(SERVICE).yaml
-	$(call env_exchange,/etc/monit.d/$(SERVICE).xbrother)
-	@while [ `monit summary | grep xacquisition | wc -l` -eq 1 -a `monit summary | grep xacquisition | grep 'Not monitored' | wc -l` -eq 0 ]; do /usr/bin/monit stop xacquisition > /dev/null 2>&1;rm -f /etc/monit.d/xacquisition.xbrother > /dev/null 2>&1;rm -f /etc/confd/conf.d/xacquisition.toml > /dev/null 2>&1;rm -f /etc/confd/templates/xacquisition.yaml.tmpl > /dev/null 2>&1;/usr/bin/monit reload > /dev/null 2>&1; sleep 2s; done
-	##模板文件
-	mkdir -p /etc/confd/conf.d
-	mkdir -p /etc/confd/templates
+	cp -rf $(INSTALL_PATH)/app/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
+	#$(call env_exchange,/etc/monit.d/$(SERVICE).xbrother)
+	#@while [ `monit summary | grep xacquisition | wc -l` -eq 1 -a `monit summary | grep xacquisition | grep 'Not monitored' | wc -l` -eq 0 ]; do /usr/bin/monit stop xacquisition > /dev/null 2>&1;rm -f /etc/monit.d/xacquisition.xbrother > /dev/null 2>&1;rm -f /etc/confd/conf.d/xacquisition.toml > /dev/null 2>&1;rm -f /etc/confd/templates/xacquisition.yaml.tmpl > /dev/null 2>&1;/usr/bin/monit reload > /dev/null 2>&1; sleep 2s; done
+
 	##启动相关服务进程
 	@-/usr/bin/monit > /dev/null 2>&1
-	@while [ `monit summary | grep -w $(SERVICE) | wc -l` -eq 0 ]; do /usr/bin/monit > /dev/null 2>&1; /usr/bin/monit reload > /dev/null 2>&1; sleep 0.2; done
+	#@while [ `monit summary | grep -w $(SERVICE) | wc -l` -eq 0 ]; do /usr/bin/monit > /dev/null 2>&1; /usr/bin/monit reload > /dev/null 2>&1; sleep 0.2; done
 	-/usr/bin/monit start $(SERVICE)
 
 uninstall: deploy_env
@@ -147,12 +131,9 @@ uninstall: deploy_env
 	rm -f /etc/monit.d/$(SERVICE).xbrother
 	@-/usr/bin/monit reload > /dev/null 2>&1
 	##卸载模板文件
-	rm -f /etc/confd/conf.d/$(SERVICE).toml
+	#rm -f /etc/confd/conf.d/$(SERVICE).toml
 	##卸载服务相关配置
-	-rm -rf $(INSTALL_PATH)/$(SERVICE)
-	rm -f /etc/confd/templates/collect_app_ke.json.tmpl
-	rm -f /etc/confd/conf.d/xboard.toml
-	rm -rf /opt/data/glusterfsdata/mount/xboard
+	rm -rf $(INSTALL_PATH)/*
 
 tests:
 	##测试服务相关状态
