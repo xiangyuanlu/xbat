@@ -212,7 +212,7 @@ XBusPack::~XBusPack() {
 }
 
 bool XBusPack::SendPacketTransform(int tAddr) {
-    cout<<"SendPacketTransform sendBuf_"<<sendBuf_<<endl;
+    cout<<"SendPacketTransform sendBuf_"<<sendLen_<<endl;
     memmove(sendBuf_+2, sendBuf_+1, sendLen_-3);
     sendBuf_[1] = tAddr;
     sendBuf_[4] = CmdTransform();
@@ -227,7 +227,7 @@ bool XBusPack::SendPacketTransform(int tAddr) {
 }
 
 bool XBusPack::RecvPacketTransform() {
-    cout<<"RecvPacketTransform recvBuf_"<<recvBuf_<<endl;
+    cout<<"RecvPacketTransform recvBuf_"<<recvLen_<<endl;
     memmove(recvBuf_+1, recvBuf_+2, recvLen_-2);
     return true;
 }
