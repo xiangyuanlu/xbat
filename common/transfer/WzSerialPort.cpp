@@ -184,12 +184,14 @@ namespace xbrother{
                     index += len;
                     if (index >= maxlen) {
                         return index;
-                    } else if (buf[0] == 0xab) {
-                        unsigned short int crcCheck = CheckCRC((unsigned char *) buf, index - 2);
-                        unsigned short int crcValue = (unsigned short int)(buf[index - 1] << 8 | buf[index - 2]);
-                        if (crcCheck == crcValue) {
-                            return index;
-                        }
+                    }
+                }
+                if (index > 5) {
+                    unsigned short int crcCheck = CheckCRC((unsigned char *) buf, index - 2);
+                    unsigned short int crcValue;
+                    memcpy((void*)(&crcValue), buf+(index - 2), 2);// = (unsigned short int)(buf[index - 1] << 8 | buf[index - 2]);
+                    if (crcCheck == crcValue) {
+                        return index;
                     }
                 }
 
