@@ -71,7 +71,7 @@ string CurrentDir() {
 int main(int argc, char** argv) {
     cmdline::parser p;
 
-    p.add<string>("cfg", 'f', "config file path", false, "/xbrother/app/xbat/config/global/config.json");
+    p.add<string>("cfg", 'f', "config file path", false, "/xbrother_xbat/app/xbat/config/global/config.json");
     p.add("version", 'v', "show version");
 
     p.parse_check(argc, argv);

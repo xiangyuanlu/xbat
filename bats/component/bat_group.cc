@@ -164,9 +164,9 @@ void XBatGroup::init() {
     std::thread tDataMeasure(&XBatGroup::MeasureThreadProcess, this);
     tDataMeasure.detach();
 
-    m_AlarmThread.set(true, false, false, false);
-    std::thread tAlarmProcess(&XBatGroup::AlarmThreadProcess, this);
-    tAlarmProcess.detach();
+    //m_AlarmThread.set(true, false, false, false);
+    //std::thread tAlarmProcess(&XBatGroup::AlarmThreadProcess, this);
+    //tAlarmProcess.detach();
 
     m_HistoryThread.set(true, false, false, false);
     std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
@@ -1279,20 +1279,20 @@ bool XBatGroup::autoMeasureI() {
 //采集线程管理
 void XBatGroup::MeasureThreadStop() {
     m_MeasureThread.bRun = false;
-    m_AlarmThread.bRun = false;
+//    m_AlarmThread.bRun = false;
 }
 
 void XBatGroup::MeasureThreadPause() {
     m_MeasureThread.m_bPause = true;
-    m_AlarmThread.m_bPause = true;
-    while (!m_MeasureThread.m_bPauseFlag || !m_AlarmThread.m_bPauseFlag) {
+//    m_AlarmThread.m_bPause = true;
+    while (!m_MeasureThread.m_bPauseFlag) {
         msleep(100);
     }
 }
 
 void XBatGroup::MeasureThreadRestart() {
     m_MeasureThread.m_bPause = false;
-    m_AlarmThread.m_bPause = false;
+//    m_AlarmThread.m_bPause = false;
 }
 
 void XBatGroup::MeasureThreadProcess() {
@@ -1316,6 +1316,7 @@ void XBatGroup::MeasureThreadProcess() {
         lastMeasureTime = curTime;
         autoMeasureVandT();
         autoMeasureI();
+        autoMeasureR();
         BatManager::Inst()->GetWorkingStatus();
         updateAlarmCache();
     }
@@ -1340,7 +1341,7 @@ void XBatGroup::HistoryDataThreadProcess() {
     msleep(5000);
     UpdateVandT();
     int isGetAllCount = 0;
-    string path = "/xbrother/data/group" + to_string(m_iGroupIndex) + ".tmp";
+    string path = "/xbrother_xbat/data/group" + to_string(m_iGroupIndex) + ".tmp";
     string gv_res_id = getResourceId(Res_Group_V, 0);
     string gi_res_id = getResourceId(Res_Group_I, 0);
     bool fist_discharge = false;
@@ -1391,7 +1392,7 @@ void XBatGroup::HistoryDataThreadProcess() {
 
 void XBatGroup::AlarmThreadProcess() {
     CJsonObject configObj;
-    configObj.BindFile("/xbrother/app/xbat/config/config.json");
+    configObj.BindFile("/xbrother_xbat/app/xbat/config/config.json");
 
     CJsonObject globalObj = configObj["global"];
     int alarmFlag = 1;
@@ -1406,7 +1407,6 @@ void XBatGroup::AlarmThreadProcess() {
         m_AlarmThread.m_bPauseFlag = false;
         msleep(3000);
         updateNorth( Res_Group_R_Count, m_tGrp.tGroupInfo.iRCnt, 0);
-        autoMeasureR();
         if (alarmFlag == 1) {
             setAlarmLigth();
         }
@@ -1900,7 +1900,7 @@ void XBatGroup::GetBatAllVolumeAndTime() {
     m_tGrp.tGroupStatus.iRemainTime = iRemainTime > 0 ? iRemainTime : ERROR_DATA_VALUE;
 
     do {
-        string path = "/xbrother/data/group" + to_string(m_iGroupIndex) + ".tmp";
+        string path = "/xbrother_xbat/data/group" + to_string(m_iGroupIndex) + ".tmp";
         string reStr = "";
 
         if (!ReadFile(path, reStr)) {

@@ -137,7 +137,7 @@ bool NetManager::setNetConfig(const NetConfig &netConfig) {
     auto setnetworkHandler = [=]() {
         msleep(2000); // 等待2s，足够回复resp给网页的时间
         Errorf("start change network");
-        ExecCmdWithoutResult("/bin/sh /xbrother/app/xbat/script/set_network.sh "+ netConfig.m_sInterfaceId);
+        ExecCmdWithoutResult("/bin/sh /xbrother_xbat/app/xbat/script/set_network.sh "+ netConfig.m_sInterfaceId);
     };
 
     m_netConfig.m_sIp = netConfig.m_sIp;

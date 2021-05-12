@@ -393,7 +393,7 @@ void sysFileUploadHandler(const HttpConnPtr &con) {
             string boundary = contentType.substr((int) idx + strlen("boundary="));
             MultiPartParser multiPartParser(boundary);
             multiPartParser.Bind(req.getBody().toString());
-            string filename = "/xbrother/app/upgrade.tgz";
+            string filename = "/xbrother_xbat/app/upgrade.tgz";
             for (int i = 0; i < multiPartParser.PartCount(); i++) {
                 PartParser *parser = multiPartParser.GetPart(i);
                 if (parser->GetPartType() == Part_Index) {
@@ -438,8 +438,8 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     };
 
     //将升级包解压并将里面的升级脚本覆盖
-    string filePath = "/xbrother/app/upgrade.tgz";
-    string curDir = "/xbrother/app/xbat/";
+    string filePath = "/xbrother_xbat/app/upgrade.tgz";
+    string curDir = "/xbrother_xbat/app/xbat/";
     string upgradeDir = curDir + "upgrade/";
     system(string("rm -rf " + upgradeDir).c_str());
     system(string("mkdir -p " + upgradeDir).c_str());
@@ -491,7 +491,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
 void sysCancelUpgrHandler(const HttpConnPtr &con) {
     HttpResponse &resp = con.getResponse();
     CJsonObject respObj;
-    FileTool::RemoveFile("/xbrother/app/upgrade.tgz");
+    FileTool::RemoveFile("/xbrother_xbat/app/upgrade.tgz");
     respObj.SetSucceed();
     resp.body = Slice(respObj.ToString());
 
@@ -527,7 +527,7 @@ void setSysTimeHandler(const HttpConnPtr &con) {
     }
 
     sysTimeInfo.time_zone = std::to_string(time_zone);
-    sysTimeInfo.time_zone_file = "/xbrother/app/xbat/config/global/timezone.json";
+    sysTimeInfo.time_zone_file = "/xbrother_xbat/app/xbat/config/global/timezone.json";
 
     //设置系统时钟 //将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
     SetSysTimeInfo(sysTimeInfo);
@@ -563,11 +563,11 @@ void getSysTimeHandler(const HttpConnPtr &con) {
     string updateStatus = "";
     string autoUpdate = "";
 
-    if (CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
-        ExecCmdWithResultNoEndl("cat /xbrother/app/xbat/script/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
+    if (CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
+        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
+        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
+        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
+        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
     }
 
     dataObj.Set("time_server", timeServer);
@@ -589,7 +589,7 @@ void getSysTimeHandler(const HttpConnPtr &con) {
         dataObj.AddNull("auto_update");
     }
 
-    string time_zone_file = "/xbrother/app/xbat/config/global/timezone.json";
+    string time_zone_file = "/xbrother_xbat/app/xbat/config/global/timezone.json";
     string time_zone_number = "";
     GetTimeZone(time_zone_file, time_zone_number);
     if (time_zone_number.size() == 0) {
@@ -622,15 +622,15 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
     }
 
     string strCmd = "";
-    if (!CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
-        if (!CanAccess("/xbrother/app/xbat/script")) {
-            strCmd = "mkdir -p /xbrother/app/xbat/script/";
+    if (!CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
+        if (!CanAccess("/xbrother_xbat/app/xbat/script")) {
+            strCmd = "mkdir -p /xbrother_xbat/app/xbat/script/";
             ExecCmdWithoutResult(strCmd);
         }
-        strCmd = "/bin/touch /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "/bin/touch /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
 
-        strCmd = "echo '#!/bin/sh \n\nNTP_SERVER=\nLAST_UPDATE=\nUPDATE_STATUS=\nAUTO_UPDATE=\n/usr/bin/ntpdate -b $NTP_SERVER && hwclock -w' > /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "echo '#!/bin/sh \n\nNTP_SERVER=\nLAST_UPDATE=\nUPDATE_STATUS=\nAUTO_UPDATE=\n/usr/bin/ntpdate -b $NTP_SERVER && hwclock -w' > /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
     }
 
@@ -639,19 +639,19 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
 
     if (now_update) {
         //立即同步
-        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
         strCmd = "/usr/bin/ntpdate -b " + time_server + " && hwclock -uw";
         ExecCmdWithoutResult(strCmd);
     }
     if (auto_update) {
         //勾选自动同步 执行定时任务同步
-        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
-        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + std::to_string(GetSystemTimeCount()) + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + std::to_string(GetSystemTimeCount()) + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
         string autoUpdate = "1";
-        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
         //strCmd ="echo  '*/15 * * * * /bin/sh /xbrother/app/xbat/script/sync_time.sh' > /xbrother/app/xbat/script/crond/root";
         //ExecCmdWithoutResult(strCmd);
@@ -662,14 +662,14 @@ void systemTimeSyncHandler(const HttpConnPtr &con) {
         //不勾选 删除 定时任务
         //strCmd ="sed -i '/sync_time.sh/d'  /xbrother/app/xbat/script/crond/root";
         //ExecCmdWithoutResult(strCmd);
-        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=0/g'  /xbrother/app/xbat/script/sync_time.sh";
+        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=0/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
         ExecCmdWithoutResult(strCmd);
         respObj.SetSucceed();
         con.getResponse().body = Slice(respObj.ToString());
         return;
     }
 
-    strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' /xbrother/app/xbat/script/sync_time.sh";
+    strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' /xbrother_xbat/app/xbat/script/sync_time.sh";
     ExecCmdWithoutResult(strCmd);
 
     respObj.SetSucceed();

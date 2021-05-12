@@ -417,14 +417,14 @@ void BatManager::updateAlarmState() {
 
 //时间同步接口
 void BatManager::TimeSync() {
-    if (!CanAccess("/xbrother/app/xbat/script/sync_time.sh")) {
+    if (!CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
         return;
     }
     string timeServer = "";
     string autoUpdate = "";
 
     std::ifstream fileS;
-    fileS.open("/xbrother/app/xbat/script/sync_time.sh");      // open input file
+    fileS.open("/xbrother_xbat/app/xbat/script/sync_time.sh");      // open input file
     if(fileS.is_open()==false) {
         return;
     }

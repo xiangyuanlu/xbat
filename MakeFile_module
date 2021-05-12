@@ -1,5 +1,6 @@
+BAT_VERSION=`git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' | tail -1`
+
 # 服务信息
-include /etc/xbrother.env
 SERVICE = xbat
 SERVICE_PLATFORM = centos embedded
 SERVICE_HARDWARE = general lightning_a rainbow_b rainbow_c
@@ -7,7 +8,8 @@ SERVICE_PRODUCT_NAME = au gu ke
 
 # 打包参数
 PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)
-PACKAGE_FILES = dist
+PACKAGE_FILES = dist \
+				Makefile
 PACKAGE_MODEL = $(PACKAGES_MODEL)
 PACKAGE_MODEL_LIST = release debug
 TAG_VERSION := $(TAG_VERSION)
@@ -57,26 +59,29 @@ build:
 	##生成VERSION文件
 	echo "Service:$(SERVICE)" > VERSION
 	echo "Tag:$(TAG_VERSION)" >> VERSION
+
 	if [ "$(PLATFORM)" == "centos" ]; then \
-		cd ../ && make x86; \
+	    git checkout version.h;sed -i "s/@BATVERSION@/$(BAT_VERSION)/g" version.h;\
+		cd build/x86_64; cmake .; make -j8; \
+        mv build/x86_64/xbat ./; \
+        strip xbat; \
 	else \
-		cd ../ && make armv7l; \
+		git checkout version.h;sed -i "s/@BATVERSION@/$(BAT_VERSION)/g" version.h;\
+		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
+        mv build/armv7/xbat ./; \
+        arm-poky-linux-gnueabi-strip xbat; \
 	fi; \
 	echo "$(shell pwd)"
-	mv ../build/xboard/bin/xboard ../build/xboard/bin/xboard_$(PLATFORM)
-	mv ../build/xboard/bin/lua ../build/xboard/bin/lua_$(PLATFORM)
-	chmod a+x *Console
-	cp VERSION xboard/
-	cp ../build/xboard/bin/* xboard/bin/
-	rm -f xboard/bin/xboardConsole
-	cp ../build/xtemplate/agents.json xboard/plugins_$(PLATFORM)/
-	cp ../build/xtemplate/plugins/* xboard/plugins_$(PLATFORM)/
-	cp ../conf/* xboard/config/
-	cp xboard.xbrother xboard/etc/monitrc/
-	cp Makefile xboardConsole module.yaml xboard/
+	rm dist
+	mkdir dist
+	cp -rf www dist
+	cp -rf config dist
+	rm -rf dist/config/config
+	cp -rf script dist
+
 	##打包模块
 	rm -f $(PACKAGE_NAME).tgz $(PACKAGE_NAME).md5
-	$(if $(filter release,$(PACKAGE_MODEL)),cd xboard; tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
+	$(if $(filter release,$(PACKAGE_MODEL)); tar -zcf $(PACKAGE_NAME).tgz $(PACKAGE_FILES),)
 	@echo "Output package $(PACKAGE_NAME).tgz Success"
 	@cd xboard && echo "Time:`date +%s`" > $(PACKAGE_NAME).md5
 	@cd xboard && echo "MD5:`md5sum $(PACKAGE_NAME).tgz | awk -F ' ' '{print $$1}'`" >> $(PACKAGE_NAME).md5

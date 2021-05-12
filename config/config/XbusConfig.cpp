@@ -10,7 +10,7 @@ XbusConfig *XbusConfig::m_xbus = nullptr;
 XbusConfig::XbusConfig() {
     CJsonObject obj;
     CJsonObject xbus;
-    if (obj.BindFile("/xbrother/app/xbat/config/global/XbusConfig.json") && obj.Get("XBUS", xbus)) {
+    if (obj.BindFile("/xbrother_xbat/app/xbat/config/global/XbusConfig.json") && obj.Get("XBUS", xbus)) {
         if (xbus.IsArray()) {
             xbusNum = xbus.GetArraySize();
             for (int i = 0; i < xbusNum; i++) {
@@ -140,6 +140,6 @@ void XbusConfig::SaveFile() {
         }
         rootObj["XBUS"].Add(obj);
     }
-    rootObj.SaveFile("/xbrother/app/xbat/config/global/XbusConfig.json");
+    rootObj.SaveFile("/xbrother_xbat/app/xbat/config/global/XbusConfig.json");
 
 }

@@ -31,7 +31,7 @@ unsigned long getIpInt(string& strIp) {
 AuthManager *AuthManager::m_pAuth = nullptr;
 
 AuthManager::AuthManager() {
-    Init("/xbrother/app/xbat/config/global/auth.json");
+    Init("/xbrother_xbat/app/xbat/config/global/auth.json");
 }
 
 AuthManager::~AuthManager() {
@@ -58,7 +58,7 @@ bool AuthManager::Init(const string &authFile) {
     }
 
     CJsonObject cacheObj;
-    if (!cacheObj.BindFile("/xbrother/app/xbat/tmp/auth_cache.json")){
+    if (!cacheObj.BindFile("/xbrother_xbat/app/xbat/tmp/auth_cache.json")){
         return false;
     }
 
