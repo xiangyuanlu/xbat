@@ -32,5 +32,5 @@ build:
         - make build -e PLATFORM=embedded PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME 
     after_script:
         - git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' > VERSION.txt
-        - gopub -dir /publish_new/Modules/xboard/ -file VERSION.txt
-        - ls GITLAB_KE_BUILD/xboard/*.tgz GITLAB_KE_BUILD/xboard/*.md5 | xargs -i gopub -dir /publish_new/Modules/xboard/ -file {}
+        - gopub -dir /publish_new/Modules/xbat/ -file VERSION.txt
+        - ls ./*.tgz ./*.md5 | xargs -i gopub -dir /publish_new/Modules/xbat/ -file {}
