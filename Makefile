@@ -145,6 +145,12 @@ backup_list:
 backup:
 	##模块数据备份
 
+clean:
+	cd build/arm; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xbat
+	cd build/x86_64; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xbat
+	cd build/armv7; rm -rf CMakeCache.txt CMakeFiles Makefile cmake_install.cmake xbat
+	rm xbat
+
 restore:
 	##模块数据还原
 
