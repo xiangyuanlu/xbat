@@ -5,7 +5,7 @@ SERVICE_HARDWARE = general lightning_a rainbow_b rainbow_c
 SERVICE_PRODUCT_NAME = au gu ke
 
 # 打包参数
-PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)-$(PLATFORM)
+PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)
 PACKAGE_FILES = dist \
 				VERSION\
 				module.yaml \
@@ -35,12 +35,6 @@ endif
 NULLSTRING :=
 SPACE := $(NULLSTRING) #end
 
-define env_exchange
-	@sed -i -e "s|@INSTALL_PATH@|$(INSTALL_PATH)|g" $(1)
-	@sed -i -e "s|@PRODUCT_DIR@|$(INSTALL_PATH)/$(SERVICE)|g" $(1)
-	@sed -i -e "s|@PLATFORM@|$(PLATFORM)|g" $(1)
-	@sed -i -e "s|@HARDWARE@|$(HARDWARE)|g" $(1)
-endef
 
 .PHONY: noparam build_env env build install uninstall tests backup restore upgrade build_simple
 
@@ -60,31 +54,21 @@ build:
 	echo "Service:$(SERVICE)" > VERSION
 	echo "Tag:$(TAG_VERSION)" >> VERSION
 
-	if [ "$(PLATFORM)" == "centos" ]; then \
-	    git checkout version.h;sed -i "s/BATVERSION/$(TAG_VERSION)/g" version.h;\
-		cd build/x86_64; cmake .; make -j8; \
-        mv xbat ../../; \
-        strip ../../xbat; \
-	else \
-		git checkout version.h;sed -i "s/BATVERSION/$(TAG_VERSION)/g" version.h;\
-		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
-        mv xbat ../../; \
-        arm-poky-linux-gnueabi-strip ../../xbat; \
-	fi; \
 	echo "$(shell pwd)"
+	git checkout version.h;sed -i "s/BATVERSION/$(TAG_VERSION)/g" version.h;
+	cd build/x86_64; cmake .; make -j8; strip xbat; mv xbat xbat_centos
+	cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; \
+	make -j8;arm-poky-linux-gnueabi-strip xbat;mv xbat xbat_embedded
+
 	rm -rf dist
 	mkdir -p dist/xbat
 	cp -rf www dist/xbat
 	cp -rf config dist/xbat
 	rm -rf dist/xbat/config/config
 	cp -rf script dist/xbat
-	cp -rf xbat dist/xbat
 	cp -rf xbatConsole dist/xbat
-	if [ "$(PLATFORM)" == "centos" ]; then \
-	    cd dist/xbat/config/global/;rm -rf XbusConfig.json;mv XbusConfig_x86.json XbusConfig.json;\
-	else \
-		cd dist/xbat/config/global/;rm -rf XbusConfig.json;mv XbusConfig_armv7l.json XbusConfig.json;\
-	fi; \
+	cp -rf build/x86_64/xbat_centos dist/xbat
+	cp -rf build/armv7/xbat_embedded dist/xbat
 
 	##打包模块
 	rm -f $(PACKAGE_NAME).tgz $(PACKAGE_NAME).md5
@@ -115,17 +99,15 @@ install: deploy_env
 	mkdir -p $(INSTALL_PATH)
 	rm -rf $(INSTALL_PATH)/*
 	mv dist $(INSTALL_PATH)/
-	cd $(INSTALL_PATH); mv dist app;
+	cd $(INSTALL_PATH); mv dist app; mv app/xbat/$(SERVICE)_$(PLATFORM) app/xbat/$(SERVICE)
+	cd $(INSTALL_PATH)/app/xbat/config/global/; rm -rf XbusConfig.json; mv XbusConfig_$(PLATFORM).json XbusConfig.json
 	ln -sf $(INSTALL_PATH) /xbrother_xbat
 
 	##安装服务monit配置
-	cp -rf $(INSTALL_PATH)/app/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
-	#$(call env_exchange,/etc/monit.d/$(SERVICE).xbrother)
-	#@while [ `monit summary | grep xacquisition | wc -l` -eq 1 -a `monit summary | grep xacquisition | grep 'Not monitored' | wc -l` -eq 0 ]; do /usr/bin/monit stop xacquisition > /dev/null 2>&1;rm -f /etc/monit.d/xacquisition.xbrother > /dev/null 2>&1;rm -f /etc/confd/conf.d/xacquisition.toml > /dev/null 2>&1;rm -f /etc/confd/templates/xacquisition.yaml.tmpl > /dev/null 2>&1;/usr/bin/monit reload > /dev/null 2>&1; sleep 2s; done
+	cp -rf $(INSTALL_PATH)/app/xbat/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
 
 	##启动相关服务进程
 	@-/usr/bin/monit > /dev/null 2>&1
-	#@while [ `monit summary | grep -w $(SERVICE) | wc -l` -eq 0 ]; do /usr/bin/monit > /dev/null 2>&1; /usr/bin/monit reload > /dev/null 2>&1; sleep 0.2; done
 	-/usr/bin/monit start $(SERVICE)
 
 uninstall: deploy_env
