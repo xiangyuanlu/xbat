@@ -63,8 +63,8 @@ build:
 	if [ "$(PLATFORM)" == "centos" ]; then \
 	    git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
 		cd build/x86_64; cmake .; make -j8; \
-        mv build/x86_64/xbat ./; \
-        strip xbat; \
+        mv xbat ../../; \
+        strip ../../xbat; \
 	else \
 		git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
 		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
