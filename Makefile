@@ -23,7 +23,7 @@ UPGRADE_SCRIPT_LIST = $(wildcard ./etc/upgrade/*)
 PLATFORM := $(PLATFORM)
 HARDWARE := $(HARDWARE)
 LANGUAGE := $(LANGUAGE)
-INSTALL_PATH := /opt/xbrother/xbat
+INSTALL_PATH := $(INSTALL_PATH)
 PRODUCT_NAME := $(PRODUCT_NAME)
 
 ifeq ($(PRODUCT_NAME),au)
@@ -96,12 +96,10 @@ dbinit:
 
 install: deploy_env
 	##安装服务相关配置
-	mkdir -p $(INSTALL_PATH)
-	rm -rf $(INSTALL_PATH)/*
-	mv dist $(INSTALL_PATH)/
-	cd $(INSTALL_PATH); mv dist app; mv app/xbat/$(SERVICE)_$(PLATFORM) app/xbat/$(SERVICE)
-	cd $(INSTALL_PATH)/app/xbat/config/global/; rm -rf XbusConfig.json; mv XbusConfig_$(PLATFORM).json XbusConfig.json
-	ln -sf $(INSTALL_PATH) /xbrother_xbat
+	rm -rf $(INSTALL_PATH)/$(SERVICE);ln -sf $(shell realpath $(shell pwd)/) $(INSTALL_PATH)/$(SERVICE)
+	ln -sf $(shell realpath $(shell pwd)/) /xbrother_xbat
+	mv dist app; mv app/xbat/$(SERVICE)_$(PLATFORM) app/xbat/$(SERVICE)
+	cd app/xbat/config/global/; rm -rf XbusConfig.json; mv XbusConfig_$(PLATFORM).json XbusConfig.json
 
 	##安装服务monit配置
 	cp -rf $(INSTALL_PATH)/app/xbat/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
@@ -120,7 +118,7 @@ uninstall: deploy_env
 	##卸载模板文件
 	#rm -f /etc/confd/conf.d/$(SERVICE).toml
 	##卸载服务相关配置
-	rm -rf $(INSTALL_PATH)/*
+	rm -rf $(INSTALL_PATH)/$(SERVICE)
 
 tests:
 	##测试服务相关状态
