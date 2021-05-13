@@ -1,5 +1,3 @@
-BAT_VERSION=`git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' | tail -1`
-
 # 服务信息
 SERVICE = xbat
 SERVICE_PLATFORM = centos embedded
@@ -7,14 +5,14 @@ SERVICE_HARDWARE = general lightning_a rainbow_b rainbow_c
 SERVICE_PRODUCT_NAME = au gu ke
 
 # 打包参数
-PACKAGE_NAME := $(SERVICE)-$(BAT_VERSION)-$(PACKAGES_MODEL)-$(PLATFORM)
+PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)-$(PLATFORM)
 PACKAGE_FILES = dist \
 				VERSION\
 				module.yaml \
 				Makefile
 PACKAGE_MODEL = $(PACKAGES_MODEL)
 PACKAGE_MODEL_LIST = release debug
-TAG_VERSION := $(BAT_VERSION)
+TAG_VERSION := $(TAG_VERSION)
 PACKAGE_BUILD = `date +%FT%T%z`
 PACKAGE_COMMIT_SHA1 = `git rev-parse HEAD`
 
@@ -63,12 +61,12 @@ build:
 	echo "Tag:$(TAG_VERSION)" >> VERSION
 
 	if [ "$(PLATFORM)" == "centos" ]; then \
-	    git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
+	    git checkout version.h;sed -i "s/BATVERSION/$(TAG_VERSION)/g" version.h;\
 		cd build/x86_64; cmake .; make -j8; \
         mv xbat ../../; \
         strip ../../xbat; \
 	else \
-		git checkout version.h;sed -i "s/BATVERSION/$(BAT_VERSION)/g" version.h;\
+		git checkout version.h;sed -i "s/BATVERSION/$(TAG_VERSION)/g" version.h;\
 		cd build/armv7; cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=./toolchain.cmake .; make -j8; \
         mv xbat ../../; \
         arm-poky-linux-gnueabi-strip ../../xbat; \
