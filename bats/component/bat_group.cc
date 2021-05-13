@@ -29,7 +29,7 @@ XBatGroup::XBatGroup(int grpIdx) {
 }
 
 XBatGroup::~XBatGroup() {
-    while (!m_MeasureThread.bFinishFlag || !m_HistoryThread.bFinishFlag || !m_AlarmThread.bFinishFlag) {
+    while (!m_MeasureThread.bFinishFlag || !m_HistoryThread.bFinishFlag) {
         m_MeasureThread.bRun = false;
         m_HistoryThread.bRun = false;
         m_AlarmThread.bRun = false;
