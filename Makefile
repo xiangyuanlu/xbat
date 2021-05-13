@@ -9,6 +9,8 @@ SERVICE_PRODUCT_NAME = au gu ke
 # 打包参数
 PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)
 PACKAGE_FILES = dist \
+				VERSION\
+				module.yaml \
 				Makefile
 PACKAGE_MODEL = $(PACKAGES_MODEL)
 PACKAGE_MODEL_LIST = release debug

@@ -27,6 +27,6 @@
         "alarm_ligth": 1
     },
     "server": {
-        "port": 80
+        "port": 8088
     }
 }
