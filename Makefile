@@ -102,7 +102,7 @@ install: deploy_env
 	cd app/xbat/config/global/; rm -rf XbusConfig.json; mv XbusConfig_$(PLATFORM).json XbusConfig.json
 
 	##安装服务monit配置
-	cp -rf $(INSTALL_PATH)/app/xbat/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
+	cp -rf app/xbat/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
 
 	##启动相关服务进程
 	@-/usr/bin/monit > /dev/null 2>&1
