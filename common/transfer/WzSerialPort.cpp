@@ -189,7 +189,7 @@ namespace xbrother{
                 if (index > 5) {
                     unsigned short int crcCheck = CheckCRC((unsigned char *) buf, index - 2);
                     unsigned short int crcValue;
-                    memcpy((void*)(&crcValue), buf+(index - 2), 2);// = (unsigned short int)(buf[index - 1] << 8 | buf[index - 2]);
+                    memcpy((void*)(&crcValue), buf+(index - 2), 2);
                     if (crcCheck == crcValue) {
                         return index;
                     }

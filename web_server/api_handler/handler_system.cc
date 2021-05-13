@@ -353,7 +353,8 @@ void sysRebootHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(2000); // 等待2000ms，足够回复resp给网页的时间
         Errorf("start reboot");
-        ExecCmdWithoutResult("reboot");
+//        ExecCmdWithoutResult("reboot");
+        assert(false);
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
@@ -376,7 +377,8 @@ void sysRestoreHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(2000); // 等待2000ms，足够回复resp给网页的时间
         Errorf("start upgrade");
-        ExecCmdWithoutResult("reboot");
+//        ExecCmdWithoutResult("reboot");
+        assert(false);
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();
@@ -480,7 +482,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
-        system("reboot");
+//        system("reboot");
         assert(false);
     };
     std::thread rebootThread(rebootHandler);

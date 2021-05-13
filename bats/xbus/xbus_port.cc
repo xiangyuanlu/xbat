@@ -328,11 +328,7 @@ bool XBusPort::MeasureVandT(int R_index, float &V, float &T) {
         short int tValue = *(short int *) (packet->recvBuf_ + 6);
         T = tValue * 0.1;
     } else {
-        cout<<"XBusPort MeasureVandT 11111111111"<<endl;
-
         V = MeasureV(R_index);
-        cout<<"XBusPort MeasureVandT 222222"<<endl;
-
         T = MeasureT(R_index);
         if (V <= ERROR_DATA_VALUE+1 && T <= ERROR_DATA_VALUE+1) {
             m_R_ErrorCount++;
