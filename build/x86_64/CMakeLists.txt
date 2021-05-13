@@ -6,7 +6,7 @@ add_compile_options(-fPIC)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
 
-include_directories("../../../third_party/include")
+include_directories("../../third_party/include")
 include_directories("../../")
 include_directories("../../common")
 include_directories("../../common/json")
@@ -85,7 +85,7 @@ foreach(src ${allSrc})
 endforeach()
 
 add_definitions(-D XBAT_X86)
-link_directories("../../../third_party/lib/x86/release" "/usr/local/lib/")
+link_directories("../../third_party/lib/x86/release" "/usr/local/lib/")
 
 add_executable(${PROJECT_NAME} ${execSrc})
 
