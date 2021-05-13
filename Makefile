@@ -7,14 +7,14 @@ SERVICE_HARDWARE = general lightning_a rainbow_b rainbow_c
 SERVICE_PRODUCT_NAME = au gu ke
 
 # 打包参数
-PACKAGE_NAME := $(SERVICE)-$(TAG_VERSION)-$(PACKAGES_MODEL)
+PACKAGE_NAME := $(SERVICE)-$(BAT_VERSION)-$(PACKAGES_MODEL)-$(PLATFORM)
 PACKAGE_FILES = dist \
 				VERSION\
 				module.yaml \
 				Makefile
 PACKAGE_MODEL = $(PACKAGES_MODEL)
 PACKAGE_MODEL_LIST = release debug
-TAG_VERSION := $(TAG_VERSION)
+TAG_VERSION := $(BAT_VERSION)
 PACKAGE_BUILD = `date +%FT%T%z`
 PACKAGE_COMMIT_SHA1 = `git rev-parse HEAD`
 
