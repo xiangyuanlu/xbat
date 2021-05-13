@@ -1,0 +1,36 @@
+before_script:
+    - export PATH=$PATH
+    - touch /etc/xbrother.env
+
+stages:
+    - test
+    - build
+
+test:
+    stage: test
+    except:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        - make build -e PLATFORM=centos PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME 
+        - make build -e PLATFORM=embedded PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME 
+
+build:
+    stage: build
+    only:
+        - tags
+        - triggers
+    script:
+        - git submodule foreach "git checkout ."
+        - git submodule update --init --recursive
+        - git submodule foreach "git checkout master && git pull"
+        #- make clean
+        - make build -e PLATFORM=centos PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME 
+        - make build -e PLATFORM=embedded PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME 
+    after_script:
+        - git for-each-ref --sort=creatordate --format='%(refname)' | grep refs/tags | sed -e 's:refs/tags/::g' > VERSION.txt
+        - gopub -dir /publish_new/Modules/xboard/ -file VERSION.txt
+        - ls GITLAB_KE_BUILD/xboard/*.tgz GITLAB_KE_BUILD/xboard/*.md5 | xargs -i gopub -dir /publish_new/Modules/xboard/ -file {}
