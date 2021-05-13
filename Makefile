@@ -82,6 +82,11 @@ build:
 	cp -rf script dist/xbat
 	cp -rf xbat dist/xbat
 	cp -rf xbatConsole dist/xbat
+	if [ "$(PLATFORM)" == "centos" ]; then \
+	    cd dist/xbat/config/global/;rm -rf XbusConfig.json;mv XbusConfig_x86.json XbusConfig.json;\
+	else \
+		cd dist/xbat/config/global/;rm -rf XbusConfig.json;mv XbusConfig_armv7l.json XbusConfig.json;\
+	fi; \
 
 	##打包模块
 	rm -f $(PACKAGE_NAME).tgz $(PACKAGE_NAME).md5
