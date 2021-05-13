@@ -1,7 +1,7 @@
 {
   "XBUS":[
     {"id":0, "type":0,  "addr": 1, "version": 5, "name":"COM1","device": "/dev/ttyUSB4","baudrate": 9600 },
-    {"id":1, "type":1,  "addr": 1, "version": 5, "name":"COM2","device": "/dev/ttyUSB5","baudrate": 9600},
+    {"id":1, "type":0,  "addr": 1, "version": 5, "name":"COM2","device": "/dev/ttyUSB5","baudrate": 9600},
     {"id":2, "type":0,  "addr": 1, "version": 5, "name":"COM3","device": "/dev/ttyUSB6","baudrate": 9600},
     {"id":3, "type":0,  "addr": 1, "version": 5, "name":"COM4","device": "/dev/ttyUSB7","baudrate": 9600}
   ]
