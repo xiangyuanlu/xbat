@@ -81,8 +81,8 @@ void getXbusInfoHandler(const HttpConnPtr &con) {
                 obj.Set("port", xbus->GetName(i) + "波特率(bps) ");
                 obj.Set("param", xbus->GetBaudrate(i));
             } else {
-                obj.Set("port", xbus->GetName(i));
-                obj.Set("param", xbus->GetIp(i) + ":" + to_string(xbus->GetPort(i)));
+                obj.Set("port", xbus->GetIp(i) + ":" + to_string(xbus->GetPort(i)));
+                obj.Set("param", "");
             }
             dataObj["port_list"].Add(obj);
         }
