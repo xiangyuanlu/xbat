@@ -304,7 +304,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             //检查端口，确认与端口透传的不冲突
             string param = "transfer=TcpTransfer;ip=127.0.0.1;port=";
             param += to_string(port) + ";timeout=500";
-            ITransfer* iTransfer = CreateTransfer(param);
+            ITransfer* iTransfer = CreateTransfer(param.c_str());
             if (iTransfer != nullptr) {
                 int err = iTransfer->Connect();
                 if (err == 0) {
@@ -312,6 +312,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
                     Destory(iTransfer);
                     iTransfer = nullptr;
                     string msg = "port：" + to_string(port) + " error";
+                    CJsonObject respObj;
                     respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
                     con.getResponse().body = Slice(respObj.ToString());
                     return;
@@ -324,6 +325,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
                 if (xbus->GetType(i) > 0 && xbus->GetPort(i) == port) {
                     string msg = "port：" + to_string(port) + " error";
+                    CJsonObject respObj;
                     respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
                     con.getResponse().body = Slice(respObj.ToString());
                     return;
