@@ -412,8 +412,8 @@ void getBatModGroupListHandler(const HttpConnPtr &con) {
                 if (typeStr.size()) {
                     typeStr += "+";
                 }
-                if (XbusConfig::Inst()->GetVersion(i)>3) {
-                    typeStr += XbusConfig::Inst()->GetName(i);
+                if (XbusConfig::Inst()->GetVersion(j)>3) {
+                    typeStr += XbusConfig::Inst()->GetName(j);
                 } else {
                     typeStr += "XBUS" + to_string(j + 1);
                 }

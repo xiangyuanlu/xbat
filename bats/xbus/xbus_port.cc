@@ -111,6 +111,12 @@ bool XBusPort::AutoAddressing() {
         {
             auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
             SendAndRecv(packet);
+            if (packet->recvLen_ == 0) {
+                m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
+                BatManager::Inst()->SetStatus(BAT_IDLE);
+                m_ePortStatus = PORT_FREE;
+                return false;
+            }
         }
         //如果当前内阻模块为0，优先执行从G2100读取编址结果，而不必直接发起自动编址
         if (m_iRCnt == 0) {
@@ -134,14 +140,12 @@ bool XBusPort::AutoAddressing() {
         auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         packet->SendPacketTransform(GetTransfAddr());
         Send(packet->sendBuf_, packet->sendLen_, 120000);
-        if (!Recv(packet->recvBuf_, packet->recvLen_)) {
-            m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
-            Errorf("AutoAddressing recv data error");
-        }
-        packet->RecvPacketTransform();
-        if (m_ePortAddrStatus != PORT_ADDRESSED_FAIL) {
+        if (Recv(packet->recvBuf_, packet->recvLen_)) {
+            packet->RecvPacketTransform();
             m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
             m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
+        } else {
+            Errorf("AutoAddressing recv data error");
         }
 
         if (m_iICnt > 0 || m_iRCnt > 0) {

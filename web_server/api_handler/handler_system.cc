@@ -300,6 +300,35 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             tModbusTcp.iPort = port;
             pBatMng->SetModbusTcpConfig(tModbusTcp);
             tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_TCP;
+
+            //检查端口，确认与端口透传的不冲突
+            string param = "transfer=TcpTransfer;ip=127.0.0.1;port=";
+            param += to_string(port) + ";timeout=500";
+            ITransfer* iTransfer = CreateTransfer(param);
+            if (iTransfer != nullptr) {
+                int err = iTransfer->Connect();
+                if (err == 0) {
+                    iTransfer->Close();
+                    Destory(iTransfer);
+                    iTransfer = nullptr;
+                    string msg = "port：" + to_string(port) + " error";
+                    respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
+                    con.getResponse().body = Slice(respObj.ToString());
+                    return;
+                }
+            }
+            Destory(iTransfer);
+            iTransfer = nullptr;
+
+            XbusConfig *xbus = XbusConfig::Inst();
+            for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
+                if (xbus->GetType(i) > 0 && xbus->GetPort(i) == port) {
+                    string msg = "port：" + to_string(port) + " error";
+                    respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
+                    con.getResponse().body = Slice(respObj.ToString());
+                    return;
+                }
+            }
         }
         tNorthInterface.iCommunicateType = NORTH_COMMUNICATE_TCP;
     } else {
@@ -505,7 +534,7 @@ void getSysInfoHandler(const HttpConnPtr &con) {
 
     dataObj.Set(Label::MODEL, "XBM-G3000");
     dataObj.Set(Label::FW_VERSION, "XBM_GATE_V3100");
-    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.0");
+    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.1");
     dataObj.Set(Label::TIME, GetSystemTime());
 
     respObj.SetSucceedWithData(Label::DATA, dataObj);
