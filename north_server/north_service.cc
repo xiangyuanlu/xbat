@@ -4,7 +4,7 @@
 NorthService *NorthService::m_pInst = nullptr;
 
 NorthService::NorthService() {
-    m_pModbusService = NULL;
+    m_pModbusService = nullptr;
     northTimeout = -1;
 }
 
@@ -37,7 +37,7 @@ void NorthService::Start() {
     pBatMng->SetNorthInterface(m_tNorthInterface);
 
     stop();
-    
+
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
     if (m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_TCP || m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_RTU) {
         if (!CanAccess(m_sModbusConfigFile)) {
