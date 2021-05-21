@@ -105,7 +105,7 @@ install: deploy_env
 	cp -rf app/xbat/script/$(SERVICE).xbrother /etc/monit.d/$(SERVICE).xbrother
 
 	##启动相关服务进程
-	@-/usr/bin/monit > /dev/null 2>&1
+	@-/usr/bin/monit reload > /dev/null 2>&1
 	-/usr/bin/monit start $(SERVICE)
 
 uninstall: deploy_env
