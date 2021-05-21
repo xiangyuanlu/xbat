@@ -117,9 +117,9 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
     if (length > 0) {
         m_errCount = 0;
         if (length >= recvLen) {
-            unsigned short int crcCheck = CheckCRC((unsigned char *) recvBuf, recvLen - 2);
-            unsigned short int crcValue = 0;//(unsigned short int)(recvBuf[recvLen - 1] << 8 | recvBuf[recvLen - 2]);
+            unsigned short int crcValue = 0;
             memcpy((void*)(&crcValue), recvBuf+(recvLen - 2), 2);
+            unsigned short int crcCheck = CheckCRC((unsigned char *) recvBuf, recvLen - 2);
             if (crcCheck == crcValue) {
                 Warnf("XBUS%d %s", m_comNum+1, packet->Dump().c_str());
                 if (m_transfAddr > 0) {
@@ -136,7 +136,7 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
                     }
                     return true;
                 }
-                Errorf("XBUS%d SendAndRecv crcCheck fail.crcCheck:%d crcValue:%d", m_comNum+1, crcCheck, crcValue);
+                Errorf("XBUS%d SendAndRecv crcCheck fail.recvLen=%d crcCheck:%d crcValue:%d", m_comNum+1, recvLen, crcCheck, crcValue);
             }
         } else {
             Errorf("XBUS%d SendAndRecv length(%d) < recvLen(%d)", m_comNum+1, length, recvLen);

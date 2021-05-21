@@ -487,7 +487,8 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     string versionNew = "";
     GetVersion(upgradeDir + "xbat", versionNew);
 
-    if (versionNew == "" || versionOld == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
+    if (versionNew == "" || versionOld == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0
+    || versionNew == versionOld) {
         //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
         system(string("rm -rf " + upgradeDir).c_str());
         CJsonObject respObj;
@@ -513,7 +514,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
-//        system("reboot");
+        system("monit restrat xbat");
         assert(false);
     };
     std::thread rebootThread(rebootHandler);

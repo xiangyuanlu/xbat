@@ -15,7 +15,7 @@ test:
         - git submodule foreach "git checkout ."
         - git submodule update --init --recursive
         - git submodule foreach "git checkout master && git pull"
-        - make build -e PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME
+        - make build -e PACKAGES_MODEL=release TAG_VERSION=$CI_COMMIT_REF_NAME-1
 
 build:
     stage: build

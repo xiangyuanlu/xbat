@@ -110,8 +110,7 @@ bool XBusPort::AutoAddressing() {
         //set g2100 south baudrate
         {
             auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
-            SendAndRecv(packet);
-            if (packet->recvLen_ == 0) {
+            if (!SendAndRecv(packet)) {
                 m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
                 BatManager::Inst()->SetStatus(BAT_IDLE);
                 m_ePortStatus = PORT_FREE;
