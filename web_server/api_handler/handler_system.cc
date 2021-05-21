@@ -295,10 +295,6 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             pBatMng->SetSnmpConfig(tSnmp);
             tNorthInterface.iProtocol = NORTH_PROTOCOL_SNMP;
         } else if (protocol == "Modbus-TCP") {
-            T_ModbusTcp tModbusTcp;
-            pBatMng->GetModbusTcpConfig(tModbusTcp);
-            tModbusTcp.iPort = port;
-
             //检查端口，确认与端口透传的不冲突
             string param = "transfer=TcpTransfer;ip=127.0.0.1;port=";
             param += to_string(port) + ";timeout=500";
@@ -330,6 +326,9 @@ void setNorthInterHandler(const HttpConnPtr &con) {
                 }
             }
 
+            T_ModbusTcp tModbusTcp;
+            pBatMng->GetModbusTcpConfig(tModbusTcp);
+            tModbusTcp.iPort = port;
             pBatMng->SetModbusTcpConfig(tModbusTcp);
             tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_TCP;
         }
@@ -357,6 +356,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
         return;
     }
     NorthService *pNorthService = NorthService::Inst();
+    pNorthService->Stop();
     pNorthService->Start();
 
     respObj.SetSucceed();
