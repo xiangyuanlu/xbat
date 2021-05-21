@@ -130,6 +130,7 @@ bool XBusPort::AutoAddressing() {
                 initSensorStatus();
                 BatManager::Inst()->SetStatus(BAT_IDLE);
                 m_ePortStatus = PORT_FREE;
+                ClearAlarm();//编址完成后清除所有模块告警灯
                 return true;
             }
         }

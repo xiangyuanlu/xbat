@@ -298,8 +298,6 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             T_ModbusTcp tModbusTcp;
             pBatMng->GetModbusTcpConfig(tModbusTcp);
             tModbusTcp.iPort = port;
-            pBatMng->SetModbusTcpConfig(tModbusTcp);
-            tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_TCP;
 
             //检查端口，确认与端口透传的不冲突
             string param = "transfer=TcpTransfer;ip=127.0.0.1;port=";
@@ -331,6 +329,9 @@ void setNorthInterHandler(const HttpConnPtr &con) {
                     return;
                 }
             }
+
+            pBatMng->SetModbusTcpConfig(tModbusTcp);
+            tNorthInterface.iProtocol = NORTH_PROTOCOL_MODBUS_TCP;
         }
         tNorthInterface.iCommunicateType = NORTH_COMMUNICATE_TCP;
     } else {
