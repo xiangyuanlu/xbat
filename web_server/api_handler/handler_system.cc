@@ -504,6 +504,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
 
     system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
     system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
+    system(string("rm -rf " + curDir + "www").c_str());
     system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 
     system(string("rm -rf " + curDir + versionOld).c_str());
