@@ -514,7 +514,12 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
     auto rebootHandler = [&]() {
         msleep(1500); // 等待1500ms，足够回复resp给网页的时间
         Errorf("start upgrade");
-//        system("monit restrat xbat");
+        string pid = "";
+        ExecCmdWithResultNoEndl("ps -A | grep xbat | awk -F ' ' '{print $1}'", pid);
+        if (pid.size()) {
+            string cmd = "kill -9 " + pid;
+            system(cmd.c_str());
+        }
         assert(false);
     };
     std::thread rebootThread(rebootHandler);
