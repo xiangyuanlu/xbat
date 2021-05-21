@@ -87,6 +87,7 @@ void NorthService::startSnmpService() {
 void NorthService::stop() {
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
     if (m_pModbusService != nullptr) {
+        cout<<"delete modbus.."<<endl;
         m_pModbusService->Stop();
         delete m_pModbusService;
         m_pModbusService = nullptr;
