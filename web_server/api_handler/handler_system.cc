@@ -309,7 +309,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
                     iTransfer->Close();
                     Destory(iTransfer);
                     iTransfer = nullptr;
-                    string msg = "port：" + to_string(port) + " error";
+                    string msg = "Port is already used. set error.";
                     CJsonObject respObj;
                     respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
                     con.getResponse().body = Slice(respObj.ToString());
@@ -322,7 +322,7 @@ void setNorthInterHandler(const HttpConnPtr &con) {
             XbusConfig *xbus = XbusConfig::Inst();
             for (int i = 0; i < XBUS_MAX_COM_NUM; i++) {
                 if (xbus->GetType(i) > 0 && xbus->GetPort(i) == port) {
-                    string msg = "port：" + to_string(port) + " error";
+                    string msg = "port == xbus" + to_string(i) + ". set error.";
                     CJsonObject respObj;
                     respObj.SetFail(ERROR_UNKNOWN, msg.c_str());
                     con.getResponse().body = Slice(respObj.ToString());
