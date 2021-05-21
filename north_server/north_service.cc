@@ -36,13 +36,15 @@ void NorthService::Start() {
     m_tNorthInterface.iCommunicateType = NORTH_COMMUNICATE_TCP;
     pBatMng->SetNorthInterface(m_tNorthInterface);
 
+    stop();
+    
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
     if (m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_TCP || m_tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_RTU) {
         if (!CanAccess(m_sModbusConfigFile)) {
             Errorf("startModbusService fail, %s", m_sModbusConfigFile.c_str());
             return;
         }
-        if (m_pModbusService == nullptr) {
+        if (m_pModbusService != nullptr) {
             m_pModbusService = new ModbusService;
         }
         m_pModbusService->Init(m_sModbusConfigFile);

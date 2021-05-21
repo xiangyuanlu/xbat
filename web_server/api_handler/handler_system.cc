@@ -356,7 +356,6 @@ void setNorthInterHandler(const HttpConnPtr &con) {
         return;
     }
     NorthService *pNorthService = NorthService::Inst();
-    pNorthService->stop();
     pNorthService->Start();
 
     respObj.SetSucceed();
