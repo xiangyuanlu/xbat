@@ -44,7 +44,7 @@ void NorthService::Start() {
             Errorf("startModbusService fail, %s", m_sModbusConfigFile.c_str());
             return;
         }
-        if (m_pModbusService != nullptr) {
+        if (m_pModbusService == nullptr) {
             m_pModbusService = new ModbusService;
         }
         m_pModbusService->Init(m_sModbusConfigFile);
