@@ -130,17 +130,20 @@ int TcpTransfer::Send(const char *buf, size_t len) {
     // 循环发送所有数据
     for (transferred = 0; transferred < len; transferred += n) {
         n = send(socketfd_, buf + transferred, len - transferred, 0);
-        if (0 == n || -1 == n) {  // 出错或收到EOF
-            if (errno == EWOULDBLOCK || errno == ENOBUFS || errno == EINTR) {
+        if (0 == n) {
+            Close();
+            return -2;
+        }
+        if (-1 == n) {  // 出错或收到EOF
+            if (errno == EWOULDBLOCK || errno == ENOBUFS) {
                 int rtn = HandleWriteReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;
                     continue;
                 }
             }
-
             Close();
-            return -2;  // TODO(jzhli) add error code
+            return -3;  // TODO(jzhli) add error code
         }
     }
     return transferred;
@@ -173,7 +176,7 @@ int TcpTransfer::Recv(char *buf, size_t len) {
         n = recv(socketfd_, buf + transferred, len - transferred, 0);
         if (0 == n) {  // 收到EOF
             Close();
-            return -1;
+            return -2;
         }
         if (-1 == n) {  // 出错
             if (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINTR) {
@@ -183,7 +186,7 @@ int TcpTransfer::Recv(char *buf, size_t len) {
                     continue;
                 }
             }
-            return -2;  // TODO(jzhli) add error code
+            return -3;  // TODO(jzhli) add error code
         }
     }
     return transferred;
