@@ -179,7 +179,7 @@ int TcpTransfer::Recv(char *buf, size_t len) {
             return -2;
         }
         if (-1 == n) {  // 出错
-            if (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINTR) {
+            if (errno == EWOULDBLOCK) {//|| errno == EAGAIN || errno == EINTR
                 int rtn = HandleReadReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;

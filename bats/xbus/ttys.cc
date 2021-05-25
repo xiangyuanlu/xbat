@@ -6,7 +6,7 @@
 
 TtyS::TtyS(int comNum) {
     m_comNum = comNum;
-    m_timeout = 1000;
+    m_timeout = 600;
     m_errCount = 0;
     m_baudrate = 0;
     m_pCom = nullptr;
@@ -223,7 +223,7 @@ bool TtyS::Recv(char* recvBuf, int& recvLen) {
     if (length > 0) {
         m_errCount == 0;
     } else {
-        Errorf("Recv XBUS%d recv fail close", m_comNum+1);
+        Errorf("Recv XBUS%d recv fail", m_comNum+1);
         m_errCount++;
         if (m_errCount >= 3) {
             Close();

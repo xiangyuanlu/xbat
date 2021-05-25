@@ -138,14 +138,18 @@ bool XBusPort::AutoAddressing() {
         m_iRCnt = 0;
         m_iICnt = 0;
         auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
-        packet->SendPacketTransform(GetTransfAddr());
-        Send(packet->sendBuf_, packet->sendLen_, 120000);
-        if (Recv(packet->recvBuf_, packet->recvLen_)) {
-            packet->RecvPacketTransform();
+        if (SendAndRecv(packet, 120000)) {
             m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
             m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
         } else {
             Errorf("AutoAddressing recv data error");
+//            packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
+//            if (SendAndRecv(packet)) {
+//                m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
+//                m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
+//            } else {
+//                Errorf("AutoAddressing  read addr recv data error");
+//            }
         }
 
         if (m_iICnt > 0 || m_iRCnt > 0) {
