@@ -6,7 +6,7 @@
 
 TtyS::TtyS(int comNum) {
     m_comNum = comNum;
-    m_timeout = 500;
+    m_timeout = 1000;
     m_errCount = 0;
     m_baudrate = 0;
     m_pCom = nullptr;
