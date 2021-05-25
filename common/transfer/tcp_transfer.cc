@@ -131,15 +131,16 @@ int TcpTransfer::Send(const char *buf, size_t len) {
     for (transferred = 0; transferred < len; transferred += n) {
         n = send(socketfd_, buf + transferred, len - transferred, 0);
         if (0 == n || -1 == n) {  // 出错或收到EOF
-            if (n == -1 && (errno == EWOULDBLOCK || errno == ENOBUFS)) {
+            if (errno == EWOULDBLOCK || errno == ENOBUFS || errno == EINTR) {
                 int rtn = HandleWriteReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;
                     continue;
                 }
             }
+
             Close();
-            return -1;  // TODO(jzhli) add error code
+            return -2;  // TODO(jzhli) add error code
         }
     }
     return transferred;
