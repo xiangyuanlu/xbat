@@ -176,14 +176,14 @@ int TcpTransfer::Recv(char *buf, size_t len) {
             return -1;
         }
         if (-1 == n) {  // 出错
-            if (n == -1 && (errno == EWOULDBLOCK)) {
+            if (errno == EWOULDBLOCK || errno == EAGAIN || errno == EINTR) {
                 int rtn = HandleReadReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;
                     continue;
                 }
             }
-            return -1;  // TODO(jzhli) add error code
+            return -2;  // TODO(jzhli) add error code
         }
     }
     return transferred;
