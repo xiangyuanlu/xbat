@@ -177,7 +177,7 @@ namespace xbrother{
             int index = 0;
             while (iCount < timeout_) {
                 iCount += 100;
-                int len = read(pHandle, buf + index, maxlen);
+                int len = read(pHandle, buf + index, maxlen - index);
                 if (len <= 0) {
                     continue;
                 } else {
