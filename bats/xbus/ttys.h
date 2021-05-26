@@ -29,6 +29,7 @@ private:
     ITransfer *m_pCom;
     int m_errCount;
     int m_timeout;
+    int m_transfType = 0;
 };
 
 #endif //XBROTHER_TTY_H

@@ -37,6 +37,7 @@ bool TtyS::Open() {
         param += "ip=" + xbus->GetIp(m_comNum) + ";";
         param += "port=" + to_string(xbus->GetPort(m_comNum)) + ";";
         param += "timeout=" + to_string(m_timeout);
+        m_transfType = 1;
     } else {
         param = "transfer=ComTransfer;";
         param += "com=" + xbus->GetDevice(m_comNum) + ";";
@@ -99,11 +100,10 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         }
     }
 
-    if (timeout != m_timeout) {
+    if (timeout != m_timeout && m_transfType == 0) {
         m_timeout = timeout;
         m_pCom->ResetTimeout(timeout);
     }
-//    m_pCom->Flush();
 
     int ret = m_pCom->Send(sendBuf, sendLen);
     if (ret < 0) {
@@ -113,7 +113,19 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         return false;
     }
 
-    int length = m_pCom->Recv(recvBuf, recvLen);
+    int length = 0;
+    if (m_transfType == 0) {
+        length = m_pCom->Recv(recvBuf, recvLen);
+    } else {
+        int tc = 0;
+        while (tc < timeout) {
+            tc += m_timeout;
+            int rc = m_pCom->Recv(recvBuf + length, recvLen - length);
+            if (rc > 0) {
+                length += rc;
+            }
+        }
+    }
     if (length > 0) {
         m_errCount = 0;
         if (length >= recvLen) {

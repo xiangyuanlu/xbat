@@ -69,7 +69,7 @@ int TcpTransfer::ConnectNonb() {
         struct pollfd pfd;
         pfd.fd = socketfd_;
         pfd.events = POLLOUT | POLLERR | POLLHUP | POLLNVAL;
-        rc = poll(&pfd, 1, 600);
+        rc = poll(&pfd, 1, timeout_);
         if (rc <= 0 || pfd.revents & (POLLERR | POLLHUP | POLLNVAL)) {
             close(socketfd_);
             socketfd_ = -1;
@@ -136,7 +136,7 @@ int TcpTransfer::Send(const char *buf, size_t len) {
         }
         if (-1 == n) {  // 出错或收到EOF
             if (errno == EWOULDBLOCK || errno == ENOBUFS) {
-                int rtn = HandleWriteReady(socketfd_, 600);
+                int rtn = HandleWriteReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;
                     continue;
@@ -169,52 +169,28 @@ int TcpTransfer::Recv(char *buf, size_t len) {
     if (!isConnectd()) {
         return -1;
     }
-
+    size_t transferred = 0;
+    int n = 0;
     // 循环收取所有数据
-    int iCount = 0;
-    int index = 0;
-    while (iCount < timeout_) {
-        iCount += 600;
-        int n = recv(socketfd_, buf + index, len - index, 0);
+    for (transferred = 0; transferred < len; transferred += n) {
+        n = recv(socketfd_, buf + transferred, len - transferred, 0);
         if (0 == n) {  // 收到EOF
             Close();
             return -2;
         }
-
         if (-1 == n) {  // 出错
-            if (errno == EWOULDBLOCK) {//|| errno == EAGAIN || errno == EINTR
-                int rtn = HandleReadReady(socketfd_, 600);
+            if (n == -1 && (errno == EWOULDBLOCK)) {
+                int rtn = HandleReadReady(socketfd_, timeout_);
                 if (rtn != -1) {
                     n = 0;
                     continue;
                 }
             }
-            printf("Recv error. errno:%d  index:%d \n", errno, index);
             return -3;  // TODO(jzhli) add error code
         }
 
-        if (n > 0) {
-            index += n;
-            if (buf[0] != 0xab) {
-                bool isFind = false;
-                for (int i = 0; i < index; i++) {
-                    if (buf[i] == 0xab) {
-                        memmove(buf, buf+i, index -i);
-                        isFind = true;
-                        index -= i;
-                    }
-                }
-                if (!isFind) index = 0;
-            }
-            if (index >= len) {
-                return index;
-            }
-        } else {
-            printf("Recv error. errno:%d  index:%d n:%d\n", errno, index, n);
-            return n;
-        }
     }
-    return index;
+    return transferred;
 }
 
 int TcpTransfer::HandleReady(int fd, int timeout, int read_ready, int write_ready, int exception_ready) {
@@ -265,6 +241,8 @@ void TcpTransfer::Reset(const std::string &param) {
 
 void TcpTransfer::ResetTimeout(int timeout) {
     timeout_ = timeout;
+    Close();
+    Connect();
 }
 
 END_TRANSFER_NAMESPACE
