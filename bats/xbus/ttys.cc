@@ -103,7 +103,7 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         m_timeout = timeout;
         m_pCom->ResetTimeout(timeout);
     }
-//    m_pCom->Flush();
+    m_pCom->Flush();
 
     int ret = m_pCom->Send(sendBuf, sendLen);
     if (ret < 0) {
