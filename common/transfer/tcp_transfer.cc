@@ -195,6 +195,16 @@ int TcpTransfer::Recv(char *buf, size_t len) {
 
         if (n > 0) {
             index += n;
+            if (buf[0] != 0xab) {
+                bool isFind = false;
+                for (int i = 0; i < index; i++) {
+                    if (buf[i] == 0xab) {
+                        memmove(buf, buf+i, index -i);
+                        isFind = true;
+                    }
+                }
+                if (!isFind) index = 0;
+            }
             if (index >= len) {
                 return index;
             }
