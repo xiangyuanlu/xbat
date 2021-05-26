@@ -241,6 +241,8 @@ void TcpTransfer::Reset(const std::string &param) {
 
 void TcpTransfer::ResetTimeout(int timeout) {
     timeout_ = timeout;
+    Close();
+    Connect();
 }
 
 END_TRANSFER_NAMESPACE
