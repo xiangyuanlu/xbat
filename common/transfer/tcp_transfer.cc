@@ -189,7 +189,7 @@ int TcpTransfer::Recv(char *buf, size_t len) {
                     continue;
                 }
             }
-            printf("Recv error. errno:%d  transferred:%d \n", errno, transferred);
+            printf("Recv error. errno:%d  index:%d \n", errno, index);
             return -3;  // TODO(jzhli) add error code
         }
 
@@ -199,6 +199,7 @@ int TcpTransfer::Recv(char *buf, size_t len) {
                 return index;
             }
         } else {
+            printf("Recv error. errno:%d  index:%d n:%d\n", errno, index, n);
             return n;
         }
     }
