@@ -116,6 +116,7 @@ bool XBusPort::AutoAddressing() {
                 m_ePortStatus = PORT_FREE;
                 return false;
             }
+            msleep(200);
         }
         //如果当前内阻模块为0，优先执行从G2100读取编址结果，而不必直接发起自动编址
         if (m_iRCnt == 0) {
@@ -133,6 +134,7 @@ bool XBusPort::AutoAddressing() {
                 ClearAlarm();//编址完成后清除所有模块告警灯
                 return true;
             }
+            msleep(200);
         }
 
         m_iRCnt = 0;
@@ -144,7 +146,7 @@ bool XBusPort::AutoAddressing() {
         } else {
             Errorf("AutoAddressing recv data error");
         }
-
+        msleep(200);
         if (m_iICnt > 0 || m_iRCnt > 0) {
             m_ePortAddrStatus = PORT_ADDRESSED;
             ClearAlarm();//编址完成后清除所有模块告警灯

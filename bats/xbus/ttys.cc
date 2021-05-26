@@ -112,8 +112,8 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         recvLen = 0;
         return false;
     }
-    int length = m_pCom->Recv(recvBuf, recvLen);
 
+    int length = m_pCom->Recv(recvBuf, recvLen);
     if (length > 0) {
         m_errCount = 0;
         if (length >= recvLen) {
