@@ -543,7 +543,7 @@ void getSysInfoHandler(const HttpConnPtr &con) {
 
     dataObj.Set(Label::MODEL, "XBM-G3000");
     dataObj.Set(Label::FW_VERSION, "XBM_GATE_V3100");
-    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.1");
+    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.2");
     dataObj.Set(Label::TIME, GetSystemTime());
 
     respObj.SetSucceedWithData(Label::DATA, dataObj);
