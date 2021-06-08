@@ -1,0 +1,33 @@
+[log]
+level = 4 #trace=0,debug,info =2,warn,err,critical,off=6,
+path = "/xbrother/data/log"
+file_num = 5
+file_size = 1048576 #1MB
+
+[breakpad]
+dump_path = "/xbrother/data/dump"
+
+[web]
+port = 80
+upload_path = "/xbrother/data/upload"
+
+[system]
+model = "XBM-G3000"
+fw_version = "XBM_GATE_V3100"
+
+[threshold]
+push_all = 300
+alarm_flash_timeout = 18000
+history_discharge_timeout = 10
+history_other_timeout = 900
+north_timeout = -1
+
+[watchdog]
+mode = 3 #3:hard&soft ,2:soft only, 1:hard only
+period = 10 #second
+app = "/xbrother/app/xbat"
+
+[other]
+lcd_password = "4321"
+alarm_ligth = 1
+

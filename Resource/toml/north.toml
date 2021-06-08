@@ -1,0 +1,25 @@
+AllProtocolEnable = false
+CurProtocol = "Modbus-TCP"
+
+[[Mqtt]]
+ip = ""
+port = ""
+name = ""
+id = ""
+
+[Modbus-TCP]
+port = 502
+modbus_file = ""
+
+[Modbus-RTU]
+slave_addr = 1
+com = "/dev/ttyS2"
+baudrate = 9600
+modbus_file = ""
+
+[SNMP]
+port = 161
+snmp_version = "SNMPv2c"
+snmp_write = "private"
+snmp_read = "public"
+snmp_file = ""

@@ -1,0 +1,13 @@
+set(TARGET_NAME config)
+add_library(${TARGET_NAME})
+
+target_include_directories(${TARGET_NAME} PUBLIC "include")
+
+target_sources(${TARGET_NAME} PRIVATE
+        "src/Config.cpp"
+        "src/ConfigGlobal.cpp"
+        )
+target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
+
+# find_package(Xlnt REQUIRED)
+target_link_libraries(${TARGET_NAME} PUBLIC resource_toml)

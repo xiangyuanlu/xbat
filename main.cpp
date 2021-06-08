@@ -1,0 +1,101 @@
+//
+// Created by wuzhixi on 2021/6/2.
+//
+
+//初始化配置模块->初始化日志模块->初始化告警模块->初始化组管理模块->初始化Xbm管理模块->初始化web模块
+//->初始化LCD模块->初始化北向模块
+
+#include <breakpad/client/linux/handler/exception_handler.h>
+#include <fcntl.h>
+#include <getopt.h>
+#include <linux/input.h>
+#include <spdlog/spdlog.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/file.h>
+#include <unistd.h>
+#include <cmdline.h>
+#include <iostream>
+#include <thread>
+
+#include "Version/version.h"
+#include "spdlog/sinks/rotating_file_sink.h"
+
+using namespace std;
+
+int lockfd = -1;
+// 写完minidump后的回调函数
+static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
+                         void* context, bool succeeded) {
+    printf("Dump path: %s\n", descriptor.path());
+    if (lockfd > 0) {
+        ::close(lockfd);
+    }
+    return succeeded;
+}
+
+//DEFINE_bool(git, false, "show git version");
+
+void recovery() {
+    struct input_event ev;
+    int fd = open("/dev/input/event0", O_RDONLY);
+    if (fd < 0) {
+        return;
+    }
+    int isReboot = false;
+    while (true) {
+        memset(&ev, 0, sizeof(struct input_event));
+        int ret = read(fd, &ev, sizeof(struct input_event));
+        if (ret != sizeof(struct input_event)) {
+            break;
+        }
+
+        if (ev.type != EV_KEY || ev.code != 57) {
+            continue;
+        }
+        if (ev.value) {
+            isReboot = true;
+            auto rebootHandle = [&]() {
+                int count = 0;
+                while (isReboot) {
+                    if (count < 5000) {
+                        count += 10;
+                        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                        continue;
+                    }
+//                    Exec::Run("rm -rf /xbrother/app/config");
+//                    Network::ResetNetWork();
+                    system("reboot");
+                }
+            };
+            std::thread rbThread(rebootHandle);
+            rbThread.detach();
+        } else {
+            isReboot = false;
+        }
+    }
+}
+
+
+int main(int argc, char** argv) {
+    cmdline::parser p;
+
+    p.add("version", 'v', "show version");
+    p.add("git", 'g', "show git info");
+
+    p.parse_check(argc, argv);
+    if (p.exist("version")) {
+        cout << tag_name << endl;
+        return 0;
+    }
+
+    if (p.exist("git")) {
+        cout << branch_name << ":" << commit_hash << ":" << tag_name << endl;
+        return 0;
+    }
+    return 0;
+
+}
+
+
+
