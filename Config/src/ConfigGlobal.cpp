@@ -56,8 +56,8 @@ string_view ConfigGlobal::GetUploadPath() {
     return tableToml["web"]["upload_path"].value_or("/xbrother/data/upload"sv);
 }
 
-string_view ConfigGlobal::GetDumpPath() {
-    return tableToml["breakpad"]["dump_path"].value_or("/xbrother/data/dump"sv);
+string ConfigGlobal::GetDumpPath() {
+    return tableToml["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
 }
 
 string_view ConfigGlobal::GetSystemModel() {

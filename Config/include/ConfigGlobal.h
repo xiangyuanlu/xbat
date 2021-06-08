@@ -18,7 +18,7 @@ public:
     int GetLogSize();
     int GetLogFileNum();
 
-    string_view GetDumpPath();
+    string GetDumpPath();
     string_view GetSystemModel();
     string_view GetSystemVersion();
 

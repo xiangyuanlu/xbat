@@ -21,8 +21,10 @@
 #include "Version/version.h"
 #include "spdlog/sinks/rotating_file_sink.h"
 
-using namespace std;
+#include <ConfigGlobal.h>
 
+using namespace std;
+using namespace XbatConfig;
 int lockfd = -1;
 // 写完minidump后的回调函数
 static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
@@ -93,6 +95,17 @@ int main(int argc, char** argv) {
         cout << branch_name << ":" << commit_hash << ":" << tag_name << endl;
         return 0;
     }
+
+    ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
+
+    std::string dumpDir = confGbl.GetDumpPath();
+    system(("mkdir -p " + dumpDir).c_str());
+    // 初始化ExceptionHandler
+    google_breakpad::MinidumpDescriptor descriptor(
+            dumpDir);  // minidump文件写入到的目录
+    google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL,
+                                         true, -1);
+
     return 0;
 
 }
