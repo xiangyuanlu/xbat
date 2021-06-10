@@ -1,4 +1,4 @@
-#include <Auth/Auth.h>
+#include <Auth/AuthHandler.h>
 #include <ConfigAuth.h>
 
 #include <cinatra/nlohmann_json.hpp>

@@ -1,5 +1,5 @@
 [[xbus]]
-id = 1
+id = 0
 dev = "/dev/ttyS5"
 name = "XBUS1"
 baudrate = 4800
@@ -9,7 +9,7 @@ i_count = 0
 v_count = 0
 
 [[xbus]]
-id = 2
+id = 1
 dev = "/dev/ttyS6"
 alias = "XBUS2"
 baudrate = 4800
@@ -19,7 +19,7 @@ i_count = 0
 v_count = 0
 
 [[xbus]]
-id = 3
+id = 2
 dev = "/dev/ttyS10"
 name = "XBUS3"
 baudrate = 4800
@@ -29,7 +29,7 @@ i_count = 0
 v_count = 0
 
 [[xbus]]
-id = 4
+id = 3
 dev = "/dev/ttyS9"
 name = "XBUS4"
 baudrate = 4800

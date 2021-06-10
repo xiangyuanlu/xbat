@@ -5,5 +5,5 @@
 
 using namespace cinatra;
 
-void initSensorGroup(std::shared_ptr<cinatra::http_server> server);
+void initGroupManager(std::shared_ptr<cinatra::http_server> server);
 

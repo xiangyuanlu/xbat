@@ -14,4 +14,5 @@ target_sources(
         ${TARGET_NAME}
         PRIVATE
         "src/XbatManager.cpp"
+        "src/Transfer/Xbus.cpp"
 )

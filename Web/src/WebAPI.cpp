@@ -1,6 +1,7 @@
 #include <WebAPI.h>
 #include <ConfigGlobal.h>
-#include <Auth/Auth.h>
+#include <Auth/AuthHandler.h>
+#include <BatManager/XbusHandler.h>
 
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
@@ -34,6 +35,7 @@ WebAPI::WebAPI() {
     server->set_http_handler<GET>("/", [](request& req, response& res) { res.redirect("/index.html"); });
 
     initAuth(server);
+    initXbusHandler(server);
 
 
     if (server->listen(confGbl.getWebIP(), confGbl.getWebPort())) {

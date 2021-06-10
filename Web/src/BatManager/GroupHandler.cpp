@@ -1,28 +1,14 @@
-#include <BatManager/SensorGroup.h>
-
+#include <BatManager/GroupHandler.h>
+#include <XbatManager.h>
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
-using namespace XbatConfig;
 
-//获取端口列表，包含模块数量、编址状态
-void handlePortList(request& req, response& res) {
-    //调用GroupManager获取
-}
-
-//自动编址
-void handleAutoAddr(request& req, response& res) {
-    //调用GroupManager获取到对应的XBUS，然后调用XBUS的自动编址接口
-    //编址中，无法再进行编址  内阻测试中，无法进行编址  波特率设置中，无法进行编址 端口忙，无法进行编址
-
-    //原：编址前删除组  现在：不删除
-
-    //直接编址并先返回已经启动自动编址
-}
 
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
     //调用GroupManager获取对应组，然后调用接口获取
+    XbatManager& xbatMgr = XbatManager::GetInstance();
 }
 
 //组的添加或修改
@@ -72,12 +58,10 @@ void handleGroupIdList(request& req, response& res) {
 }
 
 
-void initAuth(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
-    server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr);//端口 - 自动编址
+void initGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
     server->set_http_handler<POST>("/api/v3/bat/group/add", handleAddGroup);//电池组 - 新增/更改
-    server->set_http_handler<DELETE>("/api/v3/bat/group/delete", handleDelGroup);//电池组 - 删除
+    server->set_http_handler<DEL>("/api/v3/bat/group/delete", handleDelGroup);//电池组 - 删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam);//电池组 - 导入放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam);//电池组 - 导出放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroupInfo);//获取单个电池组信息

@@ -15,10 +15,13 @@ target_link_libraries(
         ${TARGET_NAME}
         PUBLIC ${DROGON_LIBRARIES}
         config
+        bat
         pthread
         -lstdc++fs
         -latomic)
 target_sources(${TARGET_NAME} PRIVATE
         "src/WebAPI.cpp"
-        "src/Auth/Auth.cpp"
+        "src/Auth/AuthHandler.cpp"
+        "src/BatManager/GroupHandler.cpp"
+        "src/BatManager/XbusHandler.cpp"
         )
