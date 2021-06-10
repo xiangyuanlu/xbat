@@ -1,0 +1,122 @@
+#include <Auth/Auth.h>
+#include <ConfigAuth.h>
+
+#include <cinatra/nlohmann_json.hpp>
+
+using namespace nlohmann;
+using namespace XbatConfig;
+
+void handleLogin(request& req, response& res) {
+    json rJs;
+    string account = "";
+    string password = "";
+    auto host = req.get_header_value("host");
+    auto sv = req.body();
+    string bodyStr = string(sv.begin(), sv.end());
+    json body = json::parse(bodyStr.c_str());
+    do {
+        try {
+            body.at("account").get_to(account);
+            body.at("password").get_to(password);
+        } catch (const std::exception& e) {
+            break;
+        }
+
+        ConfigAuth& confAuth = ConfigAuth::GetInstance();
+        if (!confAuth.login(account, password)) {
+            break;
+        }
+
+        auto session = res.start_session();
+        session->set_data("id", string("1"));
+        session->set_max_age(3600);
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Okay";
+
+        json data;
+        data["id"] = "1";
+        data["name"] = "系统管理员";
+        data["account"] = "admin";
+        data["session"] = session->get_id();
+        rJs["data"] = data;
+        res.set_status_and_content(status_type::ok, rJs.dump(),
+                                   req_content_type::json);
+        return;
+    } while (false);
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "login Failed";
+    res.set_status_and_content(status_type::ok, rJs.dump(),
+                               req_content_type::json);
+}
+
+void handleLogout(request& req, response& res) {
+    string sessionStr = "";
+    auto sv = req.body();
+    string bodyStr = string(sv.begin(), sv.end());
+    json body = json::parse(bodyStr.c_str());
+    do {
+        try {
+            body.at("session").get_to(sessionStr);
+        } catch (const std::exception& e) {
+            break;
+        }
+
+        auto ptr = session_manager::get().get_session(sessionStr);
+        auto session = ptr.lock();
+
+        if (session == nullptr) {
+            break;
+        }
+
+        session->remove();
+        session_manager::get().check_expire();
+    } while (false);
+
+    json rJs;
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Okay";
+
+    res.set_status_and_content(status_type::ok, rJs.dump(),
+                               req_content_type::json);
+}
+
+void handleChangePassword(request& req, response& res) {
+    json rJs;
+    string old_password = "";
+    string new_password = "";
+    string account = "";
+    auto sv = req.body();
+    string bodyStr = string(sv.begin(), sv.end());
+    json body = json::parse(bodyStr.c_str());
+    do {
+        try {
+            body.at("account").get_to(account);
+            body.at("old_password").get_to(old_password);
+            body.at("new_password").get_to(new_password);
+        } catch (const std::exception& e) {
+            break;
+        }
+
+        ConfigAuth& confAuth = ConfigAuth::GetInstance();
+        if (!confAuth.changePassword(account, old_password, new_password)) {
+            break;
+        }
+
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Okay";
+
+        res.set_status_and_content(status_type::ok, rJs.dump(),
+                                   req_content_type::json);
+        return;
+    } while (false);
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "Failed";
+    res.set_status_and_content(status_type::ok, rJs.dump(),
+                               req_content_type::json);
+}
+
+void initAuth(std::shared_ptr<cinatra::http_server> server) {
+    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin);
+    server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout);
+    server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword);
+}

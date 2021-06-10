@@ -8,19 +8,19 @@ class ConfigGlobal : public Config {
 public:
     static ConfigGlobal& GetInstance();
 
-    string_view GetWebPort();
-    string_view GetWebIP();
-    string_view GetUploadPath();
-    string_view GetWWWPath();
+    string getWebPort();
+    string getWebIP();
+    string getUploadPath();
+    string getWWWPath();
 
-    string_view GetLogDir();
-    int GetLogLevel();
-    int GetLogSize();
-    int GetLogFileNum();
+    string getLogDir();
+    int getLogLevel();
+    int getLogSize();
+    int getLogFileNum();
 
-    string GetDumpPath();
-    string_view GetSystemModel();
-    string_view GetSystemVersion();
+    string getDumpPath();
+    string getSystemModel();
+    string getSystemVersion();
 
 
 private:

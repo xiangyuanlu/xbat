@@ -6,6 +6,8 @@ target_include_directories(${TARGET_NAME} PUBLIC "include")
 target_sources(${TARGET_NAME} PRIVATE
         "src/Config.cpp"
         "src/ConfigGlobal.cpp"
+        "src/ConfigAuth.cpp"
+        "src/ConfigXbus.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 

@@ -13,14 +13,14 @@ using namespace std;
 namespace XbatConfig {
 class Config {
 public:
-    string CurrentDir();
-    void PeelFile(const string& fileName, const string& prefix,
-                  const string& path);
-    void PeelFile(const string& fileName);
+    string currentDir();
+    void peelFile(const string &fileName, const string &prefix,
+                  const string &path);
+    void peelFile(const string &fileName);
 
-    void Save();
+    void save();
 
-    void FileChange();
+    void fileChange();
 
 protected:
     bool fileChanged = false;

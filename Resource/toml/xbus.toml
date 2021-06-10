@@ -1,7 +1,7 @@
 [[xbus]]
 id = 1
-name = "/dev/ttyS5"
-alias = "XBUS1"
+dev = "/dev/ttyS5"
+name = "XBUS1"
 baudrate = 4800
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0
@@ -10,7 +10,7 @@ v_count = 0
 
 [[xbus]]
 id = 2
-name = "/dev/ttyS6"
+dev = "/dev/ttyS6"
 alias = "XBUS2"
 baudrate = 4800
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
@@ -20,8 +20,8 @@ v_count = 0
 
 [[xbus]]
 id = 3
-name = "/dev/ttyS10"
-alias = "XBUS3"
+dev = "/dev/ttyS10"
+name = "XBUS3"
 baudrate = 4800
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0
@@ -30,8 +30,8 @@ v_count = 0
 
 [[xbus]]
 id = 4
-name = "/dev/ttyS9"
-alias = "XBUS4"
+dev = "/dev/ttyS9"
+name = "XBUS4"
 baudrate = 4800
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0

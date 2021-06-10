@@ -13,6 +13,7 @@ cmrc_add_resource_library(
         "toml/group.toml"
         "toml/north.toml"
         "toml/xbus.toml"
+        "toml/auth.toml"
 )
 
 #cmrc_add_resource_library(

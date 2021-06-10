@@ -12,9 +12,7 @@ CMRC_DECLARE(toml);
 CMRC_DECLARE(misc);
 
 namespace XbatConfig {
-
-
-string Config::CurrentDir() {
+string Config::currentDir() {
     char buffer[128];
     int i;
     int rslt = readlink("/proc/self/exe", buffer, 128);
@@ -31,11 +29,11 @@ string Config::CurrentDir() {
 
     return string(buffer);
 }
-void Config::PeelFile(const string& fileName, const string& prefix,
-                      const string& path) {
+void Config::peelFile(const string &fileName, const string &prefix,
+                      const string &path) {
     string filePath;
     if (path.empty()) {
-        filePath = CurrentDir() + "/" + fileName;
+        filePath = currentDir() + "/" + fileName;
     } else {
         filePath = path + "/" + fileName;
     }
@@ -64,8 +62,8 @@ void Config::PeelFile(const string& fileName, const string& prefix,
     }
 }
 
-void Config::PeelFile(const string& fileName) {
-    string fullPath = CurrentDir() + "/Config";
+void Config::peelFile(const string &fileName) {
+    string fullPath = currentDir() + "/Config";
     if (access(fullPath.c_str(), F_OK) != 0) {
         mkdir(fullPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }
@@ -92,11 +90,11 @@ void Config::PeelFile(const string& fileName) {
         }
     }
 }
-void Config::FileChange() {
+void Config::fileChange() {
     std::unique_lock<mutex> lk(mtxFile);
     fileChanged = true;
 }
-void Config::Save() {
+void Config::save() {
     std::unique_lock<mutex> lk(mtxFile);
     if (fileChanged) {
         std::ofstream fout(fullPath);

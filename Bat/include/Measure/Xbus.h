@@ -13,6 +13,8 @@ class Xbus {
     void setConfig();
 
     void getStatus();//...
+    vector<shared_ptr<Sensor>> sensors_;
+
 
     std::shared_ptr<SerialPort> serialPort;
     //配置文件字段

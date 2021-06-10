@@ -22,6 +22,8 @@
 #include "spdlog/sinks/rotating_file_sink.h"
 
 #include <ConfigGlobal.h>
+#include <WebAPI.h>
+#include <XbatManager.h>
 
 using namespace std;
 using namespace XbatConfig;
@@ -39,43 +41,43 @@ static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
 //DEFINE_bool(git, false, "show git version");
 
 void recovery() {
-    struct input_event ev;
-    int fd = open("/dev/input/event0", O_RDONLY);
-    if (fd < 0) {
-        return;
+  struct input_event ev;
+  int fd = open("/dev/input/event0", O_RDONLY);
+  if (fd < 0) {
+    return;
+  }
+  int isReboot = false;
+  while (true) {
+    memset(&ev, 0, sizeof(struct input_event));
+    int ret = read(fd, &ev, sizeof(struct input_event));
+    if (ret != sizeof(struct input_event)) {
+      break;
     }
-    int isReboot = false;
-    while (true) {
-        memset(&ev, 0, sizeof(struct input_event));
-        int ret = read(fd, &ev, sizeof(struct input_event));
-        if (ret != sizeof(struct input_event)) {
-            break;
-        }
 
-        if (ev.type != EV_KEY || ev.code != 57) {
+    if (ev.type != EV_KEY || ev.code != 57) {
+      continue;
+    }
+    if (ev.value) {
+      isReboot = true;
+      auto rebootHandle = [&]() {
+        int count = 0;
+        while (isReboot) {
+          if (count < 5000) {
+            count += 10;
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
             continue;
-        }
-        if (ev.value) {
-            isReboot = true;
-            auto rebootHandle = [&]() {
-                int count = 0;
-                while (isReboot) {
-                    if (count < 5000) {
-                        count += 10;
-                        std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                        continue;
-                    }
+          }
 //                    Exec::Run("rm -rf /xbrother/app/config");
 //                    Network::ResetNetWork();
-                    system("reboot");
-                }
-            };
-            std::thread rbThread(rebootHandle);
-            rbThread.detach();
-        } else {
-            isReboot = false;
+          system("reboot");
         }
+      };
+      std::thread rbThread(rebootHandle);
+      rbThread.detach();
+    } else {
+      isReboot = false;
     }
+  }
 }
 
 
@@ -97,17 +99,31 @@ int main(int argc, char** argv) {
     }
 
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
-
-    std::string dumpDir = confGbl.GetDumpPath();
+    std::string dumpDir = confGbl.getDumpPath();
     system(("mkdir -p " + dumpDir).c_str());
+
     // 初始化ExceptionHandler
-    google_breakpad::MinidumpDescriptor descriptor(
-            dumpDir);  // minidump文件写入到的目录
-    google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL,
-                                         true, -1);
+    google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
+    google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
 
+    auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.getLogDir() + "/xbat.log",
+                                              confGbl.getLogSize(), confGbl.getLogFileNum());
+    spdlog::set_default_logger(logger);
+    logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
+
+    auto log_level = confGbl.getLogLevel();
+    spdlog::set_level(static_cast<spdlog::level::level_enum>(log_level));
+    spdlog::flush_on(static_cast<spdlog::level::level_enum>(log_level));
+
+    SPDLOG_INFO("system start");
+
+    auto& bat = XbatManager::GetInstance();
+    auto& web = XbatWeb::WebAPI::GetInstance();
+
+    for (;;) {
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+    }
     return 0;
-
 }
 
 
