@@ -17,4 +17,8 @@ target_sources(
         "src/Group.cpp"
         "src/Battery.cpp"
         "src/Transfer/Xbus.cpp"
+        "src/Transfer/Sensor.cpp"
+        "src/Transfer/Transaction.cpp"
+        "src/Transfer/Request.cpp"
+        "src/Transfer/Response.cpp"
 )

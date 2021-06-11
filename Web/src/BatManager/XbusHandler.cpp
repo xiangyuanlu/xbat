@@ -3,6 +3,7 @@
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
+using namespace Xbat;
 
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {

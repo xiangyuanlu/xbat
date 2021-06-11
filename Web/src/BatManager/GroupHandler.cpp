@@ -3,7 +3,7 @@
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
-
+using namespace Xbat;
 
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {

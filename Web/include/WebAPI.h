@@ -6,17 +6,23 @@
 using namespace cinatra;
 using namespace std;
 
-namespace XbatWeb {
+namespace Xbat {
+namespace Web {
 
 class WebAPI {
 public:
-    static WebAPI& GetInstance();
+    static WebAPI &GetInstance();
 
 private:
     std::shared_ptr<http_server> server;
+
     WebAPI();
+
     ~WebAPI();
-    WebAPI(const WebAPI&) = delete;
-    WebAPI& operator=(const WebAPI&) = delete;
+
+    WebAPI(const WebAPI &) = delete;
+
+    WebAPI &operator=(const WebAPI &) = delete;
 };
-}  // namespace XbatWeb
+}
+}

@@ -18,6 +18,8 @@ XbatManager::XbatManager() {
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (config.GetGroupIndex(i) >= 0) {
             groups_[i] = make_shared<Group>(i);
+        } else {
+            groups_[i] = nullptr;
         }
     }
 }

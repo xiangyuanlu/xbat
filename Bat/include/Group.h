@@ -3,10 +3,7 @@
 #include <vector>
 #include <Battery.h>
 #include <ConfigGroup.h>
-#include <cinatra/nlohmann_json.hpp>
-using json = nlohmann::json;
 
-using namespace Xbat::Transfer;
 namespace Xbat {
 
 class Group : public Transaction {
@@ -30,8 +27,6 @@ public:
 
 protected:
     int DO() override;
-
-    int DO(std::shared_ptr<Response> resp) override;
 
 //    vector<shared_ptr<Battery>> battery_;
     //info 字段

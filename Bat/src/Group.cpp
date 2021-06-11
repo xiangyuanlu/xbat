@@ -1,4 +1,5 @@
 #include <Group.h>
+#include <XbatManager.h>
 
 using namespace Xbat::Config;
 using namespace std;
@@ -14,7 +15,8 @@ Group::Group(int index) {
 
     for (int i = 0; i < batNum; i++) {
         auto data = config.GetGroupBattery(index, i);
-        shared_ptr<Battery> bat = make_shared<Battery>(std::get<0>(data), std::get<1>(data), std::get<2>(data));
+        shared_ptr<Xbus> xbus = XbatManager::GetInstance().GetXbus( std::get<0>(data));
+        shared_ptr<Battery> bat = make_shared<Battery>(std::get<1>(data), std::get<2>(data), xbus);
         battery_.push_back(bat);
     }
 
@@ -22,7 +24,15 @@ Group::Group(int index) {
 
 }
 
+Group::~Group() {
+
+}
+
 json Group::GetInfo() {
+
+}
+
+int Group::DO() {
 
 }
 }

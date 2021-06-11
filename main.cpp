@@ -117,8 +117,8 @@ int main(int argc, char** argv) {
 
     SPDLOG_INFO("system start");
 
-    auto& bat = XbatManager::GetInstance();
-    auto& web = XbatWeb::WebAPI::GetInstance();
+    auto& bat = Xbat::XbatManager::GetInstance();
+    auto& web = Xbat::Web::WebAPI::GetInstance();
 
     for (;;) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
