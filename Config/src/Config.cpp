@@ -9,10 +9,11 @@
 #include <fstream>
 
 CMRC_DECLARE(toml);
-CMRC_DECLARE(misc);
+//CMRC_DECLARE(misc);
 
-namespace XbatConfig {
-string Config::currentDir() {
+namespace Xbat {
+namespace Config {
+string Config::CurrentDir() {
     char buffer[128];
     int i;
     int rslt = readlink("/proc/self/exe", buffer, 128);
@@ -29,41 +30,14 @@ string Config::currentDir() {
 
     return string(buffer);
 }
-void Config::peelFile(const string &fileName, const string &prefix,
+
+void Config::PeelFile(const string &fileName, const string &prefix,
                       const string &path) {
-    string filePath;
-    if (path.empty()) {
-        filePath = currentDir() + "/" + fileName;
-    } else {
-        filePath = path + "/" + fileName;
-    }
-    bool fileOK = true;
-    if (access(filePath.c_str(), F_OK) != 0) {
-        fileOK = fileOK;
-    } else {
-        struct stat statbuf;
-        stat(filePath.c_str(), &statbuf);
-        int size = statbuf.st_size;
-        if (size <= 0) {
-            fileOK = false;
-        }
-    }
-    if (fileOK == false) {
-        if (prefix.compare("misc") == 0) {
-            auto fs = cmrc::misc::get_filesystem();
-            auto cfgMisc = fs.open("misc/" + fileName);
-            int fd = open(filePath.c_str(), O_RDWR | O_CREAT,
-                          (fileName.compare("udhcpc.script") == 0) ? 0770 : 0660);
-            if (fd >= 0) {
-                int r = write(fd, cfgMisc.cbegin(), cfgMisc.size());
-                close(fd);
-            }
-        }
-    }
+
 }
 
-void Config::peelFile(const string &fileName) {
-    string fullPath = currentDir() + "/Config";
+void Config::PeelFile(const string &fileName) {
+    string fullPath = CurrentDir() + "/Config";
     if (access(fullPath.c_str(), F_OK) != 0) {
         mkdir(fullPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }
@@ -90,11 +64,13 @@ void Config::peelFile(const string &fileName) {
         }
     }
 }
-void Config::fileChange() {
+
+void Config::FileChange() {
     std::unique_lock<mutex> lk(mtxFile);
     fileChanged = true;
 }
-void Config::save() {
+
+void Config::Save() {
     std::unique_lock<mutex> lk(mtxFile);
     if (fileChanged) {
         std::ofstream fout(fullPath);
@@ -104,4 +80,5 @@ void Config::save() {
     }
 }
 
-}  // namespace XbatConfig
+}
+}

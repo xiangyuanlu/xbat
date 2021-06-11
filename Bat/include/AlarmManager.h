@@ -5,9 +5,9 @@
 #ifndef XBAT_V3_1_ALARMMANAGER_H
 #define XBAT_V3_1_ALARMMANAGER_H
 class AlarmManager {
-    void getRealTimeAlarm();
-    void getHistoryAlarm();
-    void addAlarm();
-    void resAlarm();
+    void GetRealTimeAlarm();
+    void GetHistoryAlarm();
+    void AddAlarm();
+    void ResAlarm();
 };
 #endif //XBAT_V3_1_ALARMMANAGER_H

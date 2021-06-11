@@ -8,63 +8,66 @@
 #include <fstream>
 
 
-namespace XbatConfig {
+namespace Xbat {
+namespace Config {
 
 ConfigGlobal::ConfigGlobal() {
-    peelFile("global.toml");
-    fullPath = currentDir() + "/Config/global.toml";
-    tableToml= toml::parse_file(fullPath);
+    PeelFile("global.toml");
+    fullPath = CurrentDir() + "/Config/global.toml";
+    tableToml = toml::parse_file(fullPath);
 }
 
 ConfigGlobal::~ConfigGlobal() {}
 
-ConfigGlobal& ConfigGlobal::GetInstance() {
+ConfigGlobal &ConfigGlobal::GetInstance() {
     static ConfigGlobal cfgSys;
     return cfgSys;
 }
 
-int ConfigGlobal::getLogLevel() {
+int ConfigGlobal::GetLogLevel() {
     return tableToml["log"]["level"].value_or(4);
 }
 
-int ConfigGlobal::getLogFileNum() {
+int ConfigGlobal::GetLogFileNum() {
     return tableToml["log"]["file_num"].value_or(10);
 }
 
-int ConfigGlobal::getLogSize() {
+int ConfigGlobal::GetLogSize() {
     return tableToml["log"]["file_size"].value_or(1024 * 1024);
 }
-string ConfigGlobal::getLogDir() {
+
+string ConfigGlobal::GetLogDir() {
     return tableToml["log"]["path"].value_or("/xbrother/data/log");
 }
 
-string ConfigGlobal::getWebPort() {
-    return tableToml["web"]["port"].value_or("80");
+string ConfigGlobal::GetWebPort() {
+    return to_string(tableToml["web"]["port"].value_or(80));
 }
 
-string ConfigGlobal::getWebIP() {
+string ConfigGlobal::GetWebIP() {
     return tableToml["web"]["ip"].value_or("0.0.0.0");
 }
 
-string ConfigGlobal::getWWWPath() {
-    auto fullPath = currentDir() + "/www";
+string ConfigGlobal::GetWWWPath() {
+    auto fullPath = CurrentDir() + "/www";
     return fullPath;
 }
 
-string ConfigGlobal::getUploadPath() {
+string ConfigGlobal::GetUploadPath() {
     return tableToml["web"]["upload_path"].value_or("/xbrother/data/upload");
 }
 
-string ConfigGlobal::getDumpPath() {
+string ConfigGlobal::GetDumpPath() {
     return tableToml["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
 }
 
-string ConfigGlobal::getSystemModel() {
+string ConfigGlobal::GetSystemModel() {
     return tableToml["system"]["model"].value_or("XBM-G3000");
 }
 
-string ConfigGlobal::getSystemVersion() {
+string ConfigGlobal::GetSystemVersion() {
     return tableToml["system"]["fw_version"].value_or("XBM_GATE_V3100");
 }
 
-}  // namespace XbatConfig
+}
+}

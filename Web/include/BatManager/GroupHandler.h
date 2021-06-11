@@ -5,5 +5,5 @@
 
 using namespace cinatra;
 
-void initGroupManager(std::shared_ptr<cinatra::http_server> server);
+void InitGroupManager(std::shared_ptr<cinatra::http_server> server);
 

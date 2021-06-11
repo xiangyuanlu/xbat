@@ -5,8 +5,8 @@
 #ifndef XBAT_V3_1_XBMMANAGER_H
 #define XBAT_V3_1_XBMMANAGER_H
 class XbmManager {
-    void setGpio();
-    void getTempData();
+    void SetGpio();
+    void GetTempData();
 
 };
 #endif //XBAT_V3_1_XBMMANAGER_H

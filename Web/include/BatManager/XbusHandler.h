@@ -5,5 +5,5 @@
 
 using namespace cinatra;
 
-void initXbusHandler(std::shared_ptr<cinatra::http_server> server);
+void InitXbusHandler(std::shared_ptr<cinatra::http_server> server);
 

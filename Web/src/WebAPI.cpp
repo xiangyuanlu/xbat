@@ -7,7 +7,7 @@
 #include <thread>
 
 using namespace nlohmann;
-using namespace XbatConfig;
+using namespace Xbat::Config;
 using namespace cinatra;
 namespace XbatWeb {
 
@@ -19,8 +19,8 @@ WebAPI::WebAPI() {
     server->set_res_cache_max_age(86400);
     server->set_cache_max_age(86400);
 
-    server->set_static_dir(confGbl.getWWWPath());
-    server->set_upload_dir(confGbl.getUploadPath());
+    server->set_static_dir(confGbl.GetWWWPath());
+    server->set_upload_dir(confGbl.GetUploadPath());
 
     server->set_upload_check([](request& req, response& res) -> bool {
         auto url = req.get_url();
@@ -34,14 +34,15 @@ WebAPI::WebAPI() {
 
     server->set_http_handler<GET>("/", [](request& req, response& res) { res.redirect("/index.html"); });
 
-    initAuth(server);
-    initXbusHandler(server);
+    InitAuth(server);
+    InitXbusHandler(server);
 
 
-    if (server->listen(confGbl.getWebIP(), confGbl.getWebPort())) {
+    if (server->listen(confGbl.GetWebIP(), confGbl.GetWebPort())) {
         std::thread trdHttp([&] { server->run(); });
         trdHttp.detach();
     }
+
 }
 
 WebAPI::~WebAPI() {}

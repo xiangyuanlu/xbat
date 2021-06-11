@@ -10,17 +10,20 @@
 #include <string>
 using namespace std;
 
-namespace XbatConfig {
+namespace Xbat {
+namespace Config {
 class Config {
 public:
-    string currentDir();
-    void peelFile(const string &fileName, const string &prefix,
+    string CurrentDir();
+
+    void PeelFile(const string &fileName, const string &prefix,
                   const string &path);
-    void peelFile(const string &fileName);
 
-    void save();
+    void PeelFile(const string &fileName);
 
-    void fileChange();
+    void Save();
+
+    void FileChange();
 
 protected:
     bool fileChanged = false;
@@ -28,4 +31,5 @@ protected:
     toml::table tableToml;
     std::mutex mtxFile;
 };
-}  // namespace XbatConfig
+}
+}

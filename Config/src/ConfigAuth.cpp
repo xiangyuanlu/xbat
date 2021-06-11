@@ -1,33 +1,35 @@
 
 #include <ConfigAuth.h>
 
-namespace XbatConfig {
+namespace Xbat {
+namespace Config {
 
 ConfigAuth::ConfigAuth() {
-    peelFile("auth.toml");
-    fullPath = currentDir() + "/Config/auth.toml";
-    tableToml= toml::parse_file(fullPath);
+    PeelFile("auth.toml");
+    fullPath = CurrentDir() + "/Config/auth.toml";
+    tableToml = toml::parse_file(fullPath);
 }
+
 ConfigAuth::~ConfigAuth() {}
 
-ConfigAuth& ConfigAuth::GetInstance() {
+ConfigAuth &ConfigAuth::GetInstance() {
     static ConfigAuth cfgAuth;
     return cfgAuth;
 }
 
-bool ConfigAuth::changePassword(string &usrName, string &oldPassword,
+bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
     if (tableToml["auth"]["account"].value_or("admin") == usrName &&
         tableToml["auth"]["password"].value_or("admin123") == oldPassword) {
         tableToml["auth"]["password"].value<string>() = newPassword;
-        fileChange();
-        save();
+        FileChange();
+        Save();
         return true;
     }
     return false;
 }
 
-bool ConfigAuth::login(string &usrName, string &password) {
+bool ConfigAuth::Login(string &usrName, string &password) {
     if (tableToml["auth"]["account"].value_or("admin") == usrName &&
         tableToml["auth"]["password"].value_or("admin123") == password) {
         return true;
@@ -35,7 +37,8 @@ bool ConfigAuth::login(string &usrName, string &password) {
     return false;
 }
 
-bool ConfigAuth::loginCheck(string &psmd5) {
+bool ConfigAuth::LoginCheck(string &psmd5) {
     return true;
 }
-}  // namespace XbatConfig
+}
+}

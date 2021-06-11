@@ -26,7 +26,7 @@
 #include <XbatManager.h>
 
 using namespace std;
-using namespace XbatConfig;
+using namespace Xbat::Config;
 int lockfd = -1;
 // 写完minidump后的回调函数
 static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
@@ -99,19 +99,19 @@ int main(int argc, char** argv) {
     }
 
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
-    std::string dumpDir = confGbl.getDumpPath();
+    std::string dumpDir = confGbl.GetDumpPath();
     system(("mkdir -p " + dumpDir).c_str());
 
     // 初始化ExceptionHandler
     google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
     google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
 
-    auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.getLogDir() + "/xbat.log",
-                                              confGbl.getLogSize(), confGbl.getLogFileNum());
+    auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
+                                              confGbl.GetLogSize(), confGbl.GetLogFileNum());
     spdlog::set_default_logger(logger);
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
 
-    auto log_level = confGbl.getLogLevel();
+    auto log_level = confGbl.GetLogLevel();
     spdlog::set_level(static_cast<spdlog::level::level_enum>(log_level));
     spdlog::flush_on(static_cast<spdlog::level::level_enum>(log_level));
 

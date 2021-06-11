@@ -2,32 +2,45 @@
 
 #include <Config.h>
 
-namespace XbatConfig {
+namespace Xbat {
+namespace Config {
 
 class ConfigGlobal : public Config {
 public:
-    static ConfigGlobal& GetInstance();
+    static ConfigGlobal &GetInstance();
 
-    string getWebPort();
-    string getWebIP();
-    string getUploadPath();
-    string getWWWPath();
+    string GetWebPort();
 
-    string getLogDir();
-    int getLogLevel();
-    int getLogSize();
-    int getLogFileNum();
+    string GetWebIP();
 
-    string getDumpPath();
-    string getSystemModel();
-    string getSystemVersion();
+    string GetUploadPath();
+
+    string GetWWWPath();
+
+    string GetLogDir();
+
+    int GetLogLevel();
+
+    int GetLogSize();
+
+    int GetLogFileNum();
+
+    string GetDumpPath();
+
+    string GetSystemModel();
+
+    string GetSystemVersion();
 
 
 private:
     ConfigGlobal();
+
     ~ConfigGlobal();
-    ConfigGlobal(const ConfigGlobal&) = delete;
-    ConfigGlobal& operator=(const ConfigGlobal&) = delete;
+
+    ConfigGlobal(const ConfigGlobal &) = delete;
+
+    ConfigGlobal &operator=(const ConfigGlobal &) = delete;
 };
 
-}  // namespace XbatConfig
+}
+}

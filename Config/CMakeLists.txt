@@ -8,6 +8,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigGlobal.cpp"
         "src/ConfigAuth.cpp"
         "src/ConfigXbus.cpp"
+        "src/ConfigGroup.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 

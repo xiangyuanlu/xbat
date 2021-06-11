@@ -4,7 +4,7 @@
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
-using namespace XbatConfig;
+using namespace Xbat::Config;
 
 void handleLogin(request& req, response& res) {
     json rJs;
@@ -23,7 +23,7 @@ void handleLogin(request& req, response& res) {
         }
 
         ConfigAuth& confAuth = ConfigAuth::GetInstance();
-        if (!confAuth.login(account, password)) {
+        if (!confAuth.Login(account, password)) {
             break;
         }
 
@@ -98,7 +98,7 @@ void handleChangePassword(request& req, response& res) {
         }
 
         ConfigAuth& confAuth = ConfigAuth::GetInstance();
-        if (!confAuth.changePassword(account, old_password, new_password)) {
+        if (!confAuth.ChangePassword(account, old_password, new_password)) {
             break;
         }
 
@@ -115,7 +115,7 @@ void handleChangePassword(request& req, response& res) {
                                req_content_type::json);
 }
 
-void initAuth(std::shared_ptr<cinatra::http_server> server) {
+void InitAuth(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<POST>("/api/v2/auth/login", handleLogin);
     server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout);
     server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword);

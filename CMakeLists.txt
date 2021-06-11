@@ -73,11 +73,11 @@ find_package(spdlog REQUIRED)
 
 add_subdirectory(Config)
 add_subdirectory(Resource)
-#add_subdirectory(Util)
+add_subdirectory(Util)
 add_subdirectory(Bat)
 add_subdirectory(Web)
 #add_subdirectory(North)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE web bat  breakpad_client pthread)
+target_link_libraries(${TARGET_NAME} PRIVATE web bat util breakpad_client pthread)
