@@ -23,7 +23,7 @@ using asio::ip::tcp;
 // Class to manage the memory to be used for handler-based custom allocation.
 // It contains a single block of memory which may be returned for allocation
 // requests. If the memory is in use when an allocation request is made, the
-// allocator delegates allocation to the global.toml heap.
+// allocator delegates allocation to the global heap.
 class handler_memory
   : private boost::noncopyable
 {

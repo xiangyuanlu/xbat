@@ -30,7 +30,7 @@ struct null_global_impl
   {
   }
 
-  // Destructor automatically cleans up the global.toml.
+  // Destructor automatically cleans up the global.
   ~null_global_impl()
   {
     delete ptr_;

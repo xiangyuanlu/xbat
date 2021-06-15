@@ -3455,7 +3455,7 @@ inline int getaddrinfo_emulation(const char* host, const char* service,
       return EAI_FAMILY;
     }
 
-    // save canonical name first time.
+    // Save canonical name first time.
     if (host != 0 && host[0] != '\0' && hptr->h_name && hptr->h_name[0]
         && (hints.ai_flags & AI_CANONNAME) && canon == 0)
     {

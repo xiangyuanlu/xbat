@@ -36,7 +36,7 @@ struct std_global_impl
     instance_.ptr_ = new T;
   }
 
-  // Destructor automatically cleans up the global.toml.
+  // Destructor automatically cleans up the global.
   ~std_global_impl()
   {
     delete ptr_;

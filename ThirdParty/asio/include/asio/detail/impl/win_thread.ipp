@@ -119,7 +119,7 @@ unsigned int __stdcall win_thread_function(void* arg)
 
   // Signal that the thread has finished its work, but rather than returning go
   // to sleep to put the thread into a well known state. If the thread is being
-  // joined during global.toml object destruction then it may be killed using
+  // joined during global object destruction then it may be killed using
   // TerminateThread (to avoid a deadlock in DllMain). Otherwise, the SleepEx
   // call will be interrupted using QueueUserAPC and the thread will shut down
   // cleanly.

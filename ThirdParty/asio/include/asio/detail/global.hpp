@@ -1,5 +1,5 @@
 //
-// detail/global.toml.hpp
+// detail/global.hpp
 // ~~~~~~~~~~~~~~~~~
 //
 // Copyright (c) 2003-2020 Christopher M. Kohlhoff (chris at kohlhoff dot com)

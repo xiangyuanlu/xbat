@@ -38,7 +38,7 @@ protected:
   // openssl_init object ensures that this function is always called before
   // main, and therefore before any other threads can get started. The do_init
   // instance must be static in this function to ensure that it gets
-  // initialised before any other global.toml objects try to use it.
+  // initialised before any other global objects try to use it.
   ASIO_DECL static asio::detail::shared_ptr<do_init> instance();
 
 #if !defined(SSL_OP_NO_COMPRESSION) \
@@ -77,7 +77,7 @@ public:
        // && (OPENSSL_VERSION_NUMBER >= 0x00908000L)
 
 private:
-  // Instance to force initialisation of openssl at global.toml scope.
+  // Instance to force initialisation of openssl at global scope.
   static openssl_init instance_;
 
   // Reference to singleton do_init object to ensure that openssl does not get

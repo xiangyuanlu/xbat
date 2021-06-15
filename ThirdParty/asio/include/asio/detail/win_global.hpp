@@ -27,7 +27,7 @@ namespace detail {
 template <typename T>
 struct win_global_impl
 {
-  // Destructor automatically cleans up the global.toml.
+  // Destructor automatically cleans up the global.
   ~win_global_impl()
   {
     delete ptr_;

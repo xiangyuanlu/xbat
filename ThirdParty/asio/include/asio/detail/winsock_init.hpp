@@ -71,11 +71,11 @@ public:
 
   // This class may be used to indicate that user code will manage Winsock
   // initialisation and cleanup. This may be required in the case of a DLL, for
-  // example, where it is not safe to initialise Winsock from global.toml object
+  // example, where it is not safe to initialise Winsock from global object
   // constructors.
   //
   // To prevent asio from initialising Winsock, the object must be constructed
-  // before any Asio's own global.toml objects. With MSVC, this may be accomplished
+  // before any Asio's own global objects. With MSVC, this may be accomplished
   // by adding the following code to the DLL:
   //
   //   #pragma warning(push)

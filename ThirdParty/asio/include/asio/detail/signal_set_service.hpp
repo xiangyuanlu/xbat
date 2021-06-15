@@ -171,10 +171,10 @@ public:
   ASIO_DECL static void deliver_signal(int signal_number);
 
 private:
-  // Helper function to add a service to the global.toml signal state.
+  // Helper function to add a service to the global signal state.
   ASIO_DECL static void add_service(signal_set_service* service);
 
-  // Helper function to remove a service from the global.toml signal state.
+  // Helper function to remove a service from the global signal state.
   ASIO_DECL static void remove_service(signal_set_service* service);
 
   // Helper function to create the pipe descriptors.

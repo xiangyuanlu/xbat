@@ -1981,7 +1981,7 @@ am__list_recheck_tests = $(AWK) '{ \
   close ($$0 ".log"); \
 }'
 # A command that, given a newline-separated list of test names on the
-# standard input, create the global.toml log from their .trs and .log files.
+# standard input, create the global log from their .trs and .log files.
 am__create_global_log = $(AWK) ' \
 function fatal(msg) \
 { \

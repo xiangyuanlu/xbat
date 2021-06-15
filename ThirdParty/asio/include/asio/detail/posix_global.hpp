@@ -36,7 +36,7 @@ struct posix_global_impl
     instance_.static_ptr_ = instance_.ptr_ = new T;
   }
 
-  // Destructor automatically cleans up the global.toml.
+  // Destructor automatically cleans up the global.
   ~posix_global_impl()
   {
     delete static_ptr_;

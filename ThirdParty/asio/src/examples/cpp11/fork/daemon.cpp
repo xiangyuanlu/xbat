@@ -91,14 +91,14 @@ int main()
         // We're in the parent process and need to exit.
         //
         // When the exit() function is used, the program terminates without
-        // invoking local variables' destructors. Only global.toml variables are
+        // invoking local variables' destructors. Only global variables are
         // destroyed. As the io_context object is a local variable, this means
         // we do not have to call:
         //
         //   io_context.notify_fork(asio::io_context::fork_parent);
         //
         // However, this line should be added before each call to exit() if
-        // using a global.toml io_context object. An additional call:
+        // using a global io_context object. An additional call:
         //
         //   io_context.notify_fork(asio::io_context::fork_prepare);
         //

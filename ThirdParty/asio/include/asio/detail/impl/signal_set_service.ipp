@@ -32,7 +32,7 @@ namespace detail {
 
 struct signal_state
 {
-  // Mutex used for protecting global.toml state.
+  // Mutex used for protecting global state.
   static_mutex mutex_;
 
   // The read end of the pipe used for signal notifications.
