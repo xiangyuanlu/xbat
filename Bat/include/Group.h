@@ -1,6 +1,5 @@
 #pragma once
 
-#include <vector>
 #include <Battery.h>
 #include <ConfigGroup.h>
 
@@ -25,8 +24,13 @@ public:
 
     void ModGroup();//修改组
 
+    void Collection(bool enable);
+
+    void workLoop();
+    void GroupAverageCal();
+
 protected:
-    int DO() override;
+    int DO(int index) override;
 
 //    vector<shared_ptr<Battery>> battery_;
     //info 字段
@@ -34,6 +38,15 @@ protected:
     //阀值字段
 
 private:
+    bool collection_;
+    int groupIndex_;
+    int collectTime_;
+
+    float groupIValue_;//TODO init value
+
+    map<int, vector<std::shared_ptr<Sensor>>> iSensors_;//<port,sensor>
+    map<int, vector<std::shared_ptr<Sensor>>> vSensors_;//<port,sensor>
+
     Xbat::Config::GroupInfo groupInfo_;
     Xbat::Config::GroupParam groupParam_;
     Xbat::Config::GroupThreshold groupThreshold_;

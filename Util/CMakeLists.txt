@@ -10,7 +10,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/CRC.cpp"
         "src/Exec.cpp"
         "src/Gpio.cpp"
-        "src/Time.cpp"
+        "src/UtilTime.cpp"
         "src/UtilString.cpp"
         )
 

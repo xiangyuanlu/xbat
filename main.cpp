@@ -23,7 +23,8 @@
 
 #include <ConfigGlobal.h>
 #include <WebAPI.h>
-#include <XbatManager.h>
+#include <Transfer/XbusManager.h>
+#include <GroupManager.h>
 
 using namespace std;
 using namespace Xbat::Config;
@@ -117,8 +118,9 @@ int main(int argc, char** argv) {
 
     SPDLOG_INFO("system start");
 
-    auto& bat = Xbat::XbatManager::GetInstance();
-    auto& web = Xbat::Web::WebAPI::GetInstance();
+    XbusManager::GetInstance();
+    Xbat::GroupManager::GetInstance();
+    Xbat::Web::WebAPI::GetInstance();
 
     for (;;) {
         std::this_thread::sleep_for(std::chrono::seconds(1));

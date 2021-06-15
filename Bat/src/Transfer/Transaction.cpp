@@ -4,6 +4,6 @@
 namespace Xbat {
 namespace Transfer {
 
-int Transaction::DO() { return 0; }
+int Transaction::DO(int index) { return 0; }
 }
 }

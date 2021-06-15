@@ -20,15 +20,15 @@ public:
 
 class GroupParam {
 public:
-    int ir_cycle = 30;//内阻采集周期，天
-    int ir_time = 82800;//"内阻采集当天时刻(23:00:00)
-    int ir_last_time = 0;//内阻上次采集的时间(2020-01-01 23:00:00)
-    int ir_next_time = 0;//内阻下次采集的时间(2020-01-01 23:00:00)
-    float c_cur = 5;//充电判断条件(A)
-    float dc_cur = -5;//放电判断条件(A)
-    int c_cycle = 60;//充电下采集周期(s)
-    int fc_cycle = 60;//浮充下采集周期(s)
-    int dc_cycle = 3;//放电下采集周期(s)
+    int r_cycle = 30;//内阻采集周期，天
+    int r_day_time = 82800;//"内阻采集当天时刻(23:00:00)
+    int r_last_time = 0;//内阻上次采集的时间(2020-01-01 23:00:00)
+    int r_next_time = 0;//内阻下次采集的时间(2020-01-01 23:00:00)
+    float charge_cur = 5;//充电判断条件(A)
+    float dis_charge_cur = -5;//放电判断条件(A)
+    int charge_me_cycle = 60;//充电下采集周期(s)
+    int full_charge_me_cycle = 60;//浮充下采集周期(s)
+    int dis_charge_me_cycle = 3;//放电下采集周期(s)
     int try_cnt = 2;//采集重试次数
 };
 

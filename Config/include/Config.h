@@ -26,10 +26,10 @@ public:
     void FileChange();
 
 protected:
-    bool fileChanged = false;
-    string fullPath;
-    toml::table tableToml;
-    std::mutex mtxFile;
+    bool fileChanged_ = false;
+    string fullPath_;
+    toml::table tableToml_;
+    std::mutex mtxFile_;
 };
 }
 }

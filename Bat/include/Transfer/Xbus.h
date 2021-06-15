@@ -1,12 +1,11 @@
 #pragma once
 
-#include <mutex>
 #include <list>
 #include <vector>
 #include <SerialPort.h>
 #include <Transfer/Transaction.h>
-#include <Transfer/Sensor.h>
-
+#include <Transfer/Request.h>
+#include <Transfer/Response.h>
 
 #include <cinatra/nlohmann_json.hpp>
 using json = nlohmann::json;
@@ -22,8 +21,6 @@ public:
     json GetInfo();
 
     int GetIndex();
-
-    shared_ptr<Sensor> GetSensor(int addr);
 
     shared_ptr<Response> Query(int addr, int cmd);
     shared_ptr<Request> QueryAsync(int addr, int cmd, int reg, int num);
@@ -41,6 +38,7 @@ public:
     void AddPeriod(weak_ptr<Transaction> trans);
     void RemovePeriod(weak_ptr<Transaction> trans);
 
+    int GetProtocol();
 private:
     void recvLoop();
     void workLoop();
@@ -49,23 +47,26 @@ private:
     shared_ptr<Request> getReq(int addr);
 
 private:
-    int m_rsNum;
-    int m_isNum;
-    int m_vsNum;
+    int portIndex_;
+    int protocol_;
 
-    std::mutex mtxAllReqs;
-    map<int, shared_ptr<Sensor>> sensors_;
+    int rSensorNum_;
+    int iSensorNum_;
+    int vSensorNum_;
 
-    std::mutex mtxReq;
-    std::condition_variable cndReq;
-    shared_ptr<Request> reqRealtime;
+    std::mutex mtxAllReqs_;
+    map<int, shared_ptr<Request>> reqs;
+
+    std::mutex mtxReq_;
+    std::condition_variable cndReq_;
+    shared_ptr<Request> reqRealtime_;
 
 
-    std::mutex lstMtx;
-    std::list<weak_ptr<Transaction>> lstPeriod;  // period query
+    std::mutex lstMtx_;
+    std::list<weak_ptr<Transaction>> lstPeriod_;  // period query
 
-    vector<pthread_t> vcTrdHandle;
-    std::shared_ptr<Xbat::Util::SerialPort> serialPort;
+    vector<pthread_t> vcTrdHandle_;
+    std::shared_ptr<Xbat::Util::SerialPort> serialPort_;
 
 };
 }

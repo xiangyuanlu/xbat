@@ -66,17 +66,17 @@ void Config::PeelFile(const string &fileName) {
 }
 
 void Config::FileChange() {
-    std::unique_lock<mutex> lk(mtxFile);
-    fileChanged = true;
+    std::unique_lock<mutex> lk(mtxFile_);
+    fileChanged_ = true;
 }
 
 void Config::Save() {
-    std::unique_lock<mutex> lk(mtxFile);
-    if (fileChanged) {
-        std::ofstream fout(fullPath);
+    std::unique_lock<mutex> lk(mtxFile_);
+    if (fileChanged_) {
+        std::ofstream fout(fullPath_);
 
-        fout << tableToml;
-        fileChanged = false;
+        fout << tableToml_;
+        fileChanged_ = false;
     }
 }
 

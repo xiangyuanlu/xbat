@@ -5,8 +5,8 @@ namespace Config {
 
 ConfigXbus::ConfigXbus() {
     PeelFile("xbus.toml");
-    fullPath = CurrentDir() + "/Config/xbus.toml";
-    tableToml = toml::parse_file(fullPath);
+    fullPath_ = CurrentDir() + "/Config/xbus.toml";
+    tableToml_ = toml::parse_file(fullPath_);
 }
 
 ConfigXbus::~ConfigXbus() {}
@@ -17,23 +17,27 @@ ConfigXbus &ConfigXbus::GetInstance() {
 }
 
 string ConfigXbus::GetDev(int id) {
-    return "";
+    return tableToml_["xbus"][id]["dev"].value_or("");
 }
 
 string ConfigXbus::GetName(int id) {
-    return "";
+    return tableToml_["xbus"][id]["name"].value_or("");
+
 }
 
 int ConfigXbus::GetBaudrate(int id) {
-    return 4800;
+    return tableToml_["xbus"][id]["baudrate"].value_or(4800);
 }
 
 int ConfigXbus::GetProtocol(int id) {
-    return 2;
+    return tableToml_["xbus"][id]["protocol"].value_or(2);
 }
 
 tuple<int, int, int> ConfigXbus::GetSensorCount(int id) {
-    return {0, 0, 0};
+    int r_count = tableToml_["xbus"][id]["r_count"].value_or(0);
+    int i_count = tableToml_["xbus"][id]["i_count"].value_or(0);
+    int v_count = tableToml_["xbus"][id]["v_count"].value_or(0);
+    return {r_count, i_count, v_count};
 }
 
 bool ConfigXbus::SetBaudrate(int id, int baudrate) {

@@ -1,5 +1,5 @@
 #include <iostream>
-#include <XbatManager.h>
+#include <GroupManager.h>
 #include <spdlog/spdlog.h>
 #include <ConfigGroup.h>
 #include <thread>
@@ -9,36 +9,27 @@
 using namespace Xbat::Config;
 namespace Xbat {
 
-XbatManager::XbatManager() {
-    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-        xbus_[i] = make_shared<Xbus>(i);
-    }
-
+GroupManager::GroupManager() {
     auto &config = ConfigGroup::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (config.GetGroupIndex(i) >= 0) {
             groups_[i] = make_shared<Group>(i);
+            groups_[i]->Collection(true);
+            SPDLOG_ERROR("add group{0}", i);
         } else {
             groups_[i] = nullptr;
         }
     }
 }
 
-XbatManager::~XbatManager() {}
+GroupManager::~GroupManager() {}
 
-XbatManager &XbatManager::GetInstance() {
-    static XbatManager mng;
+GroupManager &GroupManager::GetInstance() {
+    static GroupManager mng;
     return mng;
 }
 
-shared_ptr<Xbus> XbatManager::GetXbus(int id) {
-    if (id >= 0 && id < XBAT_MAX_XBUS_NUM) {
-        return xbus_[id];
-    }
-    return nullptr;
-}
-
-shared_ptr<Group> XbatManager::GetGroup(int id) {
+shared_ptr<Group> GroupManager::GetGroup(int id) {
     if (id >= 0 && id < XBAT_MAX_GROUP_NUM) {
         return groups_[id];
     }

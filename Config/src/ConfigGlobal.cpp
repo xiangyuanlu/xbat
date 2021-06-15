@@ -13,8 +13,8 @@ namespace Config {
 
 ConfigGlobal::ConfigGlobal() {
     PeelFile("global.toml");
-    fullPath = CurrentDir() + "/Config/global.toml";
-    tableToml = toml::parse_file(fullPath);
+    fullPath_ = CurrentDir() + "/Config/global.toml";
+    tableToml_ = toml::parse_file(fullPath_);
 }
 
 ConfigGlobal::~ConfigGlobal() {}
@@ -25,27 +25,27 @@ ConfigGlobal &ConfigGlobal::GetInstance() {
 }
 
 int ConfigGlobal::GetLogLevel() {
-    return tableToml["log"]["level"].value_or(4);
+    return tableToml_["log"]["level"].value_or(4);
 }
 
 int ConfigGlobal::GetLogFileNum() {
-    return tableToml["log"]["file_num"].value_or(10);
+    return tableToml_["log"]["file_num"].value_or(10);
 }
 
 int ConfigGlobal::GetLogSize() {
-    return tableToml["log"]["file_size"].value_or(1024 * 1024);
+    return tableToml_["log"]["file_size"].value_or(1024 * 1024);
 }
 
 string ConfigGlobal::GetLogDir() {
-    return tableToml["log"]["path"].value_or("/xbrother/data/log");
+    return tableToml_["log"]["path"].value_or("/xbrother/data/log");
 }
 
 string ConfigGlobal::GetWebPort() {
-    return to_string(tableToml["web"]["port"].value_or(80));
+    return to_string(tableToml_["web"]["port"].value_or(80));
 }
 
 string ConfigGlobal::GetWebIP() {
-    return tableToml["web"]["ip"].value_or("0.0.0.0");
+    return tableToml_["web"]["ip"].value_or("0.0.0.0");
 }
 
 string ConfigGlobal::GetWWWPath() {
@@ -54,19 +54,19 @@ string ConfigGlobal::GetWWWPath() {
 }
 
 string ConfigGlobal::GetUploadPath() {
-    return tableToml["web"]["upload_path"].value_or("/xbrother/data/upload");
+    return tableToml_["web"]["upload_path"].value_or("/xbrother/data/upload");
 }
 
 string ConfigGlobal::GetDumpPath() {
-    return tableToml["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
+    return tableToml_["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
 }
 
 string ConfigGlobal::GetSystemModel() {
-    return tableToml["system"]["model"].value_or("XBM-G3000");
+    return tableToml_["system"]["model"].value_or("XBM-G3000");
 }
 
 string ConfigGlobal::GetSystemVersion() {
-    return tableToml["system"]["fw_version"].value_or("XBM_GATE_V3100");
+    return tableToml_["system"]["fw_version"].value_or("XBM_GATE_V3100");
 }
 
 }

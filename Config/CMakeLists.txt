@@ -9,8 +9,9 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigAuth.cpp"
         "src/ConfigXbus.cpp"
         "src/ConfigGroup.cpp"
+        "src/ConfigTime.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
 # find_package(Xlnt REQUIRED)
-target_link_libraries(${TARGET_NAME} PUBLIC resource_toml)
+target_link_libraries(${TARGET_NAME} PUBLIC util resource_toml)

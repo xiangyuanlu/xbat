@@ -7,13 +7,8 @@ using namespace std;
 namespace Xbat {
 namespace Util {
 
-class CTime {
+class UtilTime {
 public:
-    //获取时区
-    static int GetTimeZone(const string &time_zone_file);
-
-    static bool SetTimeZone(const string &time_zone_file, int time_zone);
-
     //获取系统当前时间, ex: 2019-07-18 12:00:00
     static string GetSystemTime();
 

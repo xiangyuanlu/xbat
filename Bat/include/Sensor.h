@@ -1,13 +1,12 @@
 #pragma once
-#include <Transfer/Request.h>
-#include <Transfer/Response.h>
 
+#include <Transfer/Xbus.h>
+
+using namespace Xbat::Transfer;
 namespace Xbat {
-namespace Transfer {
 class Sensor {
-    friend class Xbus;
 public:
-    Sensor(int type, int port, int addr, int protocol);
+    Sensor(int type, int addr, shared_ptr<Xbus> xbus);
     ~Sensor();
 
     void MeasureV();
@@ -30,18 +29,22 @@ public:
 
     void ResetSensor();//恢复出厂设置
 
+    int GetLastMsTime();
 
-    void GetSensor();//get data
+    float GetIValue();
+    float GetVValue();
 
 protected:
     shared_ptr<Request> req = nullptr;
 
 private:
-    int type_;
-    int port_;
+    int type_;//0:r, 1:i, 2:v
     int addr_;
+    shared_ptr<Xbus> xbus_;
     int protocol_;
-    int group_;
+
+    float iValue_;
+    float vValue_;
+    int lastMeasureTime_;
 };
-}
 }

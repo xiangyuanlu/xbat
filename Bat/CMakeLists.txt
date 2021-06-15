@@ -13,11 +13,12 @@ target_link_libraries(${TARGET_NAME} PUBLIC config util spdlog pthread )
 target_sources(
         ${TARGET_NAME}
         PRIVATE
-        "src/XbatManager.cpp"
+        "src/GroupManager.cpp"
         "src/Group.cpp"
         "src/Battery.cpp"
+        "src/Sensor.cpp"
+        "src/Transfer/XbusManager.cpp"
         "src/Transfer/Xbus.cpp"
-        "src/Transfer/Sensor.cpp"
         "src/Transfer/Transaction.cpp"
         "src/Transfer/Request.cpp"
         "src/Transfer/Response.cpp"

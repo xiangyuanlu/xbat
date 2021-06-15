@@ -5,7 +5,7 @@ namespace Xbat {
 namespace Transfer {
 class Transaction : public std::enable_shared_from_this<Transaction> {
 public:
-    virtual int DO();
+    virtual int DO(int index);
 };
 }
 }

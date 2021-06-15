@@ -1,14 +1,15 @@
 #include <BatManager/XbusHandler.h>
-#include <XbatManager.h>
+#include <Transfer/XbusManager.h>
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
 using namespace Xbat;
+using namespace Xbat::Transfer;
 
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {
     json jsData;
-    auto& mng = XbatManager::GetInstance();
+    auto& mng = XbusManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
         auto xbus = mng.GetXbus(i);
         if (xbus) {
@@ -26,7 +27,7 @@ void handlePortList(request& req, response& res) {
 
 //自动编址
 void handleAutoAddr(request& req, response& res) {
-    auto& mng = XbatManager::GetInstance();
+    auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(0);
     if (xbus) {
         xbus->AutoAddress();

@@ -1,5 +1,5 @@
 #include <BatManager/GroupHandler.h>
-#include <XbatManager.h>
+#include <GroupManager.h>
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
@@ -8,7 +8,7 @@ using namespace Xbat;
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
     //调用GroupManager获取对应组，然后调用接口获取
-    XbatManager& xbatMgr = XbatManager::GetInstance();
+    GroupManager& xbatMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = xbatMgr.GetGroup(i);
         if (group) {

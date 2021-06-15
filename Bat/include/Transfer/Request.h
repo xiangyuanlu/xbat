@@ -11,8 +11,6 @@ using namespace std;
 namespace Xbat {
 namespace Transfer {
 
-const int ModbusReadBits = 2;
-const int ModbusReadBytes = 3;
 class Request {
   friend class Xbus;
 
@@ -31,14 +29,14 @@ class Request {
   void Ack(char *frm, int num);
 
  private:
-  char *frm;
-  int frmLen;
-  int address;
-  int funcCode;
-  shared_ptr<Response> resp;
+  char *frm_;
+  int frmLen_;
+  int address_;
+  int cmd_;
+  shared_ptr<Response> resp_;
 
-  std::mutex mtx;
-  std::condition_variable cond;
+  std::mutex mtx_;
+  std::condition_variable cond_;
 };
 }  // namespace transfer
 }  // namespace biz

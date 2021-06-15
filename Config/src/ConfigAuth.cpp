@@ -6,8 +6,8 @@ namespace Config {
 
 ConfigAuth::ConfigAuth() {
     PeelFile("auth.toml");
-    fullPath = CurrentDir() + "/Config/auth.toml";
-    tableToml = toml::parse_file(fullPath);
+    fullPath_ = CurrentDir() + "/Config/auth.toml";
+    tableToml_ = toml::parse_file(fullPath_);
 }
 
 ConfigAuth::~ConfigAuth() {}
@@ -19,9 +19,9 @@ ConfigAuth &ConfigAuth::GetInstance() {
 
 bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
-    if (tableToml["auth"]["account"].value_or("admin") == usrName &&
-        tableToml["auth"]["password"].value_or("admin123") == oldPassword) {
-        tableToml["auth"]["password"].value<string>() = newPassword;
+    if (tableToml_["auth"]["account"].value_or("admin") == usrName &&
+        tableToml_["auth"]["password"].value_or("admin123") == oldPassword) {
+        tableToml_["auth"]["password"].value<string>() = newPassword;
         FileChange();
         Save();
         return true;
@@ -30,8 +30,8 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
 }
 
 bool ConfigAuth::Login(string &usrName, string &password) {
-    if (tableToml["auth"]["account"].value_or("admin") == usrName &&
-        tableToml["auth"]["password"].value_or("admin123") == password) {
+    if (tableToml_["auth"]["account"].value_or("admin") == usrName &&
+        tableToml_["auth"]["password"].value_or("admin123") == password) {
         return true;
     }
     return false;

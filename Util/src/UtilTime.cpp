@@ -1,0 +1,64 @@
+#include <Exec.h>
+#include <UtilTime.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <thread>
+
+namespace Xbat {
+namespace Util {
+
+//格式："2019-07-18 12:00:00"
+string UtilTime::GetSystemTime() {
+    time_t now_time = time(NULL);
+    tm *t_tm = localtime(&now_time);
+    ostringstream ostr;
+    auto formatOutput = [&](int n) {
+        if (n >= 0 && n <= 9) {
+            return "0" + to_string(n);
+        } else {
+            return to_string(n);
+        }
+    };
+    ostr << t_tm->tm_year + 1900 << "-" << formatOutput(t_tm->tm_mon + 1) << "-"
+         << formatOutput(t_tm->tm_mday) << " " << formatOutput(t_tm->tm_hour)
+         << ":" << formatOutput(t_tm->tm_min) << ":"
+         << formatOutput(t_tm->tm_sec);
+    return ostr.str();
+}
+
+
+bool UtilTime::SetSysTime(const string &cur_time) {
+    //设置系统时钟,将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
+    Exec::Run("date -s \"" + cur_time + "\" && hwclock -uw");
+    return true;
+}
+
+int UtilTime::GetSystemTimeCount() {
+    chrono::time_point<chrono::system_clock, chrono::milliseconds> tp =
+            chrono::time_point_cast<chrono::milliseconds>(
+                    chrono::system_clock::now());
+    time_t timeCount = tp.time_since_epoch().count();
+    return time(&timeCount);
+}
+
+int UtilTime::GetMillisecond() {
+    struct timeval tv;
+    struct timezone tz;
+    gettimeofday(&tv, &tz);
+    return tv.tv_sec * 1000 + tv.tv_usec / 1000;
+}
+
+//超时等待函数
+void UtilTime::msleep(int ms) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+}
+
+}
+}

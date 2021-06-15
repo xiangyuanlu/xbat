@@ -14,6 +14,8 @@ cmrc_add_resource_library(
         "toml/north.toml"
         "toml/xbus.toml"
         "toml/auth.toml"
+        "toml/ntp.toml"
+        "toml/timezone.toml"
 )
 
 #cmrc_add_resource_library(
