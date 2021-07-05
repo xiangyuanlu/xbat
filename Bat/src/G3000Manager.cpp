@@ -5,7 +5,7 @@
 #include <ConfigSystem.h>
 #include <ConfigTime.h>
 #include <UtilTime.h>
-#include "Version/version.h"
+#include "../../Version/version.h"
 
 using namespace Xbat::Config;
 namespace Xbat {

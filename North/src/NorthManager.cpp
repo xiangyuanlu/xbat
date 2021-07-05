@@ -56,21 +56,26 @@ int NorthManager::SetProtocol(const json& js) {
     int type = js["type"].get<int>();
     string protocol = js["protocol"].get<string>();
     int relay_alarm = js["relay_alarm"].get<int>();
+    return 0;
 }
 
 int NorthManager::SetModbusTcp() {
+    return 0;
 
 }
 
 int NorthManager::SetModbusRtu() {
+    return 0;
 
 }
 
 int NorthManager::SetMqtt() {
+    return 0;
 
 }
 
 int NorthManager::SetSnmp() {
+    return 0;
 
 }
 

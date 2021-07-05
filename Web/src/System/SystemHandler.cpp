@@ -32,10 +32,10 @@ void handleWhitelist(request& req, response& res) {
         jsData["total"] = num;
         rJson["data"] = jsData;
     } else if (req.get_method() == "POST") {
-        string new_startip = req.get_query_value<string>("new_startip");
-        string new_endip = req.get_query_value<string>("new_endip");
-        string old_startip = req.get_query_value<string>("old_startip");
-        string old_endip = req.get_query_value<string>("old_endip");
+        string new_startip = string(req.get_query_value("new_startip"));
+        string new_endip = string(req.get_query_value("new_endip"));
+        string old_startip = string(req.get_query_value("old_startip"));
+        string old_endip = string(req.get_query_value("old_endip"));
         if (old_startip != "") {
             rc = config.ModWhiteList(new_startip, new_endip, old_startip, old_endip);
         } else {
@@ -43,8 +43,8 @@ void handleWhitelist(request& req, response& res) {
         }
 
     } else {
-        string start_ip = req.get_query_value<string>("start_ip");
-        string end_ip = req.get_query_value<string>("end_ip");
+        string start_ip = string(req.get_query_value("start_ip"));
+        string end_ip = string(req.get_query_value("end_ip"));
         rc = config.DelWhiteList(start_ip, end_ip);
     }
 
