@@ -17,6 +17,7 @@ class Request {
  public:
   Request(char addr, char cmd);
 
+  Request(char addr, char cmd, int rAddr, int iAddr);
 
   ~Request();
 

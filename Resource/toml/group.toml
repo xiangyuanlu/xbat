@@ -15,11 +15,11 @@
 #groupISensor = [{port = 0, addr = 1}, {port = 0, addr = 2}]
 #groupVSensor = [{port = 0, addr = 1}, {port = 0, addr = 2}]
 #
-[[bat_group]]
-id = 0
-info = {brand = "test", model = "test", std_vol = 12.0, std_fc_vol = 13.0, std_cap = 20.0, cur_range = 300.0, vol_range = 300.0, ir_bm = 10.0, load_cur = 0.0}
-param = {ir_cycle = 30, ir_time = 82800, ir_last_time = 0, ir_next_time = 0, c_cur = 5, dc_cur = -5, c_cycle = 60, fc_cycle = 60, dc_cycle = 3, try_cnt = 2}
-threshold = { max_vol = 0.0, min_vol = 0.0, max_fc_vol = 0.0, min_fc_vol = 0.0, max_c_vol = 0.0, min_dc_vol = 0.0, max_equ_vol = 0.0, max_temp = 0.0, min_temp = 0.0, max_c_cur = 0.0, max_dc_cur = 0.0, max_rc_ir = 0.0, max_equ_ir = 0.0}
-battery = [{port = 0, addr = 1, r_value = 0.0}, {port = 0, addr = 2, r_value = 0.0}]
-groupISensor = [{port = 0, addr = 1}, {port = 0, addr = 2}]
-groupVSensor = [{port = 0, addr = 1}]
+#[[bat_group]]
+#id = 0
+#info = {brand = "test", model = "test", std_vol = 12.0, std_fc_vol = 13.0, std_cap = 20.0, cur_range = 300.0, vol_range = 300.0, ir_bm = 10.0, load_cur = 0.0}
+#param = {r_cycle = 30, r_time = 82800, r_last_time = 0, r_next_time = 0, c_cur = 5, dc_cur = -5, c_cycle = 60, fc_cycle = 60, dc_cycle = 3, try_cnt = 2}
+#threshold = { max_vol = -1.0, min_vol = 0.0, max_fc_vol = 0.0, min_fc_vol = 0.0, max_c_vol = 0.0, min_dc_vol = 0.0, max_equ_vol = 0.0, max_temp = 0.0, min_temp = 0.0, max_c_cur = 0.0, max_dc_cur = 0.0, max_rc_ir = 0.0, max_equ_ir = 0.0}
+#battery = [{port = 0, addr = 1, r_value = 0.0}, {port = 0, addr = 2, r_value = 0.0}]
+#groupISensor = [{port = 0, addr = 1}, {port = 0, addr = 2}]
+#groupVSensor = [{port = 0, addr = 1}]

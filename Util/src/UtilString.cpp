@@ -61,6 +61,12 @@ bool UtilString::containString(const string &src, const string &patten) {
     return false;
 }
 
+string UtilString::FloatToString(float val, int bit) {
+    stringstream ss;
+    ss << fixed << setprecision(bit) << val;
+    return ss.str();
+}
+
 int UtilString::HexStringToInt(const string &srcStr) {
     char *end;
     return static_cast<int>(strtol(srcStr.c_str(), &end, 16));
@@ -85,6 +91,13 @@ string UtilString::IntArrayToString(const uint16_t *input, int len) {
         ss << std::setw(2) << static_cast<unsigned>((unsigned char) (input[i] & 0xff));
     }
     return ss.str();
+}
+
+float UtilString::StringToFloat(string &data) {
+    float f;
+    istringstream iss(data);
+    iss >> f;
+    return f;
 }
 
 }

@@ -25,6 +25,7 @@
 #include <WebAPI.h>
 #include <Transfer/XbusManager.h>
 #include <GroupManager.h>
+#include <NorthManager.h>
 
 using namespace std;
 using namespace Xbat::Config;
@@ -39,7 +40,6 @@ static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
     return succeeded;
 }
 
-//DEFINE_bool(git, false, "show git version");
 
 void recovery() {
   struct input_event ev;
@@ -120,6 +120,7 @@ int main(int argc, char** argv) {
 
     XbusManager::GetInstance();
     Xbat::GroupManager::GetInstance();
+    Xbat::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
 
     for (;;) {

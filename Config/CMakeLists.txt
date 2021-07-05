@@ -10,6 +10,9 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigXbus.cpp"
         "src/ConfigGroup.cpp"
         "src/ConfigTime.cpp"
+        "src/ConfigGpio.cpp"
+        "src/ConfigSystem.cpp"
+        "src/ConfigNorth.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 

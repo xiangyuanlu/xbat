@@ -1,0 +1,10 @@
+[G3000]
+model = "XBM-G3000"
+fw_version = "XBM_GATE_V3100"
+relay = 0
+temp_max = -9999.0
+temp_min = -9999.0
+
+
+whitelist = []
+

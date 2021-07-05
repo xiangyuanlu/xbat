@@ -16,6 +16,7 @@ target_link_libraries(
         PUBLIC ${DROGON_LIBRARIES}
         config
         bat
+        north
         pthread
         -lstdc++fs
         -latomic)
@@ -24,4 +25,5 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/Auth/AuthHandler.cpp"
         "src/BatManager/GroupHandler.cpp"
         "src/BatManager/XbusHandler.cpp"
+        "src/System/SystemHandler.cpp"
         )

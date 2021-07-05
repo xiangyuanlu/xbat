@@ -8,12 +8,9 @@ file_size = 1048576 #1MB
 dump_path = "/xbrother/data/dump"
 
 [web]
-port = 80
+port = 8080
 upload_path = "/xbrother/data/upload"
 
-[system]
-model = "XBM-G3000"
-fw_version = "XBM_GATE_V3100"
 
 [threshold]
 push_all = 300

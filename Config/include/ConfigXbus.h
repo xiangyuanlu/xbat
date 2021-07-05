@@ -20,6 +20,8 @@ public:
 
     tuple<int, int, int> GetSensorCount(int id);
 
+    bool SetSeneorCount(int id, int rNum, int iNUm, int vNum);
+
     bool SetBaudrate(int id, int baudrate);
 
     bool SetProtocol(int id, int protocol);

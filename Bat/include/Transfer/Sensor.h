@@ -1,0 +1,70 @@
+#pragma once
+
+#include <Transfer/Transaction.h>
+#include <Transfer/Request.h>
+#include <list>
+
+using namespace Xbat::Transfer;
+namespace Xbat {
+namespace Transfer {
+
+class Xbus;
+
+class Sensor{
+    friend class Xbus;
+public:
+    Sensor(int port, int addr);
+
+    ~Sensor();
+
+    void SetGroup(int group);
+    int GetGroup();
+    int GetPort();
+    void AddTrans(weak_ptr<Transaction> trans);
+
+    int MeasureV(bool isAsync = false);
+    int MeasureT(bool isAsync = false);
+    int MeasureR(bool isAsync = false);
+    int MeasureI(bool isAsync = false);
+    int MeasureGV(bool isAsync = false);
+    int MeasureVandT();
+
+    int CaliV();
+    int CaliT();
+    int CaliR();
+    int ResetSensor();//恢复出厂设置
+
+    int GetLastMsTime();
+
+    float GetValueV();
+    float GetValueT();
+    float GetValueI();
+    float GetValueR();
+    float GetValueGV();
+
+protected:
+    int DO();
+
+private:
+    shared_ptr<Xbus> GetXbus();
+
+private:
+    int port_;
+    int group_;
+    int addr_;
+    weak_ptr<Xbus> xbus_;
+
+    std::mutex lstMtx_;
+    std::list<weak_ptr<Transaction>> lstTrans_;
+
+
+    int vValue_;//电压值
+    int rValue_;//内阻值
+    int tValue_;//温度值
+    int iValue_;//电流值
+    int gvValue_;//组电压值
+    int lastMeasureTime_;
+    int lastMeasureRTime_;
+};
+}
+}

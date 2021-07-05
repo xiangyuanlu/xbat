@@ -40,6 +40,15 @@ tuple<int, int, int> ConfigXbus::GetSensorCount(int id) {
     return {r_count, i_count, v_count};
 }
 
+bool ConfigXbus::SetSeneorCount(int id, int rNum, int iNUm, int vNum) {
+    tableToml_["xbus"][id]["r_count"].value<int32_t>() = rNum;
+    tableToml_["xbus"][id]["i_count"].value<int32_t>() = iNUm;
+    tableToml_["xbus"][id]["v_count"].value<int32_t>() = vNum;
+    FileChange();
+    Save();
+    return true;
+}
+
 bool ConfigXbus::SetBaudrate(int id, int baudrate) {
     return true;
 }

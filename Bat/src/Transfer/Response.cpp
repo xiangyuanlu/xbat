@@ -32,13 +32,18 @@ string Response::Dump() {
     return ss.str();
 }
 
-int Response::GetUint16(int index) {
-    if ((frame[1] & 0x80) != 0) return -1;
-    if (index * 2 >= frame[2]) {
-        return -1;
+int Response::GetAddr() {
+    if (frame[3] == 0xF0 || frame[3] == 0xF1) {
+        return ERROR_DATA_VALUE;
     }
-    return ((unsigned)(frame[3 + index * 2]) << 8) |
-           (unsigned)(frame[4 + index * 2]);
+    return ((unsigned)(frame[2]) << 8) | (unsigned)(frame[1]);
+}
+
+int Response::GetUint16(int index) {
+    if (frame[3] == 0xF0 || frame[3] == 0xF1) {
+        return ERROR_DATA_VALUE;
+    }
+    return ((unsigned)(frame[4 + index * 2]) << 8) | (unsigned)(frame[5 + index * 2]);
 }
 
 string Response::GetCString() {

@@ -1,8 +1,28 @@
-//
-// Created by wuzhixi on 2021/5/25.
-//
+#pragma once
 
-#ifndef XBAT_V3_1_CONFIGGPIO_H
-#define XBAT_V3_1_CONFIGGPIO_H
+#include <Config.h>
+#include <Gpio.h>
 
-#endif //XBAT_V3_1_CONFIGGPIO_H
+namespace Xbat {
+
+namespace Config {
+
+class ConfigGpio : public Config {
+public:
+    static ConfigGpio& GetInstance();
+
+public:
+    int IN(const string& io);
+    int OUT(const string& io, int val);
+
+private:
+    std::map<string, shared_ptr<Util::Gpio>> gpios;
+
+private:
+    ConfigGpio();
+    ~ConfigGpio();
+    ConfigGpio(const ConfigGpio&) = delete;
+    ConfigGpio& operator=(const ConfigGpio&) = delete;
+};
+}  // namespace config
+}  // namespace xassets

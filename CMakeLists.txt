@@ -56,7 +56,7 @@ target_include_directories(
         "${CMAKE_CURRENT_SOURCE_DIR}/./Config/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./Web/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./Bat/include"
-#        "${CMAKE_CURRENT_SOURCE_DIR}/./North/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/./North/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/asio/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/cmdline"
         "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/cinatra/include")
@@ -76,8 +76,8 @@ add_subdirectory(Resource)
 add_subdirectory(Util)
 add_subdirectory(Bat)
 add_subdirectory(Web)
-#add_subdirectory(North)
+add_subdirectory(North)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE web bat util breakpad_client pthread)
+target_link_libraries(${TARGET_NAME} PRIVATE web bat north util breakpad_client pthread)

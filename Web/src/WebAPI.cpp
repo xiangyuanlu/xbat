@@ -2,6 +2,8 @@
 #include <ConfigGlobal.h>
 #include <Auth/AuthHandler.h>
 #include <BatManager/XbusHandler.h>
+#include <BatManager/GroupHandler.h>
+#include <System/SystemHandler.h>
 
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
@@ -37,7 +39,8 @@ WebAPI::WebAPI() {
 
     InitAuth(server);
     InitXbusHandler(server);
-
+    InitGroupManager(server);
+    InitSystemHandler(server);
 
     if (server->listen(confGbl.GetWebIP(), confGbl.GetWebPort())) {
         std::thread trdHttp([&] { server->run(); });

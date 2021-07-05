@@ -1,40 +1,69 @@
 #include <Battery.h>
-#include <GroupManager.h>
+#include <Transfer/XbusManager.h>
 
+using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int addr, float fR, shared_ptr<Xbus> xbus):
-        addr_(addr), fR_(fR), xbus_(xbus) {
+Battery::Battery(int port, int group, int addr, float fR):
+        port_(port), group_(group), addr_(addr), fR_(fR) {
     std::cout<<"Battery init"<<std::endl;
-    sensor_ = make_shared<Sensor>(0, addr, xbus);
-    fV_ = 0;
-    fT_ = 0;
-    port_ = xbus_->GetIndex();
+    fV_ = INIT_DATA_VALUE;
+    fT_ = INIT_DATA_VALUE;
+
+    lastMeasureTime_ = 0;
 }
 
 Battery::~Battery() {
 
 }
 
-void Battery::Collection(bool enable) {
-    if (enable) {
-        xbus_->AddPeriod(std::dynamic_pointer_cast<Transaction>(shared_from_this()));
-    }
-    collection_ = enable;
+json Battery::GetInfo() {
+    json js;
+    return js;
 }
 
-int Battery::DO(int index) {
+void Battery::Start() {
+    GetSensor();
+}
 
-    //组记录更新需要采集的时间点，比如15：30：00 需要采集，线程更新这个时间
-    //模块记录采集时间，如果采集时间大于组的时间，认为已经采集过了。如果当前采集时间比组时间小，则需要采集，然后更新当前采集时间
-    //向组询问是否采集
+void Battery::Stop() {
+    auto sensor = GetSensor();
+    if (sensor != nullptr) {
+        sensor->SetGroup(-1);
+    }
+}
 
+int Battery::Invalidate() {
+    auto sensor = GetSensor();
+    fV_ = sensor->GetValueV();
+    fR_ = sensor->GetValueR();
+    fT_ = sensor->GetValueT();
 
-    sensor_->MeasureVandT();
-    //如何解决校准或测试时，同步更新电池的数据和时间？外部调用接口更新 Y
-
-    //自动采集？调用传感器接口进行采集 Y
+    lastMeasureTime_ = sensor->GetLastMsTime();
     return 0;
 }
+
+shared_ptr<Sensor> Battery::GetSensor() {
+    auto sensor = sensor_.lock();
+    if (sensor == nullptr) {
+        shared_ptr<Xbus> xbus = XbusManager::GetInstance().GetXbus(port_);
+        sensor = xbus->GetSensor(addr_);
+        if (sensor != nullptr) {
+            sensor->SetGroup(group_);
+            sensor->AddTrans(std::dynamic_pointer_cast<Transaction>(shared_from_this()));
+            sensor_ = sensor;
+        }
+    }
+    return sensor;
+}
+
+int Battery::GetPort() {
+    return port_;
+}
+
+int Battery::GetAddr() {
+    return addr_;
+}
+
 }
 

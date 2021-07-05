@@ -14,9 +14,10 @@ target_sources(
         ${TARGET_NAME}
         PRIVATE
         "src/GroupManager.cpp"
+        "src/G3000Manager.cpp"
         "src/Group.cpp"
         "src/Battery.cpp"
-        "src/Sensor.cpp"
+        "src/Transfer/Sensor.cpp"
         "src/Transfer/XbusManager.cpp"
         "src/Transfer/Xbus.cpp"
         "src/Transfer/Transaction.cpp"

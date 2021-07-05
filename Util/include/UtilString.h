@@ -14,11 +14,15 @@ public:
 
     static bool containString(const string &src, const string &patten);
 
+    static string FloatToString(const float val, int bit);
+
     static int HexStringToInt(const string &srcStr);
 
     static void StringToHexIntArray(const string &inputHexStr, char *output, int len);
 
     static string IntArrayToString(const uint16_t *input, int len);
+
+    static float StringToFloat(string &srcStr);
 };
 }
 }

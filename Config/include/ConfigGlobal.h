@@ -27,11 +27,6 @@ public:
 
     string GetDumpPath();
 
-    string GetSystemModel();
-
-    string GetSystemVersion();
-
-
 private:
     ConfigGlobal();
 

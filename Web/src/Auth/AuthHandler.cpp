@@ -16,8 +16,8 @@ void handleLogin(request& req, response& res) {
     json body = json::parse(bodyStr.c_str());
     do {
         try {
-            body.at("account").get_to(account);
-            body.at("password").get_to(password);
+            body["account"].get_to(account);
+            body["password"].get_to(password);
         } catch (const std::exception& e) {
             break;
         }
@@ -31,7 +31,7 @@ void handleLogin(request& req, response& res) {
         session->set_data("id", string("1"));
         session->set_max_age(3600);
         rJs["error_code"] = "00";
-        rJs["error_msg"] = "Okay";
+        rJs["error_msg"] = "Succeed";
 
         json data;
         data["id"] = "1";
@@ -56,7 +56,7 @@ void handleLogout(request& req, response& res) {
     json body = json::parse(bodyStr.c_str());
     do {
         try {
-            body.at("session").get_to(sessionStr);
+            body["session"].get_to(sessionStr);
         } catch (const std::exception& e) {
             break;
         }
@@ -74,7 +74,7 @@ void handleLogout(request& req, response& res) {
 
     json rJs;
     rJs["error_code"] = "00";
-    rJs["error_msg"] = "Okay";
+    rJs["error_msg"] = "Succeed";
 
     res.set_status_and_content(status_type::ok, rJs.dump(),
                                req_content_type::json);
@@ -90,9 +90,9 @@ void handleChangePassword(request& req, response& res) {
     json body = json::parse(bodyStr.c_str());
     do {
         try {
-            body.at("account").get_to(account);
-            body.at("old_password").get_to(old_password);
-            body.at("new_password").get_to(new_password);
+            body["account"].get_to(account);
+            body["old_password"].get_to(old_password);
+            body["new_password"].get_to(new_password);
         } catch (const std::exception& e) {
             break;
         }
@@ -103,16 +103,13 @@ void handleChangePassword(request& req, response& res) {
         }
 
         rJs["error_code"] = "00";
-        rJs["error_msg"] = "Okay";
-
-        res.set_status_and_content(status_type::ok, rJs.dump(),
-                                   req_content_type::json);
+        rJs["error_msg"] = "Succeed";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         return;
     } while (false);
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
-    res.set_status_and_content(status_type::ok, rJs.dump(),
-                               req_content_type::json);
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_server> server) {

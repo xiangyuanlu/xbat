@@ -61,13 +61,5 @@ string ConfigGlobal::GetDumpPath() {
     return tableToml_["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
 }
 
-string ConfigGlobal::GetSystemModel() {
-    return tableToml_["system"]["model"].value_or("XBM-G3000");
-}
-
-string ConfigGlobal::GetSystemVersion() {
-    return tableToml_["system"]["fw_version"].value_or("XBM_GATE_V3100");
-}
-
 }
 }

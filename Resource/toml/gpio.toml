@@ -1,0 +1,40 @@
+[[gpios]]
+name = "Xbus1_IN"
+num = 206
+dir = "in"
+
+[[gpios]]
+name = "Xbus2_IN"
+num = 204
+dir = "in"
+
+[[gpios]]
+name = "Xbus3_IN"
+num = 202
+dir = "in"
+
+[[gpios]]
+name = "Xbus4_IN"
+num = 200
+dir = "in"
+
+[[gpios]]
+name = "Xbus1_OUT"
+num = 192
+dir = "out"
+
+[[gpios]]
+name = "Xbus2_OUT"
+num = 205
+dir = "out"
+
+[[gpios]]
+name = "Xbus3_OUT"
+num = 203
+dir = "out"
+
+[[gpios]]
+name = "Xbus4_OUT"
+num = 201
+dir = "out"
+

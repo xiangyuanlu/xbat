@@ -1,5 +1,4 @@
-#pragma once;
-#include <functional>
+#pragma once
 
 #include <Group.h>
 #include <cinatra/nlohmann_json.hpp>
@@ -27,11 +26,9 @@ private:
 public:
     bool SetSleepStatus(bool status);
 
-    int AddGroup();
+    int AddGroup(int groupId);
 
-    int ModGroup();
-
-    int DelGroup();
+    int DelGroup(int groupId);
 
     int DelGroupByPort();
 

@@ -1,33 +1,254 @@
 #include <BatManager/GroupHandler.h>
 #include <GroupManager.h>
+#include <G3000Manager.h>
+#include <Transfer/XbusManager.h>
+#include <UtilString.h>
 #include <cinatra/nlohmann_json.hpp>
+#include <csvparser.h>
+#include <ConfigGlobal.h>
 
 using namespace nlohmann;
 using namespace Xbat;
+using namespace Xbat::Util;
+using namespace Xbat::Config;
 
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
+    json jsData;
     //调用GroupManager获取对应组，然后调用接口获取
-    GroupManager& xbatMgr = GroupManager::GetInstance();
+    GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-        auto group = xbatMgr.GetGroup(i);
+        auto group = groupMgr.GetGroup(i);
         if (group) {
-            //GetInfo
+            auto js = group->GetInfo();
+            jsData.push_back(js);
         }
     }
+
+    json rJson;
+    json listJson;
+    listJson["list"] = jsData;
+    rJson["data"] = listJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 //组的添加或修改
 void handleAddGroup(request& req, response& res) {
-//调用GroupManager 添加组
-//addGroup
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    GroupInfo info;
+    int groupId;
+    int i_port_index;
+    list<int> iSensorList;
+
+    int v_port_index;
+    int v_index;
+
+    list<tuple<int, int, int>> portBatList;
+    try {
+        groupId = js["group"].get<int>();
+        //获取参数
+        info.brand = js["brand"].get<string>();
+        info.model = js["model"].get<string>();
+        info.std_vol = js["v_std"].get<float>();
+        info.std_fc_vol = js["v_std_fc"].get<float>();
+        info.std_cap = js["vol_std"].get<float>();
+        info.cur_range = js["i_range"].get<float>();
+        info.vol_range = js["v_range"].get<float>();
+        info.ir_bm = js["r_base"].get<float>();
+
+        //解析组电流模块数据
+        i_port_index = js["i_port_index"].get<int>();
+        string i_index = js["i_index"].get<string>();
+        if (i_index.size() > 0) {
+            vector<string> vct = UtilString::splitString(i_index, ",");
+            for (auto s : vct) {
+                iSensorList.push_back(atoi(s.c_str()));
+            }
+            if (vct.empty()) {
+                iSensorList.push_back(atoi(i_index.c_str()));
+            }
+        }
+
+        v_port_index = js["v_port_index"].get<int>();
+        v_index = js["v_index"].get<int>();
+        //校验电流和电压模块
+        string msg = "";
+        if (i_port_index < 0 || i_port_index > XBAT_MAX_XBUS_NUM ||
+            v_port_index < 0 || v_port_index > XBAT_MAX_XBUS_NUM) {
+            msg = "Add failed, xbus port error";
+        }
+
+        //获取电池列表
+        auto portList = js["port_list"];
+        int batSize = 0;
+        for (int i = 0; i < portList.size(); i++) {
+            auto tempJs = portList[i];
+            int port = tempJs["port"].get<int>();
+            int start_addr = tempJs["start_addr"].get<int>();
+            int size = tempJs["size"].get<int>();
+            portBatList.push_back({port, start_addr, size});
+            batSize += size;
+            auto xbus = XbusManager::GetInstance().GetXbus(port);
+            if (!xbus) {//校验端口是否正确
+                msg = "Add failed, xbus port error";
+                break;
+            }
+
+            auto sensorNum = xbus->GetSensorNum();
+            if (start_addr + size - 1> std::get<0>(sensorNum)) {//校验模块数量是否超过端口下传感器数量
+                msg = "Add failed, xbus" + to_string(port+1) + "bat num error";
+                break;
+            }
+
+            for (int j = start_addr; j < start_addr + size; j++) {//校验模块地址是否被使用，或为空
+                auto sensor = xbus->GetSensor(j);
+                if (sensor) {
+                    int sg = sensor->GetGroup();
+                    if (sg >= 0 && sg != groupId) {
+                        msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is used";
+                        break;
+                    }
+                } else {
+                    msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is null";
+                    break;
+                }
+            }
+        }
+
+        if (v_index == 0 && iSensorList.empty() && batSize == 0) {//校验全部模块数量是否为0
+            msg = "Add failed, sensor is null";
+        }
+
+        if (msg != "") {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = msg;
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+
+    } catch (const std::exception& e) {
+        json rJson;
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Add failed, param error";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    auto test = js.find("i_load");
+    if (test != js.end()) {
+        info.load_cur = js["i_load"].get<float>();
+        info.soc_file = js["soc_file"].get<string>();
+
+    }
+
+    auto& configGroup = ConfigGroup::GetInstance();
+    configGroup.AddGroup(groupId);
+    configGroup.SetGroupInfo(groupId, info);
+
+    list<tuple<int, int>> delList;
+    //删除电流模块
+    int iNum = configGroup.GetGroupISensorNum(groupId);
+    for (int i = 0; i < iNum; i++) {
+        bool isFind = false;
+        auto data = configGroup.GetGroupISensor(groupId, i);
+        int tp = std::get<0>(data);
+        int ta = std::get<1>(data);
+        for (auto iAddr : iSensorList) {
+            if (i_port_index == tp && iAddr == ta) {
+                isFind = true;
+                break;
+            }
+        }
+        if (!isFind) delList.push_back({tp, ta});
+    }
+    for (auto& item : delList) {
+        configGroup.DelGroupISensor(groupId, std::get<0>(item), std::get<1>(item));
+    }
+
+    //添加电流模块
+    for (auto iAddr : iSensorList) {
+        configGroup.AddGroupISensor(groupId, i_port_index, iAddr);
+    }
+
+    //删除电压模块
+    delList.clear();
+    iNum = configGroup.GetGroupVSensorNum(groupId);
+    for (int i = 0; i < iNum; i++) {
+        bool isFind = false;
+        auto data = configGroup.GetGroupVSensor(groupId, i);
+        int tp = std::get<0>(data);
+        int ta = std::get<1>(data);
+        if (v_port_index == tp && v_index == ta) {
+            isFind = true;
+        }
+        if (!isFind) delList.push_back({tp, ta});
+    }
+    for (auto& item : delList) {
+        configGroup.DelGroupVSensor(groupId, std::get<0>(item), std::get<1>(item));
+    }
+
+    //添加电压模块
+    configGroup.AddGroupVSensor(groupId, v_port_index, v_index);
+
+    //删除内阻模块
+    delList.clear();
+    iNum = configGroup.GetGroupBatNum(groupId);
+    for (int i = 0; i < iNum; i++) {
+        auto data = configGroup.GetGroupBattery(groupId, i);
+        int sPort = std::get<0>(data);
+        int addr = std::get<1>(data);
+        bool isFind = false;
+        for (auto listItem : portBatList) {
+            int port = std::get<0>(listItem);
+            int start_addr = std::get<1>(listItem);
+            int size = std::get<2>(listItem);
+            if (port == sPort && addr >= start_addr && addr < start_addr + size) {
+                isFind = true;
+                break;
+            }
+        }
+        if (isFind) continue;
+        delList.push_back({sPort, addr});
+    }
+    for (auto& item : delList) {
+        configGroup.DelGroupBattery(groupId, std::get<0>(item), std::get<1>(item));
+    }
+
+    //添加内阻模块
+    for (auto listItem : portBatList) {
+        int port = std::get<0>(listItem);
+        int start_addr = std::get<1>(listItem);
+        int size = std::get<2>(listItem);
+
+        for (int j = start_addr; j < start_addr + size; j++) {
+            configGroup.AddGroupBattery(groupId, port, j);
+        }
+    }
+    configGroup.FileChange();
+    configGroup.Save();
+
+    GroupManager::GetInstance().AddGroup(groupId);
+    json rJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 //删除组
 void handleDelGroup(request& req, response& res) {
-//调用GroupManager
-//delGroup
-//delGroupByPort
+    int32_t groupId = req.get_query_value<int32_t>("group");
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    groupMgr.DelGroup(groupId);
+
+    json rJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 //参数导入
@@ -40,36 +261,248 @@ void handleExportParam(request& req, response& res) {
 
 }
 
-//添加或修改组时，获取组的详细信息
+//编辑组时，获取组的详细信息
 void handleGroupInfo(request& req, response& res) {
-//调用GroupManager 获取对应组，然后调用接口获取
-//updateGroup
-
+    json jsData;
+    int32_t groupId = req.get_query_value<int32_t>("group");
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    auto group = groupMgr.GetGroup(groupId);
+    if (group) {
+        jsData = group->GetInfo(true);//TODO 放电参数文件
+    }
+    json rJson;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-//根据端口号和组号，获取当前组可以选择的电流模块
-void handleICountByPort(request& req, response& res) {
-//调用GroupManager
- //   getISensor
-}
-
-//根据端口号和组号，获取当前组可以选择的电压模块
-void handleVCountByPort(request& req, response& res) {
-//调用GroupManager
-    //   getVSensor
-
-}
-
-//根据端口号查询内阻模块编号列表，返回哪些模块被占用，哪些没有
-void handleRIdListByPort(request& req, response& res) {
-//调用GroupManager获取到XBUS对象，然后调接口获取
-//getRSensorList
-}
 
 //获取端口下有哪些组ID
 void handleGroupIdByPort(request& req, response& res) {
-//调用XbatManager获取到组对象，判断是否包含当前端口
-//getGroupByPort
+    json jsList;
+    int32_t port = req.get_query_value<int32_t>("port");
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group && group->ContainPort(port)) {
+            jsList.push_back(i);
+        }
+    }
+
+    json rJson;
+    json jsData;
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+}
+
+void handleGroupCollectParam(request& req, response& res) {
+    json jsList;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            jsList.push_back(group->GetParam());
+        }
+    }
+
+    json rJson;
+    json jsData;
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleExportThreshold() {
+    auto& gMsg = GroupManager::GetInstance();
+    string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
+
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "alarm_threshold.csv";
+
+    bool fileOK = true;
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        remove(fileDir.c_str());
+    }
+
+    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,充电电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度上限\n";
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = gMsg.GetGroup(i);
+        if (!group) {
+            continue;
+        }
+        content += group->GetThresholdString();
+    }
+
+    int fd = open(fileDir.c_str(), O_RDWR | O_CREAT, 0660);
+    if (fd >= 0) {
+        write(fd, content.c_str(), content.size());
+        ::close(fd);
+        system("sync");
+    }
+}
+
+void handleGroupThreshold(request& req, response& res) {
+    json rJson;
+    if (req.get_method() == "GET") {
+        json jsData;
+        json jsList;
+        GroupManager& groupMgr = GroupManager::GetInstance();
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            auto group = groupMgr.GetGroup(i);
+            if (group) {
+                jsList.push_back(group->GetThresholdJson());
+            }
+        }
+        jsData["list"] = jsList;
+
+        auto temp = G3000Manager::GetInstance().GetTempThreshold();
+        int relay = G3000Manager::GetInstance().GetRelayConfig();
+        float t_max = std::get<0>(temp);
+        float t_min = std::get<1>(temp);
+        if (t_max > -100) {
+            jsData["t_max"] = t_max;
+            jsData["t_min"] = t_min;
+        } else {
+            json nul;
+            jsData["t_max"] = nul;
+            jsData["t_min"] = nul;
+        }
+        jsData["relay_alarm"] = relay;
+        rJson["data"] = jsData;
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        GroupThreshold threshold;
+        int groupId;
+
+        try {
+            groupId = js["group"].get<int>();
+            //获取参数
+            threshold.max_vol = js["group_v_max"].get<float>();
+            threshold.min_vol = js["group_v_min"].get<float>();
+            threshold.max_fc_vol = js["v_fc_max"].get<float>();
+            threshold.min_fc_vol = js["v_fc_min"].get<float>();
+            threshold.max_c_vol = js["v_charge_max"].get<float>();
+            threshold.min_dc_vol = js["v_discharge_min"].get<float>();
+            threshold.max_equ_vol = js["v_equilibrium_max"].get<float>();
+            threshold.max_temp = js["t_max"].get<float>();
+            threshold.min_temp = js["t_min"].get<float>();
+            threshold.max_c_cur = js["i_charge_max"].get<float>();
+            threshold.max_dc_cur = js["i_discharge_max"].get<float>();
+            threshold.max_rc_ir = js["r_change_max"].get<float>();
+            threshold.max_equ_ir = js["r_equilibrium_max"].get<float>();
+        } catch (const std::exception& e) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Add failed, param error";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+        auto group = GroupManager::GetInstance().GetGroup(groupId);
+        if (group) {
+            group->SetThreshold(threshold);
+        }
+    }
+
+    handleExportThreshold();//刷新文件内容
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleImportThreshold(request& req, response& res) {
+    json rJson;
+
+    auto &files = req.get_upload_files();
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/alarm_threshold.csv";
+    for (auto &file : files) {
+        rename( file.get_file_path().c_str(), filePath.c_str());
+    }
+    auto& gMsg = GroupManager::GetInstance();
+    bool bRet = false;
+    do {
+        CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
+        if (csvparser == nullptr) {
+            break;
+        }
+        const CsvRow *header = CsvParser_getHeader(csvparser);
+        if (header == NULL) {
+            CsvParser_destroy(csvparser);
+            break;
+        }
+        CsvParser_getFields(header);
+        CsvRow *row = nullptr;
+        bool err = false;
+        int groupId = -1;
+        while ((row = CsvParser_getRow(csvparser)) ) {
+            const char **rowFields = CsvParser_getFields(row);
+            if (rowFields == nullptr) {
+                CsvParser_destroy_row(row);
+                CsvParser_destroy(csvparser);
+                bRet = true;
+                break;
+            }
+            GroupThreshold data;
+            if (rowFields[0] == nullptr) {
+                CsvParser_destroy_row(row);
+                CsvParser_destroy(csvparser);
+                break;
+            }
+            groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
+            auto checkData = [&](const char *c, float &f) {
+                if (c == nullptr) {
+                    return false;
+                }
+                string s = c;
+                f = UtilString::StringToFloat(s);
+                return true;
+            };
+
+            if (!checkData(rowFields[1], data.max_vol)) break;
+            if (!checkData(rowFields[2], data.min_vol)) break;
+            if (!checkData(rowFields[3], data.max_fc_vol)) break;
+            if (!checkData(rowFields[4], data.min_fc_vol)) break;
+            if (!checkData(rowFields[5], data.max_c_vol)) break;
+            if (!checkData(rowFields[6], data.min_dc_vol)) break;
+            if (!checkData(rowFields[7], data.max_equ_vol)) break;
+            if (!checkData(rowFields[8], data.max_temp)) break;
+            if (!checkData(rowFields[9], data.min_temp)) break;
+            if (!checkData(rowFields[10], data.max_c_cur)) break;
+            if (!checkData(rowFields[11], data.max_dc_cur)) break;
+            if (!checkData(rowFields[12], data.max_rc_ir)) break;
+            if (!checkData(rowFields[13], data.max_equ_ir)) break;
+
+            CsvParser_destroy_row(row);
+            auto group = gMsg.GetGroup(groupId);
+            if (group) group->SetThreshold(data);
+        }
+        if (row != nullptr) {
+            CsvParser_destroy_row(row);
+        }
+        CsvParser_destroy(csvparser);
+    } while (false);
+
+   if (!bRet) {
+       rJson["error_code"] = "99";
+       rJson["error_msg"] = "File parse error.";
+       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+       return;
+   }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 
@@ -80,8 +513,10 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam);//电池组 - 导入放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam);//电池组 - 导出放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroupInfo);//获取单个电池组信息
-    server->set_http_handler<GET>("/api/v3/bat/port/i_count", handleICountByPort);//根据端口获取电流编号
-    server->set_http_handler<GET>("/api/v3/bat/port/v_count", handleVCountByPort);//根据端口获取组电压编号
-    server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleRIdListByPort);//查询内阻模块编号列表
     server->set_http_handler<GET>("/api/v3/bat/group/number_list", handleGroupIdByPort);//获取端口号下当前组号列表
+    server->set_http_handler<GET>("/api/v3/bat/param/collect/r_list", handleGroupCollectParam);//内阻参数 - 获取列表
+    server->set_http_handler<GET>("/api/v3/bat/param/collect/high_list", handleGroupCollectParam);//高级参数 - 获取列表
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold);//告警阈值 - 获取
+    server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold);//导入告警文件
+//    server->set_http_handler<POST>("/api/v3/bat/alarm/export", handleExportThreshold);//导出告警文件
 }
