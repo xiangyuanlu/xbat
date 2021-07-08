@@ -18,7 +18,14 @@ public:
     json GetThresholdJson();
     string GetThresholdString();
 
-    int SetParam(Config::GroupParam &param);
+    json GetData();
+    json GetDataDetail(int num, int size, int addr = 0);
+
+    int GetBatNum();
+
+    int SetParam(int r_cycle, int r_time);
+    int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle, int try_cnt);
+
     int SetThreshold(Config::GroupThreshold &threshold);
 
     void Start();
@@ -30,7 +37,6 @@ public:
     int UpdateGroup();
 
     void MeasureAllR();//手动测试
-    void SetRparam();
 
     void SetMeasureParam();
 

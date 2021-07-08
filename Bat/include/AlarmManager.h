@@ -1,13 +1,34 @@
-//
-// Created by wuzhixi on 2021/6/2.
-//
+#pragma once
 
-#ifndef XBAT_V3_1_ALARMMANAGER_H
-#define XBAT_V3_1_ALARMMANAGER_H
+namespace Xbat {
+
 class AlarmManager {
+private:
+    AlarmManager();
+
+    ~AlarmManager();
+
+    AlarmManager(const AlarmManager &) = delete;
+
+    AlarmManager &operator=(const AlarmManager &) = delete;
+
+public:
+    static AlarmManager &GetInstance();
+
     void GetRealTimeAlarm();
+
     void GetHistoryAlarm();
+
     void AddAlarm();
+
     void ResAlarm();
+
+    int GetAlarmTime();
+
+    int SetAlarmTime(int time);
+
+private:
+    int alarmTime_;
 };
-#endif //XBAT_V3_1_ALARMMANAGER_H
+
+}

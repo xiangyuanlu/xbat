@@ -11,19 +11,9 @@ using namespace std;
 using namespace Xbat::Config;
 using namespace Xbat::Util;
 
-const int  XBUS_ADDRESS_NONE = 0;
-const int  XBUS_ADDRESSING = 1;
-const int  XBUS_ADDRESSED_FAIL = 2;
-const int  XBUS_ADDRESSED_OK = 3;
-
-const int XBUS_FREE = 0;
-const int XBUS_BUSY = 1;
-
 const int GPIO_HIGH = 1;
 const int GPIO_LOW = 0;
 
-
-//        PORT_ADDRESSED_OK,
 namespace Xbat {
 namespace Transfer {
 
@@ -37,21 +27,22 @@ Xbus::Xbus(int index): portIndex_(index) {
 
     xbusStatus_ = XBUS_FREE;
     if (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0) {
-        autoAddressStatus_ = XBUS_ADDRESSED_OK;
+        autoAddrStatus_ = ADDRESSED_OK;
     } else {
-        autoAddressStatus_ = XBUS_ADDRESS_NONE;
+        autoAddrStatus_ = ADDRESS_NONE;
     }
 
     //init serial
     string dev = config.GetDev(index);
     serialPort_ = make_shared<SerialPort>(dev);
-    serialPort_->SetBaudRate(config.GetBaudrate(index));
+    baudrate_ = config.GetBaudrate(index);
+    serialPort_->SetBaudRate(baudrate_);
     serialPort_->Open();// TODO open fail check
 
 //    std::cout<<"portIndex_:"<<portIndex_<<" rSensorNum_:"<<rSensorNum_<<" iSensorNum_"<<iSensorNum_<<" vSensorNum_:"<<vSensorNum_<<std::endl;
 
-    //内阻模块从1开始
-    for (int i = 1; i <= rSensorNum_; i++) {
+    //内阻模块从1开始，地址0的为发布广播指令使用
+    for (int i = 0; i <= rSensorNum_; i++) {
         sensors_[i] = make_shared<Sensor>(index, i);
     }
 
@@ -83,24 +74,21 @@ json Xbus::GetInfo() {
     js["r_count"] = rSensorNum_;
     js["i_count"] = iSensorNum_;
     js["v_count"] = vSensorNum_;
-    js["status"] = autoAddressStatus_;
+    js["status"] = autoAddrStatus_;
     return js;
 }
 
 int Xbus::ExcAutoAddress() {
-    if (autoAddressStatus_ == XBUS_ADDRESSING) {
+    if (xbusStatus_ != XBUS_FREE) {
         return 1;
     }
-    if (xbusStatus_ != XBUS_FREE) {
-        return 2;
-    }
-    autoAddressStatus_ = XBUS_ADDRESSING;
-    xbusStatus_ = XBUS_BUSY;
+    xbusStatus_ = XBUS_ADDR;
     return 0;
 }
 
 int Xbus::autoAddress() {
     SPDLOG_ERROR("AutoAddress start xbus{0}", portIndex_+1);
+    autoAddrStatus_ = ADDRESSING;
     //clean sensor
     rSensorNum_ = 0;
     iSensorNum_ = 0;
@@ -118,7 +106,7 @@ int Xbus::autoAddress() {
     bool first = true;
     while (true) {
         if (config.IN(inGpio) == GPIO_LOW) {
-            autoAddressStatus_ = XBUS_ADDRESSED_OK;
+            autoAddrStatus_ = ADDRESSED_OK;
             int iCnt = 3;
             while (iCnt > 0)
             {
@@ -142,7 +130,7 @@ int Xbus::autoAddress() {
 
         shared_ptr<Response> resp = req->Wait(300);
         if (resp == nullptr && !resp->OK()) {
-            autoAddressStatus_ = XBUS_ADDRESSED_FAIL;
+            autoAddrStatus_ = ADDRESSED_FAIL;
             SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
             if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());
             if (first) {
@@ -172,25 +160,74 @@ int Xbus::autoAddress() {
             if (resp == nullptr && !resp->OK()) {
                 SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
                 if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());
-                autoAddressStatus_ = XBUS_ADDRESSED_FAIL;
+                autoAddrStatus_ = ADDRESSED_FAIL;
                 break;
             }
             vSensorNum_++;
         } else {
             SPDLOG_ERROR("AutoAddressing data error.send data:{0} recv data:{1}.",
                     req->Dump().c_str(), resp->Dump().c_str());
-            autoAddressStatus_ = XBUS_ADDRESSED_FAIL;
+            autoAddrStatus_ = ADDRESSED_FAIL;
             break;
         }
     }
 
-    if (autoAddressStatus_ == XBUS_ADDRESSED_OK && (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0)) {
-        ClearAlarm();//编址完成后清除所有模块告警灯
+    //内阻模块从1开始，地址0的为发布广播指令使用
+    for (int i = 0; i <= rSensorNum_; i++) {
+        sensors_[i] = make_shared<Sensor>(portIndex_, i);
     }
-    xbusStatus_ = XBUS_FREE;
+
+    for (int i = 1; i <= iSensorNum_; i++) {
+        sensors_[i + 0x8000] = make_shared<Sensor>(portIndex_, i + 0x8000);
+    }
+
+    for (int i = 1; i <= vSensorNum_; i++) {
+        sensors_[i + 0x9000] = make_shared<Sensor>(portIndex_, i + 0x9000);
+    }
+
+    if (autoAddrStatus_ == ADDRESSED_OK && (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0)) {
+        sensors_[0]->SetAlarm(0xB0);//编址完成后清除所有模块告警灯
+    }
     auto &xbusConfig = ConfigXbus::GetInstance();
     xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
     return 0;
+}
+
+int Xbus::setBaudrate() {
+    auto &config = ConfigXbus::GetInstance();
+    int curBaudrate = config.GetBaudrate(portIndex_);
+
+    int baudrateArr[4] = {1200, 2400, 4800, 9600};
+    setBaudrateRec_ = "";
+    for (auto item : sensors_) {
+        if (setBaudrateAddr_ != 0 && item.first != setBaudrateAddr_) {
+            continue;
+        }
+        int rc = item.second->SetBaudrate(baudrate_);
+        if (rc != 0) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
+            for (int j = 0; j < 4; j++) {
+                if (baudrateArr[j] == curBaudrate) {
+                    continue;
+                }
+                serialPort_->SetBaudRate(baudrateArr[j]);
+                rc = item.second->SetBaudrate(baudrate_);
+                if (rc == 0) break;
+            }
+            serialPort_->SetBaudRate(curBaudrate);//发送完之后，重新将波特率修改回来
+        }
+        if (rc != 0) {
+            if (setBaudrateRec_ != "") setBaudrateRec_ += ",";
+            if (item.first < 0x8000) {
+                setBaudrateRec_ += "r_" + to_string(item.first);
+            } else if (item.first < 0x9000) {
+                setBaudrateRec_ += "i_" + to_string(item.first - 0x8000);
+            } else {
+                setBaudrateRec_ += "v_" + to_string(item.first - 0x9000);
+            }
+        }
+    }
+    config.SetBaudrate(portIndex_, baudrate_);
+    return true;
 }
 
 int Xbus::setReq(int addr, shared_ptr<Request> reqNew) {
@@ -222,9 +259,29 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
+    shared_ptr<Response> resp = nullptr;
+    if (cmd == 0x11) {
+        resp = req->Wait(5000);//采集内阻时，等待时间较长
+    } else {
+        resp = req->Wait(300);
+    }
+    return resp;
+}
+
+shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
+    auto req = make_shared<Request>(addr, cmd, baudrate);
+    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
+        std::array<char, 256> hex;
+        std::memcpy(hex.data(), req->frm_, req->frmLen_);
+        SPDLOG_TRACE( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+    }
+
+    serialPort_->Write(req->frm_, req->frmLen_);
+    setReq(addr, req);
     auto resp = req->Wait(300);
     return resp;
 }
+
 
 shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
@@ -241,9 +298,53 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
 
 shared_ptr<Request> Xbus::QueryAsync(int addr, int cmd) {
     std::unique_lock<mutex> lk(mtxReq_);
-    cndReq_.wait_for(lk, 2000ms, [this]() { return reqRealtime_ == nullptr; });
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
     if (reqRealtime_ == nullptr) {
         auto req = make_shared<Request>(addr, cmd);
+        reqRealtime_ = req;
+        return req;
+    }
+    return nullptr;
+}
+
+shared_ptr<Request> Xbus::QueryAsync(int addr, int cmd, int baudrate) {
+    std::unique_lock<mutex> lk(mtxReq_);
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
+    if (reqRealtime_ == nullptr) {
+        auto req = make_shared<Request>(addr, cmd, baudrate);
+        reqRealtime_ = req;
+        return req;
+    }
+    return nullptr;
+}
+
+shared_ptr<Request>  Xbus::QueryAsync(int addr, int cmd, int rAddr, int iAddr) {
+    std::unique_lock<mutex> lk(mtxReq_);
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
+    if (reqRealtime_ == nullptr) {
+        auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
+        reqRealtime_ = req;
+        return req;
+    }
+    return nullptr;
+}
+
+shared_ptr<Request>  Xbus::QueryAsync(int addr, int cmd, char* buf, int len) {
+    std::unique_lock<mutex> lk(mtxReq_);
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
+    if (reqRealtime_ == nullptr) {
+        auto req = make_shared<Request>(addr, cmd, buf, len);
+        reqRealtime_ = req;
+        return req;
+    }
+    return nullptr;
+}
+
+shared_ptr<Request>  Xbus:: QueryAsync(int addr, int cmd, int caliPoint, float factor) {
+    std::unique_lock<mutex> lk(mtxReq_);
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
+    if (reqRealtime_ == nullptr) {
+        auto req = make_shared<Request>(addr, cmd, caliPoint, factor);
         reqRealtime_ = req;
         return req;
     }
@@ -321,11 +422,18 @@ void Xbus::recvLoop() {
 //循环发送数据：先执行异步任务，然后循环本端口的传感器，然后执行其他需要循环的任务（当前没有）
 void Xbus::workLoop() {
     while (true) {
-        if (autoAddressStatus_ == 1) {
+        if (xbusStatus_ == XBUS_ADDR) {
             autoAddress();
+            xbusStatus_ = XBUS_FREE;
         }
+
+        if (xbusStatus_ == XBUS_SETBR) {
+            setBaudrate();
+            xbusStatus_ = XBUS_FREE;
+        }
+
         while (reqRealtime_ != nullptr) {
-            if (autoAddressStatus_ == 1) {
+            if (xbusStatus_ != XBUS_FREE) {
                 break;
             }
             if (spdlog::default_logger()->level() <= spdlog::level::trace) {
@@ -334,13 +442,9 @@ void Xbus::workLoop() {
                 SPDLOG_TRACE("Send data {0:n}",  spdlog::to_hex(std::begin(hex), std::begin(hex) + reqRealtime_->frmLen_));
             }
 
-            int tWait = 200;//TODO 根据不同命令等待不同时间
-            if (reqRealtime_->frm_[1] == 0x43) {
-                if (reqRealtime_->frm_[3] == 0x02) {  // read custom info
-                    tWait = 3000;
-                } else {
-                    tWait = 200 + ((reqRealtime_->frmLen_) << 2);
-                }
+            int tWait = 500;//TODO 根据不同命令等待不同时间
+            if (reqRealtime_->frm_[3] == 0x11) {
+                tWait = 5000;
             }
 
             serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
@@ -354,12 +458,11 @@ void Xbus::workLoop() {
         }
 
         for (auto sensor : sensors_) {
-            if (reqRealtime_ != nullptr || autoAddressStatus_ == 1) {
-                break;
+            if (xbusStatus_ != XBUS_FREE || reqRealtime_ != nullptr) {
+                break;//优先执行自动编址或波特率设置 或其他异步请求
             }
             sensor.second->DO();
         }
-
         std::this_thread::sleep_for(10ms);
     }
 
@@ -367,22 +470,33 @@ void Xbus::workLoop() {
 
 
 int Xbus::GetPort() {
-//    std::cout<<"GetIndex"<<std::endl;
     return portIndex_;
 }
 
+XbusState Xbus::GetXbusStatus() {
+    return xbusStatus_;
+}
 
 int Xbus::GetProtocol() {
     return protocol_;
 }
 
-int Xbus::GetBandrate() {
-    auto &config = ConfigXbus::GetInstance();
-    return config.GetBaudrate(portIndex_);
+int Xbus::SetProtocol(int protocol) {
+    protocol_ = protocol;
+    return 0;
 }
 
-int Xbus::GetStatus() {
-    return xbusStatus_;
+int Xbus::GetBaudrate() {
+    return baudrate_;
+}
+
+int Xbus::SetBaudrate(int baudrate, int addr) {
+    if (baudrate_ != baudrate) {
+        baudrate_ = baudrate;
+        setBaudrateAddr_ = addr;
+        xbusStatus_ = XBUS_SETBR;
+    }
+    return baudrate_;
 }
 
 shared_ptr<Sensor> Xbus::GetSensor(int addr) {
@@ -397,12 +511,62 @@ tuple<int, int, int> Xbus::GetSensorNum() {
     return {rSensorNum_, iSensorNum_, vSensorNum_};
 }
 
-void Xbus::ClearAlarm() {
+int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
+    int baudrateArr[4] = {1200, 2400, 4800, 9600};
+    auto &config = ConfigXbus::GetInstance();
+    int curBaudrate = config.GetBaudrate(portIndex_);//当前波特率
 
-}
+    int rAddr = 0;
+    int iAddr = 0;
+    if (type == 0) {
+        rAddr = addr;
+    } else if (type == 1) {
+        iAddr = 0x8000 + addr;
+    } else {
+        iAddr = 0x9000 + addr;
+    }
 
-int Xbus::SetConfig(int protocol, int bandrate) {
-    return 0;
+    int rc = 0;
+    auto req = QueryAsync(00, 0x35, rAddr, iAddr);
+    if (req) {
+        auto resp = req->Wait(500);
+        if (resp == nullptr || !(resp->OK())) {
+            rc = -1;
+        }
+    }
+    if (rc == 0) {
+        serialPort_->SetBaudRate(curBaudrate);
+        return rc;
+    }
+
+    for (int j = 0; j < 4; j++) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
+        if (baudrateArr[j] == curBaudrate) {
+            continue;
+        }
+        serialPort_->SetBaudRate(baudrateArr[j]);
+        auto req = QueryAsync(00, 0x35, rAddr, iAddr);
+        if (req) {
+            auto resp = req->Wait(500);
+            if (resp != nullptr && resp->OK()) {
+                int rcAddr = resp->GetAddr();
+                if (rcAddr > 0 && baudrate > 0 && baudrate != baudrateArr[j]) {
+                    //根据波特率判断是否要设置波特率
+                    req = QueryAsync(rcAddr, 0xc3, baudrate);
+                    if (req) {
+                        resp = req->Wait(500);
+                        if (resp == nullptr || !(resp->OK())) {
+                            rc = -2;
+                        }
+                    } else {
+                        rc = -3;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    serialPort_->SetBaudRate(curBaudrate);
+    return rc;
 }
 
 }

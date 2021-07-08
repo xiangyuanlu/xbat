@@ -26,4 +26,5 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/BatManager/GroupHandler.cpp"
         "src/BatManager/XbusHandler.cpp"
         "src/System/SystemHandler.cpp"
+        "src/AlarmManager/AlarmHandler.cpp"
         )

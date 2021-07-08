@@ -3,6 +3,7 @@ time_server = ""
 last_update_time = ""
 update_status = 0
 auto_update = 0
+sync_time = 900
 
 timezone = [
             {id = 1, path = "/usr/share/zoneinfo/Etc/GMT+12"},

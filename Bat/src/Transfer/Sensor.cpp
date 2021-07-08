@@ -3,6 +3,8 @@
 #include <GroupManager.h>
 #include <iostream>
 #include <UtilTime.h>
+#include <spdlog/spdlog.h>
+#include <FirmwareManager.h>
 
 using namespace std;
 using namespace Xbat;
@@ -53,65 +55,83 @@ shared_ptr<Xbus> Sensor::GetXbus() {
     return xbus;
 }
 
+int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+
+    if (isAsync) {
+        auto req = xbus->QueryAsync(addr_, cmd);
+        if (req == nullptr) {
+            return -2;
+        }
+        auto resp = req->Wait(time);
+        if (resp == nullptr) {
+            value = ERROR_DATA_VALUE;
+            return -3;
+        }
+        value = resp->GetUint16(0);
+    } else {
+        auto resp = xbus->Query(addr_, cmd);
+        if (resp != nullptr) {
+            value = resp->GetUint16(0);
+        } else {
+            value = ERROR_DATA_VALUE;
+            return -4;
+        }
+    }
+    return 0;
+}
+
 int Sensor::MeasureV(bool isAsync) {
     auto xbus =GetXbus();
     if (xbus == nullptr) {
-        return ERROR_DATA_VALUE;
+        return -1;
     }
-
     int cmd = 0x10;
     if (xbus->GetProtocol() == 4) {
         cmd = 0x17;
     }
-    if (isAsync) {
-        auto req = xbus->QueryAsync(addr_, cmd);
-        if (req == nullptr) {
-            return -1;
-        }
-        auto resp = req->Wait(500);
-        if (resp == nullptr) {
-            vValue_ = ERROR_DATA_VALUE;
-            return -2;
-        }
-        vValue_ = resp->GetUint16(0);
-    } else {
-        auto resp = xbus->Query(addr_, cmd);
-        if (resp != nullptr) {
-            vValue_ = resp->GetUint16(0);
-        } else {
-            vValue_ = ERROR_DATA_VALUE;
-            return -3;
-        }
-    }
-    return 0;
+    return Measure(cmd, 500, vValue_, isAsync);
 }
 
 int Sensor::MeasureT(bool isAsync) {
-    return 0;
+    int cmd = 0x12;
+    return Measure(cmd, 500, tValue_, isAsync);
 }
 
 int Sensor::MeasureR(bool isAsync) {
-    return 0;
+    int cmd = 0x11;
+    return Measure(cmd, 5000, rValue_, isAsync);
+}
 
+int Sensor::MeasureRCal(bool isAsync) {
+    int cmd = 0x14;
+    return Measure(cmd, 500, rValue_, isAsync);
 }
 
 int Sensor::MeasureI(bool isAsync) {
-    cout << "MeasureI addr:" << addr_ << endl;
-    return 0;
-
+    int cmd = 0x13;
+    return Measure(cmd, 500, iValue_, isAsync);
 }
 
 int Sensor::MeasureGV(bool isAsync) {
-    cout << "MeasureGV addr:" << addr_ << endl;
-
-    return 0;
-
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    int cmd = 0x16;
+    if (xbus->GetProtocol() == 4) {
+        cmd = 0x18;
+    }
+    return Measure(cmd, 500, gvValue_, isAsync);
 }
 
 int Sensor::MeasureVandT() {
     auto xbus =GetXbus();
     if (xbus == nullptr) {
-        return ERROR_DATA_VALUE;
+        return -1;
     }
 
     int protocol = xbus->GetProtocol();
@@ -131,26 +151,302 @@ int Sensor::MeasureVandT() {
     return 0;
 }
 
-int Sensor::CaliV() {
+int Sensor::Cali(int cmd, int caliPoint, float factor) {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    auto req = xbus->QueryAsync(addr_,cmd, caliPoint, factor);
+    if (req == nullptr) {
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr) {
+        return -3;
+    }
+    std::this_thread::sleep_for(3000ms);
     return 0;
-
 }
 
-int Sensor::CaliT() {
-    return 0;
+int Sensor::CaliV(float caliValue) {
+    //restore V
+    Restore(0x20);
+    std::this_thread::sleep_for(2000ms);
 
+    int rc = 0;
+    rc = MeasureV(true);
+    if (rc != 0) return -1;
+
+    float lastValue = GetValueV();
+    if (lastValue < INIT_DATA_VALUE+1) {
+        return -2;
+    }
+
+    float factor = caliValue / lastValue;
+    rc = Cali(0x20, caliValue, factor);
+    if (rc != 0) return -3;
+
+    MeasureV(true);
+    lastValue = GetValueV();
+    if (fabs(caliValue - lastValue) > 0.1) {
+        //判断为校准返回值有误，重新采集
+        std::this_thread::sleep_for(1000ms);
+        MeasureV(true);
+    }
+    return 0;
 }
 
-int Sensor::CaliR() {
-    return 0;
+int Sensor::CaliT(float caliValue) {
+    Restore(0x22);
+    std::this_thread::sleep_for(2000ms);
 
+    int rc = 0;
+    rc = MeasureT(true);
+    if (rc != 0) return -1;
+
+    float lastValue = GetValueT();
+    if (lastValue < INIT_DATA_VALUE+1) {
+        return -2;
+    }
+
+    float factor = caliValue / lastValue;
+    rc = Cali(0x22, caliValue, factor);
+    if (rc != 0) return -3;
+
+    MeasureT(true);
+    lastValue = GetValueT();
+    if (fabs(caliValue - lastValue) > 0.1) {
+        //判断为校准返回值有误，重新采集
+        std::this_thread::sleep_for(1000ms);
+        MeasureT(true);
+    }
+    return 0;
 }
 
-int Sensor::ResetSensor() {
-    return 0;
+int Sensor::CaliR(float caliValue) {
+    //TODO 校验时间、温度阀值，确定是否可用进行校准
+    Restore(0x21);
+    std::this_thread::sleep_for(2000ms);
 
+    int rc = 0;
+    rc = MeasureRCal(true);
+    if (rc != 0) return -1;
+
+    float lastValue = GetValueR();
+    if (lastValue < INIT_DATA_VALUE+1) {
+        return -2;
+    }
+
+    float factor = caliValue / lastValue;
+    rc = Cali(0x21, caliValue, factor);
+    if (rc != 0) return -3;
+
+    MeasureR(true);
+    //TODO 更新内阻采集时间
+    return 0;
 }
 
+int Sensor::CaliI(int type, float caliValue) {
+    int rc = 0;
+    rc = MeasureI(true);
+    if (rc != 0) return -1;
+
+    if (iValue_ <= ERROR_DATA_VALUE) {
+        return -2;
+    }
+
+    char cmd = 0x23;
+    float newValue = 1.0;
+    if (type == 1) {
+        cmd = 0x24;
+        newValue = caliValue;
+    }
+
+    rc = Cali(cmd, iValue_, newValue);
+    if (rc != 0) return -3;
+
+    MeasureI(true);
+}
+
+int Sensor::CaliGV(int type, float caliValue) {
+    int rc = 0;
+    rc = MeasureGV(true);
+    if (rc != 0) return -1;
+
+    if (gvValue_ <= ERROR_DATA_VALUE) {
+        return -2;
+    }
+
+    char cmd = 0x25;
+    float newValue = 1.0;
+    if (type == 1) {
+        cmd = 0x26;
+        newValue = caliValue;
+    }
+
+    rc = Cali(cmd, gvValue_, newValue);
+    if (rc != 0) return -3;
+
+    MeasureGV(true);
+}
+
+int Sensor::Restore(char cmd) {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    auto req = xbus->QueryAsync(addr_,cmd, 0, 1.0f);
+    if (req == nullptr) {
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr) {
+        return -3;
+    }
+    return 0;
+}
+
+int Sensor::RestoreR() {
+    Restore(0x20);
+    Restore(0x21);
+    Restore(0x22);
+    return 0;
+}
+
+int Sensor::RestoreI() {
+    Restore(0x23);
+    Restore(0x24);
+    return 0;
+}
+
+int Sensor::RestoreGV() {
+    Restore(0x25);
+    Restore(0x26);
+    return 0;
+}
+
+int Sensor::SetBaudrate(int baudrate) {
+    auto xbus =GetXbus();
+    auto resp = xbus->Query(addr_, 0xc3, baudrate);
+    if (resp != nullptr && resp->OK()) {
+        return 0;
+    }
+    return -1;
+}
+
+int Sensor::SetAlarm(char cmd) {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+
+    auto req = xbus->QueryAsync(addr_, cmd);
+    if (req == nullptr) {
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr) {
+        return -3;
+    }
+    return 0;
+}
+
+int Sensor::Upgrade() {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    int curBaudrate = xbus->GetBaudrate();
+    auto sendData = [&](char* buf, int len) {
+        int timeout = 2 * (len * 10000) / curBaudrate;
+        if (timeout < 500) timeout = 500;
+        if (timeout > 2500) timeout = 2500;
+
+        auto req = xbus->QueryAsync(addr_, 0xFE, buf, len);
+
+        if (addr_ == 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(timeout));
+            return 0;
+        } else {
+            auto resp = req->Wait(timeout);
+            if (resp != nullptr) {
+                return 0;
+            }
+
+            int count = 2;
+            while (count > 0) {
+                req = xbus->QueryAsync(addr_, 0xFE, buf, len);
+                if (req) {
+                    resp = req->Wait(timeout);
+                    if (resp != nullptr) {
+                        return 0;
+                    }
+                }
+                count--;
+            }
+            if (count == 0) {
+                return -1;
+            }
+            return 0;
+        }
+    };
+
+
+    auto& fm = FirmwareManager::GetInstance();
+    auto firmFrm = fm.GetBegin();
+    auto args = std::get<0>(firmFrm);
+    auto len = std::get<1>(firmFrm);
+    int rc = sendData(args, len);
+    if (rc != 0) {
+        return -2;
+    }
+
+    int frmNum = 0;
+    while (true) {
+        firmFrm = fm.GetData(frmNum);
+        args = std::get<0>(firmFrm);
+        len = std::get<1>(firmFrm);
+        if (args == nullptr) {
+            break;
+        }
+        rc = sendData(args, len);
+        if (rc != 0) {
+            return -3;
+        }
+        frmNum++;
+    }
+
+    firmFrm = fm.GetFinish();
+    args = std::get<0>(firmFrm);
+    len = std::get<1>(firmFrm);
+    rc = sendData(args, len);
+//    if (rc != 0) return rc;
+
+    firmFrm = fm.GetActive();
+    args = std::get<0>(firmFrm);
+    len = std::get<1>(firmFrm);
+    rc = sendData(args, len);
+    std::this_thread::sleep_for(5000ms);
+    return 0;
+}
+
+int Sensor::GetVersion() {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+
+    auto req = xbus->QueryAsync(addr_, 0xD1);
+    if (req == nullptr) {
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr || !(resp->OK())) {
+        return -3;
+    }
+    int version = resp->GetUint16(0);
+    return version;
+}
 
 int Sensor::GetLastMsTime() {
     return lastMeasureTime_;
@@ -164,7 +460,7 @@ float Sensor::GetValueV() {
     if (xbus == nullptr) {
         return ERROR_DATA_VALUE;
     }
-    if (xbus->GetProtocol() == 4) {//TODO V3.1
+    if (xbus->GetProtocol() == 4) {//V3.1
         return vValue_ * 0.001;
     }
     return vValue_ * 0.01;
@@ -181,21 +477,28 @@ float Sensor::GetValueI() {
     if (iValue_ <= ERROR_DATA_VALUE) {
         return iValue_;
     }
-    return iValue_;//TODO ---------------
+    return iValue_ * 0.1;
 }
 
 float Sensor::GetValueR() {
     if (rValue_ <= ERROR_DATA_VALUE) {
         return rValue_;
     }
-    return rValue_ * 0.02;//TODO ---------------
+    return rValue_ * 0.01;
 }
 
 float Sensor::GetValueGV() {
     if (gvValue_ <= ERROR_DATA_VALUE) {
         return gvValue_;
     }
-    return gvValue_;//TODO ---------------
+    auto xbus = GetXbus();
+    if (xbus == nullptr) {
+        return ERROR_DATA_VALUE;
+    }
+    if (xbus->GetProtocol() == 4) {//V3.1
+        return gvValue_ * 0.001;
+    }
+    return gvValue_ * 0.01;
 }
 
 int Sensor::DO() {

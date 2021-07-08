@@ -5,9 +5,12 @@
 #include <ConfigSystem.h>
 #include <ConfigTime.h>
 #include <UtilTime.h>
+#include <ConfigGpio.h>
+
 #include "../../Version/version.h"
 
 using namespace Xbat::Config;
+using namespace Xbat::Util;
 namespace Xbat {
 
 G3000Manager::G3000Manager() {
@@ -16,7 +19,18 @@ G3000Manager::G3000Manager() {
     tempMax_ = std::get<0>(temp);
     tempMin_ = std::get<1>(temp);
     relayConfig_ = config.GetRelayConfig();
-//TODO 获取时间配置，查看是否需要在线程中执行时间同步任务
+    fdT1_ = -1;
+    fdT2_ = -1;
+
+    valueT1_ = -99999;
+    valueT2_ = -99999;
+    lastSyncTime_ = 0;
+
+    OpenDevFile();
+
+    //启动采集线程
+    thread trdWork(&G3000Manager::workLoop, this);
+    trdWork.detach();
 }
 
 G3000Manager::~G3000Manager() {}
@@ -53,6 +67,31 @@ int G3000Manager::SetRelayConfig(int relay) {
     return 0;
 }
 
+int G3000Manager::GetRelayStatus() {
+    return ConfigGpio::GetInstance().IN("Relay");
+}
+
+int G3000Manager::SetRelayStatus(int status) {
+    auto& gpio = ConfigGpio::GetInstance();
+    if (gpio.IN("Relay_97") < 0) {
+        return 1;
+    }
+
+    if (status) {
+        gpio.OUT("Relay", 1);
+        gpio.OUT("Relay_97", 0);
+        gpio.OUT("Relay_98", 1);
+        std::this_thread::sleep_for(20ms);
+        gpio.OUT("Relay_98", 0);
+    } else {
+        gpio.OUT("Relay", 0);
+        gpio.OUT("Relay_97", 0);
+        gpio.OUT("Relay_98", 1);
+        std::this_thread::sleep_for(20ms);
+        gpio.OUT("Relay_98", 0);
+    }
+    return 0;
+}
 
 json G3000Manager::GetSystemInfo() {
     json js;
@@ -60,14 +99,14 @@ json G3000Manager::GetSystemInfo() {
     js["model"] = sConfig.GetSystemModel();
     js["fw_version"] = sConfig.GetSystemVersion();
     js["sys_version"] = tag_name;
-    js["time"] = Util::UtilTime::GetSystemTime();
+    js["time"] = UtilTime::GetSystemTime();
     return js;
 }
 
 json G3000Manager::GetSystemTimeInfo() {
     json js;
     auto& tConfig = ConfigTime::GetInstance();
-    js["current_time"] = Util::UtilTime::GetSystemTime();
+    js["current_time"] = UtilTime::GetSystemTime();
     js["time_zone"] = tConfig.GetTimeZone();
     auto data = tConfig.GetTimeSyncInfo();
     js["time_server"] = std::get<0>(data);
@@ -78,7 +117,96 @@ json G3000Manager::GetSystemTimeInfo() {
 }
 
 int G3000Manager::SetSystemTime(string time, int time_zone) {
+    ConfigTime::GetInstance().SetTimeZone(time_zone);
+    UtilTime::SetSysTime(time);
     return 0;
 }
+
+int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
+    auto& tConfig = ConfigTime::GetInstance();
+    tConfig.SetTimeSyncConfig(ip, autoUpdate);
+    //TODO 123
+    return 0;
+}
+
+tuple<float, float, int, int> G3000Manager::GetEnvData() {
+    return {valueT1_, valueT2_, 0, GetRelayStatus()};
+}
+
+void G3000Manager::workLoop() {
+    while (true) {
+        MeasureT();
+        SyncTime();
+        std::this_thread::sleep_for(20ms);
+    }
+
+}
+
+void G3000Manager::OpenDevFile() {
+    //查找温度w1总线设备
+    int fd = open("/sys/bus/w1/devices/w1_bus_master1/w1_master_slaves", O_RDONLY);
+    if (fd >= 0) {
+        char buffer[64] = {0};
+        char name[64] = {0};
+        read(fd, buffer, 64);
+        sprintf(name, "/sys/bus/w1/devices/w1_bus_master1/%s/w1_slave", buffer);
+        fdT1_ = open(name, O_RDONLY);
+        close(fd);
+    }
+    //查找温度w2总线设备
+    fd = open("/sys/bus/w1/devices/w1_bus_master2/w1_master_slaves", O_RDONLY);
+    if (fd >= 0) {
+        char buffer[64] = {0};
+        char name[64] = {0};
+        read(fd, buffer, 64);
+        memset(name, 0, 64);
+        sprintf(name, "/sys/bus/w1/devices/w1_bus_master2/%s/w1_slave", buffer);
+        fdT2_ = open(name, O_RDONLY);
+        close(fd);
+    }
+}
+//采集温湿度计
+void G3000Manager::MeasureT() {
+    char buffer[32] = {0};
+    if (fdT1_ > 0) {
+        int length = read(fdT1_, buffer, 32);
+        string str = string(buffer, length);
+        if (str.rfind("=") != string::npos) {
+            int temp = stoi(str.substr(str.rfind("=")+1));
+            valueT1_ = temp * 0.001;
+        }
+    }
+
+    if (fdT2_ > 0) {
+        memset(buffer, 0, 128);
+        int length = read(fdT2_, buffer, 128);
+        string str = string(buffer, length);
+        if (str.rfind("=") != string::npos) {
+            int temp = stoi(str.substr(str.rfind("=") + 1));
+            valueT2_ = temp * 0.001;
+        }
+    }
+}
+
+void G3000Manager::SyncTime() {
+    //获取时间配置，查看是否需要在线程中执行时间同步任务
+    auto& config = ConfigTime::GetInstance();
+    auto data = config.GetTimeSyncInfo();
+    int auto_status = std::get<3>(data);
+    if (auto_status == 0) {
+        return;
+    }
+    string timeServer = std::get<0>(data);
+    if (timeServer.size() == 0) {
+        return;
+    }
+    int timeSync = std::get<4>(data);
+    if (UtilTime::GetSystemTimeCount() - lastSyncTime_ > timeSync) {
+        string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
+        system(strCmd.c_str());
+        lastSyncTime_ = UtilTime::GetSystemTimeCount();
+    }
+}
+
 }
 

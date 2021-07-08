@@ -34,6 +34,9 @@ public:
 
     int SetRelayConfig(int relay);
 
+    int GetAlarmTime();
+
+    int SetAlarmTime(int time);
 private:
     ConfigSystem();
 

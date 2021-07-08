@@ -2,7 +2,7 @@
 id = 0
 dev = "/dev/ttyS5"
 name = "XBUS1"
-baudrate = 4800
+baudrate = 1200
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 2
 i_count = 2
@@ -12,7 +12,7 @@ v_count = 2
 id = 1
 dev = "/dev/ttyS6"
 alias = "XBUS2"
-baudrate = 4800
+baudrate = 1200
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0
 i_count = 0
@@ -22,7 +22,7 @@ v_count = 0
 id = 2
 dev = "/dev/ttyS10"
 name = "XBUS3"
-baudrate = 4800
+baudrate = 1200
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0
 i_count = 0
@@ -32,7 +32,7 @@ v_count = 0
 id = 3
 dev = "/dev/ttyS9"
 name = "XBUS4"
-baudrate = 4800
+baudrate = 1200
 protocol = 2    #protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
 r_count = 0
 i_count = 0

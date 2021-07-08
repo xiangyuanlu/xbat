@@ -99,19 +99,6 @@ void handleNetWork(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-
-void handleTestStatus(request& req, response& res) {
-    json rJs;
-    json data;
-    data["status"] = 0;
-    rJs["data"] = data;
-    rJs["error_code"] = "00";
-    rJs["error_msg"] = "Succeed";
-
-    res.set_status_and_content(status_type::ok, rJs.dump(),
-                               req_content_type::json);
-}
-
 void handleTempThreshold(request& req, response& res) {
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
@@ -188,7 +175,6 @@ void handleOperation(request& req, response& res) {
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
-
 
 void handleSystemUpdate(request &req, response &res) {
     json rJs;
@@ -318,7 +304,78 @@ void handleTimeSync(request& req, response& res) {
     string time_server = js["time_server"].get<string>();
     int auto_update = js["auto_update"].get<int>();
     int now_update = js["now_update"].get<int>();
-//TODO -------------
+    G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+
+void handleRelay(request& req, response& res) {
+    json rJson;
+    auto& gMng = G3000Manager::GetInstance();
+    if (req.get_method() == "GET") {
+        json jsData;
+        bool bRet = gMng.GetRelayStatus();
+        jsData["relay"] = bRet;
+        rJson["data"] = jsData;
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        bool relay = js["relay"].get<bool>();
+        gMng.SetRelayStatus(relay);
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleEnvData(request& req, response& res) {
+    json rJson;
+    auto& gMng = G3000Manager::GetInstance();
+    auto data = gMng.GetEnvData();
+    json jsData;
+    json nul;
+    float t1 = std::get<0>(data);
+    float t2 = std::get<1>(data);
+    if (t1 > -99998) {
+        jsData["t1"] = t1;
+    } else {
+        jsData["t1"] = nul;
+    }
+    if (t2 > -99998) {
+        jsData["t2"] = t2;
+    } else {
+        jsData["t2"] = nul;
+    }
+    jsData["xbus_status"] = std::get<2>(data);
+    jsData["relay_status"] = std::get<3>(data);
+    rJson["data"] = jsData;
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSleep(request& req, response& res) {
+    json rJson;
+    if (req.get_method() == "GET") {
+        json jsData;
+        jsData["status"] = 0;
+        jsData["time"] = 30;
+        rJson["data"] = jsData;
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        int status = js["status"].get<int>();
+        if (status) {
+            int time = js["time"].get<int>();
+        }
+    }
+
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -327,7 +384,6 @@ void handleTimeSync(request& req, response& res) {
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist);//白名单功能
     server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork);//网络配置
-    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);
     server->set_http_handler<GET>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);
     server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth);
 
@@ -335,5 +391,12 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<POST>("/api/v3/system/upgrade", handleSystemUpdate);//执行系统升级
     server->set_http_handler<POST>("/api/v3/system/time", handleTime);//获取or设置系统时间
     server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync);//设置时间同步
-    server->set_http_handler<POST>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息
+    server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息
+    server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay);//获取设置继电器开闭
+
+    server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);//获取环境数据
+
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleep);//睡眠设置
+
+
 }

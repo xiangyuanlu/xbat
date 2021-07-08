@@ -5,6 +5,11 @@
 namespace Xbat {
 namespace Config {
 
+const string N_Modbus_TCP = "Modbus_TCP";
+const string N_Modbus_RTU = "Modbus_RTU";
+const string N_SNMP = "SNMP";
+const string N_MQTT = "MQTT";
+
 class ConfigNorth : public Config {
 public:
     static ConfigNorth &GetInstance();
@@ -14,19 +19,19 @@ public:
 
     string GetCurProtocol();
 
-    tuple<string, string, string, string> GetMqttInfo(int index = 0);
+    tuple<string, int, string, string> GetMqttInfo(int index = 0);
 
-    int SetMqttInfo(string, string, string, string);
+    int SetMqttInfo(string ip, int port, string name, int index = 0);
 
-    int GetModbusTcpInfo();
+    tuple<int, string> GetModbusTcpInfo();
 
     int SetModbusTcpInfo(int port);
 
-    tuple<int, int> GetModbusRtuInfo();
+    tuple<int, int, string, string, string> GetModbusRtuInfo();
 
     int SetModbusRtuInfo(int addr, int baudrate);
 
-    tuple<int, string, string, string> GetSnmpInfo();
+    tuple<int, string, string, string, string> GetSnmpInfo();
 
     int SetSnmpInfo(int port, string snmp_write, string snmp_read);
 

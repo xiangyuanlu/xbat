@@ -15,9 +15,15 @@ class Request {
   friend class Xbus;
 
  public:
-  Request(char addr, char cmd);
+  Request(int addr, char cmd);
 
-  Request(char addr, char cmd, int rAddr, int iAddr);
+  Request(int addr, char cmd, int baudrate);
+
+  Request(int addr, char cmd, int rAddr, int iAddr);
+
+  Request(int addr, char cmd, char* buf, int len);
+
+  Request(int addr, char cmd, int cp, float factor);
 
   ~Request();
 

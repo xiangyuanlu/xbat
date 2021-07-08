@@ -15,6 +15,8 @@ target_sources(
         PRIVATE
         "src/GroupManager.cpp"
         "src/G3000Manager.cpp"
+        "src/FirmwareManager.cpp"
+        "src/AlarmManager.cpp"
         "src/Group.cpp"
         "src/Battery.cpp"
         "src/Transfer/Sensor.cpp"

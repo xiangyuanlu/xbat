@@ -33,7 +33,7 @@ Group::Group(int index) : groupIndex_(index) {
         if (port < 0 || port > XBAT_MAX_XBUS_NUM || addr <= 0 || addr > 255) {
             continue;
         }
-        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, std::get<2>(data));
+        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data));
         batterys_.push_back(bat);
     }
 
@@ -258,12 +258,77 @@ string Group::GetThresholdString() {
     return content;
 }
 
-int Group::SetParam(Config::GroupParam &param) {
-    groupParam_ = param;
+json Group::GetData() {
+    json js;
+    js["group"] = groupIndex_;
+    js["count"] = batterys_.size();
+    js["v_group"] = 0;
+    js["i_group"] = 0;
+    js["charge_status"] = 2;
+    js["remain_volume"] = "--";
+    js["remain_discharge_time"] = "--";
+    return js;
+}
+
+json Group::GetDataDetail(int num, int size, int addr) {
+    json jsData;
+    json jsList;
+    int total = batterys_.size();
+    jsData["total"] = total;
+
+    if (addr != 0) {
+        if (addr > 0 && addr <= total) {
+            jsList.push_back(batterys_[addr-1]->GetInfo());
+        }
+        jsData["list"] = jsList;
+        return jsData;
+    }
+
+    int i = 0, start = 0;
+    start = (num - 1) * size;
+    for (auto &sensor : batterys_) {
+        if (sensor) {
+            i++;
+            if (i > start) {
+                if (jsList.size() >= size) {
+                    break;
+                }
+                jsList.push_back(sensor->GetInfo());
+            }
+        }
+    }
+    jsData["list"] = jsList;
+    return jsData;
+}
+
+int Group::GetBatNum() {
+    return batterys_.size();
+}
+
+int Group::SetParam(int r_cycle, int r_time) {
+    groupParam_.r_cycle = r_cycle;
+    groupParam_.r_time = r_time;
     auto& configGroup = Config::ConfigGroup::GetInstance();
-    configGroup.SetGroupParam(groupIndex_, param);
+    configGroup.SetGroupParam(groupIndex_, groupParam_);
+    configGroup.FileChange();
+    configGroup.Save();
+    //TODO 更新本地采集时间
     return 0;
 }
+
+int Group::SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle, int try_cnt) {
+    groupParam_.c_cur = c_cur;
+    groupParam_.dc_cur = dc_cur;
+    groupParam_.fc_cycle = fc_cycle;
+    groupParam_.dc_cycle = dc_cycle;
+    groupParam_.try_cnt = try_cnt;
+    auto& configGroup = Config::ConfigGroup::GetInstance();
+    configGroup.SetGroupParam(groupIndex_, groupParam_);
+    configGroup.FileChange();
+    configGroup.Save();
+    return 0;
+}
+
 
 int Group::SetThreshold(Config::GroupThreshold &threshold) {
     groupThreshold_ = threshold;

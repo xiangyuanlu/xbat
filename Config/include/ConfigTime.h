@@ -15,9 +15,9 @@ public:
     int GetTimeZone();
     bool SetTimeZone(int time_zone);
 
-    tuple<string, string, int, int> GetTimeSyncInfo();
-    int SetTimeSyncConfig(string ip, int status, int autoUpdate);
-    int SetTimeSyncUpdate(string time);
+    tuple<string, string, int, int, int> GetTimeSyncInfo();
+    int SetTimeSyncConfig(string ip, int autoUpdate);
+    int SetTimeSyncUpdate(string time, int status);
 private:
     ConfigTime();
 

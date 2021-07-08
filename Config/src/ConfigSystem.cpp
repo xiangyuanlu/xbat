@@ -123,6 +123,17 @@ int ConfigSystem::CheckHostIp(string ip) {
     return 0;
 }
 
+int ConfigSystem::GetAlarmTime() {
+    return tableToml_["alarm"]["time"].value_or(30);
+}
+
+int ConfigSystem::SetAlarmTime(int time) {
+    tableToml_["alarm"]["time"].value<int>() = time;
+    FileChange();
+    Save();
+    return 0;
+}
+
 
 }
 }

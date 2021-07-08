@@ -8,3 +8,5 @@ temp_min = -9999.0
 
 whitelist = []
 
+[alarm]
+time = 30

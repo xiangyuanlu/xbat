@@ -4,11 +4,15 @@
 using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int port, int group, int addr, float fR):
-        port_(port), group_(group), addr_(addr), fR_(fR) {
+Battery::Battery(int port, int group, int addr, int batIndex, float fR):
+        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fR_(fR) {
     std::cout<<"Battery init"<<std::endl;
     fV_ = INIT_DATA_VALUE;
     fT_ = INIT_DATA_VALUE;
+
+    vEquilibrium_ = INIT_DATA_VALUE;
+    rEquilibrium_ = INIT_DATA_VALUE;
+    rRate_ = INIT_DATA_VALUE;
 
     lastMeasureTime_ = 0;
 }
@@ -19,6 +23,32 @@ Battery::~Battery() {
 
 json Battery::GetInfo() {
     json js;
+    json nul;
+
+    auto checkFloatData = [&](const string keyStr, float value) {
+        if (value <= ERROR_DATA_VALUE+1) {
+            js[keyStr] = nul;
+        } else {
+            js[keyStr] = value;
+        }
+    };
+
+    js["group"] = group_;
+    js["bat_index"] = batIndex_;
+    checkFloatData("voltage", fV_);
+    checkFloatData("temperature", fT_);
+    checkFloatData("r", fR_);
+    checkFloatData("r_equilibrium", rEquilibrium_);
+    checkFloatData("r_rate", rRate_);
+    checkFloatData("v_equilibrium", vEquilibrium_);
+
+    if (true) {
+        js["remain_volume"] = "-";
+        js["soh"] = "-";
+    } else {
+
+    }
+    js["time"] = lastMeasureTime_;
     return js;
 }
 

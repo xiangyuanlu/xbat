@@ -1,10 +1,15 @@
 #include <BatManager/XbusHandler.h>
 #include <Transfer/XbusManager.h>
+#include <ConfigGlobal.h>
+#include <FirmwareManager.h>
 #include <cinatra/nlohmann_json.hpp>
+#include <UtilString.h>
+#include <csvparser.h>
 
 using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Transfer;
+using namespace Xbat::Config;
 
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {
@@ -139,12 +144,9 @@ void handleBatRIndexList(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-
-
 void handleXbusConfig(request& req, response& res) {
     json rJson;
     auto& mng = XbusManager::GetInstance();
-    bool bRet = true;
     if (req.get_method() == "GET") {
         json jsData;
         string status = "";
@@ -152,15 +154,29 @@ void handleXbusConfig(request& req, response& res) {
             auto xbus = mng.GetXbus(i);
             if (xbus) {
                 jsData["version"] = to_string(xbus->GetProtocol());
-                jsData["xbus" + to_string(i+1)] = xbus->GetBandrate();
-                if (xbus->GetStatus() != 0) {
+                jsData["xbus" + to_string(i+1)] = xbus->GetBaudrate();
+                if (xbus->GetXbusStatus() != XBUS_FREE) {
                     if (status != "") status += ",";
                     status += to_string(i+1);
                 }
             }
         }
         jsData["status"] = status;
+        rJson["data"] = jsData;
     } else {
+        for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+            auto xbus = mng.GetXbus(i);
+            if (xbus) {
+                if (xbus->GetXbusStatus() != XBUS_FREE) {
+                    json rJson;
+                    rJson["error_code"] = "99";
+                    rJson["error_msg"] = "Xbus busy, set failed";
+                    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                    return;
+                }
+            }
+        }
+
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
@@ -169,7 +185,8 @@ void handleXbusConfig(request& req, response& res) {
             for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
                 auto xbus = mng.GetXbus(i);
                 if (xbus) {
-                    xbus->SetConfig(version, js["xbus" + to_string(i+1)].get<int32_t>());
+                    xbus->SetProtocol(version);
+                    xbus->SetBaudrate(js["xbus" + to_string(i+1)].get<int32_t>());
                 }
             }
         } catch (const std::exception& e) {
@@ -186,6 +203,699 @@ void handleXbusConfig(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleSensorIndex(request& req, response& res) {
+    json rJson;
+    int32_t port = req.get_query_value<int32_t>("port");
+    int32_t group = req.get_query_value<int32_t>("group");
+    int32_t sensor_type = req.get_query_value<int32_t>("sensor_type");
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }
+
+    json jsList;
+    auto data = xbus->GetSensorNum();
+    int addr = 1;
+    int num = 0;
+    if (sensor_type == 0) {
+        num = std::get<0>(data);
+    } else if (sensor_type == 1){
+        num = std::get<1>(data) + 0x8000;
+        addr = 0x8001;
+    } else {
+        num = std::get<2>(data) + 0x9000;
+        addr = 0x9001;
+    }
+    for (addr; addr <= num; addr++) {
+        auto sensor = xbus->GetSensor(addr);
+        if (sensor && sensor->GetGroup() == group) {
+            jsList.push_back(addr & 0x00ff);
+        }
+    }
+
+    json jsData;
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleTest(request& req, response& res) {
+    json rJson;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+    int32_t group = js["group"].get<int32_t>();
+    int32_t sensor_type = js["sensor_type"].get<int32_t>();
+    int32_t addr = js["sensor_index"].get<int32_t>();
+    int32_t cmd_type = js["cmd_type"].get<int32_t>();
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }
+
+    json jsData;
+    int rc = -1;
+    float value = 0;
+    if (sensor_type == 0) {
+        auto sensor = xbus->GetSensor(addr);
+        if (sensor) {
+            if (cmd_type == 0) {
+                rc = sensor->MeasureV(true);
+                value = sensor->GetValueV();
+            } else if (cmd_type == 1) {
+                rc = sensor->MeasureR(true);
+                value = sensor->GetValueR();
+            } else {
+                rc = sensor->MeasureT(true);
+                value = sensor->GetValueT();
+            }
+        }
+    } else if (sensor_type == 1){
+        auto sensor = xbus->GetSensor(addr+0x8000);
+        if (sensor) {
+            rc = sensor->MeasureI(true);
+            value = sensor->GetValueI();
+        }
+    } else {
+        auto sensor = xbus->GetSensor(addr+0x9000);
+        if (sensor) {
+            rc = sensor->MeasureGV(true);
+            value = sensor->GetValueGV();
+        }
+    }
+
+    if (rc != 0 || value <= INIT_DATA_VALUE + 1) {
+        rJson["error_code"] = to_string(rc);
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    jsData["value"] = value;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleClearAlarm(request& req, response& res) {
+    json rJson;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }
+    auto sensor = xbus->GetSensor(0);
+    if (sensor) {
+        sensor->SetAlarm(0xB0);
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSetSensor(request& req, response& res) {
+    json rJson;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+    int32_t type = js["type"].get<int32_t>();
+    int32_t baudrate = js["baudrate"].get<int32_t>();
+    int32_t index = js["index"].get<int32_t>();
+
+    int rc = 1;
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus) {
+        rc = xbus->SetSensorAddress(type, index, baudrate);
+        if (rc == 0) {
+            rJson["error_code"] = "00";
+            rJson["error_msg"] = "Succeed";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+    }
+    rJson["error_code"] = to_string(rc);
+    rJson["error_msg"] = "Failed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+
+}
+
+void handleFirmware(request &req, response &res) {
+    json rJs;
+    if (req.get_content_type() == content_type::multipart) {
+        auto &files = req.get_upload_files();
+        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/firmware.bin";
+        for (auto &file : files) {
+            rename( file.get_file_path().c_str(), filePath.c_str());
+        }
+
+        if (access(filePath.c_str(), F_OK) != 0) {
+            rJs["error_code"] = "99";
+            rJs["error_msg"] = "upgrade file cannot access";
+            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+            return;
+        }
+
+        auto& fir = FirmwareManager::GetInstance();
+        int rc = fir.Reload(filePath);
+        if (rc == 0) {
+            rJs["error_code"] = "00";
+            rJs["error_msg"] = "Okay";
+        } else {
+            rJs["error_code"] = to_string(rc);
+            rJs["error_msg"] = "upgrade file check fail.";
+        }
+    } else {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+    }
+
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void handleUpgrade(request& req, response& res) {
+    json rJson;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+    int32_t type = js["type"].get<int32_t>();
+    int32_t addr = js["addr"].get<int32_t>();
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Port error, upgrade failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    int protocol = xbus->GetProtocol();
+    if (protocol < 2) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Protocol < 2, upgrade failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    int status = xbus->GetXbusStatus();
+    if (status != XBUS_FREE) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Xbus BUSY, upgrade failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    if (type == 1) {
+        addr += 0x8000;
+    } else if (type == 2) {
+        addr += 0x9000;
+    }
+    auto sensor = xbus->GetSensor(addr);
+    if (sensor == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "addr error, upgrade failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    //将波特率改为9600
+    list<string> errList;
+    int curBaudrate = xbus->GetBaudrate();
+    xbus->SetBaudrate(9600, addr);
+    int iCount = 180;
+    while (iCount-- > 0) {
+        if (xbus->GetXbusStatus() == XBUS_FREE) {
+            break;
+        }
+        std::this_thread::sleep_for(1000ms);
+    }
+    int rc = sensor->Upgrade();
+    if (rc == 0) {
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    } else {
+        rJson["error_code"] = to_string(rc);
+        rJson["error_msg"] = "Failed";
+    }
+
+    //将波特率改回原值
+    xbus->SetBaudrate(curBaudrate, addr);
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleResult(request& req, response& res) {
+    json rJson;
+    int32_t size = 0;
+    if (!req.get_query_value("size").empty()) {
+        size = req.get_query_value<int32_t>("size");
+    }
+
+    int32_t index = 0;
+    if (!req.get_query_value("index").empty()) {
+        index = req.get_query_value<int32_t>("index");
+    }
+
+    int32_t status = 0;
+    if (!req.get_query_value("status").empty()) {
+        status = req.get_query_value<int32_t>("status");
+    }
+
+    list<std::tuple<int, int, int>> reList;
+    auto& fir = FirmwareManager::GetInstance();
+    auto data = fir.GetUpgradeSensor();
+    int port = std::get<0>(data);
+    int addr = std::get<1>(data);
+    int version = fir.GetVsersion();
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus) {
+        json jsData;
+        json jsList;
+        int iCount = 1;
+
+        auto sensroNum = xbus->GetSensorNum();
+        int rNum = std::get<0>(sensroNum);
+        for (int i = 1; i <= rNum; i++) {
+            if (addr != 0 && i != addr) {
+                continue;
+            }
+            auto sensor = xbus->GetSensor(i);
+            if (sensor) {
+                int ver = sensor->GetVersion();
+                json js;
+                js["addr"] = i;
+                if (ver > 0) {
+                    unsigned char* t = (unsigned char*)&ver;
+                    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                    vStr.insert(2, ".");
+                    js["version"] = vStr;
+                } else {
+                    js["version"] = "--";
+                }
+                js["status"] = 1;
+                if (ver != version) {
+                    js["status"] = 0;
+                }
+                //TODO 参数与YAPI不符，后期校验
+                if ((status == 1 && ver == version) || (status == 2 && ver != version)) {
+                    continue;
+                }
+                if (size == 0 || (iCount > (index-1)*size && iCount <= (index * size))) {
+                    jsList.push_back(js);
+                }
+                iCount++;
+            }
+        }
+        jsData["list"] = jsList;
+        rJson["data"] = jsData;
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSensorList(request& req, response& res) {
+    json rJson;
+    json jsData;
+
+    int32_t port = req.get_query_value<int32_t>("port");
+    int32_t type = req.get_query_value<int32_t>("type");
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus) {
+        auto data = xbus->GetSensorNum();
+        int num = 0;
+        if (type == 0) {
+            num = std::get<0>(data);
+        } else if (type == 1) {
+            num = std::get<1>(data);
+        } else {
+            num = std::get<2>(data);
+        }
+        json jsList;
+        for (int i = 1; i <= num; i++) {
+            jsList.push_back(i);
+        }
+        jsData["list"] = jsList;
+
+    }
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSensorVersion(request& req, response& res) {
+    json rJson;
+    json jsData;
+
+    int32_t port = req.get_query_value<int32_t>("port");
+    int32_t addr = req.get_query_value<int32_t>("addr");
+    int32_t type = req.get_query_value<int32_t>("type");
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus) {
+        json jsList;
+        auto sensorNum = xbus->GetSensorNum();
+        int startAddr = 1;
+        int endAddr = 0;
+        switch(type) {
+            case 0://内阻模块
+                endAddr = std::get<0>(sensorNum);
+                break;
+            case 1://电流模块
+                startAddr = 0x8001;
+                endAddr = std::get<1>(sensorNum) + 0x8000;
+                break;
+            case 2://电压模块
+                startAddr = 0x9001;
+                endAddr = std::get<2>(sensorNum);
+                break;
+            default:
+                endAddr = 0;
+        }
+
+        for (int i = startAddr; i < endAddr; i++) {
+            if (addr != 0 && addr != i) {
+                continue;
+            }
+            auto sensor = xbus->GetSensor(i);
+            if (sensor) {
+                int version = sensor->GetVersion();
+                json js;
+                js["addr"] = i & 0x00FF;
+                if (version <= 0) {
+                    js["version"] = "--";
+                } else {
+                    unsigned char* t = (unsigned char*)&version;
+                    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                    vStr.insert(2, ".");
+                    js["version"] = vStr;
+                }
+                jsList.push_back(js);
+            }
+        }
+        jsData["list"] = jsList;
+    }
+
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSensorCali(request& req, response& res) {
+    json rJson;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+    int32_t group = js["group"].get<int32_t>();
+    int32_t sensor_type = js["sensor_type"].get<int32_t>();
+    int32_t addr = js["sensor_index"].get<int32_t>();
+    int32_t cmd_type = js["cali_type"].get<int32_t>();
+    float value = 0;
+    if (js.find("value") != js.end()) {
+        value = js["value"].get<float>();
+    }
+
+    auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus == nullptr) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }
+
+    json jsData;
+    int rc = 0;
+    int caliNum = 0;
+    int unCaliNum = 0;
+    if (sensor_type == 0) {
+        if (addr == 0) {
+            auto sensorNum = xbus->GetSensorNum();
+            int rNum = std::get<0>(sensorNum);
+            for (int i = 1; i <= rNum; i++) {
+                auto sensor = xbus->GetSensor(i);
+                if (sensor && sensor->GetGroup() == group) {
+                    switch (cmd_type) {
+                        case 0:
+                            rc = sensor->CaliV(value); break;
+                        case 1:
+                            rc = sensor->CaliR(value); break;
+                        case 2:
+                            rc = sensor->CaliT(value); break;
+                        default:
+                            rc = sensor->RestoreR(); break;
+                    }
+
+                    if (rc == 0) {
+                        caliNum++;
+                    } else {
+                        unCaliNum++;
+                    }
+                }
+            }
+        } else {
+            auto sensor = xbus->GetSensor(addr);
+            if (sensor) {
+                switch (cmd_type) {
+                    case 0:
+                        rc = sensor->CaliV(value);
+                        value = sensor->GetValueV();
+                        break;
+                    case 1:
+                        rc = sensor->CaliR(value);
+                        value = sensor->GetValueR();
+                        break;
+                    case 2:
+                        rc = sensor->CaliT(value);
+                        value = sensor->GetValueT();
+                        break;
+                    default:
+                        sensor->RestoreR();
+                        break;
+                }
+            }
+        }
+
+    } else if (sensor_type == 1) {
+        auto sensor = xbus->GetSensor(addr + 0x8000);
+        if (sensor) {
+            if (cmd_type == 0 || cmd_type == 1) {
+                rc = sensor->CaliI(cmd_type, value);
+            } else {
+                rc = sensor->RestoreI();
+            }
+            value = sensor->GetValueI();
+        }
+    } else {
+        auto sensor = xbus->GetSensor(addr + 0x9000);
+        if (sensor) {
+            if (sensor) {
+                if (cmd_type == 0 || cmd_type == 1) {
+                    rc = sensor->CaliGV(cmd_type, value);
+                } else {
+                    rc = sensor->RestoreGV();
+                }
+                value = sensor->GetValueGV();
+            }
+        }
+    }
+    if ((rc != 0 || value <= INIT_DATA_VALUE+1) && addr != 0) {
+        if (sensor_type == 0 && cmd_type == 1) {//TODO check R cali error msg
+            rJson["error_msg"] = "内阻校准时间间隔过短或温度过高，请稍后再试";
+        } else {
+            rJson["error_msg"] = "Failed";
+        }
+        rJson["error_code"] = to_string(rc);
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    if (addr == 0 && sensor_type == 0) {//校准全部内阻模块
+        jsData["cali"] = caliNum;
+        jsData["n_cali"] = unCaliNum;
+    } else {
+        jsData["value"] = value;
+    }
+
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleTestStatus(request& req, response& res) {
+    json rJs;
+    json data;
+    auto& mng = XbusManager::GetInstance();
+    XbusState status = XBUS_FREE;
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        auto xbus = mng.GetXbus(i);
+        if (xbus) {
+            auto s = xbus->GetXbusStatus();
+            if (s != XBUS_FREE) {
+                status = s;
+                break;
+            }
+        }
+    }
+    data["status"] = status;
+    rJs["data"] = data;
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void handleCaliFile() {
+    string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "sensor_cali.csv";
+
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        remove(fileDir.c_str());
+    }
+
+    string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导入值\n";
+    auto& mng = XbusManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        auto xbus = mng.GetXbus(i);
+        if (xbus) {
+            auto data = xbus->GetSensorNum();
+            int rNum = std::get<0>(data);
+            for (int j = 1; j <= rNum; j++) {
+                auto sensor = xbus->GetSensor(j);
+                if (sensor) {
+                    int group = sensor->GetGroup();
+                    float vValue = sensor->GetValueV();
+                    float tValue = sensor->GetValueT();
+                    float rValue = sensor->GetValueR();
+
+                    string gStr = group < 0 ? "-" : to_string(group+1);
+                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(vValue, 3);
+                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(tValue, 1);
+                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(rValue, 3);
+
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + ",\n";
+                }
+            }
+        }
+    }
+
+    int fd = open(fileDir.c_str(), O_RDWR | O_CREAT, 0660);
+    if (fd >= 0) {
+        write(fd, content.c_str(), content.size());
+        ::close(fd);
+        system("sync");
+    }
+}
+
+void handleCaliFileImport(request& req, response& res) {
+    json rJson;
+
+    auto &files = req.get_upload_files();
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
+    for (auto &file : files) {
+        rename( file.get_file_path().c_str(), filePath.c_str());
+    }
+    auto& mng = XbusManager::GetInstance();
+    bool bRet = false;
+    do {
+        CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
+        if (csvparser == nullptr) {
+            break;
+        }
+        const CsvRow *header = CsvParser_getHeader(csvparser);
+        if (header == NULL) {
+            CsvParser_destroy(csvparser);
+            break;
+        }
+        CsvParser_getFields(header);
+        CsvRow *row = nullptr;
+        while ((row = CsvParser_getRow(csvparser))) {
+            const char **rowFields = CsvParser_getFields(row);
+            if (rowFields == nullptr) {
+                CsvParser_destroy_row(row);
+                row = nullptr;
+                bRet = true;
+                break;
+            }
+            if (rowFields[0] == nullptr) {
+                CsvParser_destroy_row(row);
+                row = nullptr;
+                continue;
+            }
+            int port = atoi(rowFields[0]) -1; //导入时端口号要减1 导出时端口号要加1
+            int addr = atoi(rowFields[3]);
+            string tStr = rowFields[4];
+            int cmd_type = -1;
+            if (tStr.find("0") != string::npos) {
+                cmd_type = 0;
+            } else if (tStr.find("1") != string::npos) {
+                cmd_type = 1;
+            } else if (tStr.find("2") != string::npos) {
+                cmd_type = 2;
+            }
+
+            tStr = rowFields[6];
+            float caliValue = Util::UtilString::StringToFloat(tStr);
+
+            auto xbus = mng.GetXbus(port);
+            if (xbus) {
+                auto sensor = xbus->GetSensor(addr);
+                if (sensor) {
+                    switch (cmd_type) {
+                        case 0:
+                            sensor->CaliV(caliValue); break;
+                        case 1:
+                            sensor->CaliR(caliValue); break;
+                        case 2:
+                            sensor->CaliT(caliValue); break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            CsvParser_destroy_row(row);
+            row = nullptr;
+        }
+        CsvParser_destroy(csvparser);
+    } while (false);
+
+    if (!bRet) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "File parse error.";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr);//端口 - 自动编址
@@ -193,4 +903,17 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/i_count", handleIorVCountByPort);//根据端口获取电流编号
     server->set_http_handler<GET>("/api/v3/bat/port/v_count", handleIorVCountByPort);//根据端口获取电压编号
     server->set_http_handler<GET, POST>("/api/v3/system/xbus", handleXbusConfig);//xbus南向配置
+    server->set_http_handler<GET>("/api/v3/xbat/test/mod_index", handleSensorIndex);//根据端口、组号、模块类型获取模块地址列表
+    server->set_http_handler<POST>("/api/v3/xbat/test", handleTest);//采集模块测试
+    server->set_http_handler<POST>("/api/v3/xbat/test/clear_alarm", handleClearAlarm);//清除传感器告警
+    server->set_http_handler<POST>("/api/v3/bat/test/setModIndex", handleSetSensor);//设置传感器地址和波特率
+    server->set_http_handler<POST>("/api/v3/upgrade/firmware", handleFirmware);//上传模块升级文件
+    server->set_http_handler<POST>("/api/v3/upgrade/update", handleUpgrade);//升级模块
+    server->set_http_handler<GET>("/api/v3/upgrade/result", handleResult);//查询模块升级结果
+    server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList);//获取端口下模块模块列表
+    server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
+    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
+
+    server->set_http_handler<GET>("/api/v3/bat/cali", handleSensorCali);//校准
+    server->set_http_handler<GET>("/api/v3/bat/cali/import", handleCaliFileImport);//校准
 }

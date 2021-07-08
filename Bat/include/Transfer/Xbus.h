@@ -11,6 +11,22 @@ using json = nlohmann::json;
 
 namespace Xbat {
 namespace Transfer {
+
+enum XbusState {
+    XBUS_FREE,
+    XBUS_ADDR,
+    XBUS_SETBR,//设置波特率
+    XBUS_RTEST,//内阻测试
+    XBUS_UPGRADE,//模块升级
+};
+
+enum XbusAutoAddrState {
+    ADDRESS_NONE,
+    ADDRESSING,
+    ADDRESSED_FAIL,
+    ADDRESSED_OK,
+};
+
 class Xbus {
 public:
     Xbus(int index);
@@ -20,26 +36,27 @@ public:
     json GetInfo();
 
     int GetPort();
-    int GetXbusStatus();
-    void SetXbusStatus(int status);
+    XbusState GetXbusStatus();
+    void SetXbusStatus(int status);//提供内阻测试时设置状态，阻塞其他操作使用？不确定需要使用
+
+    int GetBaudrate();
+    int SetBaudrate(int baudrate, int addr = 0);
+    int GetProtocol();
+    int SetProtocol(int protocol);
+
 
     shared_ptr<Response> Query(int addr, int cmd);
+    shared_ptr<Response> Query(int addr, int cmd, int baudrate);
     shared_ptr<Request> Query(int addr, int cmd, int rAddr, int iAddr);
     shared_ptr<Request> QueryAsync(int addr, int cmd);
+    shared_ptr<Request> QueryAsync(int addr, int cmd, int baudrate);
+    shared_ptr<Request> QueryAsync(int addr, int cmd, int rAddr, int iAddr);
+    shared_ptr<Request> QueryAsync(int addr, int cmd, char* buf, int len);
+    shared_ptr<Request> QueryAsync(int addr, int cmd, int caliPoint, float factor);
 
     int ExcAutoAddress();
 
-    void SetAddress();
-
-    void ClearAlarm();
-
-    int SetConfig(int protocol, int bandrate);
-
-    int GetProtocol();
-
-    int GetBandrate();
-
-    int GetStatus();
+    int SetSensorAddress(int type, int addr ,int baudrate);
 
     shared_ptr<Sensor> GetSensor(int addr);
 
@@ -53,18 +70,20 @@ private:
     shared_ptr<Request> getReq(int addr);
 
     int autoAddress();
+    int setBaudrate();
 
 
 private:
     int portIndex_;
     int protocol_;//protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
+    int baudrate_;
 
     int rSensorNum_;
     int iSensorNum_;
     int vSensorNum_;
 
-    int autoAddressStatus_;//3-已编址 2-编址失败 1-正在编址 0 - 未编址
-    int xbusStatus_;//0=FREE, 1=BUSY
+    XbusAutoAddrState autoAddrStatus_;//3-已编址 2-编址失败 1-正在编址 0 - 未编址
+    XbusState xbusStatus_;
 
     std::mutex mtxAllReqs_;
     map<int, shared_ptr<Request>> reqs_;
@@ -79,6 +98,9 @@ private:
 
     vector<pthread_t> vcTrdHandle_;
     std::shared_ptr<Xbat::Util::SerialPort> serialPort_;
+
+    string setBaudrateRec_;
+    int setBaudrateAddr_;
 
 };
 }

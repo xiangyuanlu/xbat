@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 VERSION=$(git describe --tags HEAD | awk -F '-' '{print $1}')
 
-PACKAGE=ARM-${VERSION}_XAS.tgz
-MD5=ARM-${VERSION}_XAS.md5
+PACKAGE=ARM-${VERSION}_XBAT.tgz
+MD5=ARM-${VERSION}_XBAT.md5
 
 DIST=dist
 

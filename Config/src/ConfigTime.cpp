@@ -59,23 +59,36 @@ bool ConfigTime::SetTimeZone(int time_zone) {
         if (id == time_zone) {
             string timezonePath = tableToml_["timezone"][i]["path"].value_or("");
             string cmd = "ln -sf " + timezonePath + " /etc/localtime";
-            Xbat::Util::Exec::Run(cmd);
-            Xbat::Util::Exec::Run("hwclock -uw");
+            system(cmd.c_str());
+            system("hwclock -uw");
             return true;
         }
     }
     return false;
 }
 
-tuple<string, string, int, int> ConfigTime::GetTimeSyncInfo() {
-    return {"127.0.0.1", "", 0, 0};//time_server  last_update_time update_status auto_update
+tuple<string, string, int, int, int> ConfigTime::GetTimeSyncInfo() {
+    string time_server = tableToml_["ntpInfo"]["time_server"].value_or("");
+    string last_update_time = tableToml_["ntpInfo"]["last_update_time"].value_or("");
+    int update_status = tableToml_["ntpInfo"]["update_status"].value_or(0);
+    int auto_update = tableToml_["ntpInfo"]["auto_update"].value_or(0);
+    int sync_time = tableToml_["ntpInfo"]["sync_time"].value_or(900);
+    return {time_server, last_update_time, update_status, auto_update, sync_time};
 }
 
-int ConfigTime::SetTimeSyncConfig(string ip, int status, int autoUpdate) {
+int ConfigTime::SetTimeSyncConfig(string ip, int autoUpdate) {
+    tableToml_["ntpInfo"]["time_server"].value<string>() = ip;
+    tableToml_["ntpInfo"]["auto_update"].value<int32_t>() = autoUpdate;
+    FileChange();
+    Save();
     return 0;
 }
 
-int ConfigTime::SetTimeSyncUpdate(string time) {
+int ConfigTime::SetTimeSyncUpdate(string time, int status) {
+    tableToml_["ntpInfo"]["last_update_time"].value<string>() = time;
+    tableToml_["ntpInfo"]["update_status"].value<int32_t>() = status;
+    FileChange();
+    Save();
     return 0;
 }
 

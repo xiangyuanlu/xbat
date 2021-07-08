@@ -38,3 +38,17 @@ name = "Xbus4_OUT"
 num = 201
 dir = "out"
 
+[[gpios]]
+name = "Relay"
+num = 226
+dir = "out"
+
+[[gpios]]
+name = "Relay_97"
+num = 97
+dir = "out"
+
+[[gpios]]
+name = "Relay_98"
+num = 98
+dir = "out"

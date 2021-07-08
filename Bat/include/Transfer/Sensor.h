@@ -22,17 +22,32 @@ public:
     int GetPort();
     void AddTrans(weak_ptr<Transaction> trans);
 
+    int Measure(int cmd, int time, int& value, bool isAsync);
     int MeasureV(bool isAsync = false);
     int MeasureT(bool isAsync = false);
     int MeasureR(bool isAsync = false);
+    int MeasureRCal(bool isAsync = false);
     int MeasureI(bool isAsync = false);
     int MeasureGV(bool isAsync = false);
     int MeasureVandT();
 
-    int CaliV();
-    int CaliT();
-    int CaliR();
-    int ResetSensor();//恢复出厂设置
+    int SetBaudrate(int baudrate);
+    int SetAlarm(char cmd);
+    int Upgrade();
+    int GetVersion();
+
+    int Cali(int cmd, int caliPoint, float factor);
+    int CaliV(float value);
+    int CaliT(float value);
+    int CaliR(float value);
+    int CaliI(int type, float value);
+    int CaliGV(int type, float value);
+
+    //恢复出厂设置
+    int Restore(char cmd);
+    int RestoreR();
+    int RestoreI();
+    int RestoreGV();
 
     int GetLastMsTime();
 

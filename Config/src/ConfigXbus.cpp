@@ -50,6 +50,9 @@ bool ConfigXbus::SetSeneorCount(int id, int rNum, int iNUm, int vNum) {
 }
 
 bool ConfigXbus::SetBaudrate(int id, int baudrate) {
+    tableToml_["xbus"][id]["baudrate"].value<int32_t>() = baudrate;
+    FileChange();
+    Save();
     return true;
 }
 

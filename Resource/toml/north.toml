@@ -3,18 +3,19 @@ CurProtocol = "Modbus-TCP"
 
 [[MQTT]]
 ip = ""
-port = ""
+port = 0
 name = ""
 id = ""
 
-[Modbus-TCP]
+[Modbus_TCP]
 port = 502
 modbus_file = ""
 
-[Modbus-RTU]
+[Modbus_RTU]
 slave_addr = 1
 com = "/dev/ttyS2"
 baudrate = 9600
+data_format = "8、N、1"
 modbus_file = ""
 
 [SNMP]

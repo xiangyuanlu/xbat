@@ -239,13 +239,25 @@ void handleAddGroup(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-//删除组
-void handleDelGroup(request& req, response& res) {
-    int32_t groupId = req.get_query_value<int32_t>("group");
-    GroupManager& groupMgr = GroupManager::GetInstance();
-    groupMgr.DelGroup(groupId);
-
+void handleGroup(request& req, response& res) {
     json rJson;
+    if (req.get_method() == "GET") {
+        json jsData;
+        int32_t groupId = req.get_query_value<int32_t>("group");
+        GroupManager& groupMgr = GroupManager::GetInstance();
+        auto group = groupMgr.GetGroup(groupId);
+        if (group) {
+            jsData = group->GetInfo(true);//TODO 放电参数文件
+        }
+        rJson["data"] = jsData;
+    } else if (req.get_method() == "POST") {
+        handleAddGroup(req, res);
+        return;
+    } else {
+        int32_t groupId = req.get_query_value<int32_t>("group");
+        GroupManager& groupMgr = GroupManager::GetInstance();
+        groupMgr.DelGroup(groupId);
+    }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -260,23 +272,6 @@ void handleImportParam(request& req, response& res) {
 void handleExportParam(request& req, response& res) {
 
 }
-
-//编辑组时，获取组的详细信息
-void handleGroupInfo(request& req, response& res) {
-    json jsData;
-    int32_t groupId = req.get_query_value<int32_t>("group");
-    GroupManager& groupMgr = GroupManager::GetInstance();
-    auto group = groupMgr.GetGroup(groupId);
-    if (group) {
-        jsData = group->GetInfo(true);//TODO 放电参数文件
-    }
-    json rJson;
-    rJson["data"] = jsData;
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
 
 //获取端口下有哪些组ID
 void handleGroupIdByPort(request& req, response& res) {
@@ -300,20 +295,69 @@ void handleGroupIdByPort(request& req, response& res) {
 
 }
 
-void handleGroupCollectParam(request& req, response& res) {
-    json jsList;
+void handleGroupCollectR(request& req, response& res) {
+    json rJson;
     GroupManager& groupMgr = GroupManager::GetInstance();
-    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-        auto group = groupMgr.GetGroup(i);
+    if (req.get_method() == "GET") {
+        json jsList;
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            auto group = groupMgr.GetGroup(i);
+            if (group) {
+                jsList.push_back(group->GetParam());
+            }
+        }
+        json jsData;
+        jsData["list"] = jsList;
+        rJson["data"] = jsData;
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        int groupId = js["group"].get<int>();
+        auto group = groupMgr.GetGroup(groupId);
         if (group) {
-            jsList.push_back(group->GetParam());
+            int32_t plan_period = js["plan_period"].get<int32_t>();
+            int32_t plan_time = js["plan_time"].get<int32_t>();
+            group->SetParam(plan_period, plan_time);
         }
     }
 
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupCollectH(request& req, response& res) {
     json rJson;
-    json jsData;
-    jsData["list"] = jsList;
-    rJson["data"] = jsData;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    if (req.get_method() == "GET") {
+        json jsList;
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            auto group = groupMgr.GetGroup(i);
+            if (group) {
+                jsList.push_back(group->GetParam());
+            }
+        }
+        json jsData;
+        jsData["list"] = jsList;
+        rJson["data"] = jsData;
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        int32_t groupId = js["group"].get<int32_t>();
+        auto group = groupMgr.GetGroup(groupId);
+        if (group) {
+            float c_cur = js["condition_for_charge"].get<float>();
+            float dc_cur = 0 - c_cur;
+            int32_t fc_cycle = js["period_fc"].get<int32_t>();
+            int32_t c_cycle = js["period_dc"].get<int32_t>();
+            int32_t dc_cycle = c_cycle;
+            int32_t try_cnt = js["retry_count"].get<int32_t>();
+            group->SetParam(c_cur, dc_cur, c_cycle, fc_cycle, dc_cycle, try_cnt);
+        }
+    }
+
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -328,7 +372,6 @@ void handleExportThreshold() {
     }
     fileDir += "alarm_threshold.csv";
 
-    bool fileOK = true;
     if (access(fileDir.c_str(), F_OK) != 0) {
         remove(fileDir.c_str());
     }
@@ -414,8 +457,6 @@ void handleGroupThreshold(request& req, response& res) {
         }
     }
 
-    handleExportThreshold();//刷新文件内容
-
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -443,20 +484,19 @@ void handleImportThreshold(request& req, response& res) {
         }
         CsvParser_getFields(header);
         CsvRow *row = nullptr;
-        bool err = false;
         int groupId = -1;
-        while ((row = CsvParser_getRow(csvparser)) ) {
+        while ((row = CsvParser_getRow(csvparser))) {
             const char **rowFields = CsvParser_getFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
-                CsvParser_destroy(csvparser);
+                row = nullptr;
                 bRet = true;
                 break;
             }
             GroupThreshold data;
             if (rowFields[0] == nullptr) {
                 CsvParser_destroy_row(row);
-                CsvParser_destroy(csvparser);
+                row = nullptr;
                 break;
             }
             groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
@@ -484,12 +524,11 @@ void handleImportThreshold(request& req, response& res) {
             if (!checkData(rowFields[13], data.max_equ_ir)) break;
 
             CsvParser_destroy_row(row);
+            row = nullptr;
             auto group = gMsg.GetGroup(groupId);
             if (group) group->SetThreshold(data);
         }
-        if (row != nullptr) {
-            CsvParser_destroy_row(row);
-        }
+
         CsvParser_destroy(csvparser);
     } while (false);
 
@@ -505,18 +544,147 @@ void handleImportThreshold(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+//获取全部组的实时数据概览
+void handleGroupSummary(request& req, response& res) {
+    json jsData;
+    json listJson;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            auto js = group->GetData();
+            listJson.push_back(js);
+        }
+    }
+
+    json rJson;
+    jsData["list"] = listJson;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupDetail(request& req, response& res) {
+    json rJson;
+    int32_t group = req.get_query_value<int32_t>("group");
+    int32_t number = req.get_query_value<int32_t>("number");
+    int32_t size = req.get_query_value<int32_t>("size");
+
+    int32_t bat_index = 0;
+    if (!req.get_query_value("bat_index").empty()) {
+        bat_index = req.get_query_value<int32_t>("bat_index");
+    }
+
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    auto groupPtr = groupMgr.GetGroup(group);
+    if (groupPtr) {
+        rJson["data"] = groupPtr->GetDataDetail(number, size, bat_index);
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupNum(request& req, response& res) {
+    json jsData;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            jsData.push_back(i);
+        }
+    }
+
+    json rJson;
+    json listJson;
+    listJson["list"] = jsData;
+    rJson["data"] = listJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupDelByPort(request& req, response& res) {
+    json jsData;
+    int32_t port = req.get_query_value<int32_t>("port");
+
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group && group->ContainPort(port)) {
+            groupMgr.DelGroup(i);
+        }
+    }
+
+    json rJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+
+void handleGroupRTest(request& req, response& res) {
+    json jsData;
+    int32_t group = req.get_query_value<int32_t>("group");
+
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    auto groupPtr = groupMgr.GetGroup(group);
+    if (groupPtr) {
+        groupPtr->MeasureAllR();
+    }
+
+    json rJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupBatList(request& req, response& res) {
+    json jsData;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            json gJs;
+            json batList;
+            gJs["group"] = i;
+            int batNum = group->GetBatNum();
+            for (int j = 1; j <= batNum; j++) {
+                batList.push_back(j);
+            }
+            gJs["bat_list"] = batList;
+            jsData.push_back(gJs);
+        }
+    }
+
+
+    json rJson;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
-    server->set_http_handler<POST>("/api/v3/bat/group/add", handleAddGroup);//电池组 - 新增/更改
-    server->set_http_handler<DEL>("/api/v3/bat/group/delete", handleDelGroup);//电池组 - 删除
+    server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam);//电池组 - 导入放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam);//电池组 - 导出放电参数
-    server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroupInfo);//获取单个电池组信息
     server->set_http_handler<GET>("/api/v3/bat/group/number_list", handleGroupIdByPort);//获取端口号下当前组号列表
-    server->set_http_handler<GET>("/api/v3/bat/param/collect/r_list", handleGroupCollectParam);//内阻参数 - 获取列表
-    server->set_http_handler<GET>("/api/v3/bat/param/collect/high_list", handleGroupCollectParam);//高级参数 - 获取列表
-    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold);//告警阈值 - 获取
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/r_collect", handleGroupCollectR);//内阻参数
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/h_collect", handleGroupCollectH);//高级参数
+    server->set_http_handler<POST>("/api/v3/bat/param/collect/r_test", handleGroupRTest);//手动内阻测试
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold);//告警阈值
     server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold);//导入告警文件
-//    server->set_http_handler<POST>("/api/v3/bat/alarm/export", handleExportThreshold);//导出告警文件
+    server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary);//电池组 - 概要信息
+    server->set_http_handler<GET>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
+    server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
+    server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort);//清除端口下组
+    server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
+
+    //TODO DEBUG
+    server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<POST>("/api/v3/bat/group/add", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
 }

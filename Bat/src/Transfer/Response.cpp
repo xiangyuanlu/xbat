@@ -20,7 +20,9 @@ Response::~Response() {
 }
 
 bool Response::OK() {
-    if ((frame[1] & 0x80) != 0) return false;
+    if (length < 4 || frame[3] == 0xf0 || frame[3] == 0xf1) {
+        return false;
+    }
     return true;
 }
 string Response::Dump() {

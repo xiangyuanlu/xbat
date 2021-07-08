@@ -7,7 +7,7 @@ using json = nlohmann::json;
 namespace Xbat {
 class Battery : public Transfer::Transaction {
 public:
-    Battery(int port, int group, int addr, float fR);
+    Battery(int port, int group, int addr, int batIndex, float fR);
     ~Battery();
 
     json GetInfo();
@@ -27,11 +27,18 @@ private:
 private:
     int port_;
     int group_;
+    int batIndex_;
     int addr_;
     weak_ptr<Sensor> sensor_;
     float fV_;
     float fR_;
     float fT_;
+
+    float vEquilibrium_;
+    float rEquilibrium_;
+    float rRate_;
+    float remainVolume_;
+    int soh_;
 
     int lastMeasureTime_;
 };

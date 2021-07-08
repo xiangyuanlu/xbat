@@ -5,5 +5,7 @@
 
 using namespace cinatra;
 
+void handleExportThreshold();
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server);
 
