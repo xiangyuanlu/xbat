@@ -35,7 +35,10 @@ void handlePortList(request& req, response& res) {
 
 //自动编址
 void handleAutoAddr(request& req, response& res) {
-    int32_t port = req.get_query_value<int32_t>("port");
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
 
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
@@ -182,7 +185,7 @@ void handleXbusConfig(request& req, response& res) {
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
         try {
-            int32_t version = js["version"].get<int32_t>();
+            int32_t version = atoi(js["version"].get<string>().c_str());
             for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
                 auto xbus = mng.GetXbus(i);
                 if (xbus) {

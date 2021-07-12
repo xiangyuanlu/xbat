@@ -29,14 +29,6 @@ Sensor::~Sensor() {
 
 }
 
-//void Sensor::SetGroup(int group) {
-//    group_ = group;
-//}
-
-//int Sensor::GetPort() {
-//    return port_;
-//}
-
 int Sensor::GetGroup() {
     return group_;
 }
@@ -64,11 +56,13 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
     if (isAsync) {
         auto req = xbus->QueryAsync(addr_, cmd);
         if (req == nullptr) {
+            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
             return -2;
         }
         auto resp = req->Wait(time);
         if (resp == nullptr) {
             value = ERROR_DATA_VALUE;
+            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             return -3;
         }
         value = resp->GetUint16(0);
@@ -77,6 +71,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
         if (resp != nullptr) {
             value = resp->GetUint16(0);
         } else {
+            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             value = ERROR_DATA_VALUE;
             return -4;
         }
@@ -146,6 +141,7 @@ int Sensor::MeasureVandT() {
             vValue_ = resp->GetUint16(0);
             tValue_ = resp->GetUint16(1);
         } else {
+            SPDLOG_INFO("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
             vValue_ = ERROR_DATA_VALUE;
             tValue_ = ERROR_DATA_VALUE;
         }
@@ -160,13 +156,14 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
     }
     auto req = xbus->QueryAsync(addr_,cmd, caliPoint, factor);
     if (req == nullptr) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
         return -2;
     }
     auto resp = req->Wait(500);
     if (resp == nullptr) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
         return -3;
     }
-//    std::this_thread::sleep_for(3000ms);
     return 0;
 }
 
@@ -189,14 +186,6 @@ int Sensor::CaliV(float caliValue) {
     float factor = caliValue / lastValue;
     rc = Cali(0x20, caliValue, factor);
     if (rc != 0) return -4;
-
-//    MeasureV(true);
-//    lastValue = GetValueV();
-//    if (fabs(caliValue - lastValue) > 0.1) {
-//        //判断为校准返回值有误，重新采集
-//        std::this_thread::sleep_for(1000ms);
-//        MeasureV(true);
-//    }
     return 0;
 }
 
@@ -219,13 +208,6 @@ int Sensor::CaliT(float caliValue) {
     rc = Cali(0x22, caliValue, factor);
     if (rc != 0) return -4;
 
-//    MeasureT(true);
-//    lastValue = GetValueT();
-//    if (fabs(caliValue - lastValue) > 0.1) {
-//        //判断为校准返回值有误，重新采集
-//        std::this_thread::sleep_for(1000ms);
-//        MeasureT(true);
-//    }
     return 0;
 }
 
@@ -314,10 +296,12 @@ int Sensor::Restore(char cmd) {
     }
     auto req = xbus->QueryAsync(addr_,cmd, 0, 1.0f);
     if (req == nullptr) {
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
         return -2;
     }
     auto resp = req->Wait(500);
     if (resp == nullptr) {
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
         return -3;
     }
     return 0;

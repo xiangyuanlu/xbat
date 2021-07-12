@@ -18,9 +18,7 @@ public:
 
     ~Sensor();
 
-//    void SetGroup(int group);
     int GetGroup();
-//    int GetPort();
     void AddTrans(int group, weak_ptr<Transaction> trans);
 
     int Measure(int cmd, int time, int& value, bool isAsync);

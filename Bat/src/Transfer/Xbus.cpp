@@ -42,8 +42,6 @@ Xbus::Xbus(int index): portIndex_(index) {
     }
     ;// TODO open fail check
 
-//    std::cout<<"portIndex_:"<<portIndex_<<" rSensorNum_:"<<rSensorNum_<<" iSensorNum_"<<iSensorNum_<<" vSensorNum_:"<<vSensorNum_<<std::endl;
-
     //内阻模块从1开始，地址0的为发布广播指令使用
     for (int i = 0; i <= rSensorNum_; i++) {
         sensors_[i] = make_shared<Sensor>(index, i);
@@ -193,6 +191,8 @@ int Xbus::autoAddress() {
     }
     auto &xbusConfig = ConfigXbus::GetInstance();
     xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
+    SPDLOG_ERROR("AutoAddress end xbus{0}, rNum:{1} iNum:{2} vNum:{3}",
+            portIndex_+1, rSensorNum_, iSensorNum_, vSensorNum_);
     return 0;
 }
 
@@ -257,7 +257,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
     if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         std::array<char, 256> hex;
         std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_TRACE( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -276,7 +276,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
     if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         std::array<char, 256> hex;
         std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_TRACE( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -291,7 +291,7 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         std::array<char, 256> hex;
         std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_TRACE( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -408,7 +408,7 @@ void Xbus::recvLoop() {
                     if (spdlog::default_logger()->level() <= spdlog::level::trace) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_TRACE("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
+                        SPDLOG_DEBUG("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                     auto req = getReq(frm[0]);
                     if (req != nullptr) {
@@ -453,7 +453,7 @@ void Xbus::workLoop() {
             if (spdlog::default_logger()->level() <= spdlog::level::trace) {
                 std::array<char, 256> hex;
                 std::memcpy(hex.data(), reqRealtime_->frm_, reqRealtime_->frmLen_);
-                SPDLOG_TRACE("Send data {0:n}",  spdlog::to_hex(std::begin(hex), std::begin(hex) + reqRealtime_->frmLen_));
+                SPDLOG_DEBUG("Send data {0:n}",  spdlog::to_hex(std::begin(hex), std::begin(hex) + reqRealtime_->frmLen_));
             }
 
             int tWait = 500;//根据不同命令等待不同时间

@@ -24,7 +24,6 @@ tuple<string, string, string, string> Network::GetNetWork() {
     for (auto &v : vStr) {
         if (lastStr == "via") {
             gateway = v;
-            break;
         }
         if (lastStr == "src") {
             ip = v;
@@ -34,7 +33,6 @@ tuple<string, string, string, string> Network::GetNetWork() {
 
     string mac = Exec::Run("ifconfig eth0 | grep HWaddr | awk -F ' ' '{print $5}'");
     string mask = Exec::Run("ifconfig eth0 | grep inet | awk -F ':' '{print $4}'");
-
     return {ip, mask, gateway, mac};
 }
 

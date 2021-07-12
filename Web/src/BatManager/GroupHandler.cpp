@@ -42,10 +42,10 @@ void handleAddGroup(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     GroupInfo info;
     int groupId;
-    int i_port_index;
+    int i_port_index = 0;
     list<int> iSensorList;
 
-    int v_port_index;
+    int v_port_index = 0;
     int v_index;
 
     list<tuple<int, int, int>> portBatList;
@@ -62,20 +62,27 @@ void handleAddGroup(request& req, response& res) {
         info.ir_bm = js["r_base"].get<float>();
 
         //解析组电流模块数据
-        i_port_index = js["i_port_index"].get<int>();
-        string i_index = js["i_index"].get<string>();
-        if (i_index.size() > 0) {
-            vector<string> vct = UtilString::splitString(i_index, ",");
-            for (auto s : vct) {
-                iSensorList.push_back(atoi(s.c_str()));
-            }
-            if (vct.empty()) {
-                iSensorList.push_back(atoi(i_index.c_str()));
+        auto tempJ = js.find("i_index");
+        if (tempJ != js.end()) {
+            i_port_index = js["i_port_index"].get<int>();
+            string i_index = js["i_index"].get<string>();
+            if (i_index.size() > 0) {
+                vector<string> vct = UtilString::splitString(i_index, ",");
+                for (auto s : vct) {
+                    iSensorList.push_back(atoi(s.c_str()));
+                }
+                if (vct.empty()) {
+                    iSensorList.push_back(atoi(i_index.c_str()));
+                }
             }
         }
 
-        v_port_index = js["v_port_index"].get<int>();
-        v_index = js["v_index"].get<int>();
+        tempJ = js.find("v_index");
+        if (tempJ != js.end()) {
+            v_port_index = js["v_port_index"].get<int>();
+            v_index = js["v_index"].get<int>();
+        }
+
         //校验电流和电压模块
         string msg = "";
         if (i_port_index < 0 || i_port_index > XBAT_MAX_XBUS_NUM ||
@@ -144,7 +151,6 @@ void handleAddGroup(request& req, response& res) {
     if (test != js.end()) {
         info.load_cur = js["i_load"].get<float>();
         info.soc_file = js["soc_file"].get<string>();
-
     }
 
     auto& configGroup = ConfigGroup::GetInstance();
