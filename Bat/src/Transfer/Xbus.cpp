@@ -254,7 +254,7 @@ shared_ptr<Request> Xbus::getReq(int addr) {
 
 shared_ptr<Response> Xbus::Query(int addr, int cmd) {
     auto req = make_shared<Request>(addr, cmd);
-    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
+    if (spdlog::default_logger()->level() <= spdlog::level::debug) {
         std::array<char, 256> hex;
         std::memcpy(hex.data(), req->frm_, req->frmLen_);
         SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
@@ -273,10 +273,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 
 shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
     auto req = make_shared<Request>(addr, cmd, baudrate);
-    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-        std::array<char, 256> hex;
-        std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+    if (spdlog::default_logger()->level() <= spdlog::level::debug) {
+        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -288,10 +286,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 
 shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
-    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-        std::array<char, 256> hex;
-        std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+    if (spdlog::default_logger()->level() <= spdlog::level::debug) {
+        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -405,7 +401,7 @@ void Xbus::recvLoop() {
                 auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
                 if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff))
                 || (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
-                    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
+                    if (spdlog::default_logger()->level() <= spdlog::level::debug) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
                         SPDLOG_DEBUG("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));

@@ -14,7 +14,7 @@ namespace Xbat {
 namespace Util {
 
 SerialPort::SerialPort(const string &name)
-        : baudrate(1200), readTimeout(100), fdSp(-1) {
+        : baudrate(1200), readTimeout(200), fdSp(-1) {
     portName = name;
 }
 
