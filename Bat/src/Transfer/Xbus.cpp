@@ -406,7 +406,8 @@ void Xbus::recvLoop() {
                         std::memcpy(hex.data(), frm, frmLen);
                         SPDLOG_DEBUG("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
-                    auto req = getReq(frm[0]);
+                    int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
+                    auto req = getReq(addr);
                     if (req != nullptr) {
                         req->Ack(frm, frmLen);
                     }
@@ -417,10 +418,10 @@ void Xbus::recvLoop() {
                     }
                     frmLen = 0;
                 } else {
-                    if (spdlog::default_logger()->level() <= spdlog::level::warn) {
+                    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_WARN("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
+                        SPDLOG_TRACE("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                 }
             }
