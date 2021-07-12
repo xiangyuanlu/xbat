@@ -45,7 +45,7 @@ int Response::GetUint16(int index) {
     if (frame[3] == 0xF0 || frame[3] == 0xF1) {
         return ERROR_DATA_VALUE;
     }
-    return ((unsigned)(frame[4 + index * 2]) << 8) | (unsigned)(frame[5 + index * 2]);
+    return ((unsigned)(frame[5 + index * 2]) << 8) | (unsigned)(frame[4 + index * 2]);
 }
 
 string Response::GetCString() {

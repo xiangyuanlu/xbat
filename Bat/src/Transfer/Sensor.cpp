@@ -70,6 +70,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
         auto resp = xbus->Query(addr_, cmd);
         if (resp != nullptr) {
             value = resp->GetUint16(0);
+            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} value:{3}", port_, addr_, cmd, value);
         } else {
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             value = ERROR_DATA_VALUE;

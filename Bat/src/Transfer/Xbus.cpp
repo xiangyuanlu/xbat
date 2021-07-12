@@ -255,9 +255,7 @@ shared_ptr<Request> Xbus::getReq(int addr) {
 shared_ptr<Response> Xbus::Query(int addr, int cmd) {
     auto req = make_shared<Request>(addr, cmd);
     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
-        std::array<char, 256> hex;
-        std::memcpy(hex.data(), req->frm_, req->frmLen_);
-        SPDLOG_DEBUG( "{0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + req->frmLen_));
+        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -448,9 +446,7 @@ void Xbus::workLoop() {
                 break;
             }
             if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-                std::array<char, 256> hex;
-                std::memcpy(hex.data(), reqRealtime_->frm_, reqRealtime_->frmLen_);
-                SPDLOG_DEBUG("Send data {0:n}",  spdlog::to_hex(std::begin(hex), std::begin(hex) + reqRealtime_->frmLen_));
+                SPDLOG_DEBUG("Send data {0:n}", reqRealtime_->Dump().c_str());
             }
 
             int tWait = 500;//根据不同命令等待不同时间
