@@ -21,7 +21,7 @@ public:
     tuple<int, float, int, float> GetMeasureData();
 
     int UpdateVAvg(float v);
-    int UpdateRAvg(float v);
+    int UpdateRAvg(float r);
 
 private:
     shared_ptr<Sensor> GetSensor();

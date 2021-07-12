@@ -46,6 +46,8 @@ public:
 
     int Invalidate() override;
 
+    void InvalidateAll();
+
     shared_ptr<Sensor> GetSensor(int port, int addr);
 private:
     bool groupRun_;

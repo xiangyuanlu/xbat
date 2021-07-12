@@ -32,7 +32,7 @@ public:
 
     shared_ptr<Group> GetGroup(int id);
 
-//    int GetGroupBySensor(int port, int addr);
+    void InvalidateAll();
 
     bool sleepStatus_;
 

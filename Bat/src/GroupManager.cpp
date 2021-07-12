@@ -61,13 +61,12 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
     return nullptr;
 }
 
-//int GroupManager::GetGroupBySensor(int port, int addr) {
-//    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-//        if (groups_[i] != nullptr && groups_[i]->ContainSensor(port, addr)) {
-//            return i;
-//        }
-//    }
-//    return -1;
-//}
+void GroupManager::InvalidateAll() {
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        if (groups_[i] != nullptr) {
+            groups_[i]->InvalidateAll();
+        }
+    }
+}
 
 }

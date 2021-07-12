@@ -408,6 +408,12 @@ int Group::Invalidate() {
     return 0;
 }
 
+void Group::InvalidateAll() {
+    Invalidate();
+    for (auto bat : batterys_) {
+        bat->Invalidate();
+    }
+}
 void Group::MeasureAllR() {
     collectRtime_ = UtilTime::GetSystemTimeCount();
 }
@@ -417,8 +423,8 @@ void Group::GroupAverageCal() {
 
     bool isCalAvg = false;
     while (groupRun_) {
-        float iSumValue = INIT_DATA_VALUE;
-        float vSumValue = INIT_DATA_VALUE;
+        float iMsValue = INIT_DATA_VALUE;
+        float vMsValue = INIT_DATA_VALUE;
         for (auto& i : sensors_) {
             int port = std::get<0>(i);
             int addr = std::get<1>(i);
@@ -432,30 +438,28 @@ void Group::GroupAverageCal() {
                     float v = sensor->GetValueI();
                     if (v <= ERROR_DATA_VALUE + 1) {
                     } else {
-                        if (iSumValue <= ERROR_DATA_VALUE + 1) {
-                            iSumValue = v;
+                        if (iMsValue <= ERROR_DATA_VALUE + 1) {
+                            iMsValue = v;
                         } else {
-                            iSumValue += v;
+                            iMsValue += v;
                         }
                     }
                 } else {
                     float v = sensor->GetValueGV();//TODO 根据不同返回值判断模块不同告警
                     if (v <= ERROR_DATA_VALUE + 1) {
                     } else {
-                        if (vSumValue <= ERROR_DATA_VALUE + 1) {
-                            vSumValue = v;
+                        if (vMsValue <= ERROR_DATA_VALUE + 1) {
+                            vMsValue = v;
                         } else {
-                            vSumValue += v;
+                            vMsValue += v;
                         }
                     }
                 }
             }
         }
-        groupIValue_ = iSumValue;
-        groupVValue_ = vSumValue;
-
-        if (isCalAvg) {
-
+        groupIValue_ = iMsValue;
+        if (vMsValue > 0) {
+            groupVValue_ = vMsValue;
         }
 
         //计算均衡度：
@@ -463,7 +467,7 @@ void Group::GroupAverageCal() {
         // 如一部分大于，另一部分小于，则判断小于的部分与当前时间点的差值，小于阀值则认为可以计算（暂定阀值10s）
         // 方法二：当采集时间点变更时，触发一次计算
         //方法三：先计算采集时间都大于当前采集时间点的模块，当采集时间点变更时，触发一次全部模块计算
-        vSumValue = 0;
+        float vSumValue = 0;
         float rSumValue = 0;
         list<shared_ptr<Battery>> vList;
         list<shared_ptr<Battery>> rList;
@@ -493,6 +497,11 @@ void Group::GroupAverageCal() {
                 }
             }
         }
+
+        if (vMsValue < 0) {
+            groupVValue_ = vSumValue;
+        }
+
         isCalAvg = false;
         if (!vList.empty()) {
             float vAvg = vSumValue / vList.size();

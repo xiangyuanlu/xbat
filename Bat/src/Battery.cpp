@@ -67,6 +67,7 @@ int Battery::Invalidate() {
         fV_ = sensor->GetValueV();
         fR_ = sensor->GetValueR();
         fT_ = sensor->GetValueT();
+        rRate_ = fabs((fR_ - fRBase_) * 100 / fRBase_);
         lastMeasureTime_ = sensor->GetLastMsTime();
         lastMeasureRTime_ = sensor->GetLastMsRTime();
     }
@@ -78,9 +79,11 @@ tuple<int, float, int, float> Battery::GetMeasureData() {
 }
 
 int Battery::UpdateVAvg(float v) {
+    vEquilibrium_ = fV_ - v;
     return 0;
 }
-int Battery::UpdateRAvg(float v) {
+int Battery::UpdateRAvg(float r) {
+    rEquilibrium_ = fR_ - r;
     return 0;
 }
 
