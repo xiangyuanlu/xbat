@@ -50,6 +50,7 @@ public:
     shared_ptr<Request> Query(int addr, int cmd, int rAddr, int iAddr);
     shared_ptr<Request> QueryAsync(int addr, int cmd);
     shared_ptr<Request> QueryAsync(int addr, int cmd, int baudrate);
+    shared_ptr<Request> QueryAsync(int addr, int cmd, float range);
     shared_ptr<Request> QueryAsync(int addr, int cmd, int rAddr, int iAddr);
     shared_ptr<Request> QueryAsync(int addr, int cmd, char* buf, int len);
     shared_ptr<Request> QueryAsync(int addr, int cmd, int caliPoint, float factor);

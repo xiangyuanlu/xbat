@@ -13,6 +13,7 @@ namespace Xbat {
 Group::Group(int index) : groupIndex_(index) {
     groupIValue_ = ERROR_DATA_VALUE;
     groupVValue_ = ERROR_DATA_VALUE;
+    chargeStatus_ = 2;
     groupRun_ = true;
     collectRtime_ = 0;
     collectRStatus_ = 0;
@@ -33,7 +34,7 @@ Group::Group(int index) : groupIndex_(index) {
         if (port < 0 || port > XBAT_MAX_XBUS_NUM || addr <= 0 || addr > 255) {
             continue;
         }
-        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data));
+        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data), groupInfo_.ir_bm);
         batterys_.push_back(bat);
     }
 
@@ -41,9 +42,7 @@ Group::Group(int index) : groupIndex_(index) {
         if (port < 0 || port > XBAT_MAX_XBUS_NUM) {
             return;
         }
-        shared_ptr<Xbus> xbus = XbusManager::GetInstance().GetXbus(port);
-        auto s = xbus->GetSensor(addr);
-        if (s != nullptr) s->SetGroup(index);
+        weak_ptr<Sensor> s;
         sensors_.push_back({port, addr, s});
     };
 
@@ -78,12 +77,12 @@ json Group::GetInfo(bool detail) {
     js["group"] = groupIndex_;
     js["brand"] = groupInfo_.brand;
     js["model"] = groupInfo_.model;
-    js["v_std"] = groupInfo_.std_vol;
-    js["v_std_fc"] = groupInfo_.std_fc_vol;
-    js["vol_std"] = groupInfo_.std_cap;
-    js["i_range"] = groupInfo_.cur_range;
-    js["v_range"] = groupInfo_.vol_range;
-    js["r_base"] = groupInfo_.ir_bm;
+    js["v_std"] = UtilString::FloatToString(groupInfo_.std_vol, 0);
+    js["v_std_fc"] = UtilString::FloatToString(groupInfo_.std_fc_vol, 3);
+    js["vol_std"] = UtilString::FloatToString(groupInfo_.std_cap, 0);
+    js["i_range"] = UtilString::FloatToString(groupInfo_.cur_range, 1);
+    js["v_range"] = UtilString::FloatToString(groupInfo_.vol_range, 1);
+    js["r_base"] = UtilString::FloatToString(groupInfo_.ir_bm, 3);
 
     int iCount = 0;
     int vCount = 0;
@@ -145,7 +144,7 @@ json Group::GetInfo(bool detail) {
 
     if (detail) {
         int combineType = 0;
-        json portList;
+        json portList = json::array();
         for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
             if (xbus[i].size() > 0) {
                 combineType |= 0x01 << i;
@@ -188,7 +187,7 @@ json Group::GetParam() {
     js["plan_time"] = groupParam_.r_time;
     js["pre_day"] = groupParam_.r_last_time;
     js["next_day"] = groupParam_.r_next_time;
-    js["status"] = collectRStatus_;
+    js["status"] = collectRStatus_;//内阻采集状态
 
     js["condition_for_charge"] = groupParam_.c_cur;
     js["condition_for_disCharge"] = groupParam_.dc_cur;
@@ -260,11 +259,20 @@ string Group::GetThresholdString() {
 
 json Group::GetData() {
     json js;
+    json nl;
     js["group"] = groupIndex_;
     js["count"] = batterys_.size();
-    js["v_group"] = 0;
-    js["i_group"] = 0;
-    js["charge_status"] = 2;
+    if (groupIValue_ > ERROR_DATA_VALUE+1) {
+        js["i_group"] = groupIValue_;
+    } else {
+        js["i_group"] = nl;
+    }
+    if (groupVValue_ > ERROR_DATA_VALUE+1) {
+        js["v_group"] = groupVValue_;
+    } else {
+        js["v_group"] = nl;
+    }
+    js["charge_status"] = chargeStatus_;
     js["remain_volume"] = "--";
     js["remain_discharge_time"] = "--";
     return js;
@@ -272,7 +280,7 @@ json Group::GetData() {
 
 json Group::GetDataDetail(int num, int size, int addr) {
     json jsData;
-    json jsList;
+    json jsList = json::array();
     int total = batterys_.size();
     jsData["total"] = total;
 
@@ -308,11 +316,16 @@ int Group::GetBatNum() {
 int Group::SetParam(int r_cycle, int r_time) {
     groupParam_.r_cycle = r_cycle;
     groupParam_.r_time = r_time;
+    if (r_cycle == 0) {
+        groupParam_.r_next_time = 0;
+    } else {
+        groupParam_.r_next_time = UtilTime::GetTodayMorningCount() + groupParam_.r_cycle * 24 * 60 * 60 + r_time;
+    }
+
     auto& configGroup = Config::ConfigGroup::GetInstance();
     configGroup.SetGroupParam(groupIndex_, groupParam_);
     configGroup.FileChange();
     configGroup.Save();
-    //TODO 更新本地采集时间
     return 0;
 }
 
@@ -337,11 +350,33 @@ int Group::SetThreshold(Config::GroupThreshold &threshold) {
     return 0;
 }
 
+shared_ptr<Sensor> Group::GetSensor(int port, int addr) {
+    shared_ptr<Sensor> sensor;
+    shared_ptr<Xbus> xbus = XbusManager::GetInstance().GetXbus(port);
+    if (xbus) {
+        sensor = xbus->GetSensor(addr);
+        if (sensor) {
+            sensor->AddTrans(groupIndex_, std::dynamic_pointer_cast<Transaction>(shared_from_this()));
+            //设置量程
+            float range = groupInfo_.cur_range;
+            if (addr > 0x9000) {
+                range = groupInfo_.vol_range;
+            }
+            sensor->SetSensorRange(range);
+        }
+
+    }
+    return sensor;
+}
+
 void Group::Start() {
-    groupRun_ = false;
     for (auto& item : sensors_) {
         auto s = std::get<2>(item).lock();
-        if (s != nullptr) s->AddTrans(std::dynamic_pointer_cast<Transaction>(shared_from_this()));
+        if (!s) {
+            int port = std::get<0>(item);
+            int addr = std::get<1>(item);
+            std::get<2>(item) = GetSensor(port, addr);
+        }
     }
 
     for (auto bat : batterys_) {
@@ -351,10 +386,6 @@ void Group::Start() {
 
 void Group::Stop() {
     groupRun_ = false;
-    for (auto& item : sensors_) {
-        auto s = std::get<2>(item).lock();
-        if (s != nullptr) s->SetGroup(-1);
-    }
 
     for (auto bat : batterys_) {
         bat->Stop();
@@ -363,8 +394,8 @@ void Group::Stop() {
 
 bool Group::ContainPort(int port) {
     for (auto& item : sensors_) {
-        auto s = std::get<2>(item).lock();
-        if (s != nullptr && s->GetPort() == port) return true;
+        int p = std::get<0>(item);
+        if (p == port) return true;
     }
 
     for (auto bat : batterys_) {
@@ -379,48 +410,133 @@ int Group::Invalidate() {
 
 void Group::MeasureAllR() {
     collectRtime_ = UtilTime::GetSystemTimeCount();
-    while (groupRun_) {
-
-    }
-    collectRtime_ = 0;
 }
 
 void Group::GroupAverageCal() {
-    bool isCalAvg = false;
+    std::this_thread::sleep_for(1000ms);
 
+    bool isCalAvg = false;
     while (groupRun_) {
-        //TODO check i value is't init value
-        int cycle = 0;
-        float iValue = INIT_DATA_VALUE;
+        float iSumValue = INIT_DATA_VALUE;
+        float vSumValue = INIT_DATA_VALUE;
         for (auto& i : sensors_) {
-//            for (auto& j : i.second ) {
-                //TODO 计算是否在同一轮采集中 如果全部模块的采集时间都大于当前采集时间点，认为是属于一轮采集已经完成
-                //TODO 如一部分大于，另一部分小于，则判断小于的部分与当前时间点的差值，小于阀值则认为可以计算（暂定阀值10s）
-                //TODO 另一种方法：当采集时间点变更时，触发一次计算
-                //iValue += j->GetIValue();
-//            }
+            int port = std::get<0>(i);
+            int addr = std::get<1>(i);
+            auto sensor = std::get<2>(i).lock();
+            if (!sensor) {
+                sensor = GetSensor(port, addr);
+                std::get<2>(i) = sensor;
+            }
+            if (sensor) {
+                if (addr < 0x9000) {
+                    float v = sensor->GetValueI();
+                    if (v <= ERROR_DATA_VALUE + 1) {
+                    } else {
+                        if (iSumValue <= ERROR_DATA_VALUE + 1) {
+                            iSumValue = v;
+                        } else {
+                            iSumValue += v;
+                        }
+                    }
+                } else {
+                    float v = sensor->GetValueGV();//TODO 根据不同返回值判断模块不同告警
+                    if (v <= ERROR_DATA_VALUE + 1) {
+                    } else {
+                        if (vSumValue <= ERROR_DATA_VALUE + 1) {
+                            vSumValue = v;
+                        } else {
+                            vSumValue += v;
+                        }
+                    }
+                }
+            }
         }
-        if (iValue > ERROR_DATA_VALUE) {
-            groupIValue_ = iValue;
+        groupIValue_ = iSumValue;
+        groupVValue_ = vSumValue;
+
+        if (isCalAvg) {
+
+        }
+
+        //计算均衡度：
+        // 方法一：计算是否在同一轮采集中 如果全部模块的采集时间都大于当前采集时间点，认为是属于一轮采集已经完成
+        // 如一部分大于，另一部分小于，则判断小于的部分与当前时间点的差值，小于阀值则认为可以计算（暂定阀值10s）
+        // 方法二：当采集时间点变更时，触发一次计算
+        //方法三：先计算采集时间都大于当前采集时间点的模块，当采集时间点变更时，触发一次全部模块计算
+        vSumValue = 0;
+        float rSumValue = 0;
+        list<shared_ptr<Battery>> vList;
+        list<shared_ptr<Battery>> rList;
+        for (auto bat : batterys_) {
+            if (bat == nullptr) {
+                continue;
+            }
+            auto data = bat->GetMeasureData();
+            int vTime = std::get<0>(data);
+            float v = std::get<1>(data);
+            int rTime = std::get<2>(data);
+            float r = std::get<3>(data);
+            if (v > ERROR_DATA_VALUE+1) {
+                if (isCalAvg) {//不管采集时间，直接使用计算
+                    vSumValue += v;
+                    vList.push_back(bat);
+                } else if (vTime >= collectTime_) {//根据实际采集时间，大于采集点的值，才使用计算
+                    vSumValue += v;
+                    vList.push_back(bat);
+                }
+            }
+
+            if (r > ERROR_DATA_VALUE+1) {
+                if (rTime >= GetRCollectionTime()) {
+                    rSumValue += v;
+                    rList.push_back(bat);
+                }
+            }
+        }
+        isCalAvg = false;
+        if (!vList.empty()) {
+            float vAvg = vSumValue / vList.size();
+            for (auto bat : vList) {
+                bat->UpdateVAvg(vAvg);
+            }
+        }
+
+        if (!rList.empty()) {
+            float rAvg = rSumValue / rList.size();
+            for (auto bat : rList) {
+                bat->UpdateRAvg(rAvg);
+            }
         }
 
         //计算下一次采集时间，根据不同状态
+        int cycle = 0;
         if (groupIValue_ >= groupParam_.c_cur) {//chargeing
             cycle = groupParam_.c_cycle;
-
+            chargeStatus_ = 0;
         } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
                 groupIValue_ < ERROR_DATA_VALUE + 1) {//full charge
             cycle = groupParam_.fc_cycle;
+            chargeStatus_ = 2;
         } else {// discharge
+            chargeStatus_ = 1;
             cycle = groupParam_.dc_cycle;
 
         }
         if (UtilTime::GetSystemTimeCount() - collectTime_ >= cycle) {
             collectTime_ = UtilTime::GetSystemTimeCount();
+            isCalAvg = true;
         }
         std::this_thread::sleep_for(10ms);
-    }
 
+        if (UtilTime::GetSystemTimeCount() >  groupParam_.r_next_time && groupParam_.r_next_time > 0) {
+            groupParam_.r_last_time = groupParam_.r_next_time;
+            groupParam_.r_next_time = groupParam_.r_last_time + groupParam_.r_cycle * 24 * 60 * 60;
+            auto& config = ConfigGroup::GetInstance();
+            config.SetGroupParam(groupIndex_, groupParam_);
+            config.FileChange();
+            config.Save();
+        }
+    }
 }
 
 void Group::workLoop() {
@@ -433,8 +549,8 @@ int Group::GetCollectionTime() {
 }
 
 int Group::GetRCollectionTime() {
-    if (collectRtime_ > 0) return collectRtime_;
-    return groupParam_.r_next_time;
+    int time = collectRtime_ > groupParam_.r_last_time ? collectRtime_ : groupParam_.r_last_time;
+    return time;
 }
 
 }

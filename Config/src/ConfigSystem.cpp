@@ -34,8 +34,13 @@ tuple<float, float> ConfigSystem::GetTempThreshold() {
 }
 
 int ConfigSystem::SetTempThreshold(float t_max, float t_min) {
-    tableToml_["G3000"]["temp_max"].value<float>() = t_max;
-    tableToml_["G3000"]["temp_min"].value<float>() = t_min;
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->insert_or_assign("temp_max", t_max);
+        info->insert_or_assign("temp_min", t_min);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
@@ -44,7 +49,12 @@ int ConfigSystem::GetRelayConfig() {
 }
 
 int ConfigSystem::SetRelayConfig(int relay) {
-    tableToml_["G3000"]["relay"].value<int>() = relay;
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->insert_or_assign("relay", relay);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
@@ -65,7 +75,12 @@ tuple<string, string> ConfigSystem::GetWhiteList(int index) {
 int ConfigSystem::AddWhiteList(string start_ip, string end_ip) {
     toml::array* arr = tableToml_["whitelist"].as_array();
     if (!arr) {
-        return -1;
+        toml::array at;
+        tableToml_.insert_or_assign("whitelist", std::forward<toml::array>(at));
+        arr = tableToml_["whitelist"].as_array();
+        if (!arr) {
+            return -1;
+        }
     }
 
     toml::table wIp;
@@ -89,8 +104,11 @@ int ConfigSystem::ModWhiteList(string new_sIp, string new_eIp, string old_sIp, s
         string s_ip = (*(wIp->as_table()))["start_ip"].value_or("");
         string e_ip = (*(wIp->as_table()))["end_ip"].value_or("");
         if (s_ip == old_sIp && e_ip == old_eIp) {
-            (*(wIp->as_table()))["start_ip"].value<string>() = new_sIp;
-            (*(wIp->as_table()))["end_ip"].value<string>() = new_eIp;
+            auto info = wIp->as_table();
+            if (info) {
+                info->insert_or_assign("start_ip", new_sIp);
+                info->insert_or_assign("end_ip", new_eIp);
+            }
             break;
         }
     }
@@ -120,7 +138,47 @@ int ConfigSystem::DelWhiteList(string start_ip, string end_ip) {
 }
 
 int ConfigSystem::CheckHostIp(string ip) {
-    return 0;
+    //获取白名单，验证ip是否在白名单范围
+    toml::array* arr = tableToml_["whitelist"].as_array();
+    if (!arr || arr->size() == 0) {//无白名单数据，不做限制
+        return 0;
+    }
+
+    auto wIp = arr->begin();
+    for (wIp; wIp != arr->end(); wIp++) {
+        string s_ip = (*(wIp->as_table()))["start_ip"].value_or("");
+        string e_ip = (*(wIp->as_table()))["end_ip"].value_or("");
+        if (e_ip.size() == 0) {
+            e_ip = s_ip;
+        }
+
+        auto getIpInt = [=] (string strIp) {
+            char tempIp[20];
+            memset(tempIp, 0, 20);
+            memcpy(tempIp, strIp.c_str(), strIp.size());
+            char* next_token = NULL;
+            char* ch1 = strtok_r(tempIp, ".", &next_token);
+            char* ch2 = strtok_r(nullptr, ".", &next_token);
+            char* ch3 = strtok_r(nullptr, ".", &next_token);
+            char* ch4 = strtok_r(nullptr, ".", &next_token);
+            if (ch1== nullptr || ch2== nullptr || ch3== nullptr || ch4== nullptr) {
+                return (unsigned int)0;
+            }
+            unsigned int a = stoi(ch1);
+            unsigned int b = stoi(ch2);
+            unsigned int c = stoi(ch3);
+            unsigned int d = stoi(ch4);
+            return a*256*256*256 + b*256*256 + c*256 + d;
+        };
+
+        unsigned long lDesIp = getIpInt(ip);
+        unsigned long lBegin = getIpInt(s_ip);
+        unsigned long lEnd = getIpInt(e_ip);
+        if ((lDesIp>=lBegin) && (lDesIp<=lEnd)) {
+            return 0;
+        }
+    }
+    return -1;
 }
 
 int ConfigSystem::GetAlarmTime() {
@@ -128,9 +186,12 @@ int ConfigSystem::GetAlarmTime() {
 }
 
 int ConfigSystem::SetAlarmTime(int time) {
-    tableToml_["alarm"]["time"].value<int>() = time;
-    FileChange();
-    Save();
+    auto info = tableToml_["alarm"].as_table();
+    if (info) {
+        info->insert_or_assign("time", time);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 

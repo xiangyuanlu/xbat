@@ -2,6 +2,7 @@
 
 #include <Transfer/Transaction.h>
 #include <Transfer/Request.h>
+#include <map>
 #include <list>
 
 using namespace Xbat::Transfer;
@@ -17,10 +18,10 @@ public:
 
     ~Sensor();
 
-    void SetGroup(int group);
+//    void SetGroup(int group);
     int GetGroup();
-    int GetPort();
-    void AddTrans(weak_ptr<Transaction> trans);
+//    int GetPort();
+    void AddTrans(int group, weak_ptr<Transaction> trans);
 
     int Measure(int cmd, int time, int& value, bool isAsync);
     int MeasureV(bool isAsync = false);
@@ -35,6 +36,7 @@ public:
     int SetAlarm(char cmd);
     int Upgrade();
     int GetVersion();
+    int SetSensorRange(float range);
 
     int Cali(int cmd, int caliPoint, float factor);
     int CaliV(float value);
@@ -50,6 +52,7 @@ public:
     int RestoreGV();
 
     int GetLastMsTime();
+    int GetLastMsRTime();
 
     float GetValueV();
     float GetValueT();
@@ -70,8 +73,7 @@ private:
     weak_ptr<Xbus> xbus_;
 
     std::mutex lstMtx_;
-    std::list<weak_ptr<Transaction>> lstTrans_;
-
+    std::map<int, weak_ptr<Transaction>> lstTrans_;
 
     int vValue_;//电压值
     int rValue_;//内阻值

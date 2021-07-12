@@ -56,5 +56,14 @@ void UtilTime::msleep(int ms) {
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
 
+unsigned int UtilTime::GetTodayMorningCount(){
+    time_t t=time(NULL);
+    struct tm* tm=localtime(&t);
+    tm->tm_hour = 0;
+    tm->tm_min = 0;
+    tm->tm_sec = 0;
+    return mktime(tm);
+}
+
 }
 }

@@ -1,5 +1,6 @@
 #include <AlarmManager/AlarmHandler.h>
 #include <AlarmManager.h>
+#include <UserLog.h>
 
 #include <cinatra/nlohmann_json.hpp>
 using namespace nlohmann;
@@ -74,7 +75,7 @@ void handleAlarmLighting(request& req, response& res) {
 void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/latest", handleAlarmLatest);//实时告警 - 获取（包括所有，和过滤）
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/history", handleAlarmHistory);//历史告警 - 根据时间过滤
-    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime);//历史告警 - 根据时间过滤
-    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/lighting", handleAlarmLighting);//历史告警 - 根据时间过滤
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime, check_host{}, log_user{});//告警亮灯时长设置
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/lighting", handleAlarmLighting, check_host{}, log_user{});//告警灯亮、灭设置
 
 }

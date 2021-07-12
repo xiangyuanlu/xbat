@@ -5,6 +5,7 @@
 #include <cinatra/nlohmann_json.hpp>
 #include <UtilString.h>
 #include <csvparser.h>
+#include <UserLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -14,19 +15,19 @@ using namespace Xbat::Config;
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {
     json jsData;
+    json listJson = json::array();
     auto& mng = XbusManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
         auto xbus = mng.GetXbus(i);
         if (xbus) {
             auto js = xbus->GetInfo();
-            jsData.push_back(js);
+            listJson.push_back(js);
         }
     }
 
     json rJson;
-    json listJson;
-    listJson["list"] = jsData;
-    rJson["data"] = listJson;
+    jsData["list"] = listJson;
+    rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -80,7 +81,7 @@ void handleIorVCountByPort(request& req, response& res) {
     if (url.find("v_count") != string::npos) {
         startAddr = 0x9000;
     }
-    json jsList;
+    json jsList = json::array();
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
     if (xbus) {
@@ -118,7 +119,7 @@ void handleIorVCountByPort(request& req, response& res) {
 }
 
 void handleBatRIndexList(request& req, response& res) {
-    json jsList;
+    json jsList = json::array();
     int32_t port = req.get_query_value<int32_t>("port");
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
@@ -216,7 +217,7 @@ void handleSensorIndex(request& req, response& res) {
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
     }
 
-    json jsList;
+    json jsList = json::array();
     auto data = xbus->GetSensorNum();
     int addr = 1;
     int num = 0;
@@ -489,7 +490,7 @@ void handleResult(request& req, response& res) {
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus) {
         json jsData;
-        json jsList;
+        json jsList = json::array();
         int iCount = 1;
 
         auto sensroNum = xbus->GetSensorNum();
@@ -515,7 +516,7 @@ void handleResult(request& req, response& res) {
                 if (ver != version) {
                     js["status"] = 0;
                 }
-                //TODO 参数与YAPI不符，后期校验
+                //参数与YAPI不符，当前参数未使用
                 if ((status == 1 && ver == version) || (status == 2 && ver != version)) {
                     continue;
                 }
@@ -551,7 +552,7 @@ void handleSensorList(request& req, response& res) {
         } else {
             num = std::get<2>(data);
         }
-        json jsList;
+        json jsList = json::array();
         for (int i = 1; i <= num; i++) {
             jsList.push_back(i);
         }
@@ -571,9 +572,20 @@ void handleSensorVersion(request& req, response& res) {
     int32_t port = req.get_query_value<int32_t>("port");
     int32_t addr = req.get_query_value<int32_t>("addr");
     int32_t type = req.get_query_value<int32_t>("type");
+
+    int32_t size = 0;
+    if (!req.get_query_value("size").empty()) {
+        size = req.get_query_value<int32_t>("size");
+    }
+
+    int32_t index = 0;
+    if (!req.get_query_value("index").empty()) {
+        index = req.get_query_value<int32_t>("index");
+    }
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus) {
-        json jsList;
+        json jsList = json::array();
         auto sensorNum = xbus->GetSensorNum();
         int startAddr = 1;
         int endAddr = 0;
@@ -593,7 +605,8 @@ void handleSensorVersion(request& req, response& res) {
                 endAddr = 0;
         }
 
-        for (int i = startAddr; i < endAddr; i++) {
+        int iCount = 1;
+        for (int i = startAddr; i <= endAddr; i++) {
             if (addr != 0 && addr != i) {
                 continue;
             }
@@ -610,7 +623,10 @@ void handleSensorVersion(request& req, response& res) {
                     vStr.insert(2, ".");
                     js["version"] = vStr;
                 }
-                jsList.push_back(js);
+                if (size == 0 || (iCount > (index-1)*size && iCount <= (index * size))) {
+                    jsList.push_back(js);
+                }
+                iCount++;
             }
         }
         jsData["list"] = jsList;
@@ -632,9 +648,10 @@ void handleSensorCali(request& req, response& res) {
     int32_t sensor_type = js["sensor_type"].get<int32_t>();
     int32_t addr = js["sensor_index"].get<int32_t>();
     int32_t cmd_type = js["cali_type"].get<int32_t>();
-    float value = 0;
+    float caliValue = 0;
+    float rtValue = 0;
     if (js.find("value") != js.end()) {
-        value = js["value"].get<float>();
+        caliValue = js["value"].get<float>();
     }
 
     auto xbus = XbusManager::GetInstance().GetXbus(port);
@@ -657,11 +674,11 @@ void handleSensorCali(request& req, response& res) {
                 if (sensor && sensor->GetGroup() == group) {
                     switch (cmd_type) {
                         case 0:
-                            rc = sensor->CaliV(value); break;
+                            rc = sensor->CaliV(caliValue); break;
                         case 1:
-                            rc = sensor->CaliR(value); break;
+                            rc = sensor->CaliR(caliValue); break;
                         case 2:
-                            rc = sensor->CaliT(value); break;
+                            rc = sensor->CaliT(caliValue); break;
                         default:
                             rc = sensor->RestoreR(); break;
                     }
@@ -678,16 +695,38 @@ void handleSensorCali(request& req, response& res) {
             if (sensor) {
                 switch (cmd_type) {
                     case 0:
-                        rc = sensor->CaliV(value);
-                        value = sensor->GetValueV();
+                        rc = sensor->CaliV(caliValue);
+                        if (rc == 0) {
+                            std::this_thread::sleep_for(3000ms);
+                            sensor->MeasureV(true);
+                            rtValue = sensor->GetValueV();
+                            if (fabs(caliValue - rtValue) > 0.1) {
+                                std::this_thread::sleep_for(1000ms);
+                                sensor->MeasureV(true);
+                                rtValue = sensor->GetValueV();
+                            }
+                        }
                         break;
                     case 1:
-                        rc = sensor->CaliR(value);
-                        value = sensor->GetValueR();
+                        rc = sensor->CaliR(caliValue);
+                        if (rc == 0) {
+                            std::this_thread::sleep_for(3000ms);
+                            sensor->MeasureR(true);
+                            rtValue = sensor->GetValueR();
+                        }
                         break;
                     case 2:
-                        rc = sensor->CaliT(value);
-                        value = sensor->GetValueT();
+                        rc = sensor->CaliT(caliValue);
+                        if (rc == 0) {
+                            std::this_thread::sleep_for(3000ms);
+                            sensor->MeasureT(true);
+                            rtValue = sensor->GetValueT();
+                            if (fabs(caliValue - rtValue) > 0.1) {
+                                std::this_thread::sleep_for(1000ms);
+                                sensor->MeasureT(true);
+                                rtValue = sensor->GetValueT();
+                            }
+                        }
                         break;
                     default:
                         sensor->RestoreR();
@@ -700,27 +739,29 @@ void handleSensorCali(request& req, response& res) {
         auto sensor = xbus->GetSensor(addr + 0x8000);
         if (sensor) {
             if (cmd_type == 0 || cmd_type == 1) {
-                rc = sensor->CaliI(cmd_type, value);
+                rc = sensor->CaliI(cmd_type, caliValue);
             } else {
                 rc = sensor->RestoreI();
             }
-            value = sensor->GetValueI();
+            if (rc == 0) {
+                rtValue = sensor->GetValueI();
+            }
         }
     } else {
         auto sensor = xbus->GetSensor(addr + 0x9000);
         if (sensor) {
-            if (sensor) {
-                if (cmd_type == 0 || cmd_type == 1) {
-                    rc = sensor->CaliGV(cmd_type, value);
-                } else {
-                    rc = sensor->RestoreGV();
-                }
-                value = sensor->GetValueGV();
+            if (cmd_type == 0 || cmd_type == 1) {
+                rc = sensor->CaliGV(cmd_type, caliValue);
+            } else {
+                rc = sensor->RestoreGV();
+            }
+            if (rc == 0) {
+                rtValue = sensor->GetValueGV();
             }
         }
     }
-    if ((rc != 0 || value <= INIT_DATA_VALUE+1) && addr != 0) {
-        if (sensor_type == 0 && cmd_type == 1) {//TODO check R cali error msg
+    if ((rc != 0 || rtValue <= INIT_DATA_VALUE+1) && addr != 0) {
+        if (sensor_type == 0 && cmd_type == 1 && rc >= -2) {
             rJson["error_msg"] = "内阻校准时间间隔过短或温度过高，请稍后再试";
         } else {
             rJson["error_msg"] = "Failed";
@@ -734,7 +775,7 @@ void handleSensorCali(request& req, response& res) {
         jsData["cali"] = caliNum;
         jsData["n_cali"] = unCaliNum;
     } else {
-        jsData["value"] = value;
+        jsData["value"] = rtValue;
     }
 
     rJson["data"] = jsData;
@@ -898,22 +939,22 @@ void handleCaliFileImport(request& req, response& res) {
 
 void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
-    server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr);//端口 - 自动编址
+    server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
     server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList);//查询内阻模块编号列表
     server->set_http_handler<GET>("/api/v3/bat/port/i_count", handleIorVCountByPort);//根据端口获取电流编号
     server->set_http_handler<GET>("/api/v3/bat/port/v_count", handleIorVCountByPort);//根据端口获取电压编号
-    server->set_http_handler<GET, POST>("/api/v3/system/xbus", handleXbusConfig);//xbus南向配置
+    server->set_http_handler<GET, POST>("/api/v3/system/xbus", handleXbusConfig, check_host{}, log_user{});//xbus南向配置
     server->set_http_handler<GET>("/api/v3/xbat/test/mod_index", handleSensorIndex);//根据端口、组号、模块类型获取模块地址列表
-    server->set_http_handler<POST>("/api/v3/xbat/test", handleTest);//采集模块测试
-    server->set_http_handler<POST>("/api/v3/xbat/test/clear_alarm", handleClearAlarm);//清除传感器告警
-    server->set_http_handler<POST>("/api/v3/bat/test/setModIndex", handleSetSensor);//设置传感器地址和波特率
-    server->set_http_handler<POST>("/api/v3/upgrade/firmware", handleFirmware);//上传模块升级文件
-    server->set_http_handler<POST>("/api/v3/upgrade/update", handleUpgrade);//升级模块
+    server->set_http_handler<POST>("/api/v3/xbat/test", handleTest, check_host{}, log_user{});//采集模块测试
+    server->set_http_handler<POST>("/api/v3/xbat/test/clear_alarm", handleClearAlarm, check_host{}, log_user{});//清除传感器告警
+    server->set_http_handler<POST>("/api/v3/bat/test/setModIndex", handleSetSensor, check_host{}, log_user{});//设置传感器地址和波特率
+    server->set_http_handler<POST>("/api/v3/upgrade/firmware", handleFirmware, check_host{}, log_user{});//上传模块升级文件
+    server->set_http_handler<POST>("/api/v3/upgrade/update", handleUpgrade, check_host{}, log_user{});//升级模块
     server->set_http_handler<GET>("/api/v3/upgrade/result", handleResult);//查询模块升级结果
     server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList);//获取端口下模块模块列表
     server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
 
-    server->set_http_handler<GET>("/api/v3/bat/cali", handleSensorCali);//校准
-    server->set_http_handler<GET>("/api/v3/bat/cali/import", handleCaliFileImport);//校准
+    server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali);//校准
+    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//校准
 }

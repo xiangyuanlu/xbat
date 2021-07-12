@@ -7,6 +7,7 @@
 #include <NorthManager.h>
 #include <Exec.h>
 #include <spdlog/spdlog.h>
+#include <UserLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -19,7 +20,7 @@ void handleWhitelist(request& req, response& res) {
     int rc = 0;
     if (req.get_method() == "GET") {
         json jsData;
-        json jsList;
+        json jsList = json::array();
         int num = config.GetWhiteListNum();
         for (int i = 0; i < num; i++) {
             auto data = config.GetWhiteList(i);
@@ -32,10 +33,14 @@ void handleWhitelist(request& req, response& res) {
         jsData["total"] = num;
         rJson["data"] = jsData;
     } else if (req.get_method() == "POST") {
-        string new_startip = string(req.get_query_value("new_startip"));
-        string new_endip = string(req.get_query_value("new_endip"));
-        string old_startip = string(req.get_query_value("old_startip"));
-        string old_endip = string(req.get_query_value("old_endip"));
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        string new_startip = js["new_startip"].get<string>();
+        string new_endip = js["new_endip"].get<string>();
+        string old_startip = js["old_startip"].get<string>();
+        string old_endip = js["old_endip"].get<string>();
+
         if (old_startip != "") {
             rc = config.ModWhiteList(new_startip, new_endip, old_startip, old_endip);
         } else {
@@ -302,8 +307,8 @@ void handleTimeSync(request& req, response& res) {
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
     string time_server = js["time_server"].get<string>();
-    int auto_update = js["auto_update"].get<int>();
-    int now_update = js["now_update"].get<int>();
+    bool auto_update = js["auto_update"].get<bool>();
+    bool now_update = js["now_update"].get<bool>();
     G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -381,22 +386,44 @@ void handleSleep(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist);//白名单功能
-    server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork);//网络配置
-    server->set_http_handler<GET>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);
-    server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth);
+void handleLog(request& req, response& res) {
+    if (req.get_method() == "GET") {
+        nlohmann::json js;
+        js["level"] = (int)(spdlog::default_logger_raw()->level());
+        res.set_status_and_content(status_type::ok, js.dump(), req_content_type::json);
+    } else {
+        nlohmann::json js = nlohmann::json::parse(req.body());
+        try {
+            int level = js["level"].get<int>();
+            if (level >= 0 && level <= 6) {
+                spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
+                spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
+                res.set_status_and_content(status_type::ok, "OK");
+                return;
+            }
+        } catch (const std::exception& e) {
+        }
+        res.set_status_and_content(status_type::internal_server_error, "Fail");
+    }
+}
 
-    server->set_http_handler<POST>("/api/v3/system/operation", handleOperation);//重启or重置系统
-    server->set_http_handler<POST>("/api/v3/system/upgrade", handleSystemUpdate);//执行系统升级
-    server->set_http_handler<POST>("/api/v3/system/time", handleTime);//获取or设置系统时间
-    server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync);//设置时间同步
+void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
+    server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
+    server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
+    server->set_http_handler<GET>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);
+    server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});
+
+    server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
+    server->set_http_handler<POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
+    server->set_http_handler<POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
+    server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});//设置时间同步
     server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息
-    server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay);//获取设置继电器开闭
+    server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{}, log_user{});//获取设置继电器开闭
 
     server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);//获取环境数据
 
-    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleep);//睡眠设置
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleep, check_host{}, log_user{});//睡眠设置
+    server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});
 
 
 }

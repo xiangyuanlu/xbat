@@ -5,7 +5,7 @@
 #include <BatManager/GroupHandler.h>
 #include <System/SystemHandler.h>
 #include <AlarmManager/AlarmHandler.h>
-
+#include <ConfigSystem.h>
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
 
@@ -28,10 +28,10 @@ WebAPI::WebAPI() {
 
     server->set_download_check([](request &req, response &res) -> bool {
         string host = req.get_conn<cinatra::SSL>()->remote_address();
-        //TODO 优先检查白名单
-        std::cout<<"host:"<<host<<std::endl;
-        if (host.find("192.168.4.117") != string::npos) {
-          //  return false;
+        //检查白名单
+        host = host.substr(0, host.find(":"));
+        if (ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
+            return false;
         }
 
         //下载文件根据不同url，先生成对应文件
@@ -43,19 +43,8 @@ WebAPI::WebAPI() {
             handleCaliFile();
         }
 
-
         return true;
-
     });
-//    server->set_upload_check([](request &req, response &res) -> bool {
-//        auto url = req.get_url();
-//
-//        if (url == "/api/v1/manage/strip/firmware" ||
-//            url == "/api/v1/system/update") { // TODO update url check
-//            return true;
-//        }
-//        return false;
-//    });
 
     server->set_http_handler<GET>("/", [](request &req, response &res) { res.redirect("/index.html"); });
 

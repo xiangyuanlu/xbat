@@ -19,6 +19,8 @@ class Request {
 
   Request(int addr, char cmd, int baudrate);
 
+  Request(int addr, char cmd, float range);
+
   Request(int addr, char cmd, int rAddr, int iAddr);
 
   Request(int addr, char cmd, char* buf, int len);

@@ -24,6 +24,11 @@ string ConfigNorth::GetCurProtocol() {
     return tableToml_["CurProtocol"].value_or(N_Modbus_TCP);
 }
 
+int ConfigNorth::SetCurProtocol(string protocol) {
+    tableToml_.insert_or_assign("CurProtocol", protocol);
+    return 0;
+}
+
 tuple<string, int, string, string> ConfigNorth::GetMqttInfo(int index) {
     string ip = tableToml_[N_MQTT][index]["ip"].value_or("");
     int port = tableToml_[N_MQTT][index]["port"].value_or(0);
@@ -33,11 +38,14 @@ tuple<string, int, string, string> ConfigNorth::GetMqttInfo(int index) {
 }
 
 int ConfigNorth::SetMqttInfo(string ip, int port, string name, int index) {
-    tableToml_[N_MQTT][index]["ip"].value<string>() = ip;
-    tableToml_[N_MQTT][index]["port"].value<int32_t>() = port;
-    tableToml_[N_MQTT][index]["name"].value<string>() = name;
-    FileChange();
-    Save();
+    auto info = tableToml_[N_MQTT][index].as_table();
+    if (info) {
+        info->insert_or_assign("ip", ip);
+        info->insert_or_assign("port", port);
+        info->insert_or_assign("name", name);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
@@ -48,9 +56,12 @@ tuple<int, string> ConfigNorth::GetModbusTcpInfo() {
 }
 
 int ConfigNorth::SetModbusTcpInfo(int port) {
-    tableToml_[N_Modbus_TCP]["port"].value<int32_t>() = port;
-    FileChange();
-    Save();
+    auto info = tableToml_[N_Modbus_TCP].as_table();
+    if (info) {
+        info->insert_or_assign("port", port);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
@@ -65,10 +76,13 @@ tuple<int, int, string, string, string> ConfigNorth::GetModbusRtuInfo() {
 }
 
 int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
-    tableToml_[N_Modbus_RTU]["slave_addr"].value<int32_t>() = addr;
-    tableToml_[N_Modbus_RTU]["baudrate"].value<int32_t>() = baudrate;
-    FileChange();
-    Save();
+    auto info = tableToml_[N_Modbus_RTU].as_table();
+    if (info) {
+        info->insert_or_assign("slave_addr", addr);
+        info->insert_or_assign("baudrate", baudrate);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
@@ -82,11 +96,14 @@ tuple<int, string, string, string, string> ConfigNorth::GetSnmpInfo() {
 }
 
 int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
-    tableToml_[N_SNMP]["port"].value<int32_t>() = port;
-    tableToml_[N_SNMP]["snmp_write"].value<string>() = snmp_write;
-    tableToml_[N_SNMP]["snmp_read"].value<string>() = snmp_read;
-    FileChange();
-    Save();
+    auto info = tableToml_[N_SNMP].as_table();
+    if (info) {
+        info->insert_or_assign("port", port);
+        info->insert_or_assign("snmp_write", snmp_write);
+        info->insert_or_assign("snmp_read", snmp_read);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 

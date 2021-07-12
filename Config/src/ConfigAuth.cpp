@@ -21,9 +21,12 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
     if (tableToml_["auth"]["account"].value_or("admin") == usrName &&
         tableToml_["auth"]["password"].value_or("admin123") == oldPassword) {
-        tableToml_["auth"]["password"].value<string>() = newPassword;
-        FileChange();
-        Save();
+        auto info = tableToml_["auth"].as_table();
+        if (info) {
+            info->insert_or_assign("password", newPassword);
+            FileChange();
+            Save();
+        }
         return true;
     }
     return false;

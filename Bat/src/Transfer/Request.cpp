@@ -61,6 +61,24 @@ Request::Request(int addr, char cmd, int baudrate)
     frm_[6] = (crc >> 8) & 0xff;
 }
 
+Request::Request(int addr, char cmd, float range)
+        : address_(addr),cmd_(cmd) {
+    int r = range;
+    frm_ = new char[8];
+    frmLen_ = 8;
+
+    frm_[0] = 0xAB;
+    frm_[1] = (addr >> 0) & 0xff;
+    frm_[2] = (addr >> 8) & 0xff;
+    frm_[3] = cmd;
+    frm_[4] = (r >> 0) & 0xff;;
+    frm_[5] = (r >> 8) & 0xff;;
+    auto crc = CRC::CheckCRC((unsigned char*)frm_, 6);
+    frm_[6] = (crc >> 0) & 0xff;
+    frm_[7] = (crc >> 8) & 0xff;
+}
+
+
 Request::Request(int addr, char cmd, int rAddr, int iAddr)
         : address_(addr),cmd_(cmd) {
     frm_ = new char[10];

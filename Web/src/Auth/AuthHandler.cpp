@@ -1,5 +1,6 @@
 #include <Auth/AuthHandler.h>
 #include <ConfigAuth.h>
+#include <UserLog.h>
 
 #include <cinatra/nlohmann_json.hpp>
 
@@ -113,7 +114,7 @@ void handleChangePassword(request& req, response& res) {
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin);
-    server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout);
-    server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword);
+    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, log_user{});
+    server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, check_host{}, log_user{});
+    server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_host{}, log_user{});
 }

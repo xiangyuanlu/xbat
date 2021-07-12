@@ -116,7 +116,13 @@ int main(int argc, char** argv) {
     spdlog::set_level(static_cast<spdlog::level::level_enum>(log_level));
     spdlog::flush_on(static_cast<spdlog::level::level_enum>(log_level));
 
-    SPDLOG_INFO("system start");
+    auto oplog = spdlog::rotating_logger_mt(
+            "user_op", confGbl.GetLogDir() + "/user_op.log", confGbl.GetLogSize(), 3);
+    oplog->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
+    oplog->set_level(static_cast<spdlog::level::level_enum>(2));
+    oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
+
+    SPDLOG_ERROR("system start");
 
     XbusManager::GetInstance();
     Xbat::GroupManager::GetInstance();

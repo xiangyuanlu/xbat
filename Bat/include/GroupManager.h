@@ -30,15 +30,9 @@ public:
 
     int DelGroup(int groupId);
 
-    int DelGroupByPort();
-
-    void GetISensor(int port, int group);
-
-    void GetVSensor(int port, int group);
-
-    void GetGroupByPort(int port);
-
     shared_ptr<Group> GetGroup(int id);
+
+//    int GetGroupBySensor(int port, int addr);
 
     bool sleepStatus_;
 

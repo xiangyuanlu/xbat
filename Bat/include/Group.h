@@ -34,15 +34,9 @@ public:
 
     bool ContainPort(int port);
 
-    int UpdateGroup();
+//    bool ContainSensor(int port, int addr);
 
     void MeasureAllR();//手动测试
-
-    void SetMeasureParam();
-
-    void SetThreshold();
-
-    void ModGroup();//修改组
 
     void workLoop();
     void GroupAverageCal();
@@ -52,6 +46,7 @@ public:
 
     int Invalidate() override;
 
+    shared_ptr<Sensor> GetSensor(int port, int addr);
 private:
     bool groupRun_;
     int groupIndex_;
@@ -61,9 +56,9 @@ private:
 
     float groupIValue_;
     float groupVValue_;
+    int chargeStatus_;
 
-    std::list<std::tuple<int ,int , std::weak_ptr<Sensor>>> sensors_;
-
+    std::list<tuple<int, int, weak_ptr<Sensor>>> sensors_;
 
     Xbat::Config::GroupInfo groupInfo_;
     Xbat::Config::GroupParam groupParam_;

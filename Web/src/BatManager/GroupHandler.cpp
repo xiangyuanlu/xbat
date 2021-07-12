@@ -6,6 +6,7 @@
 #include <cinatra/nlohmann_json.hpp>
 #include <csvparser.h>
 #include <ConfigGlobal.h>
+#include <UserLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -15,20 +16,20 @@ using namespace Xbat::Config;
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
     json jsData;
+    json listJson = json::array();
+
     //调用GroupManager获取对应组，然后调用接口获取
     GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
         if (group) {
             auto js = group->GetInfo();
-            jsData.push_back(js);
+            listJson.push_back(js);
         }
     }
-
     json rJson;
-    json listJson;
-    listJson["list"] = jsData;
-    rJson["data"] = listJson;
+    jsData["list"] = listJson;
+    rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -275,7 +276,7 @@ void handleExportParam(request& req, response& res) {
 
 //获取端口下有哪些组ID
 void handleGroupIdByPort(request& req, response& res) {
-    json jsList;
+    json jsList = json::array();
     int32_t port = req.get_query_value<int32_t>("port");
     GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
@@ -299,7 +300,7 @@ void handleGroupCollectR(request& req, response& res) {
     json rJson;
     GroupManager& groupMgr = GroupManager::GetInstance();
     if (req.get_method() == "GET") {
-        json jsList;
+        json jsList = json::array();
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
             auto group = groupMgr.GetGroup(i);
             if (group) {
@@ -331,7 +332,7 @@ void handleGroupCollectH(request& req, response& res) {
     json rJson;
     GroupManager& groupMgr = GroupManager::GetInstance();
     if (req.get_method() == "GET") {
-        json jsList;
+        json jsList = json::array();
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
             auto group = groupMgr.GetGroup(i);
             if (group) {
@@ -397,7 +398,7 @@ void handleGroupThreshold(request& req, response& res) {
     json rJson;
     if (req.get_method() == "GET") {
         json jsData;
-        json jsList;
+        json jsList = json::array();
         GroupManager& groupMgr = GroupManager::GetInstance();
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
             auto group = groupMgr.GetGroup(i);
@@ -547,7 +548,7 @@ void handleImportThreshold(request& req, response& res) {
 //获取全部组的实时数据概览
 void handleGroupSummary(request& req, response& res) {
     json jsData;
-    json listJson;
+    json listJson = json::array();
     GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
@@ -589,18 +590,18 @@ void handleGroupDetail(request& req, response& res) {
 
 void handleGroupNum(request& req, response& res) {
     json jsData;
+    json listJson = json::array();
     GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
         if (group) {
-            jsData.push_back(i);
+            listJson.push_back(i);
         }
     }
 
     json rJson;
-    json listJson;
-    listJson["list"] = jsData;
-    rJson["data"] = listJson;
+    jsData["list"] = listJson;
+    rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -648,7 +649,7 @@ void handleGroupBatList(request& req, response& res) {
         auto group = groupMgr.GetGroup(i);
         if (group) {
             json gJs;
-            json batList;
+            json batList = json::array();
             gJs["group"] = i;
             int batNum = group->GetBatNum();
             for (int j = 1; j <= batNum; j++) {
@@ -669,22 +670,27 @@ void handleGroupBatList(request& req, response& res) {
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
-    server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam);//电池组 - 导入放电参数
+    server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam, check_host{}, log_user{});//电池组 - 导入放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam);//电池组 - 导出放电参数
     server->set_http_handler<GET>("/api/v3/bat/group/number_list", handleGroupIdByPort);//获取端口号下当前组号列表
-    server->set_http_handler<GET, POST>("/api/v3/bat/param/r_collect", handleGroupCollectR);//内阻参数
-    server->set_http_handler<GET, POST>("/api/v3/bat/param/h_collect", handleGroupCollectH);//高级参数
-    server->set_http_handler<POST>("/api/v3/bat/param/collect/r_test", handleGroupRTest);//手动内阻测试
-    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold);//告警阈值
-    server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold);//导入告警文件
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/r_collect", handleGroupCollectR, check_host{}, log_user{});//内阻参数
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/h_collect", handleGroupCollectH, check_host{}, log_user{});//高级参数
+    server->set_http_handler<POST>("/api/v3/bat/param/collect/r_test", handleGroupRTest, check_host{}, log_user{});//手动内阻测试
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold, check_host{}, log_user{});//告警阈值
+    server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold, check_host{}, log_user{});//导入告警文件
     server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary);//电池组 - 概要信息
     server->set_http_handler<GET>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
-    server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort);//清除端口下组
-    server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
+    server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
+    server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList, check_host{}, log_user{});//获取网关组和电池节
 
     //TODO DEBUG
     server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/add", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<DEL>("/api/v3/bat/group/delete", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<GET>("/api/v3/bat/param/collect/r_list", handleGroupCollectR);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<POST>("/api/v3/bat/param/collect/r_update", handleGroupCollectR);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<GET>("/api/v3/bat/param/collect/high_list", handleGroupCollectH);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<POST>("/api/v3/bat/param/collect/high_update", handleGroupCollectH);//电池组 - 获取单个电池组信息/新增/更改/删除
 }

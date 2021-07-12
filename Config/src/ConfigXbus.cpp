@@ -22,7 +22,6 @@ string ConfigXbus::GetDev(int id) {
 
 string ConfigXbus::GetName(int id) {
     return tableToml_["xbus"][id]["name"].value_or("");
-
 }
 
 int ConfigXbus::GetBaudrate(int id) {
@@ -41,29 +40,37 @@ tuple<int, int, int> ConfigXbus::GetSensorCount(int id) {
 }
 
 bool ConfigXbus::SetSeneorCount(int id, int rNum, int iNUm, int vNum) {
-    tableToml_["xbus"][id]["r_count"].value<int32_t>() = rNum;
-    tableToml_["xbus"][id]["i_count"].value<int32_t>() = iNUm;
-    tableToml_["xbus"][id]["v_count"].value<int32_t>() = vNum;
-    FileChange();
-    Save();
+    auto info = tableToml_["xbus"][id].as_table();
+    if (info) {
+        info->insert_or_assign("r_count", rNum);
+        info->insert_or_assign("i_count", iNUm);
+        info->insert_or_assign("v_count", vNum);
+        FileChange();
+        Save();
+    }
     return true;
 }
 
 bool ConfigXbus::SetBaudrate(int id, int baudrate) {
-    tableToml_["xbus"][id]["baudrate"].value<int32_t>() = baudrate;
-    FileChange();
-    Save();
+    auto info = tableToml_["xbus"][id].as_table();
+    if (info) {
+        info->insert_or_assign("baudrate", baudrate);
+        FileChange();
+        Save();
+    }
     return true;
 }
 
 bool ConfigXbus::SetProtocol(int id, int protocol) {
+    auto info = tableToml_["xbus"][id].as_table();
+    if (info) {
+        info->insert_or_assign("protocol", protocol);
+        FileChange();
+        Save();
+    }
+
     return true;
 
 }
-
-bool ConfigXbus::SetModelCount(int id, int r_count, int i_count, int v_count) {
-    return true;
-}
-
 }
 }

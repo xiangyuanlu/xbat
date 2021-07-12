@@ -4,11 +4,12 @@
 using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int port, int group, int addr, int batIndex, float fR):
-        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fR_(fR) {
+Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR_base):
+        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fR_(fR), fRBase_(fR_base) {
     std::cout<<"Battery init"<<std::endl;
     fV_ = INIT_DATA_VALUE;
     fT_ = INIT_DATA_VALUE;
+    fR_ = fR_ > 0.1 ? fR_ : INIT_DATA_VALUE;
 
     vEquilibrium_ = INIT_DATA_VALUE;
     rEquilibrium_ = INIT_DATA_VALUE;
@@ -57,19 +58,29 @@ void Battery::Start() {
 }
 
 void Battery::Stop() {
-    auto sensor = GetSensor();
-    if (sensor != nullptr) {
-        sensor->SetGroup(-1);
-    }
+
 }
 
 int Battery::Invalidate() {
     auto sensor = GetSensor();
-    fV_ = sensor->GetValueV();
-    fR_ = sensor->GetValueR();
-    fT_ = sensor->GetValueT();
+    if (sensor) {
+        fV_ = sensor->GetValueV();
+        fR_ = sensor->GetValueR();
+        fT_ = sensor->GetValueT();
+        lastMeasureTime_ = sensor->GetLastMsTime();
+        lastMeasureRTime_ = sensor->GetLastMsRTime();
+    }
+    return 0;
+}
 
-    lastMeasureTime_ = sensor->GetLastMsTime();
+tuple<int, float, int, float> Battery::GetMeasureData() {
+    return {lastMeasureTime_, fV_, lastMeasureRTime_, fR_};
+}
+
+int Battery::UpdateVAvg(float v) {
+    return 0;
+}
+int Battery::UpdateRAvg(float v) {
     return 0;
 }
 
@@ -79,8 +90,8 @@ shared_ptr<Sensor> Battery::GetSensor() {
         shared_ptr<Xbus> xbus = XbusManager::GetInstance().GetXbus(port_);
         sensor = xbus->GetSensor(addr_);
         if (sensor != nullptr) {
-            sensor->SetGroup(group_);
-            sensor->AddTrans(std::dynamic_pointer_cast<Transaction>(shared_from_this()));
+//            sensor->SetGroup(group_);
+            sensor->AddTrans(group_, std::dynamic_pointer_cast<Transaction>(shared_from_this()));
             sensor_ = sensor;
         }
     }

@@ -37,7 +37,10 @@ Xbus::Xbus(int index): portIndex_(index) {
     serialPort_ = make_shared<SerialPort>(dev);
     baudrate_ = config.GetBaudrate(index);
     serialPort_->SetBaudRate(baudrate_);
-    serialPort_->Open();// TODO open fail check
+    if (serialPort_->Open() < 0) {
+        SPDLOG_ERROR("Xbus{0} open serial fail.", portIndex_+1);
+    }
+    ;// TODO open fail check
 
 //    std::cout<<"portIndex_:"<<portIndex_<<" rSensorNum_:"<<rSensorNum_<<" iSensorNum_"<<iSensorNum_<<" vSensorNum_:"<<vSensorNum_<<std::endl;
 
@@ -318,6 +321,17 @@ shared_ptr<Request> Xbus::QueryAsync(int addr, int cmd, int baudrate) {
     return nullptr;
 }
 
+shared_ptr<Request> Xbus::QueryAsync(int addr, int cmd, float range) {
+    std::unique_lock<mutex> lk(mtxReq_);
+    cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
+    if (reqRealtime_ == nullptr) {
+        auto req = make_shared<Request>(addr, cmd, range);
+        reqRealtime_ = req;
+        return req;
+    }
+    return nullptr;
+}
+
 shared_ptr<Request>  Xbus::QueryAsync(int addr, int cmd, int rAddr, int iAddr) {
     std::unique_lock<mutex> lk(mtxReq_);
     cndReq_.wait_for(lk, 5000ms, [this]() { return reqRealtime_ == nullptr; });
@@ -442,9 +456,12 @@ void Xbus::workLoop() {
                 SPDLOG_TRACE("Send data {0:n}",  spdlog::to_hex(std::begin(hex), std::begin(hex) + reqRealtime_->frmLen_));
             }
 
-            int tWait = 500;//TODO 根据不同命令等待不同时间
-            if (reqRealtime_->frm_[3] == 0x11) {
+            int tWait = 500;//根据不同命令等待不同时间
+            if (reqRealtime_->frm_[3] == 0x11) {//内阻采集
                 tWait = 5000;
+            }
+            if (reqRealtime_->frm_[1]) {//升级
+                tWait = 2500;
             }
 
             serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
@@ -483,6 +500,8 @@ int Xbus::GetProtocol() {
 
 int Xbus::SetProtocol(int protocol) {
     protocol_ = protocol;
+    auto &config = ConfigXbus::GetInstance();
+    config.SetProtocol(portIndex_, protocol);
     return 0;
 }
 

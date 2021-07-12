@@ -1,5 +1,5 @@
 AllProtocolEnable = false
-CurProtocol = "Modbus-TCP"
+CurProtocol = "Modbus_TCP"
 
 [[MQTT]]
 ip = ""

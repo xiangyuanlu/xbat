@@ -5,8 +5,5 @@ relay = 0
 temp_max = -9999.0
 temp_min = -9999.0
 
-
-whitelist = []
-
 [alarm]
 time = 30

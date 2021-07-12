@@ -47,6 +47,7 @@ int GroupManager::DelGroup(int groupId) {
         if (groups_[groupId] != nullptr) {
             groups_[groupId]->Stop();
             groups_[groupId] = nullptr;
+            ConfigGroup::GetInstance().DelGroup(groupId);
         }
     }
     return 0;
@@ -59,4 +60,14 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
     }
     return nullptr;
 }
+
+//int GroupManager::GetGroupBySensor(int port, int addr) {
+//    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+//        if (groups_[i] != nullptr && groups_[i]->ContainSensor(port, addr)) {
+//            return i;
+//        }
+//    }
+//    return -1;
+//}
+
 }

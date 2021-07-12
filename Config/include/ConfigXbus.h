@@ -26,8 +26,6 @@ public:
 
     bool SetProtocol(int id, int protocol);
 
-    bool SetModelCount(int id, int r_count, int i_count, int v_count);
-
 private:
     ConfigXbus();
 

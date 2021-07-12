@@ -55,6 +55,7 @@ json NorthManager::GetProtocolInfo() {
 int NorthManager::SetProtocol(const json& js) {
     auto& nConfig = ConfigNorth::GetInstance();
     string protocol = js["protocol"].get<string>();
+    nConfig.SetCurProtocol(protocol);
     if (protocol == N_MQTT) {
         string ip = js["ip"].get<string>();
         int32_t port = js["port"].get<int32_t>();

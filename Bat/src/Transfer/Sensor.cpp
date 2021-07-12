@@ -16,7 +16,7 @@ namespace Transfer {
 Sensor::Sensor(int port, int addr) :
         port_(port), addr_(addr) {
     lastMeasureTime_ = 0;
-    lastMeasureRTime_ = 0;
+    lastMeasureRTime_ = UtilTime::GetSystemTimeCount() - 120;
     group_ = -1;
     vValue_ = INIT_DATA_VALUE;
     rValue_ = INIT_DATA_VALUE;
@@ -29,21 +29,21 @@ Sensor::~Sensor() {
 
 }
 
-void Sensor::SetGroup(int group) {
-    group_ = group;
-}
+//void Sensor::SetGroup(int group) {
+//    group_ = group;
+//}
 
-int Sensor::GetPort() {
-    return port_;
-}
+//int Sensor::GetPort() {
+//    return port_;
+//}
 
 int Sensor::GetGroup() {
     return group_;
 }
 
-void Sensor::AddTrans(weak_ptr<Transaction> trans) {
+void Sensor::AddTrans(int group, weak_ptr<Transaction> trans) {
     unique_lock<mutex> lk(lstMtx_);
-    lstTrans_.push_back(trans);
+    lstTrans_[group] = trans;
 }
 
 shared_ptr<Xbus> Sensor::GetXbus() {
@@ -103,7 +103,9 @@ int Sensor::MeasureT(bool isAsync) {
 
 int Sensor::MeasureR(bool isAsync) {
     int cmd = 0x11;
-    return Measure(cmd, 5000, rValue_, isAsync);
+    int rc = Measure(cmd, 5000, rValue_, isAsync);
+    lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
+    return rc;
 }
 
 int Sensor::MeasureRCal(bool isAsync) {
@@ -164,85 +166,96 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
     if (resp == nullptr) {
         return -3;
     }
-    std::this_thread::sleep_for(3000ms);
+//    std::this_thread::sleep_for(3000ms);
     return 0;
 }
 
 int Sensor::CaliV(float caliValue) {
     //restore V
-    Restore(0x20);
+    int rc = 0;
+    rc = Restore(0x20);
+    if (rc != 0) return -1;
+
     std::this_thread::sleep_for(2000ms);
 
-    int rc = 0;
     rc = MeasureV(true);
-    if (rc != 0) return -1;
+    if (rc != 0) return -2;
 
     float lastValue = GetValueV();
     if (lastValue < INIT_DATA_VALUE+1) {
-        return -2;
+        return -3;
     }
 
     float factor = caliValue / lastValue;
     rc = Cali(0x20, caliValue, factor);
-    if (rc != 0) return -3;
+    if (rc != 0) return -4;
 
-    MeasureV(true);
-    lastValue = GetValueV();
-    if (fabs(caliValue - lastValue) > 0.1) {
-        //判断为校准返回值有误，重新采集
-        std::this_thread::sleep_for(1000ms);
-        MeasureV(true);
-    }
+//    MeasureV(true);
+//    lastValue = GetValueV();
+//    if (fabs(caliValue - lastValue) > 0.1) {
+//        //判断为校准返回值有误，重新采集
+//        std::this_thread::sleep_for(1000ms);
+//        MeasureV(true);
+//    }
     return 0;
 }
 
 int Sensor::CaliT(float caliValue) {
-    Restore(0x22);
+    int rc = 0;
+    rc = Restore(0x22);
+    if (rc != 0) return -1;
+
     std::this_thread::sleep_for(2000ms);
 
-    int rc = 0;
     rc = MeasureT(true);
-    if (rc != 0) return -1;
+    if (rc != 0) return -2;
 
     float lastValue = GetValueT();
     if (lastValue < INIT_DATA_VALUE+1) {
-        return -2;
+        return -3;
     }
 
     float factor = caliValue / lastValue;
     rc = Cali(0x22, caliValue, factor);
-    if (rc != 0) return -3;
+    if (rc != 0) return -4;
 
-    MeasureT(true);
-    lastValue = GetValueT();
-    if (fabs(caliValue - lastValue) > 0.1) {
-        //判断为校准返回值有误，重新采集
-        std::this_thread::sleep_for(1000ms);
-        MeasureT(true);
-    }
+//    MeasureT(true);
+//    lastValue = GetValueT();
+//    if (fabs(caliValue - lastValue) > 0.1) {
+//        //判断为校准返回值有误，重新采集
+//        std::this_thread::sleep_for(1000ms);
+//        MeasureT(true);
+//    }
     return 0;
 }
 
 int Sensor::CaliR(float caliValue) {
-    //TODO 校验时间、温度阀值，确定是否可用进行校准
-    Restore(0x21);
+    if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120) {
+        return -1;
+    }
+    if (GetValueT() > 40) {
+        return -2;
+    }
+    int rc = 0;
+
+    rc = Restore(0x21);
+    if (rc != 0) return -3;
+
     std::this_thread::sleep_for(2000ms);
 
-    int rc = 0;
     rc = MeasureRCal(true);
-    if (rc != 0) return -1;
+    if (rc != 0) return -4;
 
     float lastValue = GetValueR();
     if (lastValue < INIT_DATA_VALUE+1) {
-        return -2;
+        return -5;
     }
 
     float factor = caliValue / lastValue;
     rc = Cali(0x21, caliValue, factor);
-    if (rc != 0) return -3;
+    if (rc != 0) return -6;
 
-    MeasureR(true);
-    //TODO 更新内阻采集时间
+//    MeasureR(true);
     return 0;
 }
 
@@ -265,7 +278,9 @@ int Sensor::CaliI(int type, float caliValue) {
     rc = Cali(cmd, iValue_, newValue);
     if (rc != 0) return -3;
 
+    std::this_thread::sleep_for(3000ms);
     MeasureI(true);
+    return 0;
 }
 
 int Sensor::CaliGV(int type, float caliValue) {
@@ -287,7 +302,9 @@ int Sensor::CaliGV(int type, float caliValue) {
     rc = Cali(cmd, gvValue_, newValue);
     if (rc != 0) return -3;
 
+    std::this_thread::sleep_for(3000ms);
     MeasureGV(true);
+    return 0;
 }
 
 int Sensor::Restore(char cmd) {
@@ -316,12 +333,14 @@ int Sensor::RestoreR() {
 int Sensor::RestoreI() {
     Restore(0x23);
     Restore(0x24);
+    std::this_thread::sleep_for(3000ms);
     return 0;
 }
 
 int Sensor::RestoreGV() {
     Restore(0x25);
     Restore(0x26);
+    std::this_thread::sleep_for(3000ms);
     return 0;
 }
 
@@ -448,8 +467,34 @@ int Sensor::GetVersion() {
     return version;
 }
 
+int Sensor::SetSensorRange(float range) {
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+
+    char cmd = 0x40;
+    if (addr_ > 0x9000) {
+        cmd = 0x44;
+    }
+    auto req = xbus->QueryAsync(addr_, cmd, range);
+    if (req == nullptr) {
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr || !(resp->OK())) {
+        return -3;
+    }
+    int version = resp->GetUint16(0);
+    return version;
+}
+
 int Sensor::GetLastMsTime() {
     return lastMeasureTime_;
+}
+
+int Sensor::GetLastMsRTime() {
+    return lastMeasureRTime_;
 }
 
 float Sensor::GetValueV() {
@@ -503,13 +548,32 @@ float Sensor::GetValueGV() {
 
 int Sensor::DO() {
     bool updateData = false;
-    //查找组
     GroupManager& groupMgr = GroupManager::GetInstance();
-    auto group = groupMgr.GetGroup(group_);
+    //查找组
+    shared_ptr<Group> group = groupMgr.GetGroup(group_);
     if (group == nullptr) {
+        if (lstTrans_.size() > 0) {
+            unique_lock<mutex> lk(lstMtx_);
+            list<int> del;
+            for (auto iter : lstTrans_) {
+                if (iter.second.lock()) {
+                    group_ = iter.first;
+                    group = groupMgr.GetGroup(group_);
+                } else {
+                    del.push_back(iter.first);
+                }
+            }
+            for (auto key : del) {
+                lstTrans_.erase(key);
+            }
+        }
         return 0;
     }
 
+    if (group == nullptr) {
+        group_ = -1;
+        return 0;
+    }
     if (lastMeasureTime_ < group->GetCollectionTime()) {
         if (addr_ > 0 && addr_ < 255) {
             MeasureVandT();
@@ -536,14 +600,17 @@ int Sensor::DO() {
 
     //通知组和蓄电池更新数据
     unique_lock<mutex> lk(lstMtx_);
-    if (lstTrans_.empty() == false) {
-        auto tran = lstTrans_.front();
-        lstTrans_.pop_front();
-
-        if (auto stran = tran.lock()) {
+    list<int> del;
+    for (auto iter : lstTrans_) {
+        auto stran = iter.second.lock();
+        if (stran) {
             stran->Invalidate();
-            lstTrans_.push_back(tran);
+        } else {
+            del.push_back(iter.first);
         }
+    }
+    for (auto key : del) {
+        lstTrans_.erase(key);
     }
     return 0;
 }

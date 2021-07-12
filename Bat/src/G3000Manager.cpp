@@ -49,8 +49,6 @@ int G3000Manager::SetTempThreshold(float t_max, float t_min) {
     tempMin_ = t_min;
     auto &config = ConfigSystem::GetInstance();
     config.SetTempThreshold(tempMax_, tempMin_);
-    config.FileChange();
-    config.Save();
     return 0;
 }
 
@@ -62,8 +60,6 @@ int G3000Manager::SetRelayConfig(int relay) {
     relayConfig_ = relay;
     auto &config = ConfigSystem::GetInstance();
     config.SetRelayConfig(relayConfig_);
-    config.FileChange();
-    config.Save();
     return 0;
 }
 
@@ -125,7 +121,11 @@ int G3000Manager::SetSystemTime(string time, int time_zone) {
 int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     auto& tConfig = ConfigTime::GetInstance();
     tConfig.SetTimeSyncConfig(ip, autoUpdate);
-    //TODO 123
+    if(nowUpdate) {
+        tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
+        lastSyncTime_ = 0;
+        SyncTime();
+    }
     return 0;
 }
 
@@ -147,21 +147,20 @@ void G3000Manager::OpenDevFile() {
     int fd = open("/sys/bus/w1/devices/w1_bus_master1/w1_master_slaves", O_RDONLY);
     if (fd >= 0) {
         char buffer[64] = {0};
-        char name[64] = {0};
         read(fd, buffer, 64);
-        sprintf(name, "/sys/bus/w1/devices/w1_bus_master1/%s/w1_slave", buffer);
-        fdT1_ = open(name, O_RDONLY);
+        string str = buffer;
+        string name = "/sys/bus/w1/devices/w1_bus_master1/" + str + "/w1_slave";
+        fdT1_ = open(name.c_str(), O_RDONLY);
         close(fd);
     }
     //查找温度w2总线设备
     fd = open("/sys/bus/w1/devices/w1_bus_master2/w1_master_slaves", O_RDONLY);
     if (fd >= 0) {
         char buffer[64] = {0};
-        char name[64] = {0};
         read(fd, buffer, 64);
-        memset(name, 0, 64);
-        sprintf(name, "/sys/bus/w1/devices/w1_bus_master2/%s/w1_slave", buffer);
-        fdT2_ = open(name, O_RDONLY);
+        string str = buffer;
+        string name = "/sys/bus/w1/devices/w1_bus_master2/" + str + "/w1_slave";
+        fdT2_ = open(name.c_str(), O_RDONLY);
         close(fd);
     }
 }

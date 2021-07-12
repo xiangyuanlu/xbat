@@ -77,18 +77,24 @@ tuple<string, string, int, int, int> ConfigTime::GetTimeSyncInfo() {
 }
 
 int ConfigTime::SetTimeSyncConfig(string ip, int autoUpdate) {
-    tableToml_["ntpInfo"]["time_server"].value<string>() = ip;
-    tableToml_["ntpInfo"]["auto_update"].value<int32_t>() = autoUpdate;
-    FileChange();
-    Save();
+    auto info = tableToml_["ntpInfo"].as_table();
+    if (info) {
+        info->insert_or_assign("time_server", ip);
+        info->insert_or_assign("auto_update", autoUpdate);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 
 int ConfigTime::SetTimeSyncUpdate(string time, int status) {
-    tableToml_["ntpInfo"]["last_update_time"].value<string>() = time;
-    tableToml_["ntpInfo"]["update_status"].value<int32_t>() = status;
-    FileChange();
-    Save();
+    auto info = tableToml_["ntpInfo"].as_table();
+    if (info) {
+        info->insert_or_assign("last_update_time", time);
+        info->insert_or_assign("update_status", status);
+        FileChange();
+        Save();
+    }
     return 0;
 }
 

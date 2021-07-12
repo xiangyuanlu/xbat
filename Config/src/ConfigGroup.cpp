@@ -209,7 +209,7 @@ int ConfigGroup::AddGroup(int groupId) {
     SetGroupInfo(groupId, info);
 
     GroupParam param;
-    param.r_next_time =  UtilTime::GetSystemTimeCount() + 2674800;
+    param.r_next_time =  UtilTime::GetTodayMorningCount() + param.r_cycle * 24 * 60 * 60 + param.r_time;
     SetGroupParam(groupId, param);
 
     GroupThreshold threshold;
@@ -230,6 +230,8 @@ int ConfigGroup::DelGroup(int groupId) {
             break;
         }
     }
+    FileChange();
+    Save();
     return 0;
 
 }

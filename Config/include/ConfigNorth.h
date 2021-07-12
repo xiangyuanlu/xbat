@@ -5,8 +5,8 @@
 namespace Xbat {
 namespace Config {
 
-const string N_Modbus_TCP = "Modbus_TCP";
-const string N_Modbus_RTU = "Modbus_RTU";
+const string N_Modbus_TCP = "Modbus-TCP";
+const string N_Modbus_RTU = "Modbus-RTU";
 const string N_SNMP = "SNMP";
 const string N_MQTT = "MQTT";
 
@@ -18,6 +18,8 @@ public:
     bool GetAllProtocolEnable();
 
     string GetCurProtocol();
+
+    int SetCurProtocol(string protocol);
 
     tuple<string, int, string, string> GetMqttInfo(int index = 0);
 
