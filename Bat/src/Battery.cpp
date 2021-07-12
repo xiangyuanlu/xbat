@@ -65,9 +65,17 @@ int Battery::Invalidate() {
     auto sensor = GetSensor();
     if (sensor) {
         fV_ = sensor->GetValueV();
-        fR_ = sensor->GetValueR();
         fT_ = sensor->GetValueT();
-        rRate_ = fabs((fR_ - fRBase_) * 100 / fRBase_);
+        float r = sensor->GetValueR();
+        if (r > INIT_DATA_VALUE + 0.1 ) {
+            fR_ = r;
+        }
+        if (fR_ > 0) {
+            rRate_ = fabs((fR_ - fRBase_) * 100 / fRBase_);
+        } else {
+            rRate_ = ERROR_DATA_VALUE;
+        }
+
         lastMeasureTime_ = sensor->GetLastMsTime();
         lastMeasureRTime_ = sensor->GetLastMsRTime();
     }

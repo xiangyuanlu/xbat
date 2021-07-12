@@ -130,7 +130,7 @@ int Xbus::autoAddress() {
         }
 
         shared_ptr<Response> resp = req->Wait(300);
-        if (resp == nullptr && !resp->OK()) {
+        if (resp == nullptr || !(resp->OK())) {
             autoAddrStatus_ = ADDRESSED_FAIL;
             SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
             if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());

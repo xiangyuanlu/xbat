@@ -633,11 +633,12 @@ void handleGroupDelByPort(request& req, response& res) {
 
 
 void handleGroupRTest(request& req, response& res) {
-    json jsData;
-    int32_t group = req.get_query_value<int32_t>("group");
-
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int groupId = js["group"].get<int>();
     GroupManager& groupMgr = GroupManager::GetInstance();
-    auto groupPtr = groupMgr.GetGroup(group);
+    auto groupPtr = groupMgr.GetGroup(groupId);
     if (groupPtr) {
         groupPtr->MeasureAllR();
     }
