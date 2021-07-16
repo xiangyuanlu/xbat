@@ -22,6 +22,8 @@ XbmUI::XbmUI()
     this->lbSystem = new ListBox(this->wSystem, 0, 0, 128, 32, true);
     this->lbSystem->AddItem("总体设备运行状态");
     this->lbSystem->AddItem("告警信息");
+    this->lbSystem->AddEventHandler(this);
+    this->wSystem->AddWidget(this->lbSystem);
 
     this->wMain = wm->CreateWindow("MainWindow");
     this->lbMain = new ListBox(this->wMain, 0, 0, 128, 32, true);
@@ -759,6 +761,7 @@ void XbmUI::runLoop()
 
             this->lbSystem->SetItem(0, (char*)str1.c_str());
             this->lbSystem->SetItem(1, (char*)str2.c_str());
+            this->wSystem->Show();
             std::this_thread::sleep_for(120000ms);
 
         } else {
