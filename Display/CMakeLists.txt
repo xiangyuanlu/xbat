@@ -11,7 +11,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PUBLIC util bat spdlog pthread)
+target_link_libraries(${TARGET_NAME} PUBLIC util bat iconv spdlog pthread)
 
 target_sources(${TARGET_NAME} PRIVATE
         "XbmUI.cpp"
