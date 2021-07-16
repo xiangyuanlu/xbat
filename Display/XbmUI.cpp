@@ -19,8 +19,8 @@ XbmUI::XbmUI()
     WindowManager *wm = WindowManager::GetInstance();
 
     this->wSystem = wm->CreateWindow("SystemWindow");
-    this->lbSystem = new ListBox(this->wSystem, 0, 0, 128, 32, true);
-    this->lbSystem->AddItem("总体设备运行状态");
+    this->lbSystem = new ListBox(this->wSystem, 0, 0, 128, 32, false);
+    this->lbSystem->AddItem("设备运行状态");
     this->lbSystem->AddItem("告警信息");
     this->lbSystem->AddEventHandler(this);
     this->wSystem->AddWidget(this->lbSystem);
@@ -429,6 +429,12 @@ void XbmUI::OnItemSelected(Widget *w, int index)
 void XbmUI::OnInputFinished(Widget *w, char *txt)
 {
     timeCount = UtilTime::GetSystemTimeCount();
+    if (this->menuLevel < 0) {
+        this->wMain->Show();
+        this->menuLevel = 0;
+        return;
+    }
+
     if (w == this->tePasswd) //密码确认输入
     {
         if (!strcmp(txt, "4321"))
@@ -750,7 +756,7 @@ void XbmUI::runLoop()
     {
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
-            string str1 = "总体设备运行状态:";
+            string str1 = "设备运行状态";
             int size = AlarmManager::GetInstance().GetAlarmSize();
             if (size) {
                 str1 += "告警";
