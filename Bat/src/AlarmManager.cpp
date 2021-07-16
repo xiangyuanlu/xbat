@@ -379,6 +379,31 @@ void AlarmManager::DelAlarm(int port, int addr) {
     }
 }
 
+void AlarmManager::DelAlarm(int group) {
+    std::unique_lock<mutex> lk(mtxRealAlarm_);
+    list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
+    for (; iter != realAlarmList_.end();) {
+        if ((*iter)->group_ == group) {
+            realAlarmList_.erase(iter++);
+            //下发灭灯
+            auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
+            if (xbus) {
+                auto sensor = xbus->GetSensor((*iter)->addr_);
+                if (sensor) {
+                    auto data = sensor->GetAlarmStatus();
+                    int stauts = std::get<0>(data);
+                    if (stauts == 1) {
+                        sensor->SetAlarm(0xB0);
+                    }
+                }
+            }
+        } else {
+            ++iter;
+        }
+    }
+
+}
+
 void AlarmManager::ResAlarm(int group, Xbat::AlarmType type) {
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
