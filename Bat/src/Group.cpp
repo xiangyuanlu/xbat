@@ -299,6 +299,7 @@ json Group::GetBatDataDetail(int num, int size, int addr) {
     json jsList = json::array();
     int total = batterys_.size();
     jsData["total"] = total;
+    jsData["soc_status"] = groupInfo_.load_cur > 0.01 ? 1 : 0;
 
     if (addr != 0) {
         if (addr > 0 && addr <= total) {

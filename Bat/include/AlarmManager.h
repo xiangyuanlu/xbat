@@ -79,10 +79,9 @@ public:
     static AlarmManager &GetInstance();
 
     json GetRealTimeAlarm(int group, int size, int num);
-
     void GetRealTimeAlarm(int group, std::list<std::shared_ptr<AlarmInfo>>& alarmList);
-
     json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num);
+    int GetAlarmSize() { return realAlarmList_.size(); };
 
     void AddAlarm(std::shared_ptr<AlarmInfo> alarm);//添加告警
     void DelAlarm(int port, int addr);//删除告警（删除组或编辑组时，已不存在的电池告警直接删除）

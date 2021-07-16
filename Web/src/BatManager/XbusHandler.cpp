@@ -828,7 +828,7 @@ void handleCaliFile() {
     }
     fileDir += "sensor_cali.csv";
 
-    if (access(fileDir.c_str(), F_OK) != 0) {
+    if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
 

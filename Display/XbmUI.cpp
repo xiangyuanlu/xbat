@@ -7,6 +7,7 @@
 #include <AlarmManager.h>
 #include <UtilString.h>
 #include <ConfigSystem.h>
+#include <UtilTime.h>
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -17,6 +18,10 @@ XbmUI::XbmUI()
 {
     WindowManager *wm = WindowManager::GetInstance();
 
+    this->wSystem = wm->CreateWindow("SystemWindow");
+    this->lbSystem = new ListBox(this->wSystem, 0, 0, 128, 32, true);
+    this->lbSystem->AddItem("总体设备运行状态");
+    this->lbSystem->AddItem("告警信息");
 
     this->wMain = wm->CreateWindow("MainWindow");
     this->lbMain = new ListBox(this->wMain, 0, 0, 128, 32, true);
@@ -192,6 +197,9 @@ XbmUI::XbmUI()
     this->wNetSetResult->SetParent(this->wNet);
     this->lNetSetResult = new widget::Label(this->wNetSetResult, 0,8, 128, 16);
     this->wNetSetResult->AddWidget(this->lNetSetResult);
+
+    timeCount = UtilTime::GetSystemTimeCount();
+
 }
 
 
@@ -233,6 +241,12 @@ int XbmUI::parseInt(const char* txt){
 }
 void XbmUI::OnItemSelected(Widget *w, int index)
 {
+    timeCount = UtilTime::GetSystemTimeCount();
+    if (this->menuLevel < 0) {
+        this->wMain->Show();
+        this->menuLevel = 0;
+        return;
+    }
     if (w == this->lbMain)
     {
         switch (index)
@@ -412,6 +426,7 @@ void XbmUI::OnItemSelected(Widget *w, int index)
 
 void XbmUI::OnInputFinished(Widget *w, char *txt)
 {
+    timeCount = UtilTime::GetSystemTimeCount();
     if (w == this->tePasswd) //密码确认输入
     {
         if (!strcmp(txt, "4321"))
@@ -721,5 +736,38 @@ void XbmUI::Run()
 {
     WindowManager *wm = WindowManager::GetInstance();
     wm->Run();
-    this->wMain->Show();
+    this->runLoopThread = std::thread(&XbmUI::runLoop, this);
+}
+
+void XbmUI::runLoop()
+{
+    this->menuLevel = -1;
+    this->wSystem->Show();
+
+    while (true)
+    {
+        //当前为概览页面，3秒刷新一次
+        if (this->menuLevel < 0) {
+            string str1 = "总体设备运行状态:";
+            int size = AlarmManager::GetInstance().GetAlarmSize();
+            if (size) {
+                str1 += "告警";
+            } else {
+                str1 += "正常";
+            }
+            string str2 = "告警信息:" + to_string(size);
+
+            this->lbSystem->SetItem(0, (char*)str1.c_str());
+            this->lbSystem->SetItem(1, (char*)str2.c_str());
+            std::this_thread::sleep_for(120000ms);
+
+        } else {
+            //当前非概览页面，检测时间，如果2min无操作则跳回概览页面
+            if (UtilTime::GetSystemTimeCount() - timeCount > 120) {
+                this->menuLevel = -1;
+                this->wSystem->Show();
+            }
+            std::this_thread::sleep_for(1000ms);
+        }
+    }
 }

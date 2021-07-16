@@ -38,6 +38,10 @@ private:
     Window *wAutoScroll;
     ListAutoScroll *tScroll;
 
+    //概览菜单
+    Window *wSystem;
+    ListBox *lbSystem;
+
     //主菜单 level0
     Window *wMain;
     ListBox *lbMain;
@@ -107,11 +111,16 @@ private:
     string netmask="255.255.255.000";
     string gateway="192.168.005.001";
 
+    std::thread runLoopThread;
+    int timeCount;//计时，当超过2min无操作时返回概览页面
 private :
 
 int parseInt(const char* txt);
 void getNetWorkInfo();
 int setNetConfig();
+
+void runLoop();
+
 public:
     XbmUI();
 

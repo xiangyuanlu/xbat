@@ -42,7 +42,9 @@ WebAPI::WebAPI() {
         if (url.find("sensor_cali.csv") != string::npos) {
             handleCaliFile();
         }
-
+        if (url.find("system_backup.tgz") != string::npos) {
+            HandleSystemBackup();
+        }
         return true;
     });
 

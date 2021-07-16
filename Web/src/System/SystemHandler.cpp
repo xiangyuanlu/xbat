@@ -407,6 +407,43 @@ void handleLog(request& req, response& res) {
     }
 }
 
+void HandleSystemBackup() {
+    string curPath = ConfigGlobal::GetInstance().CurrentDir();
+    string fileDir = curPath + "/www/download/";
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "system_backup.tgz";
+
+    if (access(fileDir.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    string cmd = "tar -czf " + fileDir + " Config";
+    system(cmd.c_str());
+}
+
+void handleSystemImport(request& req, response& res) {
+    json rJson;
+
+    auto &files = req.get_upload_files();
+    string curPath = ConfigGlobal::GetInstance().GetUploadPath();
+    string filePath = curPath + "/system_backup.tgz";
+
+    if (access(filePath.c_str(), F_OK) == 0) {
+        remove(filePath.c_str());
+    }
+
+    for (auto &file : files) {
+        rename( file.get_file_path().c_str(), filePath.c_str());
+    }
+    string cmd = "tar -xf " + filePath + " -C " + curPath + "/Config";
+    system(cmd.c_str());
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
     server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
@@ -424,6 +461,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
 
     server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleep, check_host{}, log_user{});//睡眠设置
     server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});
+    server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});
 
 
 }
