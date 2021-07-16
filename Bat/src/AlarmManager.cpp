@@ -343,16 +343,16 @@ void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
         }
     }
     realAlarmList_.push_back(alarm);
-//    auto xbus = XbusManager::GetInstance().GetXbus(alarm->port_);
-//    if (xbus) {
-//        auto sensor = xbus->GetSensor(alarm->addr_);
-//        if (sensor) {
-//            char cmd = alarm->GetAlarmCmd();
-//            if (cmd > 0) {
-//                sensor->SetAlarm(cmd);
-//            }
-//        }
-//    }
+    auto xbus = XbusManager::GetInstance().GetXbus(alarm->port_);
+    if (xbus) {
+        auto sensor = xbus->GetSensor(alarm->addr_);
+        if (sensor) {
+            char cmd = alarm->GetAlarmCmd();
+            if (cmd > 0) {
+                sensor->SetAlarm(cmd);
+            }
+        }
+    }
 }
 
 void AlarmManager::DelAlarm(int port, int addr) {

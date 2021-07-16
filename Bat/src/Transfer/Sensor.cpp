@@ -529,7 +529,7 @@ int Sensor::GetLastMsRTime() {
 }
 
 int Sensor::GetValueV() {//三位小数精度
-    return 12000 + rand()%1000;//TODO TEST
+//    return 12000 + rand()%1000;//TODO TEST
     if (vValue_ <= ERROR_DATA_VALUE) {
         return vValue_;
     }
@@ -541,22 +541,22 @@ int Sensor::GetValueV() {//三位小数精度
 }
 
 int Sensor::GetValueT() {//一位小数精度
-    return 260 + rand()%10;//TODO TEST
+//    return 260 + rand()%10;//TODO TEST
     return tValue_;
 }
 
 int Sensor::GetValueI() {//一位小数精度
-    return -(50 + rand()%10);//TODO TEST
+//    return -(50 + rand()%10);//TODO TEST
     return iValue_;
 }
 
 int Sensor::GetValueR() {//两位小数精度
-    return 1000 + rand()%100;//TODO TEST
+//    return 1000 + rand()%100;//TODO TEST
     return rValue_;
 }
 
 int Sensor::GetValueGV() {//三位小数精度
-    return 450000+rand()%1000;//TODO TEST
+//    return 450000+rand()%1000;//TODO TEST
 
     if (gvValue_ <= ERROR_DATA_VALUE) {
         return gvValue_;

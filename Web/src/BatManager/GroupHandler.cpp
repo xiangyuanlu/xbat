@@ -6,6 +6,7 @@
 #include <cinatra/nlohmann_json.hpp>
 #include <csvparser.h>
 #include <ConfigGlobal.h>
+#include <AlarmManager.h>
 #include <UserLog.h>
 
 using namespace nlohmann;
@@ -224,8 +225,10 @@ void handleAddGroup(request& req, response& res) {
         if (isFind) continue;
         delList.push_back({sPort, addr});
     }
+    auto& aMng = AlarmManager::GetInstance();
     for (auto& item : delList) {
         configGroup.DelGroupBattery(groupId, std::get<0>(item), std::get<1>(item));
+        aMng.DelAlarm(std::get<0>(item), std::get<1>(item));
     }
 
     //添加内阻模块
@@ -266,6 +269,7 @@ void handleGroup(request& req, response& res) {
         int32_t groupId = req.get_query_value<int32_t>("group");
         GroupManager& groupMgr = GroupManager::GetInstance();
         groupMgr.DelGroup(groupId);
+        AlarmManager::GetInstance().DelAlarm(groupId);
     }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
