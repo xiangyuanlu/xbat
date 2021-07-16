@@ -13,6 +13,10 @@ public:
     static bool SetNetwork(const string &ip, const string &mask, const string &gateway);
 
     static void ResetNetWork();
+
+    static string IpFormat(const string &ip);
+
+    static bool CheckIp(string &ip);
 };
 }
 }

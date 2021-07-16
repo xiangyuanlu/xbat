@@ -440,15 +440,15 @@ int ConfigGroup::GetGroupBatNum(int groupId) {
     return 0;
 }
 
-tuple<int, int, float > ConfigGroup::GetGroupBattery(int groupId, int index) {
+tuple<int, int, int > ConfigGroup::GetGroupBattery(int groupId, int index) {
     auto group = GetGroupTable(groupId);
     if (!group) {
-        return {-1, -1, 0.0f};
+        return {-1, -1, 0};
     }
 
     int port = (*group)["battery"][index]["port"].value_or(-1);
     int addr = (*group)["battery"][index]["addr"].value_or(-1);
-    float r_value = (*group)["battery"][index]["r_value"].value_or(0.0f);
+    int r_value = (*group)["battery"][index]["r_value"].value_or(0);
     return {port , addr, r_value};
 }
 

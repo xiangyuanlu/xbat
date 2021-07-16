@@ -7,7 +7,7 @@ using json = nlohmann::json;
 namespace Xbat {
 class Battery : public Transfer::Transaction {
 public:
-    Battery(int port, int group, int addr, int batIndex, float fR, float fR_base);
+    Battery(int port, int group, int addr, int batIndex, int fR, float fR_base);
     ~Battery();
 
     json GetInfo();
@@ -18,7 +18,9 @@ public:
 
     int Invalidate() override;
 
-    tuple<int, float, int, float> GetMeasureData();
+    tuple<int, int, int, int, int> GetMeasureData();
+    tuple<float , float , float > GetCalData();
+    tuple<float , int , int > GetRemainData();
 
     int UpdateVAvg(float v);
     int UpdateRAvg(float r);
@@ -31,15 +33,16 @@ private:
     int batIndex_;
     int addr_;
     weak_ptr<Sensor> sensor_;
-    float fV_;
-    float fR_;
-    float fT_;
+    int vValue_;
+    int rValue_;
+    int tValue_;
 
     float fRBase_;
     float vEquilibrium_;
     float rEquilibrium_;
     float rRate_;
     float remainVolume_;
+    int remainTime_;
     int soh_;
 
     int lastMeasureTime_;

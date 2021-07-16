@@ -14,6 +14,7 @@ public:
 
     static bool containString(const string &src, const string &patten);
 
+    static string IntToFString(const int val, int bit);
     static string FloatToString(const float val, int bit);
 
     static int HexStringToInt(const string &srcStr);

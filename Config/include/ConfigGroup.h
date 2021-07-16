@@ -77,7 +77,7 @@ public:
     int DelGroupVSensor(int groupId, int port, int addr);
 
     int GetGroupBatNum(int groupId);
-    tuple<int, int, float > GetGroupBattery(int groupId, int index);
+    tuple<int, int, int> GetGroupBattery(int groupId, int index);
 
     int GetGroupISensorNum(int groupId);
     tuple<int, int> GetGroupISensor(int groupId, int index);

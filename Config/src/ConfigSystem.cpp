@@ -137,6 +137,18 @@ int ConfigSystem::DelWhiteList(string start_ip, string end_ip) {
     return 0;
 }
 
+int ConfigSystem::DelAllWhiteList(){
+    toml::array* arr = tableToml_["whitelist"].as_array();
+    if (!arr) {
+        return -1;
+    }
+
+    arr->clear();
+    FileChange();
+    Save();
+    return 0;
+}
+
 int ConfigSystem::CheckHostIp(string ip) {
     //获取白名单，验证ip是否在白名单范围
     toml::array* arr = tableToml_["whitelist"].as_array();
@@ -181,14 +193,18 @@ int ConfigSystem::CheckHostIp(string ip) {
     return -1;
 }
 
-int ConfigSystem::GetAlarmTime() {
-    return tableToml_["alarm"]["time"].value_or(30);
+int ConfigSystem::GetAlarmLightTime() {
+    return tableToml_["alarm"]["lightTime"].value_or(30);
 }
 
-int ConfigSystem::SetAlarmTime(int time) {
+int ConfigSystem::GetAlarmSaveTime() {
+    return tableToml_["alarm"]["saveTime"].value_or(18000);
+}
+
+int ConfigSystem::SetAlarmLightTime(int time) {
     auto info = tableToml_["alarm"].as_table();
     if (info) {
-        info->insert_or_assign("time", time);
+        info->insert_or_assign("lightTime", time);
         FileChange();
         Save();
     }

@@ -366,19 +366,19 @@ void handleEnvData(request& req, response& res) {
 
 void handleSleep(request& req, response& res) {
     json rJson;
+    auto& mng = NorthManager::GetInstance();
     if (req.get_method() == "GET") {
-        json jsData;
-        jsData["status"] = 0;
-        jsData["time"] = 30;
-        rJson["data"] = jsData;
+        rJson["data"] = mng.GetSleepInfo();
     } else {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
         int status = js["status"].get<int>();
+        int time = 0;
         if (status) {
-            int time = js["time"].get<int>();
+            time = js["time"].get<int>();
         }
+        mng.SetSleep(status, time);
     }
 
     rJson["error_code"] = "00";
@@ -410,7 +410,7 @@ void handleLog(request& req, response& res) {
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
     server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
-    server->set_http_handler<GET>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);
+    server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);//设置环境温度阀值
     server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});
 
     server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统

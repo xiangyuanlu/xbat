@@ -78,6 +78,22 @@ int NorthManager::SetProtocol(const json& js) {
     return 0;
 }
 
+json NorthManager::GetSleepInfo() {
+    json js;
+    auto& nConfig = ConfigNorth::GetInstance();
+    string protocol = nConfig.GetCurProtocol();
+    auto data = nConfig.GetSleepInfo();
+    js["status"] = std::get<0>(data);
+    js["time"] = std::get<1>(data);
+    return js;
+}
+
+int NorthManager::SetSleep(int stauts, int time) {
+    auto& nConfig = ConfigNorth::GetInstance();
+    nConfig.SetSleep(stauts, time);
+    return 0;
+}
+
 int NorthManager::SetModbusTcp() {
     return 0;
 

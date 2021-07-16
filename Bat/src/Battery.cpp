@@ -1,19 +1,23 @@
 #include <Battery.h>
 #include <Transfer/XbusManager.h>
+#include <UtilString.h>
 
 using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR_base):
-        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fR_(fR), fRBase_(fR_base) {
-    std::cout<<"Battery init"<<std::endl;
-    fV_ = INIT_DATA_VALUE;
-    fT_ = INIT_DATA_VALUE;
-    fR_ = fR_ > 0.1 ? fR_ : INIT_DATA_VALUE;
+Battery::Battery(int port, int group, int addr, int batIndex, int fR, float fR_base):
+        port_(port), group_(group), addr_(addr), batIndex_(batIndex), rValue_(fR), fRBase_(fR_base) {
+    vValue_ = INIT_DATA_VALUE;
+    tValue_ = INIT_DATA_VALUE;
+    rValue_ = rValue_ > 0 ? rValue_ : INIT_DATA_VALUE;
 
     vEquilibrium_ = INIT_DATA_VALUE;
     rEquilibrium_ = INIT_DATA_VALUE;
     rRate_ = INIT_DATA_VALUE;
+
+    remainVolume_ = INIT_DATA_VALUE;
+    remainTime_ = INIT_DATA_VALUE;
+    soh_ = INIT_DATA_VALUE;
 
     lastMeasureTime_ = 0;
 }
@@ -26,22 +30,30 @@ json Battery::GetInfo() {
     json js;
     json nul;
 
-    auto checkFloatData = [&](const string keyStr, float value) {
+    auto checkIntData = [&](const string keyStr, int value, int bit) {
         if (value <= ERROR_DATA_VALUE+1) {
             js[keyStr] = nul;
         } else {
-            js[keyStr] = value;
+            js[keyStr] = Util::UtilString::IntToFString(value, bit);
+        }
+    };
+
+    auto checkFloatData = [&](const string keyStr, float value, int bit) {
+        if (value <= ERROR_DATA_VALUE+1) {
+            js[keyStr] = nul;
+        } else {
+            js[keyStr] = Util::UtilString::FloatToString(value, bit);
         }
     };
 
     js["group"] = group_;
     js["bat_index"] = batIndex_;
-    checkFloatData("voltage", fV_);
-    checkFloatData("temperature", fT_);
-    checkFloatData("r", fR_);
-    checkFloatData("r_equilibrium", rEquilibrium_);
-    checkFloatData("r_rate", rRate_);
-    checkFloatData("v_equilibrium", vEquilibrium_);
+    checkIntData("voltage", vValue_, 3);
+    checkIntData("temperature", tValue_, 1);
+    checkIntData("r", rValue_, 2);
+    checkFloatData("r_equilibrium", rEquilibrium_, 2);
+    checkFloatData("r_rate", rRate_, 1);
+    checkFloatData("v_equilibrium", vEquilibrium_, 2);
 
     if (true) {
         js["remain_volume"] = "-";
@@ -64,14 +76,14 @@ void Battery::Stop() {
 int Battery::Invalidate() {
     auto sensor = GetSensor();
     if (sensor) {
-        fV_ = sensor->GetValueV();
-        fT_ = sensor->GetValueT();
+        vValue_ = sensor->GetValueV();
+        tValue_ = sensor->GetValueT();
         float r = sensor->GetValueR();
-        if (r > INIT_DATA_VALUE + 0.1 ) {
-            fR_ = r;
+        if (r > ERROR_DATA_VALUE + 0.1 ) {//内阻为非初始值
+            rValue_ = r;
         }
-        if (fR_ > 0) {
-            rRate_ = fabs((fR_ - fRBase_) * 100 / fRBase_);
+        if (rValue_ > 0) {
+            rRate_ = fabs((rValue_*0.01 - fRBase_) * 100 / fRBase_);
         } else {
             rRate_ = ERROR_DATA_VALUE;
         }
@@ -82,16 +94,29 @@ int Battery::Invalidate() {
     return 0;
 }
 
-tuple<int, float, int, float> Battery::GetMeasureData() {
-    return {lastMeasureTime_, fV_, lastMeasureRTime_, fR_};
+tuple<int, int, int, int, int> Battery::GetMeasureData() {
+    if (vValue_ <= ERROR_DATA_VALUE && tValue_ <= ERROR_DATA_VALUE) {
+        GetSensor();
+    }
+
+    return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_};
+}
+
+tuple<float , float , float > Battery::GetCalData() {
+    return {vEquilibrium_, rEquilibrium_, rRate_};
+}
+
+tuple<float , int , int > Battery::GetRemainData() {
+    return {remainVolume_, remainTime_, soh_};
+
 }
 
 int Battery::UpdateVAvg(float v) {
-    vEquilibrium_ = fV_ - v;
+    vEquilibrium_ = vValue_*0.001 - v;
     return 0;
 }
 int Battery::UpdateRAvg(float r) {
-    rEquilibrium_ = fR_ - r;
+    rEquilibrium_ = rValue_*0.01 - r;
     return 0;
 }
 

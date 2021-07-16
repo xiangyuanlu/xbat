@@ -1,6 +1,10 @@
 AllProtocolEnable = false
 CurProtocol = "Modbus_TCP"
 
+[Sleep]
+status = 0
+time = 30
+
 [[MQTT]]
 ip = ""
 port = 0

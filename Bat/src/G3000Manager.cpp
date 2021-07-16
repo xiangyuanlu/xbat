@@ -6,6 +6,7 @@
 #include <ConfigTime.h>
 #include <UtilTime.h>
 #include <ConfigGpio.h>
+#include <AlarmManager.h>
 
 #include "../../Version/version.h"
 
@@ -60,6 +61,11 @@ int G3000Manager::SetRelayConfig(int relay) {
     relayConfig_ = relay;
     auto &config = ConfigSystem::GetInstance();
     config.SetRelayConfig(relayConfig_);
+
+    if (relay == 0) {
+        //取消关联时，将告警灯关闭
+        SetRelayStatus(0);
+    }
     return 0;
 }
 
@@ -175,7 +181,7 @@ void G3000Manager::MeasureT() {
             valueT1_ = temp * 0.001;
         }
     }
-
+    valueT1_ = 25.331;//TODO TEST
     if (fdT2_ > 0) {
         memset(buffer, 0, 128);
         int length = read(fdT2_, buffer, 128);
@@ -185,6 +191,38 @@ void G3000Manager::MeasureT() {
             valueT2_ = temp * 0.001;
         }
     }
+    valueT2_ = 27.331;//TODO TEST
+
+    if (tempMax_ > -1000) {
+        if (valueT1_ > tempMax_) {
+            auto alarm = make_shared<AlarmInfo>(-1, 1, 16, 1, ALARM_T_ENV_TOO_LARGE, valueT1_);
+            AlarmManager::GetInstance().AddAlarm(alarm);
+        } else {
+            AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_LARGE);
+        }
+
+        if (valueT2_ > tempMax_) {
+            auto alarm = make_shared<AlarmInfo>(-1, 2, 16, 2, ALARM_T_ENV_TOO_LARGE, valueT2_);
+            AlarmManager::GetInstance().AddAlarm(alarm);
+        } else {
+            AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_LARGE);
+        }
+
+        if (valueT1_ < tempMin_) {
+            auto alarm = make_shared<AlarmInfo>(-1, 1, 16, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
+            AlarmManager::GetInstance().AddAlarm(alarm);
+        } else {
+            AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_SMALL);
+        }
+
+        if (valueT2_ < tempMin_) {
+            auto alarm = make_shared<AlarmInfo>(-1, 2, 16, 2, ALARM_T_ENV_TOO_SMALL, valueT2_);
+            AlarmManager::GetInstance().AddAlarm(alarm);
+        } else {
+            AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_SMALL);
+        }
+    }
+
 }
 
 void G3000Manager::SyncTime() {

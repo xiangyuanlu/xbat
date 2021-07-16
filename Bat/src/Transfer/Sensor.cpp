@@ -5,6 +5,7 @@
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
 #include <FirmwareManager.h>
+#include <stdlib.h>
 
 using namespace std;
 using namespace Xbat;
@@ -23,6 +24,11 @@ Sensor::Sensor(int port, int addr) :
     tValue_ = INIT_DATA_VALUE;
     iValue_ = INIT_DATA_VALUE;
     gvValue_ = INIT_DATA_VALUE;
+
+    alarmLigthStatus_ = -1;
+    alarmLigthTime_ = 0;
+
+    errorCount_ = 0;
 }
 
 Sensor::~Sensor() {
@@ -61,6 +67,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
         }
         auto resp = req->Wait(time);
         if (resp == nullptr) {
+            errorCount_++;
             value = ERROR_DATA_VALUE;
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             return -3;
@@ -74,9 +81,11 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
         } else {
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             value = ERROR_DATA_VALUE;
+            errorCount_++;
             return -4;
         }
     }
+    errorCount_ = 0;
     return 0;
 }
 
@@ -179,12 +188,11 @@ int Sensor::CaliV(float caliValue) {
     rc = MeasureV(true);
     if (rc != 0) return -2;
 
-    float lastValue = GetValueV();
-    if (lastValue < INIT_DATA_VALUE+1) {
+    if (vValue_ < ERROR_DATA_VALUE+1) {
         return -3;
     }
 
-    float factor = caliValue / lastValue;
+    float factor = caliValue / (vValue_ * 0x001);
     rc = Cali(0x20, caliValue, factor);
     if (rc != 0) return -4;
     return 0;
@@ -200,12 +208,11 @@ int Sensor::CaliT(float caliValue) {
     rc = MeasureT(true);
     if (rc != 0) return -2;
 
-    float lastValue = GetValueT();
-    if (lastValue < INIT_DATA_VALUE+1) {
+    if (tValue_ < ERROR_DATA_VALUE+1) {
         return -3;
     }
 
-    float factor = caliValue / lastValue;
+    float factor = caliValue / (tValue_ * 0.1);
     rc = Cali(0x22, caliValue, factor);
     if (rc != 0) return -4;
 
@@ -216,7 +223,7 @@ int Sensor::CaliR(float caliValue) {
     if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120) {
         return -1;
     }
-    if (GetValueT() > 40) {
+    if (tValue_ > 400) {
         return -2;
     }
     int rc = 0;
@@ -229,12 +236,11 @@ int Sensor::CaliR(float caliValue) {
     rc = MeasureRCal(true);
     if (rc != 0) return -4;
 
-    float lastValue = GetValueR();
-    if (lastValue < INIT_DATA_VALUE+1) {
+    if (rValue_ < ERROR_DATA_VALUE+1) {
         return -5;
     }
 
-    float factor = caliValue / lastValue;
+    float factor = caliValue / (rValue_ * 0.01);
     rc = Cali(0x21, caliValue, factor);
     if (rc != 0) return -6;
 
@@ -338,12 +344,45 @@ int Sensor::SetBaudrate(int baudrate) {
     return -1;
 }
 
+int Sensor::SetSensorSleep(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
+    auto xbus =GetXbus();
+    char cmd = 0xB6;
+    if (status) {
+        cmd = 0xB5;
+    }
+    auto req = xbus->QueryAsync(addr_, cmd);
+    if (req == nullptr) {
+        return -1;
+    }
+    auto resp = req->Wait(300);
+    if (resp == nullptr || !(resp->OK())) {
+        return -2;
+    }
+    return 0;
+}
+
+int Sensor::GetSleepStatus() {
+    auto xbus =GetXbus();
+    auto req = xbus->QueryAsync(addr_, 0xB7);
+    if (req == nullptr) {
+        return -1;
+    }
+    auto resp = req->Wait(300);
+    if (resp == nullptr || !(resp->OK())) {
+        return -2;
+    }
+    return 0;
+}
+
 int Sensor::SetAlarm(char cmd) {
     auto xbus =GetXbus();
     if (xbus == nullptr) {
         return -1;
     }
 
+//    if (cmd == 0xB0 && alarmLigthStatus_ == 0) {
+//        return 0;
+//    }
     auto req = xbus->QueryAsync(addr_, cmd);
     if (req == nullptr) {
         return -2;
@@ -351,6 +390,13 @@ int Sensor::SetAlarm(char cmd) {
     auto resp = req->Wait(500);
     if (resp == nullptr) {
         return -3;
+    }
+
+    if (cmd == 0xB0) {
+        alarmLigthStatus_ = 0;
+    } else {
+        alarmLigthStatus_ = 1;
+        alarmLigthTime_ = UtilTime::GetSystemTimeCount();
     }
     return 0;
 }
@@ -482,53 +528,66 @@ int Sensor::GetLastMsRTime() {
     return lastMeasureRTime_;
 }
 
-float Sensor::GetValueV() {
+int Sensor::GetValueV() {//三位小数精度
+    return 12000 + rand()%1000;//TODO TEST
     if (vValue_ <= ERROR_DATA_VALUE) {
         return vValue_;
     }
     auto xbus = GetXbus();
-    if (xbus == nullptr) {
-        return ERROR_DATA_VALUE;
-    }
     if (xbus->GetProtocol() == 4) {//V3.1
-        return vValue_ * 0.001;
+        return vValue_;
     }
-    return vValue_ * 0.01;
+    return vValue_ * 10;
 }
 
-float Sensor::GetValueT() {
-    if (tValue_ <= ERROR_DATA_VALUE) {
-        return tValue_;
-    }
-    return tValue_ * 0.1;
+int Sensor::GetValueT() {//一位小数精度
+    return 260 + rand()%10;//TODO TEST
+    return tValue_;
 }
 
-float Sensor::GetValueI() {
-    if (iValue_ <= ERROR_DATA_VALUE) {
-        return iValue_;
-    }
-    return iValue_ * 0.1;
+int Sensor::GetValueI() {//一位小数精度
+    return -(50 + rand()%10);//TODO TEST
+    return iValue_;
 }
 
-float Sensor::GetValueR() {
-    if (rValue_ <= ERROR_DATA_VALUE) {
-        return rValue_;
-    }
-    return rValue_ * 0.01;
+int Sensor::GetValueR() {//两位小数精度
+    return 1000 + rand()%100;//TODO TEST
+    return rValue_;
 }
 
-float Sensor::GetValueGV() {
+int Sensor::GetValueGV() {//三位小数精度
+    return 450000+rand()%1000;//TODO TEST
+
     if (gvValue_ <= ERROR_DATA_VALUE) {
         return gvValue_;
     }
     auto xbus = GetXbus();
-    if (xbus == nullptr) {
-        return ERROR_DATA_VALUE;
-    }
     if (xbus->GetProtocol() == 4) {//V3.1
-        return gvValue_ * 0.001;
+        return gvValue_;
     }
-    return gvValue_ * 0.01;
+    return gvValue_ * 10;
+}
+
+tuple<int, int> Sensor::GetAlarmStatus() {
+    return {alarmLigthStatus_, alarmLigthTime_};
+}
+
+int Sensor::UpdateAlarmLigthTime() {
+    alarmLigthTime_ = UtilTime::GetSystemTimeCount();
+    return 0;
+}
+
+int Sensor::GetOnlineStatus() {
+    if (addr_ > 0x9000) {
+        return errorCount_ > 0 ? 0 : 1;
+    } else if (addr_ > 0x8000) {
+        return errorCount_ > 0 ? 0 : 1;
+    } else {
+        if (vValue_ <= ERROR_DATA_VALUE && tValue_ <= ERROR_DATA_VALUE && errorCount_ > 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 int Sensor::DO() {

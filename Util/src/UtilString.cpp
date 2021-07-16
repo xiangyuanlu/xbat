@@ -2,6 +2,7 @@
 #include <iostream>
 #include <sstream>
 #include <iomanip>
+#include <math.h>
 
 namespace Xbat {
 namespace Util {
@@ -61,7 +62,13 @@ bool UtilString::containString(const string &src, const string &patten) {
     return false;
 }
 
-string UtilString::FloatToString(float val, int bit) {
+string UtilString::IntToFString(const int val, int bit) {
+    stringstream ss;
+    ss << fixed << setprecision(bit) << val * pow(0.1, bit);
+    return ss.str();
+}
+
+string UtilString::FloatToString(const float val, int bit) {
     stringstream ss;
     ss << fixed << setprecision(bit) << val;
     return ss.str();

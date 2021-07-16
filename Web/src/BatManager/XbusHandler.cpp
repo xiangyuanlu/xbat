@@ -268,18 +268,22 @@ void handleTest(request& req, response& res) {
 
     json jsData;
     int rc = -1;
-    float value = 0;
+    int value = 0;
+    float bit = 0;
     if (sensor_type == 0) {
         auto sensor = xbus->GetSensor(addr);
         if (sensor) {
             if (cmd_type == 0) {
                 rc = sensor->MeasureV(true);
+                bit = 3;
                 value = sensor->GetValueV();
             } else if (cmd_type == 1) {
                 rc = sensor->MeasureR(true);
+                bit = 2;
                 value = sensor->GetValueR();
             } else {
                 rc = sensor->MeasureT(true);
+                bit = 1;
                 value = sensor->GetValueT();
             }
         }
@@ -288,23 +292,25 @@ void handleTest(request& req, response& res) {
         if (sensor) {
             rc = sensor->MeasureI(true);
             value = sensor->GetValueI();
+            bit = 1;
         }
     } else {
         auto sensor = xbus->GetSensor(addr+0x9000);
         if (sensor) {
             rc = sensor->MeasureGV(true);
             value = sensor->GetValueGV();
+            bit = 3;
         }
     }
 
-    if (rc != 0 || value <= INIT_DATA_VALUE + 1) {
+    if (rc != 0 || value <= ERROR_DATA_VALUE + 1) {
         rJson["error_code"] = to_string(rc);
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
 
-    jsData["value"] = value;
+    jsData["value"] = Util::UtilString::IntToFString(value, bit);
     rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -652,7 +658,8 @@ void handleSensorCali(request& req, response& res) {
     int32_t addr = js["sensor_index"].get<int32_t>();
     int32_t cmd_type = js["cali_type"].get<int32_t>();
     float caliValue = 0;
-    float rtValue = 0;
+    int rtValue = 0;
+    int bit = 0;
     if (js.find("value") != js.end()) {
         caliValue = js["value"].get<float>();
     }
@@ -703,7 +710,8 @@ void handleSensorCali(request& req, response& res) {
                             std::this_thread::sleep_for(3000ms);
                             sensor->MeasureV(true);
                             rtValue = sensor->GetValueV();
-                            if (fabs(caliValue - rtValue) > 0.1) {
+                            bit = 3;
+                            if (fabs(caliValue - rtValue*0.001) > 0.1) {
                                 std::this_thread::sleep_for(1000ms);
                                 sensor->MeasureV(true);
                                 rtValue = sensor->GetValueV();
@@ -715,6 +723,7 @@ void handleSensorCali(request& req, response& res) {
                         if (rc == 0) {
                             std::this_thread::sleep_for(3000ms);
                             sensor->MeasureR(true);
+                            bit = 2;
                             rtValue = sensor->GetValueR();
                         }
                         break;
@@ -724,7 +733,8 @@ void handleSensorCali(request& req, response& res) {
                             std::this_thread::sleep_for(3000ms);
                             sensor->MeasureT(true);
                             rtValue = sensor->GetValueT();
-                            if (fabs(caliValue - rtValue) > 0.1) {
+                            bit = 1;
+                            if (fabs(caliValue - rtValue*0.1) > 0.1) {
                                 std::this_thread::sleep_for(1000ms);
                                 sensor->MeasureT(true);
                                 rtValue = sensor->GetValueT();
@@ -748,6 +758,7 @@ void handleSensorCali(request& req, response& res) {
             }
             if (rc == 0) {
                 rtValue = sensor->GetValueI();
+                bit = 1;
             }
         }
     } else {
@@ -760,10 +771,11 @@ void handleSensorCali(request& req, response& res) {
             }
             if (rc == 0) {
                 rtValue = sensor->GetValueGV();
+                bit = 3;
             }
         }
     }
-    if ((rc != 0 || rtValue <= INIT_DATA_VALUE+1) && addr != 0) {
+    if ((rc != 0 || rtValue <= ERROR_DATA_VALUE+1) && addr != 0) {
         if (sensor_type == 0 && cmd_type == 1 && rc >= -2) {
             rJson["error_msg"] = "内阻校准时间间隔过短或温度过高，请稍后再试";
         } else {
@@ -778,7 +790,7 @@ void handleSensorCali(request& req, response& res) {
         jsData["cali"] = caliNum;
         jsData["n_cali"] = unCaliNum;
     } else {
-        jsData["value"] = rtValue;
+        jsData["value"] = Util::UtilString::IntToFString(rtValue, bit);
     }
 
     rJson["data"] = jsData;
@@ -831,14 +843,14 @@ void handleCaliFile() {
                 auto sensor = xbus->GetSensor(j);
                 if (sensor) {
                     int group = sensor->GetGroup();
-                    float vValue = sensor->GetValueV();
-                    float tValue = sensor->GetValueT();
-                    float rValue = sensor->GetValueR();
+                    int vValue = sensor->GetValueV();
+                    int tValue = sensor->GetValueT();
+                    int rValue = sensor->GetValueR();
 
                     string gStr = group < 0 ? "-" : to_string(group+1);
-                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(vValue, 3);
-                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(tValue, 1);
-                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(rValue, 3);
+                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(vValue, 3);
+                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(tValue, 1);
+                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(rValue, 3);
 
                     content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + ",\n";
                     content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + ",\n";

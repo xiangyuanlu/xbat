@@ -59,7 +59,8 @@ target_include_directories(
         "${CMAKE_CURRENT_SOURCE_DIR}/./North/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/asio/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/cmdline"
-        "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/cinatra/include")
+        "${CMAKE_CURRENT_SOURCE_DIR}/./ThirdParty/cinatra/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/./Display")
 
 
 message(("${PKG_BREAKPAD_INCLUDE_DIRS}"))
@@ -77,7 +78,8 @@ add_subdirectory(Util)
 add_subdirectory(Bat)
 add_subdirectory(Web)
 add_subdirectory(North)
+add_subdirectory(Display)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE web bat north util breakpad_client pthread)
+target_link_libraries(${TARGET_NAME} PRIVATE web display bat north util breakpad_client pthread)

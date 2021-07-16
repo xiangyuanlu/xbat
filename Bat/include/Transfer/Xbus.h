@@ -14,10 +14,11 @@ namespace Transfer {
 
 enum XbusState {
     XBUS_FREE,
-    XBUS_ADDR,
+    XBUS_UPGRADE,//模块升级
+    XBUS_ADDR,//自动编址
     XBUS_SETBR,//设置波特率
     XBUS_RTEST,//内阻测试
-    XBUS_UPGRADE,//模块升级
+    XBUS_SLEEP,//设置睡眠、唤醒
 };
 
 enum XbusAutoAddrState {
@@ -35,15 +36,16 @@ public:
 
     json GetInfo();
 
-    int GetPort();
     XbusState GetXbusStatus();
+    XbusAutoAddrState GetAddressStatus();
     void SetXbusStatus(int status);//提供内阻测试时设置状态，阻塞其他操作使用？不确定需要使用
 
     int GetBaudrate();
     int SetBaudrate(int baudrate, int addr = 0);
     int GetProtocol();
     int SetProtocol(int protocol);
-
+    int ExcAutoAddress();
+    int SetSleep();
 
     shared_ptr<Response> Query(int addr, int cmd);
     shared_ptr<Response> Query(int addr, int cmd, int baudrate);
@@ -54,8 +56,6 @@ public:
     shared_ptr<Request> QueryAsync(int addr, int cmd, int rAddr, int iAddr);
     shared_ptr<Request> QueryAsync(int addr, int cmd, char* buf, int len);
     shared_ptr<Request> QueryAsync(int addr, int cmd, int caliPoint, float factor);
-
-    int ExcAutoAddress();
 
     int SetSensorAddress(int type, int addr ,int baudrate);
 
@@ -85,6 +85,7 @@ private:
 
     XbusAutoAddrState autoAddrStatus_;//3-已编址 2-编址失败 1-正在编址 0 - 未编址
     XbusState xbusStatus_;
+    int sleepStatus_;//0:激活 1:唤醒
 
     std::mutex mtxAllReqs_;
     map<int, shared_ptr<Request>> reqs_;

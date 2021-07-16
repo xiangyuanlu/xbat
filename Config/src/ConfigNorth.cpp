@@ -107,6 +107,32 @@ int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
     return 0;
 }
 
+tuple<int, int> ConfigNorth::GetSleepInfo() {
+    int status = tableToml_["Sleep"]["status"].value_or(0);
+    int time = tableToml_["Sleep"]["time"].value_or(30);
+    return {status, time};
+}
+
+int ConfigNorth::SetSleep(int status, int time) {
+    auto info = tableToml_["Sleep"].as_table();
+    if (info) {
+        info->insert_or_assign("status", status);
+        if (status) {
+            info->insert_or_assign("time", time);
+        }
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("status", status);
+        if (status) {
+            tb.insert_or_assign("time", time);
+        }
+        tableToml_.insert_or_assign("Sleep", tb);
+    }
+    FileChange();
+    Save();
+    return 0;
+
+}
 
 }
 }

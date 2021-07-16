@@ -11,7 +11,7 @@ void handleLogin(request& req, response& res) {
     json rJs;
     string account = "";
     string password = "";
-    auto host = req.get_header_value("host");
+//    auto host = req.get_header_value("host");
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
@@ -45,7 +45,7 @@ void handleLogin(request& req, response& res) {
         return;
     } while (false);
     rJs["error_code"] = "99";
-    rJs["error_msg"] = "login Failed";
+    rJs["error_msg"] = "登录失败，用户名或密码错误";
     res.set_status_and_content(status_type::ok, rJs.dump(),
                                req_content_type::json);
 }
@@ -54,24 +54,18 @@ void handleLogout(request& req, response& res) {
     string sessionStr = "";
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
-    json body = json::parse(bodyStr.c_str());
-    do {
-        try {
+    if (bodyStr != "") {
+        json body = json::parse(bodyStr.c_str());
+        if (body.find("session") != body.end()) {
             body["session"].get_to(sessionStr);
-        } catch (const std::exception& e) {
-            break;
+            auto ptr = session_manager::get().get_session(sessionStr);
+            auto session = ptr.lock();
+            if (session != nullptr) {
+                session->remove();
+                session_manager::get().check_expire();
+            }
         }
-
-        auto ptr = session_manager::get().get_session(sessionStr);
-        auto session = ptr.lock();
-
-        if (session == nullptr) {
-            break;
-        }
-
-        session->remove();
-        session_manager::get().check_expire();
-    } while (false);
+    }
 
     json rJs;
     rJs["error_code"] = "00";
@@ -89,27 +83,24 @@ void handleChangePassword(request& req, response& res) {
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
-    do {
-        try {
-            body["account"].get_to(account);
-            body["old_password"].get_to(old_password);
-            body["new_password"].get_to(new_password);
-        } catch (const std::exception& e) {
-            break;
-        }
 
-        ConfigAuth& confAuth = ConfigAuth::GetInstance();
-        if (!confAuth.ChangePassword(account, old_password, new_password)) {
-            break;
-        }
+    if (body.find("") != body.end()) {
+        body["account"].get_to(account);
+    } else {
+        account = "admin";
+    }
+    body["old_password"].get_to(old_password);
+    body["new_password"].get_to(new_password);
 
-        rJs["error_code"] = "00";
-        rJs["error_msg"] = "Succeed";
+    ConfigAuth& confAuth = ConfigAuth::GetInstance();
+    if (!confAuth.ChangePassword(account, old_password, new_password)) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "修改密码失败";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         return;
-    } while (false);
-    rJs["error_code"] = "99";
-    rJs["error_msg"] = "Failed";
+    }
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 

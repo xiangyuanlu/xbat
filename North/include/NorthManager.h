@@ -23,11 +23,14 @@ private:
 public:
     json GetProtocolInfo();
     int SetProtocol(const json& js);
+    json GetSleepInfo();
+    int SetSleep(int stauts, int time);
 
     int SetSnmp();
     int SetModbusTcp();
     int SetModbusRtu();
     int SetMqtt();
+
 
 private:
 

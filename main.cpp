@@ -26,6 +26,8 @@
 #include <Transfer/XbusManager.h>
 #include <GroupManager.h>
 #include <NorthManager.h>
+#include <G3000Manager.h>
+#include "XbmUI.h"
 
 using namespace std;
 using namespace Xbat::Config;
@@ -126,8 +128,13 @@ int main(int argc, char** argv) {
 
     XbusManager::GetInstance();
     Xbat::GroupManager::GetInstance();
+    Xbat::G3000Manager::GetInstance();
+
     Xbat::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
+
+    XbmUI *ui = new XbmUI();
+    ui->Run();
 
     for (;;) {
         std::this_thread::sleep_for(std::chrono::seconds(1));

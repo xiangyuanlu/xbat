@@ -13,6 +13,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/UtilTime.cpp"
         "src/UtilString.cpp"
         "src/csvparser.c"
+        "src/UtilFile.cpp"
         )
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)

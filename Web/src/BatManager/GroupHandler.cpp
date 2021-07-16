@@ -46,7 +46,7 @@ void handleAddGroup(request& req, response& res) {
     list<int> iSensorList;
 
     int v_port_index = 0;
-    int v_index;
+    int v_index = 0;
 
     list<tuple<int, int, int>> portBatList;
     try {
@@ -200,7 +200,9 @@ void handleAddGroup(request& req, response& res) {
     }
 
     //添加电压模块
-    configGroup.AddGroupVSensor(groupId, v_port_index, v_index);
+    if (v_index > 0) {
+        configGroup.AddGroupVSensor(groupId, v_port_index, v_index);
+    }
 
     //删除内阻模块
     delList.clear();
@@ -358,8 +360,8 @@ void handleGroupCollectH(request& req, response& res) {
             float c_cur = js["condition_for_charge"].get<float>();
             float dc_cur = 0 - c_cur;
             int32_t fc_cycle = js["period_fc"].get<int32_t>();
-            int32_t c_cycle = js["period_dc"].get<int32_t>();
-            int32_t dc_cycle = c_cycle;
+            int32_t dc_cycle = js["period_dc"].get<int32_t>();
+            int32_t c_cycle = dc_cycle;
             int32_t try_cnt = js["retry_count"].get<int32_t>();
             group->SetParam(c_cur, dc_cur, c_cycle, fc_cycle, dc_cycle, try_cnt);
         }
@@ -451,6 +453,15 @@ void handleGroupThreshold(request& req, response& res) {
             threshold.max_dc_cur = js["i_discharge_max"].get<float>();
             threshold.max_rc_ir = js["r_change_max"].get<float>();
             threshold.max_equ_ir = js["r_equilibrium_max"].get<float>();
+
+            if (threshold.max_vol <= threshold.min_vol || threshold.max_fc_vol <= threshold.min_fc_vol
+                || threshold.max_temp <= threshold.min_temp) {
+                json rJson;
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Add failed, param data error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
         } catch (const std::exception& e) {
             json rJson;
             rJson["error_code"] = "99";
@@ -586,7 +597,7 @@ void handleGroupDetail(request& req, response& res) {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto groupPtr = groupMgr.GetGroup(group);
     if (groupPtr) {
-        rJson["data"] = groupPtr->GetDataDetail(number, size, bat_index);
+        rJson["data"] = groupPtr->GetBatDataDetail(number, size, bat_index);
     }
 
     rJson["error_code"] = "00";
@@ -640,7 +651,12 @@ void handleGroupRTest(request& req, response& res) {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto groupPtr = groupMgr.GetGroup(groupId);
     if (groupPtr) {
-        groupPtr->MeasureAllR();
+        if (groupPtr->MeasureAllR() != 0) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Failed";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        }
     }
 
     json rJson;

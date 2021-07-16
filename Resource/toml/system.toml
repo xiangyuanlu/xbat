@@ -6,4 +6,5 @@ temp_max = -9999.0
 temp_min = -9999.0
 
 [alarm]
-time = 30
+lightTime = 30
+saveTime = 18000

@@ -49,14 +49,22 @@ public:
     int RestoreI();
     int RestoreGV();
 
+    int SetSensorSleep(int status);
+    int GetSleepStatus();
+
     int GetLastMsTime();
     int GetLastMsRTime();
 
-    float GetValueV();
-    float GetValueT();
-    float GetValueI();
-    float GetValueR();
-    float GetValueGV();
+    int GetValueV();
+    int GetValueT();
+    int GetValueI();
+    int GetValueR();
+    int GetValueGV();
+
+    tuple<int, int> GetAlarmStatus();
+    int UpdateAlarmLigthTime();
+
+    int GetOnlineStatus();
 
 protected:
     int DO();
@@ -80,6 +88,11 @@ private:
     int gvValue_;//组电压值
     int lastMeasureTime_;
     int lastMeasureRTime_;
+
+    int alarmLigthStatus_;//-1:初始值 0：灭  1：亮
+    int alarmLigthTime_;
+
+    int errorCount_;
 };
 }
 }

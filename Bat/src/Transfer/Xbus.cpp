@@ -103,7 +103,8 @@ int Xbus::autoAddress() {
     auto &config = ConfigGpio::GetInstance();
     string inGpio = "Xbus" + to_string(portIndex_+1) + "_IN";
     string outGpio = "Xbus" + to_string(portIndex_+1) + "_OUT";
-    config.OUT(outGpio , GPIO_LOW);
+    int rc = config.OUT(outGpio , GPIO_LOW);
+    if (rc != 0) SPDLOG_ERROR("AutoAddress write gpio rc:{0}", rc);
     bool first = true;
     while (true) {
         if (config.IN(inGpio) == GPIO_LOW) {
@@ -129,7 +130,7 @@ int Xbus::autoAddress() {
             SPDLOG_ERROR("WriteGpio GPIO_HIGH end.");
         }
 
-        shared_ptr<Response> resp = req->Wait(300);
+        shared_ptr<Response> resp = req->Wait(3000);
         if (resp == nullptr || !(resp->OK())) {
             autoAddrStatus_ = ADDRESSED_FAIL;
             SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
@@ -413,14 +414,9 @@ void Xbus::recvLoop() {
                     if (req0 != nullptr) {
                         req0->Ack(frm, frmLen);
                         setReq(0, nullptr);
+                        SPDLOG_DEBUG("Ack 0");
                     }
                     frmLen = 0;
-                } else {
-                    if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-                        std::array<char, 256> hex;
-                        std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_TRACE("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
-                    }
                 }
             }
         }
@@ -478,13 +474,12 @@ void Xbus::workLoop() {
 
 }
 
-
-int Xbus::GetPort() {
-    return portIndex_;
-}
-
 XbusState Xbus::GetXbusStatus() {
     return xbusStatus_;
+}
+
+XbusAutoAddrState Xbus::GetAddressStatus() {
+    return autoAddrStatus_;
 }
 
 int Xbus::GetProtocol() {

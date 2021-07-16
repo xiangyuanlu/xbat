@@ -1,4 +1,5 @@
 #include <Network.h>
+#include <string.h>
 #include <Exec.h>
 #include <UtilTime.h>
 #include <UtilString.h>
@@ -9,7 +10,6 @@
 #include <iostream>
 #include <sstream>
 #include <thread>
-
 
 namespace Xbat {
 namespace Util {
@@ -79,6 +79,54 @@ void Network::ResetNetWork() {
     Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
 
     return;
+}
+
+string Network::IpFormat(const string &ip) {
+    char buf[16] = {0};
+
+    char tempIp[20];
+    memset(tempIp, 0, 20);
+    memcpy(tempIp, ip.c_str(), ip.size());
+    char* next_token = NULL;
+    char* ch1 = strtok_r(tempIp, ".", &next_token);
+    char* ch2 = strtok_r(nullptr, ".", &next_token);
+    char* ch3 = strtok_r(nullptr, ".", &next_token);
+    char* ch4 = strtok_r(nullptr, ".", &next_token);
+    if (ch1== nullptr || ch2== nullptr || ch3== nullptr || ch4== nullptr) {
+        return "";
+    }
+    unsigned int a = stoi(ch1);
+    unsigned int b = stoi(ch2);
+    unsigned int c = stoi(ch3);
+    unsigned int d = stoi(ch4);
+    sprintf(buf, "%03d.%03d.%03d.%03d", a, b, c, d);
+    return buf;
+}
+
+bool Network::CheckIp(string &ip) {
+    char buf[16] = {0};
+
+    char tempIp[20];
+    memset(tempIp, 0, 20);
+    memcpy(tempIp, ip.c_str(), ip.size());
+    char* next_token = NULL;
+    char* ch1 = strtok_r(tempIp, ".", &next_token);
+    char* ch2 = strtok_r(nullptr, ".", &next_token);
+    char* ch3 = strtok_r(nullptr, ".", &next_token);
+    char* ch4 = strtok_r(nullptr, ".", &next_token);
+    if (ch1== nullptr || ch2== nullptr || ch3== nullptr || ch4== nullptr) {
+        return false;
+    }
+    unsigned int a = stoi(ch1);
+    unsigned int b = stoi(ch2);
+    unsigned int c = stoi(ch3);
+    unsigned int d = stoi(ch4);
+    if (a > 255 || b > 255 || c > 255 || d > 255 ) {
+        return false;
+    }
+    sprintf(buf, "%d.%d.%d.%d", a, b, c, d);
+    ip = buf;
+    return true;
 }
 
 }

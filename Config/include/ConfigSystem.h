@@ -20,6 +20,8 @@ public:
 
     int DelWhiteList(string start_ip, string end_ip);
 
+    int DelAllWhiteList();
+
     int CheckHostIp(string ip);
 
     string GetSystemModel();
@@ -34,9 +36,10 @@ public:
 
     int SetRelayConfig(int relay);
 
-    int GetAlarmTime();
+    int GetAlarmLightTime();
+    int GetAlarmSaveTime();
 
-    int SetAlarmTime(int time);
+    int SetAlarmLightTime(int time);
 private:
     ConfigSystem();
 

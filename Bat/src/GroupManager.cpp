@@ -3,8 +3,6 @@
 #include <spdlog/spdlog.h>
 #include <thread>
 
-#include "spdlog/fmt/bin_to_hex.h"
-
 using namespace Xbat::Config;
 namespace Xbat {
 
@@ -13,7 +11,7 @@ GroupManager::GroupManager() {
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (config.GetGroupId(i) >= 0) {
             groups_[i] = make_shared<Group>(i);
-            groups_[i]->Start();
+//            groups_[i]->Start();
             SPDLOG_ERROR("add group{0}", i);
         } else {
             groups_[i] = nullptr;
@@ -37,7 +35,7 @@ int GroupManager::AddGroup(int groupId) {
         groups_[groupId] = nullptr;
     }
     groups_[groupId] = make_shared<Group>(groupId);
-    groups_[groupId]->Start();
+//    groups_[groupId]->Start();
     return 0;
 }
 
