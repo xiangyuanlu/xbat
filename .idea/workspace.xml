@@ -11,6 +11,11 @@
   <component name="ChangeListManager">
     <list default="true" id="f9a90655-420c-4526-8343-4171fa996f61" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.gitlab-ci.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitlab-ci.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Makefile_bak" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile_bak" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bats/bat_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/bat_define.h" afterDir="false" />
@@ -294,7 +299,7 @@
         <entry file="file://$PROJECT_DIR$/xbat.cc">
           <provider selected="true" editor-type-id="text-editor">
             <state relative-caret-position="418">
-              <caret line="73" selection-start-line="73" selection-end-line="74" />
+              <caret line="55" selection-start-line="55" selection-end-line="56" />
             </state>
           </provider>
         </entry>
@@ -406,7 +411,6 @@
       <list>
         <option value="$PROJECT_DIR$/common/file_util.h" />
         <option value="$PROJECT_DIR$/common/file_util.cc" />
-        <option value="$PROJECT_DIR$/xbat.cc" />
         <option value="$PROJECT_DIR$/web_server/api_handler/handler.h" />
         <option value="$PROJECT_DIR$/web_server/web_server.cc" />
         <option value="$PROJECT_DIR$/config/config/XbusConfig.cpp" />
@@ -416,6 +420,7 @@
         <option value="$PROJECT_DIR$/north_server/snmp/snmp_service.cc" />
         <option value="$PROJECT_DIR$/web_server/api_handler/handler_system.cc" />
         <option value="$PROJECT_DIR$/web_server/component/auth_manager.cc" />
+        <option value="$PROJECT_DIR$/xbat.cc" />
       </list>
     </option>
   </component>
@@ -471,6 +476,7 @@
     </panes>
   </component>
   <component name="PropertiesComponent">
+    <property name="SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
     <property name="WebServerToolWindowFactoryState" value="true" />
     <property name="last_opened_file_path" value="$PROJECT_DIR$" />
   </component>
@@ -501,16 +507,15 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1626745902473</updated>
-      <workItem from="1626745903729" duration="4678000" />
+      <workItem from="1626745903729" duration="4944000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="4678000" />
+    <option name="totallyTimeSpent" value="4944000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-8" y="-8" width="1936" height="1056" extended-state="6" />
-    <editor active="true" />
     <layout>
       <window_info id="Favorites" side_tool="true" />
       <window_info active="true" content_ui="combo" id="Project" order="0" visible="true" weight="0.25" />
@@ -650,7 +655,7 @@
     <entry file="file://$PROJECT_DIR$/xbat.cc">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="418">
-          <caret line="73" selection-start-line="73" selection-end-line="74" />
+          <caret line="55" selection-start-line="55" selection-end-line="56" />
         </state>
       </provider>
     </entry>
