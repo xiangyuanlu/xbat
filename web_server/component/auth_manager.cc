@@ -61,7 +61,7 @@ bool AuthManager::Init(const string &authFile) {
 
     CJsonObject cacheObj;
     string cacheFile = CurrentDir() + "/tmp/auth_cache.json";
-    if (!cacheObj.BindFile(cacheFile.)){
+    if (!cacheObj.BindFile(cacheFile)){
         return false;
     }
 

@@ -308,11 +308,11 @@
           </provider>
         </entry>
       </file>
-      <file pinned="false" current-in-tab="false">
+      <file pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.cc">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="330">
-              <caret line="60" lean-forward="true" selection-start-line="60" selection-end-line="60" />
+            <state relative-caret-position="396">
+              <caret line="63" column="36" selection-start-line="63" selection-start-column="36" selection-end-line="63" selection-end-column="36" />
             </state>
           </provider>
         </entry>
@@ -371,11 +371,11 @@
           </provider>
         </entry>
       </file>
-      <file pinned="false" current-in-tab="true">
+      <file pinned="false" current-in-tab="false">
         <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler_system.cc">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="460">
-              <caret line="546" column="55" selection-start-line="546" selection-start-column="55" selection-end-line="546" selection-end-column="55" />
+            <state relative-caret-position="194">
+              <caret line="544" column="43" lean-forward="true" selection-start-line="544" selection-start-column="43" selection-end-line="544" selection-end-column="43" />
               <folding>
                 <element signature="e#372#384#0" expanded="true" />
               </folding>
@@ -411,11 +411,11 @@
         <option value="$PROJECT_DIR$/web_server/web_server.cc" />
         <option value="$PROJECT_DIR$/config/config/XbusConfig.cpp" />
         <option value="$PROJECT_DIR$/bats/component/bat_group.cc" />
-        <option value="$PROJECT_DIR$/web_server/component/auth_manager.cc" />
         <option value="$PROJECT_DIR$/bats/bat_manager.cc" />
         <option value="$PROJECT_DIR$/web_server/component/net_manage.cc" />
         <option value="$PROJECT_DIR$/north_server/snmp/snmp_service.cc" />
         <option value="$PROJECT_DIR$/web_server/api_handler/handler_system.cc" />
+        <option value="$PROJECT_DIR$/web_server/component/auth_manager.cc" />
       </list>
     </option>
   </component>
@@ -501,12 +501,12 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1626745902473</updated>
-      <workItem from="1626745903729" duration="4397000" />
+      <workItem from="1626745903729" duration="4678000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="4397000" />
+    <option name="totallyTimeSpent" value="4678000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-8" y="-8" width="1936" height="1056" extended-state="6" />
@@ -612,13 +612,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.cc">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="330">
-          <caret line="60" lean-forward="true" selection-start-line="60" selection-end-line="60" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler.h">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="2640">
@@ -670,11 +663,18 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler_system.cc">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="460">
-          <caret line="546" column="55" selection-start-line="546" selection-start-column="55" selection-end-line="546" selection-end-column="55" />
+        <state relative-caret-position="194">
+          <caret line="544" column="43" lean-forward="true" selection-start-line="544" selection-start-column="43" selection-end-line="544" selection-end-column="43" />
           <folding>
             <element signature="e#372#384#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="396">
+          <caret line="63" column="36" selection-start-line="63" selection-start-column="36" selection-end-line="63" selection-end-column="36" />
         </state>
       </provider>
     </entry>
