@@ -12,6 +12,7 @@
 #include "../../north_server/north_service.h"
 #include "../../common/file/os_file.h"
 #include "../../config/config/XbusConfig.h"
+#include "../../common/file_util.h"
 
 template<typename T>
 bool parseParamInfo(CJsonObject &reqCont, const HttpConnPtr &con, const string &key, T &output) {
@@ -472,7 +473,7 @@ void sysUpgradeHandler(const HttpConnPtr &con) {
 
     //将升级包解压并将里面的升级脚本覆盖
     string filePath = "/xbrother_xbat/app/upgrade.tgz";
-    string curDir = "/xbrother_xbat/app/xbat/";
+    string curDir = CurrentDir();
     string upgradeDir = curDir + "upgrade/";
     system(string("rm -rf " + upgradeDir).c_str());
     system(string("mkdir -p " + upgradeDir).c_str());
@@ -543,7 +544,7 @@ void getSysInfoHandler(const HttpConnPtr &con) {
 
     dataObj.Set(Label::MODEL, "XBM-G3000");
     dataObj.Set(Label::FW_VERSION, "XBM_GATE_V3100");
-    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.2");
+    dataObj.Set(Label::SYS_VERSION, "XBM_G2100_APP_V1.3");
     dataObj.Set(Label::TIME, GetSystemTime());
 
     respObj.SetSucceedWithData(Label::DATA, dataObj);
@@ -552,166 +553,14 @@ void getSysInfoHandler(const HttpConnPtr &con) {
 
 //设置时间
 void setSysTimeHandler(const HttpConnPtr &con) {
-    string content = con.getRequest().getBody().toString();
-    CJsonObject reqCont(content);
-    CJsonObject respObj;
-    S_SysTimeInfo sysTimeInfo;
 
-    int time_zone = 0;
-    if (!parseParamInfo<string>(reqCont, con, Label::TIME, sysTimeInfo.cur_time)) {
-        return;
-    }
-
-    if (!parseParamInfo<int>(reqCont, con, "time_zone", time_zone)) {
-        return;
-    }
-
-    sysTimeInfo.time_zone = std::to_string(time_zone);
-    sysTimeInfo.time_zone_file = "/xbrother_xbat/app/xbat/config/global/timezone.json";
-
-    //设置系统时钟 //将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
-    SetSysTimeInfo(sysTimeInfo);
-
-    //设置系统时间时  要同步更新 【采集参数配置 】 下次测试执行时间
-    BatManager *pBatMng = BatManager::Inst();
-    for (int iGrp = 0; iGrp < XBUS_MAX_GROUP_NUM; iGrp++) {
-        XBatGroup *pGroup = pBatMng->GetGroup(iGrp);
-        if (pGroup != nullptr) {
-            T_GroupParam groupParam;
-            groupParam.iGroupIndex = iGrp;
-            pGroup->GetGroupParam(groupParam);
-            if (groupParam.iRMeasurePeriod == 0) {
-                //之前设置不测试内阻
-                continue;
-            }
-            groupParam.iRMeasurNextDay = (groupParam.iRMeasurePeriod) * 24 * 3600 + groupParam.iRMeasureDayTime * 3600;
-            pGroup->SetRParam(groupParam);
-        }
-    }
-
-    respObj.SetSucceed();
-    con.getResponse().body = Slice(respObj.ToString());
-    return;
 }
 
 //获取时间信息
 void getSysTimeHandler(const HttpConnPtr &con) {
-    CJsonObject respObj, dataObj;
-    dataObj.Set("current_time", GetSystemTime());
-    string timeServer = "";
-    string lastUpdate = "";
-    string updateStatus = "";
-    string autoUpdate = "";
-
-    if (CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
-        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'NTP_SERVER=' | awk -F '=' '{print $2}'", timeServer);
-        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'LAST_UPDATE=' | awk -F '=' '{print $2}'", lastUpdate);
-        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'UPDATE_STATUS=' | awk -F '=' '{print $2}'", updateStatus);
-        ExecCmdWithResultNoEndl("cat /xbrother_xbat/app/xbat/script/sync_time.sh | grep 'AUTO_UPDATE=' | awk -F '=' '{print $2}'", autoUpdate);
-    }
-
-    dataObj.Set("time_server", timeServer);
-    if (lastUpdate.size() > 0) {
-        dataObj.Set("last_update_time", atoi(lastUpdate.c_str()));
-    } else {
-        dataObj.AddNull("last_update_time");
-    }
-
-    if (updateStatus.size() > 0) {
-        dataObj.Add("update_status", (bool) atoi(updateStatus.c_str()), true);
-    } else {
-        dataObj.AddNull("update_status");
-    }
-
-    if (autoUpdate.size() > 0) {
-        dataObj.Add("auto_update", (bool) atoi(autoUpdate.c_str()), true);
-    } else {
-        dataObj.AddNull("auto_update");
-    }
-
-    string time_zone_file = "/xbrother_xbat/app/xbat/config/global/timezone.json";
-    string time_zone_number = "";
-    GetTimeZone(time_zone_file, time_zone_number);
-    if (time_zone_number.size() == 0) {
-        time_zone_number = "40";//如果查不到时区，默认为东八区
-    }
-    dataObj.Set("time_zone", atoi(time_zone_number.c_str()));
-
-    respObj.SetSucceedWithData(Label::DATA, dataObj);
-    con.getResponse().body = Slice(respObj.ToString());
 }
 
 //设置时间信息
 void systemTimeSyncHandler(const HttpConnPtr &con) {
-    string content = con.getRequest().getBody().toString();
-    CJsonObject respObj;
-    CJsonObject reqCont(content);
 
-    string time_server;
-    bool auto_update;
-    bool now_update;
-    if (!parseParamInfo<string>(reqCont, con, "time_server", time_server)) {
-        return;
-    }
-
-    if (!parseParamInfo<bool>(reqCont, con, "auto_update", auto_update)) {
-        return;
-    }
-    if (!parseParamInfo<bool>(reqCont, con, "now_update", now_update)) {
-        return;
-    }
-
-    string strCmd = "";
-    if (!CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
-        if (!CanAccess("/xbrother_xbat/app/xbat/script")) {
-            strCmd = "mkdir -p /xbrother_xbat/app/xbat/script/";
-            ExecCmdWithoutResult(strCmd);
-        }
-        strCmd = "/bin/touch /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-
-        strCmd = "echo '#!/bin/sh \n\nNTP_SERVER=\nLAST_UPDATE=\nUPDATE_STATUS=\nAUTO_UPDATE=\n/usr/bin/ntpdate -b $NTP_SERVER && hwclock -w' > /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-    }
-
-    //strCmd ="/bin/touch /xbrother/app/xbat/script/crond/root";
-    //ExecCmdWithoutResult(strCmd);
-
-    if (now_update) {
-        //立即同步
-        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-        strCmd = "/usr/bin/ntpdate -b " + time_server + " && hwclock -uw";
-        ExecCmdWithoutResult(strCmd);
-    }
-    if (auto_update) {
-        //勾选自动同步 执行定时任务同步
-        strCmd = "sed -i -e 's/NTP_SERVER=.*/NTP_SERVER=" + time_server + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-        strCmd = "sed -i -e 's/LAST_UPDATE=.*/LAST_UPDATE=" + std::to_string(GetSystemTimeCount()) + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-        string autoUpdate = "1";
-        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=" + autoUpdate + "/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-        //strCmd ="echo  '*/15 * * * * /bin/sh /xbrother/app/xbat/script/sync_time.sh' > /xbrother/app/xbat/script/crond/root";
-        //ExecCmdWithoutResult(strCmd);
-        //更新时间
-        //strCmd = "/usr/bin/ntpdate -b "+ time_server+" && hwclock -w";
-        //ExecCmdWithoutResult(strCmd);
-    } else {
-        //不勾选 删除 定时任务
-        //strCmd ="sed -i '/sync_time.sh/d'  /xbrother/app/xbat/script/crond/root";
-        //ExecCmdWithoutResult(strCmd);
-        strCmd = "sed -i -e 's/AUTO_UPDATE=.*/AUTO_UPDATE=0/g'  /xbrother_xbat/app/xbat/script/sync_time.sh";
-        ExecCmdWithoutResult(strCmd);
-        respObj.SetSucceed();
-        con.getResponse().body = Slice(respObj.ToString());
-        return;
-    }
-
-    strCmd = "sed -i -e 's/UPDATE_STATUS=.*/UPDATE_STATUS=1/g' /xbrother_xbat/app/xbat/script/sync_time.sh";
-    ExecCmdWithoutResult(strCmd);
-
-    respObj.SetSucceed();
-    con.getResponse().body = Slice(respObj.ToString());
 }

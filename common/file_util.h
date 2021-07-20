@@ -23,4 +23,6 @@ void ScanDir(const char* dirname,vector<string>& files);
 
 void MergeFile(const string &path, const string &filename, int max_count = 10);
 
+string CurrentDir();
+
 #endif

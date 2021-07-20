@@ -149,9 +149,9 @@ int XBatServer::ServerBind(CJsonObject &configObj) {
     server.onGet("/api/v3/system/upgrade", decorate(sysUpgradeHandler));//系统升级
     server.onGet("/api/v3/system/cancel_upgrade", decorate(sysCancelUpgrHandler));//取消系统升级
 
-    server.onPost("/api/v3/system/time_sync", decorate(systemTimeSyncHandler));//设置时间同步
-    server.onPost("/api/v3/system/set_time", decorate(setSysTimeHandler));//设置时间
-    server.onGet("/api/v3/system/time_info", decorate(getSysTimeHandler));//获取时间
+//    server.onPost("/api/v3/system/time_sync", decorate(systemTimeSyncHandler));//设置时间同步
+//    server.onPost("/api/v3/system/set_time", decorate(setSysTimeHandler));//设置时间
+//    server.onGet("/api/v3/system/time_info", decorate(getSysTimeHandler));//获取时间
     server.onGet("/api/v3/system/system_info", decorate(getSysInfoHandler));//获取系统信息
 
     //---------------------------告警------------------------------------------------

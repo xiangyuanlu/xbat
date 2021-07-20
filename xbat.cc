@@ -5,7 +5,7 @@
 #include "web_server/web_server.h"
 #include "bats/bat_manager.h"
 #include "config/config/XbusConfig.h"
-
+#include "common/file_util.h"
 using namespace std;
 using namespace xbrother;
 
@@ -71,7 +71,8 @@ string CurrentDir() {
 int main(int argc, char** argv) {
     cmdline::parser p;
 
-    p.add<string>("cfg", 'f', "config file path", false, "/xbrother_xbat/app/xbat/config/global/config.json");
+    string configFile = CurrentDir() + "/config/global/config.json";
+    p.add<string>("cfg", 'f', "config file path", false, configFile);
     p.add("version", 'v', "show version");
 
     p.parse_check(argc, argv);

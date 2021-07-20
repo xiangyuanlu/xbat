@@ -14,6 +14,7 @@
 #include "lib/snmp.h"
 #include <iostream>
 #include "../../bats/bat_manager.h"
+#include "../../common/file_util.h"
 
 using namespace xbrother;
 using namespace std;
@@ -130,7 +131,8 @@ bool SnmpService::initSnmpArgs(const unordered_map<string, string> &params) {
     m_argSnmp.authEngineBoots = 1;
     m_argSnmp.authEngineTime  = 0;
 
-    m_sMibFilePath = getValue(params, "MIBFile", "/xbrother_xbat/app/xbat/config/global/XBM_snmp_mib.xlsx");
+    string configFile = CurrentDir() + "/config/global/XBM_snmp_mib.xlsx";
+    m_sMibFilePath = getValue(params, "MIBFile", configFile);
 
     snmp_init(m_argSnmp);
     return true;

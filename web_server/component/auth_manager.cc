@@ -4,6 +4,7 @@
 #include <arpa/inet.h>
 #include "auth_manager.h"
 #include "../../bats/bat_manager.h"
+#include "../../common/file_util.h"
 
 using namespace std;
 
@@ -31,7 +32,8 @@ unsigned long getIpInt(string& strIp) {
 AuthManager *AuthManager::m_pAuth = nullptr;
 
 AuthManager::AuthManager() {
-    Init("/xbrother_xbat/app/xbat/config/global/auth.json");
+    string configFile = CurrentDir() + "/config/global/auth.json";
+    Init(configFile);
 }
 
 AuthManager::~AuthManager() {
@@ -58,7 +60,8 @@ bool AuthManager::Init(const string &authFile) {
     }
 
     CJsonObject cacheObj;
-    if (!cacheObj.BindFile("/xbrother_xbat/app/xbat/tmp/auth_cache.json")){
+    string cacheFile = CurrentDir() + "/tmp/auth_cache.json";
+    if (!cacheObj.BindFile(cacheFile.)){
         return false;
     }
 

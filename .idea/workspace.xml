@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CMakeRunConfigurationManager" shouldGenerate="true" shouldDeleteObsolete="true">
+    <generated />
+  </component>
+  <component name="CMakeSettings">
+    <configurations>
+      <configuration PROFILE_NAME="Debug" CONFIG_NAME="Debug" />
+    </configurations>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f9a90655-420c-4526-8343-4171fa996f61" name="Default Changelist" comment="">
+      <change beforePath="$PROJECT_DIR$/.gitlab-ci.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.gitlab-ci.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Makefile_bak" beforeDir="false" afterPath="$PROJECT_DIR$/Makefile_bak" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/bat_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/bat_define.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/bat_manager.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/bat_manager.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/bat_manager.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/bat_manager.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_env.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_env.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_env.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_env.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_group.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_group.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_group.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_group.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_system.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_system.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/component/bat_system.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/component/bat_system.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/gpio.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/gpio.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/gpio.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/gpio.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/ttys.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/ttys.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/ttys.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/ttys.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/xbus_pack.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/xbus_pack.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/xbus_pack.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/xbus_pack.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/xbus_port.cc" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/xbus_port.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/bats/xbus/xbus_port.h" beforeDir="false" afterPath="$PROJECT_DIR$/bats/xbus/xbus_port.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/arm/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/build/arm/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/arm/toolchain.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/build/arm/toolchain.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/armv7/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/build/armv7/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/armv7/toolchain.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/build/armv7/toolchain.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/install.sh" beforeDir="false" afterPath="$PROJECT_DIR$/build/install.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/build/x86_64/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/build/x86_64/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/algorithm.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/algorithm.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/algorithm.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/algorithm.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/crc.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/crc.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/crc.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/crc.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/include/csvparser.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/include/csvparser.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/src/csvparser.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/src/csvparser.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/csv" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/example_file.csv" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/example_file.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/example_file_with_header.csv" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/example_file_with_header.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/usage_example.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/usage_example.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/csv/test/usage_example_with_header.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/csv/test/usage_example_with_header.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/error_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/error_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/error_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/error_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/excel/excel_reader.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/excel/excel_reader.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/excel/excel_reader.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/excel/excel_reader.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/file/os_file.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/file/os_file.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/file_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/file_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/file_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/file_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/http/http_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/http/http_define.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/http/multipart_parser.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/http/multipart_parser.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/http/multipart_parser.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/http/multipart_parser.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/http/multipart_parser.md" beforeDir="false" afterPath="$PROJECT_DIR$/common/http/multipart_parser.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/json/CJsonObject.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/json/CJsonObject.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/json/CJsonObject.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/json/CJsonObject.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/json/cJSON.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/json/cJSON.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/json/cJSON.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/json/cJSON.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/log/log.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/log/log.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/log/log.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/log/log.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-data.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-data.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-private.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-private.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-rtu-private.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-rtu-private.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-rtu.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-rtu.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-rtu.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-rtu.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-tcp-private.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-tcp-private.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-tcp.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-tcp.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus-tcp.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus-tcp.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/modbus/modbus.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/modbus/modbus.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/shell_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/shell_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/shell_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/shell_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Assertion.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Assertion.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Backup.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Backup.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Column.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Column.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Database.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Database.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Exception.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Exception.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/ExecuteMany.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/ExecuteMany.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/SQLiteCpp.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/SQLiteCpp.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Statement.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Statement.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Transaction.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Transaction.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/Utils.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/Utils.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/include/VariadicBind.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/include/VariadicBind.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/sqlite3/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/sqlite3/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/sqlite3/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/sqlite3/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/sqlite3/sqlite3.c" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/sqlite3/sqlite3.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/sqlite3/sqlite3.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/sqlite3/sqlite3.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Backup.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Backup.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Column.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Column.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Database.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Database.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Exception.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Exception.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Statement.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Statement.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite/src/Transaction.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite/src/Transaction.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/sqlite_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/sqlite_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/string_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/string_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/string_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/string_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/test/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/test/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/test/test.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/test/test.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/thread_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/thread_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/thread_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/thread_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/time_util.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/time_util.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/time_util.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/time_util.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/WzSerialPort.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/WzSerialPort.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/WzSerialPort.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/WzSerialPort.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/build/armv5tejl/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/build/armv5tejl/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/build/armv5tejl/toolchain.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/build/armv5tejl/toolchain.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/build/x86_64/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/build/x86_64/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/com_transfer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/com_transfer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/com_transfer.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/com_transfer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/errors.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/errors.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/example/example1.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/example/example1.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/macro.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/macro.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/tcp_transfer.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/tcp_transfer.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/tcp_transfer.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/tcp_transfer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/transfer.bin" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/transfer.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/transfer.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/transfer.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/transfer.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/transfer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/transfer_test.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/transfer_test.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/udp_transfer.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/udp_transfer.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/udp_transfer.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/udp_transfer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/utils.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/utils.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/utils.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/utils.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/utils_test.cc" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/utils_test.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/transfer/version.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/transfer/version.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/typedef.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/typedef.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/xstd/include/xtsdb_api.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/xstd/include/xtsdb_api.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/xstd/include/xtsdb_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/common/xstd/include/xtsdb_define.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/xstd/lib/arm/libxtsdb.a" beforeDir="false" afterPath="$PROJECT_DIR$/common/xstd/lib/arm/libxtsdb.a" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/xstd/lib/arm/libzstd.a" beforeDir="false" afterPath="$PROJECT_DIR$/common/xstd/lib/arm/libzstd.a" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/common/xstd/lib/x86/libzstd.a" beforeDir="false" afterPath="$PROJECT_DIR$/common/xstd/lib/x86/libzstd.a" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/config/XbusConfig.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/config/config/XbusConfig.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/config/XbusConfig.h" beforeDir="false" afterPath="$PROJECT_DIR$/config/config/XbusConfig.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/XBM_Modbus.csv" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/XBM_Modbus.csv" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/XBM_snmp_mib.xlsx" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/XBM_snmp_mib.xlsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/XbusConfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/XbusConfig.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/XbusConfig_centos.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/XbusConfig_centos.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/XbusConfig_embedded.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/XbusConfig_embedded.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/auth.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/auth.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/config.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/config.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/snmp_config.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/snmp_config.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/timezone.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/timezone.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/global/xtsdb.json" beforeDir="false" afterPath="$PROJECT_DIR$/config/global/xtsdb.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/config/groupDisChargeParam/Group.xlsx" beforeDir="false" afterPath="$PROJECT_DIR$/config/groupDisChargeParam/Group.xlsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cup.cli" beforeDir="false" afterPath="$PROJECT_DIR$/cup.cli" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/db.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/db.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/db.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/db.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_alarm.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_alarm.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_alarm.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_alarm.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_define.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_group.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_group.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_group.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_group.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_north.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_north.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_north.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_north.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_port.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_port.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_port.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_port.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_system.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_system.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_system.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_system.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_threshold.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_threshold.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/tables/table_threshold.h" beforeDir="false" afterPath="$PROJECT_DIR$/db/tables/table_threshold.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/test/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/db/test/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db/test/test.cc" beforeDir="false" afterPath="$PROJECT_DIR$/db/test/test.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dis" beforeDir="false" afterPath="$PROJECT_DIR$/dis" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/XbmUI.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/XbmUI.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/XbmUI.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/XbmUI.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/doc.txt" beforeDir="false" afterPath="$PROJECT_DIR$/display/doc.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/fonts/ASC16.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/fonts/ASC16.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/fonts/Fonts.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/fonts/Fonts.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/fonts/Fonts.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/fonts/Fonts.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/fonts/HZK16.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/fonts/HZK16.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/hw/DisplayDevice.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/hw/DisplayDevice.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/hw/FBDevice.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/hw/FBDevice.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/hw/FBDevice.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/hw/FBDevice.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/EventHandler.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/EventHandler.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/EventHandler.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/EventHandler.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/Widget.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/Widget.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/Widget.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/Widget.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/Window.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/Window.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/Window.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/Window.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/WindowManager.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/WindowManager.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/WindowManager.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/WindowManager.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/IPEdit.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/IPEdit.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/IPEdit.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/IPEdit.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/Label.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/Label.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/Label.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/Label.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/ListAutoScroll.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/ListAutoScroll.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/ListAutoScroll.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/ListAutoScroll.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/ListBox.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/ListBox.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/ListBox.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/ListBox.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/TextEdit.h" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/TextEdit.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/display/wm/widget/TextEditor.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/display/wm/widget/TextEditor.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/fup.cli" beforeDir="false" afterPath="$PROJECT_DIR$/fup.cli" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/module.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/module.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/modbus/modbus_service.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/modbus/modbus_service.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/modbus/modbus_service.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/modbus/modbus_service.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/north_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/north_define.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/north_service.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/north_service.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/north_service.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/north_service.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/asn1.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/asn1.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/asn1.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/asn1.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/message.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/message.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/message.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/message.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/pdu.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/pdu.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/pdu.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/pdu.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/snmp.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/snmp.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/snmp.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/snmp.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/tlv_pool.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/tlv_pool.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/tlv_pool.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/tlv_pool.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/types.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/types.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/usm.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/usm.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/lib/usm.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/lib/usm.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/oid_manager.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/oid_manager.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/oid_manager.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/oid_manager.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/snmp_service.cc" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/snmp_service.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/north_server/snmp/snmp_service.h" beforeDir="false" afterPath="$PROJECT_DIR$/north_server/snmp/snmp_service.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/script/set_network.sh" beforeDir="false" afterPath="$PROJECT_DIR$/script/set_network.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/script/xbat.xbrother" beforeDir="false" afterPath="$PROJECT_DIR$/script/xbat.xbrother" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/up.cli" beforeDir="false" afterPath="$PROJECT_DIR$/up.cli" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/upgrade/autorun.sh" beforeDir="false" afterPath="$PROJECT_DIR$/upgrade/autorun.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/upgrade/xbm.sh" beforeDir="false" afterPath="$PROJECT_DIR$/upgrade/xbm.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/version.h" beforeDir="false" afterPath="$PROJECT_DIR$/version.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/api_handler/handler.h" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/api_handler/handler.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/api_handler/handler_config.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/api_handler/handler_config.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/api_handler/handler_data.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/api_handler/handler_data.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/api_handler/handler_network.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/api_handler/handler_network.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/api_handler/handler_system.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/api_handler/handler_system.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/auth_manager.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/auth_manager.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/auth_manager.h" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/auth_manager.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/net_manage.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/net_manage.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/net_manage.h" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/net_manage.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/soc_param.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/soc_param.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/component/soc_param.h" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/component/soc_param.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/web_server.cc" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/web_server.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web_server/web_server.h" beforeDir="false" afterPath="$PROJECT_DIR$/web_server/web_server.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/app.263ce107.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/app.263ce107.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/app.263ce107.css.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/app.263ce107.css.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/chunk-8f6e9e3c.c1deb563.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/chunk-8f6e9e3c.c1deb563.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/chunk-92560ffc.125e88b9.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/chunk-92560ffc.125e88b9.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/chunk-elementUI.ec87f1d7.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/chunk-elementUI.ec87f1d7.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/chunk-elementUI.ec87f1d7.css.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/chunk-elementUI.ec87f1d7.css.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/chunk-libs.391ed6f9.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/chunk-libs.391ed6f9.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/login.4a81e7e1.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/login.4a81e7e1.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/css/notFound.32941c56.css" beforeDir="false" afterPath="$PROJECT_DIR$/www/css/notFound.32941c56.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/fonts/element-icons.535877f5.woff" beforeDir="false" afterPath="$PROJECT_DIR$/www/fonts/element-icons.535877f5.woff" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/fonts/element-icons.732389de.ttf" beforeDir="false" afterPath="$PROJECT_DIR$/www/fonts/element-icons.732389de.ttf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/fonts/iconfont.622d9134.eot" beforeDir="false" afterPath="$PROJECT_DIR$/www/fonts/iconfont.622d9134.eot" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/fonts/iconfont.8ce2fc9f.ttf" beforeDir="false" afterPath="$PROJECT_DIR$/www/fonts/iconfont.8ce2fc9f.ttf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/img/404.a5d86fc2.png" beforeDir="false" afterPath="$PROJECT_DIR$/www/img/404.a5d86fc2.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/img/avator.37c3ea6b.png" beforeDir="false" afterPath="$PROJECT_DIR$/www/img/avator.37c3ea6b.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/img/bg.1efcd0f1.jpg" beforeDir="false" afterPath="$PROJECT_DIR$/www/img/bg.1efcd0f1.jpg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/img/iconfont.298d3cdd.svg" beforeDir="false" afterPath="$PROJECT_DIR$/www/img/iconfont.298d3cdd.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/img/logo-login.2eb9b08a.png" beforeDir="false" afterPath="$PROJECT_DIR$/www/img/logo-login.2eb9b08a.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/www/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/app.b8377c1c.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/app.b8377c1c.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/app.b8377c1c.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/app.b8377c1c.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-8f6e9e3c.6849b039.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-8f6e9e3c.6849b039.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-92560ffc.44631469.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-92560ffc.44631469.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-elementUI.debf08dc.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-elementUI.debf08dc.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-elementUI.debf08dc.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-elementUI.debf08dc.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-libs.8e5698c8.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-libs.8e5698c8.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/chunk-libs.8e5698c8.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/chunk-libs.8e5698c8.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/index.580ec40e.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/index.580ec40e.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/login.e27ee6be.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/login.e27ee6be.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/js/notFound.971f8f17.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/js/notFound.971f8f17.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/logo.png" beforeDir="false" afterPath="$PROJECT_DIR$/www/logo.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/worker.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/worker.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/xlsx.mini.js" beforeDir="false" afterPath="$PROJECT_DIR$/www/xlsx.mini.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/www/xlsx.mini.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/www/xlsx.mini.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xbat.cc" beforeDir="false" afterPath="$PROJECT_DIR$/xbat.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xbatConsole" beforeDir="false" afterPath="$PROJECT_DIR$/xbatConsole" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/xbat_define.h" beforeDir="false" afterPath="$PROJECT_DIR$/xbat_define.h" afterDir="false" />
+    </list>
+    <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="FileEditorManager">
+    <leaf>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/xbat.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="418">
+              <caret line="73" selection-start-line="73" selection-end-line="74" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/bats/component/bat_group.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="251">
+              <caret line="1324" selection-start-line="1324" selection-end-line="1325" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="330">
+              <caret line="60" lean-forward="true" selection-start-line="60" selection-end-line="60" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.h">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="291">
+              <caret line="20" column="9" selection-start-line="20" selection-start-column="9" selection-end-line="20" selection-end-column="9" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/config/config/XbusConfig.cpp">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="293">
+              <caret line="19" column="54" lean-forward="true" selection-start-line="19" selection-start-column="54" selection-end-line="19" selection-end-column="54" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/bats/bat_manager.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="623">
+              <caret line="419" selection-start-line="419" selection-end-line="419" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/web_server/component/net_manage.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="286">
+              <caret line="77" selection-start-line="77" selection-end-line="77" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/north_server/snmp/snmp_service.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="247">
+              <caret line="133" column="74" selection-start-line="133" selection-start-column="74" selection-end-line="133" selection-end-column="74" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/common/json/CJsonObject.h">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="291">
+              <caret line="45" column="9" selection-start-line="45" selection-start-column="9" selection-end-line="45" selection-end-column="9" />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file pinned="false" current-in-tab="true">
+        <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler_system.cc">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="460">
+              <caret line="546" column="55" selection-start-line="546" selection-start-column="55" selection-end-line="546" selection-end-column="55" />
+              <folding>
+                <element signature="e#372#384#0" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+    </leaf>
+  </component>
+  <component name="FindInProjectRecents">
+    <findStrings>
+      <find>xbrother</find>
+      <find>XbusConfig</find>
+      <find>xbrother_xbat</find>
+      <find>SERVICE</find>
+      <find>SOC_FILE_PATH</find>
+      <find>getSysTimeHandler</find>
+      <find>systemTimeSyncHandler</find>
+      <find>BindFile</find>
+      <find>app</find>
+    </findStrings>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="IdeDocumentHistory">
+    <option name="CHANGED_PATHS">
+      <list>
+        <option value="$PROJECT_DIR$/common/file_util.h" />
+        <option value="$PROJECT_DIR$/common/file_util.cc" />
+        <option value="$PROJECT_DIR$/xbat.cc" />
+        <option value="$PROJECT_DIR$/web_server/api_handler/handler.h" />
+        <option value="$PROJECT_DIR$/web_server/web_server.cc" />
+        <option value="$PROJECT_DIR$/config/config/XbusConfig.cpp" />
+        <option value="$PROJECT_DIR$/bats/component/bat_group.cc" />
+        <option value="$PROJECT_DIR$/web_server/component/auth_manager.cc" />
+        <option value="$PROJECT_DIR$/bats/bat_manager.cc" />
+        <option value="$PROJECT_DIR$/web_server/component/net_manage.cc" />
+        <option value="$PROJECT_DIR$/north_server/snmp/snmp_service.cc" />
+        <option value="$PROJECT_DIR$/web_server/api_handler/handler_system.cc" />
+      </list>
+    </option>
+  </component>
+  <component name="OCFindUsagesOptions" text="true" ivars="false" properties="true" derivedClasses="false" />
+  <component name="ProjectConfigurationFiles">
+    <option name="files">
+      <list>
+        <option value="$PROJECT_DIR$/.idea/misc.xml" />
+        <option value="$PROJECT_DIR$/.idea/vcs.xml" />
+        <option value="$PROJECT_DIR$/.idea/deployment.xml" />
+        <option value="$PROJECT_DIR$/.idea/encodings.xml" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectView">
+    <navigator proportions="" version="1">
+      <foldersAlwaysOnTop value="true" />
+    </navigator>
+    <panes>
+      <pane id="ProjectPane">
+        <subPane>
+          <expand>
+            <path>
+              <item name="xbat-x86" type="b2602c69:ProjectViewProjectNode" />
+              <item name="xbat-x86" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="xbat-x86" type="b2602c69:ProjectViewProjectNode" />
+              <item name="xbat-x86" type="462c0819:PsiDirectoryNode" />
+              <item name="bats" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="xbat-x86" type="b2602c69:ProjectViewProjectNode" />
+              <item name="xbat-x86" type="462c0819:PsiDirectoryNode" />
+              <item name="bats" type="462c0819:PsiDirectoryNode" />
+              <item name="xbus" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="xbat-x86" type="b2602c69:ProjectViewProjectNode" />
+              <item name="xbat-x86" type="462c0819:PsiDirectoryNode" />
+              <item name="common" type="462c0819:PsiDirectoryNode" />
+            </path>
+            <path>
+              <item name="xbat-x86" type="b2602c69:ProjectViewProjectNode" />
+              <item name="xbat-x86" type="462c0819:PsiDirectoryNode" />
+              <item name="script" type="462c0819:PsiDirectoryNode" />
+            </path>
+          </expand>
+          <select />
+        </subPane>
+      </pane>
+      <pane id="Scope" />
+    </panes>
+  </component>
+  <component name="PropertiesComponent">
+    <property name="WebServerToolWindowFactoryState" value="true" />
+    <property name="last_opened_file_path" value="$PROJECT_DIR$" />
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="Z:\Development\xbat-x86" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="ruleStates">
+      <list>
+        <RuleState>
+          <option name="name" value="ConfigurationTypeDashboardGroupingRule" />
+        </RuleState>
+        <RuleState>
+          <option name="name" value="StatusDashboardGroupingRule" />
+        </RuleState>
+      </list>
+    </option>
+  </component>
+  <component name="SvnConfiguration">
+    <configuration />
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f9a90655-420c-4526-8343-4171fa996f61" name="Default Changelist" comment="" />
+      <created>1626745902473</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1626745902473</updated>
+      <workItem from="1626745903729" duration="4397000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TimeTrackingManager">
+    <option name="totallyTimeSpent" value="4397000" />
+  </component>
+  <component name="ToolWindowManager">
+    <frame x="-8" y="-8" width="1936" height="1056" extended-state="6" />
+    <editor active="true" />
+    <layout>
+      <window_info id="Favorites" side_tool="true" />
+      <window_info active="true" content_ui="combo" id="Project" order="0" visible="true" weight="0.25" />
+      <window_info id="Structure" order="1" side_tool="true" weight="0.25" />
+      <window_info anchor="bottom" id="Database Changes" />
+      <window_info anchor="bottom" id="Version Control" />
+      <window_info anchor="bottom" id="Terminal" />
+      <window_info anchor="bottom" id="Event Log" side_tool="true" />
+      <window_info anchor="bottom" id="Message" order="0" />
+      <window_info anchor="bottom" id="Find" order="1" />
+      <window_info anchor="bottom" id="Run" order="2" />
+      <window_info anchor="bottom" id="Debug" order="3" weight="0.4" />
+      <window_info anchor="bottom" id="Cvs" order="4" weight="0.25" />
+      <window_info anchor="bottom" id="Inspection" order="5" weight="0.4" />
+      <window_info anchor="bottom" id="TODO" order="6" />
+      <window_info anchor="right" id="Remote Host" />
+      <window_info anchor="right" id="make" />
+      <window_info anchor="right" id="Database" />
+      <window_info anchor="right" id="Commander" internal_type="SLIDING" order="0" type="SLIDING" weight="0.4" />
+      <window_info anchor="right" id="Ant Build" order="1" weight="0.25" />
+      <window_info anchor="right" content_ui="combo" id="Hierarchy" order="2" weight="0.25" />
+    </layout>
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="1" />
+  </component>
+  <component name="editorHistoryManager">
+    <entry file="file://$PROJECT_DIR$/README.md">
+      <provider selected="true" editor-type-id="split-provider[text-editor;markdown-preview-editor]">
+        <state split_layout="SPLIT">
+          <first_editor relative-caret-position="22">
+            <caret line="1" lean-forward="true" selection-start-line="1" selection-end-line="67" />
+          </first_editor>
+          <second_editor />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/cup.cli">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/up.cli">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/.gitlab-ci.yml">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-31" />
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/script/xbat.xbrother">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/Makefile">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="176">
+          <caret line="101" column="10" selection-start-line="101" selection-start-column="7" selection-end-line="101" selection-end-column="10" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/common/file/os_file.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-924" />
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/bats/xbus/xbus_port.cc">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/common/file_util.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="513">
+          <caret line="147" column="33" lean-forward="true" selection-start-line="147" selection-start-column="33" selection-end-line="147" selection-end-column="33" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/common/file_util.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="550">
+          <caret line="25" column="17" selection-start-line="25" selection-start-column="7" selection-end-line="25" selection-end-column="17" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/xbat_define.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="273">
+          <caret line="40" column="38" selection-start-line="40" selection-start-column="38" selection-end-line="40" selection-end-column="38" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/bats/component/bat_group.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="251">
+          <caret line="1324" selection-start-line="1324" selection-end-line="1325" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="291">
+          <caret line="20" column="9" selection-start-line="20" selection-start-column="9" selection-end-line="20" selection-end-column="9" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/component/auth_manager.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="330">
+          <caret line="60" lean-forward="true" selection-start-line="60" selection-end-line="60" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="2640">
+          <caret line="120" selection-start-line="120" selection-end-line="120" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/common/json/CJsonObject.h">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="291">
+          <caret line="45" column="9" selection-start-line="45" selection-start-column="9" selection-end-line="45" selection-end-column="9" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/config/config/XbusConfig.cpp">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="293">
+          <caret line="19" column="54" lean-forward="true" selection-start-line="19" selection-start-column="54" selection-end-line="19" selection-end-column="54" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/bats/bat_manager.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="623">
+          <caret line="419" selection-start-line="419" selection-end-line="419" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/component/net_manage.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="286">
+          <caret line="77" selection-start-line="77" selection-end-line="77" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/xbat.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="418">
+          <caret line="73" selection-start-line="73" selection-end-line="74" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/north_server/snmp/snmp_service.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="247">
+          <caret line="133" column="74" selection-start-line="133" selection-start-column="74" selection-end-line="133" selection-end-column="74" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/web_server/api_handler/handler_system.cc">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="460">
+          <caret line="546" column="55" selection-start-line="546" selection-start-column="55" selection-end-line="546" selection-end-column="55" />
+          <folding>
+            <element signature="e#372#384#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+  </component>
+</project>

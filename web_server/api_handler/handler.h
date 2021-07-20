@@ -12,106 +12,106 @@ using namespace handy;
 
 #define ALL_GROUP 16
 
-//¼øÈ¨
-void loginHandler(const HttpConnPtr &con);//µÇÂ¼
-void logoutHandler(const HttpConnPtr &con);//×¢Ïú
-void changePasswordHandler(const HttpConnPtr &con);//ĞŞ¸ÄÃÜÂë
-void checkClientIpHandler(const HttpConnPtr &con);//Ğ£Ñéip°×Ãûµ¥
+//é‰´æƒ
+void loginHandler(const HttpConnPtr &con);//ç™»å½•
+void logoutHandler(const HttpConnPtr &con);//æ³¨é”€
+void changePasswordHandler(const HttpConnPtr &con);//ä¿®æ”¹å¯†ç 
+void checkClientIpHandler(const HttpConnPtr &con);//æ ¡éªŒipç™½åå•
 
-//ÏµÍ³
-void getNetworkInfoHandler(const HttpConnPtr &con);//ÍøÂçÅäÖÃ - »ñÈ¡
-void setNetworkInfoHandler(const HttpConnPtr &con);//ÍøÂçÅäÖÃ - ÒÔÌ«ÍøÅäÖÃ
-void getWhitelistHandler(const HttpConnPtr &con);//IP°×Ãûµ¥»ñÈ¡
-void setWhitelistHandler(const HttpConnPtr &con);//IP°×Ãûµ¥Ìí¼Ó/ĞŞ¸Ä
-void delWhitelistHandler(const HttpConnPtr &con);//IP°×Ãûµ¥É¾³ı
+//ç³»ç»Ÿ
+void getNetworkInfoHandler(const HttpConnPtr &con);//ç½‘ç»œé…ç½® - è·å–
+void setNetworkInfoHandler(const HttpConnPtr &con);//ç½‘ç»œé…ç½® - ä»¥å¤ªç½‘é…ç½®
+void getWhitelistHandler(const HttpConnPtr &con);//IPç™½åå•è·å–
+void setWhitelistHandler(const HttpConnPtr &con);//IPç™½åå•æ·»åŠ /ä¿®æ”¹
+void delWhitelistHandler(const HttpConnPtr &con);//IPç™½åå•åˆ é™¤
 
-//ÄÏ±±ÏòÅäÖÃ
-void getXbusInfoHandler(const HttpConnPtr &con);//ÄÏÏòÍ¨Ñ¶²ÎÊı»ñÈ¡
-void setXbusInfoHandler(const HttpConnPtr &con);//ÄÏÏòÍ¨Ñ¶²ÎÊıÅäÖÃ
-void getNorthInterHandler(const HttpConnPtr &con);//±±ÏòÍ¨Ñ¶²ÎÊı»ñÈ¡
-void setNorthInterHandler(const HttpConnPtr &con);//±±ÏòÍ¨Ñ¶²ÎÊıÅäÖÃ
+//å—åŒ—å‘é…ç½®
+void getXbusInfoHandler(const HttpConnPtr &con);//å—å‘é€šè®¯å‚æ•°è·å–
+void setXbusInfoHandler(const HttpConnPtr &con);//å—å‘é€šè®¯å‚æ•°é…ç½®
+void getNorthInterHandler(const HttpConnPtr &con);//åŒ—å‘é€šè®¯å‚æ•°è·å–
+void setNorthInterHandler(const HttpConnPtr &con);//åŒ—å‘é€šè®¯å‚æ•°é…ç½®
 
-//ÏµÍ³¹ÜÀí
-void sysRebootHandler(const HttpConnPtr &con);//Éè±¸²Ù×÷ - ÖØÆô
-void sysRestoreHandler(const HttpConnPtr &con);//»Ö¸´³ö³§ÉèÖÃ
-void sysFileUploadHandler(const HttpConnPtr &con);//ÏµÍ³ÎÄ¼şÉÏ´«
-void sysUpgradeHandler(const HttpConnPtr &con);//ÏµÍ³Éı¼¶
-void sysCancelUpgrHandler(const HttpConnPtr &con);//È¡ÏûÏµÍ³Éı¼¶
-
-
-void setSysTimeHandler(const HttpConnPtr &con);//ÉèÖÃÊ±¼ä
-void getSysTimeHandler(const HttpConnPtr &con);//»ñÈ¡Ê±¼ä
-void systemTimeSyncHandler(const HttpConnPtr &con);//Ê±¼äÍ¬²½ÉèÖÃ
-void getSysInfoHandler(const HttpConnPtr &con);//»ñÈ¡ÏµÍ³ĞÅÏ¢
-
-//¸æ¾¯
-void getThresholdHandler(const HttpConnPtr &con);//¸æ¾¯ãĞÖµ - »ñÈ¡
-void setThresholdHandler(const HttpConnPtr &con);//¸æ¾¯ãĞÖµ - ¸ü¸Ä
-void setEnvThresholdHandler(const HttpConnPtr &con);//ÉèÖÃ»·¾³ãĞÖµ
-void importAlarmFileHandler(const HttpConnPtr &con);//¸æ¾¯ÉèÖÃÎÄ¼şµ¼Èë csv
-void exportAlarmFileHandler(const HttpConnPtr &con);//¸æ¾¯ÉèÖÃÎÄ¼şµ¼³ö csv
+//ç³»ç»Ÿç®¡ç†
+void sysRebootHandler(const HttpConnPtr &con);//è®¾å¤‡æ“ä½œ - é‡å¯
+void sysRestoreHandler(const HttpConnPtr &con);//æ¢å¤å‡ºå‚è®¾ç½®
+void sysFileUploadHandler(const HttpConnPtr &con);//ç³»ç»Ÿæ–‡ä»¶ä¸Šä¼ 
+void sysUpgradeHandler(const HttpConnPtr &con);//ç³»ç»Ÿå‡çº§
+void sysCancelUpgrHandler(const HttpConnPtr &con);//å–æ¶ˆç³»ç»Ÿå‡çº§
 
 
-//²É¼¯Ä£¿éĞ£×¼
-void caliHandler(const HttpConnPtr &con);//Ğ£×¼
-void caliStopHandler(const HttpConnPtr &con);//Í£Ö¹Ğ£×¼
+void setSysTimeHandler(const HttpConnPtr &con);//è®¾ç½®æ—¶é—´
+//void getSysTimeHandler(const HttpConnPtr &con);//è·å–æ—¶é—´
+void systemTimeSyncHandler(const HttpConnPtr &con);//æ—¶é—´åŒæ­¥è®¾ç½®
+void getSysInfoHandler(const HttpConnPtr &con);//è·å–ç³»ç»Ÿä¿¡æ¯
 
-//ÊµÊ±Êı¾İ
-void getEnvStatusHandler(const HttpConnPtr &con);//»·¾³Êı¾İ
-void getBatGroupSumryHandler(const HttpConnPtr &con);//µç³Ø×é-¸ÅÒªĞÅÏ¢
-void getBatGroupDetailHandler(const HttpConnPtr &con);//µç³Ø×é-ÏêÏ¸ĞÅÏ¢
-void getBatGroupNumberHandler(const HttpConnPtr &con);//»ñÈ¡µç³Ø×éºÅ--ÏÂÀ­Ñ¡Ïî
-void getBatTestStatusHandler(const HttpConnPtr &con);//»ñÈ¡×Ô¶¯±àÖ·ºÍÄÚ×è²âÊÔ×´Ì¬ÁĞ±í
+//å‘Šè­¦
+void getThresholdHandler(const HttpConnPtr &con);//å‘Šè­¦é˜ˆå€¼ - è·å–
+void setThresholdHandler(const HttpConnPtr &con);//å‘Šè­¦é˜ˆå€¼ - æ›´æ”¹
+void setEnvThresholdHandler(const HttpConnPtr &con);//è®¾ç½®ç¯å¢ƒé˜ˆå€¼
+void importAlarmFileHandler(const HttpConnPtr &con);//å‘Šè­¦è®¾ç½®æ–‡ä»¶å¯¼å…¥ csv
+void exportAlarmFileHandler(const HttpConnPtr &con);//å‘Šè­¦è®¾ç½®æ–‡ä»¶å¯¼å‡º csv
 
-//ÀúÊ·Êı¾İ
-void getAllBatListHandler(const HttpConnPtr &con);//»ñÈ¡ËùÓĞµç³Ø×éºÍµç³Ø½ÚÁĞ±í
-void getHistoryDataHandler(const HttpConnPtr &con);//»ñÈ¡ÀúÊ·Êı¾İ
-void exportHistoryDataHandler(const HttpConnPtr &con);//µ¼³öÀúÊ·Êı¾İ
 
-//ÊµÊ±¸æ¾¯
-void getLatestAlarmListHandler(const HttpConnPtr &con);//»ñÈ¡ÊµÊ±¸æ¾¯ÁĞ±í
-void getHistoryAlarmListHandler(const HttpConnPtr &con);//»ñÈ¡ÀúÊ·¸æ¾¯ÁĞ±í
-void exportHistoryAlarmDataHandler(const HttpConnPtr &con);//µ¼³öÀúÊ·¸æ¾¯Êı¾İ
+//é‡‡é›†æ¨¡å—æ ¡å‡†
+void caliHandler(const HttpConnPtr &con);//æ ¡å‡†
+void caliStopHandler(const HttpConnPtr &con);//åœæ­¢æ ¡å‡†
 
-//²É¼¯Ä£¿é·Ö×é
-void getBatPortListHandler(const HttpConnPtr &con);//»ñÈ¡¶Ë¿ÚÁĞ±í
-void autoBatAddrHandler(const HttpConnPtr &con);//¶Ë¿Ú - ×Ô¶¯±àÖ·
-void getBatModGroupListHandler(const HttpConnPtr &con);//µç³Ø×é - »ñÈ¡ÁĞ±í
-void addBatGroupHandler(const HttpConnPtr &con);//µç³Ø×é - ĞÂÔö/¸ü¸Ä
-void importParamHandler(const HttpConnPtr &con);//µç³Ø×é - µ¼Èë²ÎÊı
-void exportParamHandler(const HttpConnPtr &con);//µç³Ø×é - µ¼³ö²ÎÊı
-void getBatGroupIndexListHandler(const HttpConnPtr &con);//»ñÈ¡¶Ë¿ÚºÅÏÂµ±Ç°×éºÅÁĞ±í
-void delBatGroupHandler(const HttpConnPtr &con);//µç³Ø×é - É¾³ı
-void getBatGroupOneHandler(const HttpConnPtr &con);//»ñÈ¡µ¥¸öµç³Ø×éĞÅÏ¢
-void getICountByPortHandler(const HttpConnPtr &con);//¸ù¾İ¶Ë¿Ú»ñÈ¡µçÁ÷±àºÅ
+//å®æ—¶æ•°æ®
+void getEnvStatusHandler(const HttpConnPtr &con);//ç¯å¢ƒæ•°æ®
+void getBatGroupSumryHandler(const HttpConnPtr &con);//ç”µæ± ç»„-æ¦‚è¦ä¿¡æ¯
+void getBatGroupDetailHandler(const HttpConnPtr &con);//ç”µæ± ç»„-è¯¦ç»†ä¿¡æ¯
+void getBatGroupNumberHandler(const HttpConnPtr &con);//è·å–ç”µæ± ç»„å·--ä¸‹æ‹‰é€‰é¡¹
+void getBatTestStatusHandler(const HttpConnPtr &con);//è·å–è‡ªåŠ¨ç¼–å€å’Œå†…é˜»æµ‹è¯•çŠ¶æ€åˆ—è¡¨
+
+//å†å²æ•°æ®
+void getAllBatListHandler(const HttpConnPtr &con);//è·å–æ‰€æœ‰ç”µæ± ç»„å’Œç”µæ± èŠ‚åˆ—è¡¨
+void getHistoryDataHandler(const HttpConnPtr &con);//è·å–å†å²æ•°æ®
+void exportHistoryDataHandler(const HttpConnPtr &con);//å¯¼å‡ºå†å²æ•°æ®
+
+//å®æ—¶å‘Šè­¦
+void getLatestAlarmListHandler(const HttpConnPtr &con);//è·å–å®æ—¶å‘Šè­¦åˆ—è¡¨
+void getHistoryAlarmListHandler(const HttpConnPtr &con);//è·å–å†å²å‘Šè­¦åˆ—è¡¨
+void exportHistoryAlarmDataHandler(const HttpConnPtr &con);//å¯¼å‡ºå†å²å‘Šè­¦æ•°æ®
+
+//é‡‡é›†æ¨¡å—åˆ†ç»„
+void getBatPortListHandler(const HttpConnPtr &con);//è·å–ç«¯å£åˆ—è¡¨
+void autoBatAddrHandler(const HttpConnPtr &con);//ç«¯å£ - è‡ªåŠ¨ç¼–å€
+void getBatModGroupListHandler(const HttpConnPtr &con);//ç”µæ± ç»„ - è·å–åˆ—è¡¨
+void addBatGroupHandler(const HttpConnPtr &con);//ç”µæ± ç»„ - æ–°å¢/æ›´æ”¹
+void importParamHandler(const HttpConnPtr &con);//ç”µæ± ç»„ - å¯¼å…¥å‚æ•°
+void exportParamHandler(const HttpConnPtr &con);//ç”µæ± ç»„ - å¯¼å‡ºå‚æ•°
+void getBatGroupIndexListHandler(const HttpConnPtr &con);//è·å–ç«¯å£å·ä¸‹å½“å‰ç»„å·åˆ—è¡¨
+void delBatGroupHandler(const HttpConnPtr &con);//ç”µæ± ç»„ - åˆ é™¤
+void getBatGroupOneHandler(const HttpConnPtr &con);//è·å–å•ä¸ªç”µæ± ç»„ä¿¡æ¯
+void getICountByPortHandler(const HttpConnPtr &con);//æ ¹æ®ç«¯å£è·å–ç”µæµç¼–å·
 void getVCountByPortHandler(const HttpConnPtr &con);
-void getBatRIndexListHandler(const HttpConnPtr &con);//²éÑ¯ÄÚ×èÄ£¿é±àºÅÁĞ±í
+void getBatRIndexListHandler(const HttpConnPtr &con);//æŸ¥è¯¢å†…é˜»æ¨¡å—ç¼–å·åˆ—è¡¨
 
-//²É¼¯²ÎÊıÅäÖÃ
-void getBatCollectRListHandler(const HttpConnPtr &con);//ÄÚ×è²ÎÊı - »ñÈ¡ÁĞ±í
-void batCollectRTestHandler(const HttpConnPtr &con);//ÄÚ×è - ÊÖ¶¯²âÊÔ
-void batCollectRUpdateHandler(const HttpConnPtr &con);//ÄÚ×è²ÎÊı - ¸ü¸Ä
-void batParamHighUpdateHandler(const HttpConnPtr &con);//¸ß¼¶²ÎÊı - ¸ü¸Ä
-void getBatParamHighListHandler(const HttpConnPtr &con);//¸ß¼¶²ÎÊı - »ñÈ¡ÁĞ±í
+//é‡‡é›†å‚æ•°é…ç½®
+void getBatCollectRListHandler(const HttpConnPtr &con);//å†…é˜»å‚æ•° - è·å–åˆ—è¡¨
+void batCollectRTestHandler(const HttpConnPtr &con);//å†…é˜» - æ‰‹åŠ¨æµ‹è¯•
+void batCollectRUpdateHandler(const HttpConnPtr &con);//å†…é˜»å‚æ•° - æ›´æ”¹
+void batParamHighUpdateHandler(const HttpConnPtr &con);//é«˜çº§å‚æ•° - æ›´æ”¹
+void getBatParamHighListHandler(const HttpConnPtr &con);//é«˜çº§å‚æ•° - è·å–åˆ—è¡¨
 
 
-//²É¼¯Ä£¿é²âÊÔ
-void getRelayHandler(const HttpConnPtr &con);//¼ÌµçÆ÷³£¿ª´¥µã×´Ì¬»ñÈ¡ GET/api/v3/bat/test/relay
-void setRelayHandler(const HttpConnPtr &con);//¼ÌµçÆ÷³£¿ª´¥µã×´Ì¬ÉèÖÃ POST/api/v3/bat/test/relay
-void getModIndexByPGHandler(const HttpConnPtr &con);//¸ù¾İ¶Ë¿Ú¡¢×éºÅ¡¢Ä£¿éÀàĞÍ»ñÈ¡Ä£¿éµØÖ·ÁĞ±í GET/api/v3/xbat/test/mod_index
-void modTestHandler(const HttpConnPtr &con);//²É¼¯Ä£¿é²âÊÔ POST/api/v3/xbat/test/
-void clearPortAlarmHandler(const HttpConnPtr &con);//Çå³ı´«¸ĞÆ÷¸æ¾¯×´Ì¬ POST/api/v3/xbat/test/clear_alarm
-void setModIndexHandler(const HttpConnPtr &con);//ÉèÖÃÄ£¿é±àÖ·¼°²¨ÌØÂÊ POST/api/v3/bat/test/setModIndex
+//é‡‡é›†æ¨¡å—æµ‹è¯•
+void getRelayHandler(const HttpConnPtr &con);//ç»§ç”µå™¨å¸¸å¼€è§¦ç‚¹çŠ¶æ€è·å– GET/api/v3/bat/test/relay
+void setRelayHandler(const HttpConnPtr &con);//ç»§ç”µå™¨å¸¸å¼€è§¦ç‚¹çŠ¶æ€è®¾ç½® POST/api/v3/bat/test/relay
+void getModIndexByPGHandler(const HttpConnPtr &con);//æ ¹æ®ç«¯å£ã€ç»„å·ã€æ¨¡å—ç±»å‹è·å–æ¨¡å—åœ°å€åˆ—è¡¨ GET/api/v3/xbat/test/mod_index
+void modTestHandler(const HttpConnPtr &con);//é‡‡é›†æ¨¡å—æµ‹è¯• POST/api/v3/xbat/test/
+void clearPortAlarmHandler(const HttpConnPtr &con);//æ¸…é™¤ä¼ æ„Ÿå™¨å‘Šè­¦çŠ¶æ€ POST/api/v3/xbat/test/clear_alarm
+void setModIndexHandler(const HttpConnPtr &con);//è®¾ç½®æ¨¡å—ç¼–å€åŠæ³¢ç‰¹ç‡ POST/api/v3/bat/test/setModIndex
 
-//ÄÚ×èÄ£¿éÉı¼¶
-void firmwareFileHandler(const HttpConnPtr &con);//½ÓÊÕÉı¼¶ÎÄ¼ş
-void upgradeModeHandler(const HttpConnPtr &con);//Éı¼¶Ä£¿é
-void upgradeResultHandler(const HttpConnPtr &con);//»ñÈ¡Éı¼¶½ø¶È¡¢½á¹û
-void modeListHandler(const HttpConnPtr &con);//»ñÈ¡¶Ë¿ÚÏÂÄ£¿éÄ£¿éÁĞ±í
-void modeVersionHandler(const HttpConnPtr &con);//»ñÈ¡¶Ë¿ÚÏÂÄ£¿é°æ±¾ºÅ
+//å†…é˜»æ¨¡å—å‡çº§
+void firmwareFileHandler(const HttpConnPtr &con);//æ¥æ”¶å‡çº§æ–‡ä»¶
+void upgradeModeHandler(const HttpConnPtr &con);//å‡çº§æ¨¡å—
+void upgradeResultHandler(const HttpConnPtr &con);//è·å–å‡çº§è¿›åº¦ã€ç»“æœ
+void modeListHandler(const HttpConnPtr &con);//è·å–ç«¯å£ä¸‹æ¨¡å—æ¨¡å—åˆ—è¡¨
+void modeVersionHandler(const HttpConnPtr &con);//è·å–ç«¯å£ä¸‹æ¨¡å—ç‰ˆæœ¬å·
 
-void setLogLevelHandler(const HttpConnPtr &con);//ÉèÖÃÈÕÖ¾µÈ¼¶
-void getLogLevelHandler(const HttpConnPtr &con);//»ñÈ¡ÈÕÖ¾µÈ¼¶
+void setLogLevelHandler(const HttpConnPtr &con);//è®¾ç½®æ—¥å¿—ç­‰çº§
+void getLogLevelHandler(const HttpConnPtr &con);//è·å–æ—¥å¿—ç­‰çº§
 
 void setResponse(const HttpConnPtr &con, HTTPStatus status, const string &errString);
 bool whitelistCheck(string host);

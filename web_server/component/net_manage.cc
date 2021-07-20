@@ -75,77 +75,7 @@ void NetManager::searchNetConfig() {
 }
 
 bool NetManager::setNetConfig(const NetConfig &netConfig) {
-    if (netConfig.m_sInterfaceId != "eth0" && netConfig.m_sInterfaceId != "eth1") {
-        Errorf("setNetConfig:cannot found eth0 and eth1");
-        return false;
-    }
 
-    string result = "";
-    string cmd = "cat /etc/network/interfaces";
-    ExecCmdWithResultOriginal(cmd, result);
-    cmd="cp /etc/network/interfaces /tmp";
-    ExecCmdWithResultOriginal(cmd, result);
-    vector<string> vctResult = SplitString(result, "auto ");
-    string newContent;
-    for (unsigned int i = 0; i < vctResult.size(); i++) {
-        string tempString = vctResult[i];
-        //查找到对应的interface，并写入新的内容
-        std::vector<string> vctSrc = SplitString(tempString, "\n");
-        if (tempString.find(netConfig.m_sInterfaceId) != string::npos) {
-            string ethString = "auto " + netConfig.m_sInterfaceId + "\n";
-            ethString += "iface " + netConfig.m_sInterfaceId + " inet static\n";
-
-            if (netConfig.m_sIp.size() == 0) {
-                ethString += "#address\n";
-            } else {
-                ethString += "address " + netConfig.m_sIp + "\n";
-            }
-
-            if (netConfig.m_sNetmask.size() == 0) {
-                ethString += "#netmask\n";
-            } else {
-                ethString += "netmask " + netConfig.m_sNetmask + "\n";
-            }
-
-            if (netConfig.m_sGateway == "..." || netConfig.m_sGateway.size() == 0) { //网关为空
-                ethString += "#gateway\n\n";
-            } else {
-                ethString += "gateway " + netConfig.m_sGateway + "\n\n";
-            }
-            newContent += ethString;
-        } else { //将其他内容保留下来
-            if (tempString.find("iface") != string::npos) { //网口属性的，都要加上auto前缀
-                newContent += "auto " + tempString;
-            } else {
-                newContent += tempString;
-            }
-        }
-    }
-
-    //write new interface content to /etc/network/interfaces
-    ExecCmdWithoutResult("echo \"" + newContent + "\" > /etc/network/interfaces");
-
-    if (netConfig.m_sGateway.size() == 0 || netConfig.m_sGateway == "...") {
-        searchNetConfig();
-        string cmd = "/sbin/route del default gw " + m_netConfig.m_sGateway;
-        ExecCmdWithoutResult(cmd);
-    } else {
-        string cmd = "[ x`route -n | grep " + netConfig.m_sGateway + "| awk '{print $1}'` != x ] || /sbin/route add default gw " + netConfig.m_sGateway + " dev "+netConfig.m_sInterfaceId;
-        ExecCmdWithoutResult(cmd);
-    }
-
-    auto setnetworkHandler = [=]() {
-        msleep(2000); // 等待2s，足够回复resp给网页的时间
-        Errorf("start change network");
-        ExecCmdWithoutResult("/bin/sh /xbrother_xbat/app/xbat/script/set_network.sh "+ netConfig.m_sInterfaceId);
-    };
-
-    m_netConfig.m_sIp = netConfig.m_sIp;
-    m_netConfig.m_sNetmask = netConfig.m_sNetmask;
-    m_netConfig.m_sGateway = netConfig.m_sGateway;
-
-    std::thread rebootThread(setnetworkHandler);
-    rebootThread.detach();
 
     return true;
 }

@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include "../bat_manager.h"
-
+#include "../../common/file_util.h"
 
 XBatGroup::XBatGroup(int grpIdx) {
     if (grpIdx >= XBUS_MAX_GROUP_NUM) {
@@ -1322,8 +1322,9 @@ void XBatGroup::HistoryDataThreadProcess() {
 }
 
 void XBatGroup::AlarmThreadProcess() {
+    string configFile = CurrentDir() + "/config/global/config.json";
     CJsonObject configObj;
-    configObj.BindFile("/xbrother_xbat/app/xbat/config/config.json");
+    configObj.BindFile(configFile);
 
     CJsonObject globalObj = configObj["global"];
     int alarmFlag = 1;

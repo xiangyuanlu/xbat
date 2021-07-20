@@ -417,40 +417,6 @@ void BatManager::updateAlarmState() {
 
 //时间同步接口
 void BatManager::TimeSync() {
-    if (!CanAccess("/xbrother_xbat/app/xbat/script/sync_time.sh")) {
-        return;
-    }
-    string timeServer = "";
-    string autoUpdate = "";
 
-    std::ifstream fileS;
-    fileS.open("/xbrother_xbat/app/xbat/script/sync_time.sh");      // open input file
-    if(fileS.is_open()==false) {
-        return;
-    }
-    fileS.seekg(0, std::ios::end);
-    int length = fileS.tellg();
-    fileS.seekg(0, std::ios::beg);
-    char *buffer = new char[length+1];
-    memset(buffer, 0, length+1);
-    fileS.read(buffer, length);
-    fileS.close();
-
-    vector<string> tempV =  SplitString(buffer, "\n");
-    delete []buffer;
-    for (auto &s : tempV) {
-        if (s.find("NTP_SERVER=") != string::npos) {
-            timeServer = s.substr(s.find("=")+1);
-        }
-        if (s.find("AUTO_UPDATE=") != string::npos) {
-            autoUpdate = s.substr(s.find("=")+1);
-        }
-    }
-    if (timeServer.size() == 0 || autoUpdate.size() == 0 || autoUpdate == "0") {
-        return;
-    }
-
-    string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
-    ExecCmdWithoutResult(strCmd);
 }
 

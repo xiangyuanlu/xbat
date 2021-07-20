@@ -6,6 +6,7 @@
 #include <sstream>
 #include <fstream>
 #include <dirent.h>
+#include <fcntl.h>
 #include "file_util.h"
 #include "shell_util.h"
 
@@ -134,4 +135,22 @@ void MergeFile(const string &path, const string &filename, int max_count) {
             }
         }
     }
+}
+
+string CurrentDir() {
+    char buffer[128];
+    int i;
+    int rslt = readlink("/proc/self/exe", buffer, 128);
+    if (rslt < 0 || (rslt >= 128)) {
+        return "";
+    }
+    buffer[rslt] = '\0';
+    for (i = rslt; i >= 0; i--) {
+        if (buffer[i] == '/') {
+            buffer[i + 1] = '\0';
+            break;
+        }
+    }
+
+    return string(buffer);
 }
