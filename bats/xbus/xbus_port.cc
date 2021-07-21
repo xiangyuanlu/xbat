@@ -131,7 +131,7 @@ bool XBusPort::AutoAddressing() {
 
         m_iRCnt = 0;
         m_iICnt = 0;
-        auto packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
+        packet = make_shared<XBusPack>(XBUS_AddrAutoSetting, R_addr, I_addr, RESP_LEN_10B);
         if (SendAndRecv(packet, 120000)) {
             m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
             m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
