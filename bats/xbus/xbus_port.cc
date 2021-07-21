@@ -107,27 +107,14 @@ bool XBusPort::AutoAddressing() {
     BatManager::Inst()->SetStatus(BAT_AUTO_ADDRESS);
 
     if (GetTransfAddr() > 0) {//该端口连接的是G2100
-        //set g2100 south baudrate
-        {
-//            auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
-            auto packet = make_shared<XBusPack>(XBUS_ReadG2100Baudrate, 0, RESP_LEN_7B);
-            if (!SendAndRecv(packet)) {
-                m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
-                BatManager::Inst()->SetStatus(BAT_IDLE);
-                m_ePortStatus = PORT_FREE;
-                return false;
-            }
-            msleep(200);
-        }
         //如果当前内阻模块为0，优先执行从G2100读取编址结果，而不必直接发起自动编址
-        if (m_iRCnt == 0) {
-            auto packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
-            if (SendAndRecv(packet)) {
-                m_iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
-                m_iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
-            }
-
-            if (m_iRCnt > 0 || m_iICnt > 0) {
+        auto packet = make_shared<XBusPack>(0x81, R_addr, I_addr, RESP_LEN_10B);
+        if (SendAndRecv(packet)) {
+            int iRCnt = *(unsigned short int *) (packet->recvBuf_ + 4);
+            int iICnt = *(unsigned short int *) (packet->recvBuf_ + 6) & 0xff;
+            if (m_iRCnt == 0 && (iRCnt > 0 || iICnt > 0)) {
+                m_iRCnt = iRCnt;
+                m_iICnt = iICnt;
                 m_ePortAddrStatus = PORT_ADDRESSED;
                 initSensorStatus();
                 BatManager::Inst()->SetStatus(BAT_IDLE);
@@ -135,7 +122,11 @@ bool XBusPort::AutoAddressing() {
                 ClearAlarm();//编址完成后清除所有模块告警灯
                 return true;
             }
-            msleep(200);
+        } else {
+            m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
+            BatManager::Inst()->SetStatus(BAT_IDLE);
+            m_ePortStatus = PORT_FREE;
+            return false;
         }
 
         m_iRCnt = 0;
