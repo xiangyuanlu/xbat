@@ -109,7 +109,8 @@ bool XBusPort::AutoAddressing() {
     if (GetTransfAddr() > 0) {//该端口连接的是G2100
         //set g2100 south baudrate
         {
-            auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
+//            auto packet = make_shared<XBusPack>(XBUS_SettingG2100Baudrate, 0, 1200, RESP_LEN_7B);
+            auto packet = make_shared<XBusPack>(XBUS_ReadG2100Baudrate, 0, RESP_LEN_7B);
             if (!SendAndRecv(packet)) {
                 m_ePortAddrStatus = PORT_ADDRESSED_FAIL;
                 BatManager::Inst()->SetStatus(BAT_IDLE);

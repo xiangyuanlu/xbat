@@ -74,6 +74,7 @@ enum E_XBUSPROTOCOL {
     //Baudrate Setting
     XBUS_SettingBaudrate = 0xC3,
     XBUS_SettingG2100Baudrate = 0xC4,
+    XBUS_ReadG2100Baudrate = 0xC5,
 
  	XBUS_GetVersion = 0xD1,
  	XBUS_UpgradeMode = 0xFE,
