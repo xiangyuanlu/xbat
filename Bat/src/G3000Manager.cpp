@@ -10,6 +10,8 @@
 
 #include "../../Version/version.h"
 
+#define XBAT_MAX_GROUP_NUM 16 //从0开始
+
 using namespace Xbat::Config;
 using namespace Xbat::Util;
 namespace Xbat {
@@ -195,28 +197,28 @@ void G3000Manager::MeasureT() {
 
     if (tempMax_ > -1000) {
         if (valueT1_ > tempMax_) {
-            auto alarm = make_shared<AlarmInfo>(-1, 1, 16, 1, ALARM_T_ENV_TOO_LARGE, valueT1_);
+            auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_LARGE, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_LARGE);
         }
 
         if (valueT2_ > tempMax_) {
-            auto alarm = make_shared<AlarmInfo>(-1, 2, 16, 2, ALARM_T_ENV_TOO_LARGE, valueT2_);
+            auto alarm = make_shared<AlarmInfo>(-1, 2, XBAT_MAX_GROUP_NUM, 2, ALARM_T_ENV_TOO_LARGE, valueT2_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_LARGE);
         }
 
         if (valueT1_ < tempMin_) {
-            auto alarm = make_shared<AlarmInfo>(-1, 1, 16, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
+            auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_SMALL);
         }
 
         if (valueT2_ < tempMin_) {
-            auto alarm = make_shared<AlarmInfo>(-1, 2, 16, 2, ALARM_T_ENV_TOO_SMALL, valueT2_);
+            auto alarm = make_shared<AlarmInfo>(-1, 2, XBAT_MAX_GROUP_NUM, 2, ALARM_T_ENV_TOO_SMALL, valueT2_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_SMALL);

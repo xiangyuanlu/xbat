@@ -631,7 +631,7 @@ void handleSensorVersion(request& req, response& res) {
                     js["version"] = "--";
                 } else {
                     unsigned char* t = (unsigned char*)&version;
-                    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                    string vStr = "V" + to_string(t[1]) + "." + to_string(t[0]);
                     vStr.insert(2, ".");
                     js["version"] = vStr;
                 }

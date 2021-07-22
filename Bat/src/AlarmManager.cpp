@@ -7,6 +7,8 @@
 #include <UtilFile.h>
 #include <spdlog/spdlog.h>
 
+#define XBAT_MAX_GROUP_NUM 16 //从0开始
+
 using namespace Xbat::Config;
 using namespace Xbat::Transfer;
 using namespace Xbat::Util;
@@ -519,7 +521,7 @@ json AlarmManager::GetRealTimeAlarm(int group, int size, int num) {
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     realAlarmList_.sort(sortAlarmTime);
     for (auto alarm : realAlarmList_) {
-        if (group != 16 && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+        if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
             continue;
         }
         iCount++;
@@ -554,10 +556,9 @@ void AlarmManager::GetRealTimeAlarm(int group, std::list<std::shared_ptr<Xbat::A
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     realAlarmList_.sort(sortAlarmTime);
     for (auto alarm : realAlarmList_) {
-        if (group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
-            continue;
+        if (group == XBAT_MAX_GROUP_NUM || group == alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+            alarmList.push_back(alarm);
         }
-        alarmList.push_back(alarm);
     }
 }
 
@@ -578,7 +579,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
         int index = 0;
         while (index < dataLen) {
             auto alarm = make_shared<AlarmInfo>(buf, index);
-            if (group != 16 && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+            if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
                 continue;
             }
             if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
@@ -592,7 +593,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     //从本地获取告警记录
     std::unique_lock<mutex> lk(mtxHistoryAlarm_);
     for (auto alarm : historyAlarmList_) {
-       if (group != 16 && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+       if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
            continue;
        }
        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
