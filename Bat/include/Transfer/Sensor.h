@@ -49,7 +49,7 @@ public:
     int RestoreI();
     int RestoreGV();
 
-    int SetSensorSleep(int status);
+    int SetSleepStatus(int status);
     int GetSleepStatus();
 
     int GetLastMsTime();
@@ -68,6 +68,7 @@ public:
 
 protected:
     int DO();
+    int Invalidate();
 
 private:
     shared_ptr<Xbus> GetXbus();

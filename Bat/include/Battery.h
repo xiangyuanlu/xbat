@@ -25,8 +25,8 @@ public:
     int UpdateVAvg(float v);
     int UpdateRAvg(float r);
 
-private:
     shared_ptr<Sensor> GetSensor();
+
 private:
     int port_;
     int group_;

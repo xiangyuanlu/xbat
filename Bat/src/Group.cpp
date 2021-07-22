@@ -4,6 +4,7 @@
 #include <UtilTime.h>
 #include <UtilString.h>
 #include <AlarmManager.h>
+#include <ConfigNorth.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -29,6 +30,8 @@ Group::Group(int index) : groupIndex_(index) {
     groupThreshold_ = config.GetGroupThreshold(index);
 
     collectTime_ = UtilTime::GetSystemTimeCount();
+
+    sleepStatus_ = ConfigNorth::GetInstance().GetSleepStatus();
 
     int batNum = config.GetGroupBatNum(index);
 //    SPDLOG_ERROR("group {0} init batNum{1}", index, batNum);
@@ -399,15 +402,76 @@ shared_ptr<Sensor> Group::GetSensor(int port, int addr) {
         if (sensor) {
             sensor->AddTrans(groupIndex_, std::dynamic_pointer_cast<Transaction>(shared_from_this()));
             //设置量程
+            int rc = 0;
             if (addr > 0x9000) {
-                sensor->SetSensorRange(groupInfo_.vol_range);
+                rc = sensor->SetSensorRange(groupInfo_.vol_range);
             } else if (addr > 0x8000) {
-                sensor->SetSensorRange(groupInfo_.cur_range);
+                rc = sensor->SetSensorRange(groupInfo_.cur_range);
+            }
+            if (rc != 0) {
+                SPDLOG_ERROR("SetSensorRange error, port:{0}, addr:{1}, group:{2}, rc:{3}",
+                        port, addr, groupIndex_, rc);
             }
         }
 
     }
     return sensor;
+}
+
+void Group::SaveAllBatRValue() {
+    auto &config = ConfigGroup::GetInstance();
+    int index = 0;
+    for (auto bat : batterys_) {
+        if (!groupRun_) return;
+        auto data = bat->GetMeasureData();
+        int r = std::get<2>(data);
+        config.SetRSensorRValue(groupIndex_, index, r);
+    }
+    config.FileChange();
+    config.Save();
+}
+
+int Group::SetSleepStatus(int status, bool interrupt) {
+    if (status == sleepStatus_) {
+        return 0;
+    }
+
+    auto& aMng = AlarmManager::GetInstance();
+    sleepStatus_=status;
+    AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
+    int index = 0;
+    for (auto bat : batterys_) {
+        index++;
+        int port = bat->GetPort();
+        int addr = bat->GetAddr();
+        auto sensor = bat->GetSensor();
+        if (sensor) {
+            //查询模块休眠状态
+            int rc = sensor->GetSleepStatus();
+            if (rc != status) {//如果与需设置状态不同，则下发指令进行设置
+                rc = sensor->SetSleepStatus(status);
+                if (rc == 0) {//下发成功，再次查询休眠状态是否相同
+                    rc = sensor->GetSleepStatus();
+                    if (rc != status && interrupt) {//休眠状态不同，返回控制错误
+                        auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, index, alarmType, 0);
+                        aMng.AddAlarm(alarm);
+                        aMng.ResAlarm(port, addr, alarmType);
+                        SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}",
+                                     port, addr, groupIndex_, rc);
+                        return index;
+                    }
+                } else if (interrupt) {//下发控制，返回控制错误
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, index, alarmType, 0);
+                    aMng.AddAlarm(alarm);
+                    aMng.ResAlarm(port, addr, alarmType);
+                    SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}",
+                                 port, addr, groupIndex_, rc);
+                    return index;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 void Group::Start() {
@@ -432,9 +496,9 @@ void Group::Start() {
     for (auto bat : batterys_) {
         bat->Start();
     }
-    long ts = UtilTime::GetMillisecond();
-    long te = UtilTime::GetMillisecond();
-    cout<<"start ustime:"<<te - ts<<endl;
+//    long ts = UtilTime::GetMillisecond();
+//    long te = UtilTime::GetMillisecond();
+//    cout<<"start ustime:"<<te - ts<<endl;
 }
 
 void Group::Stop() {
@@ -446,7 +510,6 @@ void Group::Stop() {
     for (auto bat : batterys_) {
         bat->Stop();
     }
-    //TODO 清除告警信息
 }
 
 bool Group::ContainPort(int port) {
@@ -490,6 +553,8 @@ int Group::MeasureAllR() {
 
 void Group::CalGroupI() {
     int iMsValue = INIT_DATA_VALUE;
+    auto& aMng = AlarmManager::GetInstance();
+
     for (auto& item : iSensors_) {
         if (!groupRun_) return;
         int port = std::get<0>(item);
@@ -504,8 +569,18 @@ void Group::CalGroupI() {
         if (sensor) {
             int v = sensor->GetValueI();
             if (v <= ERROR_DATA_VALUE) {
-                //TODO check sensor warning
+                if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
+                    aMng.AddAlarm(alarm);
+                } else {//模块与传感器连接异常
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_MEASURE_FAIL, 0);
+                    aMng.AddAlarm(alarm);
+                    aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
+                }
             } else {
+                aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
+                aMng.ResAlarm(port, addr, ALARM_BAT_MEASURE_FAIL);
+
                 if (iMsValue == INIT_DATA_VALUE) {
                     iMsValue = v;
                 } else {
@@ -518,6 +593,8 @@ void Group::CalGroupI() {
 }
 
 void Group::CalGroupV() {
+    auto& aMng = AlarmManager::GetInstance();
+
     int vMsValue = INIT_DATA_VALUE;
     for (auto& i : vSensors_) {
         if (!groupRun_) return;
@@ -531,9 +608,19 @@ void Group::CalGroupV() {
             }
         }
         if (sensor) {
-            int v = sensor->GetValueGV();//TODO 根据不同返回值判断模块不同告警
+            int v = sensor->GetValueGV();//根据不同返回值判断模块不同告警
             if (v <= ERROR_DATA_VALUE + 1) {
+                if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
+                    aMng.AddAlarm(alarm);
+                } else {//模块与传感器连接异常
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_MEASURE_FAIL, 0);
+                    aMng.AddAlarm(alarm);
+                    aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
+                }
             } else {
+                aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
+                aMng.ResAlarm(port, addr, ALARM_BAT_MEASURE_FAIL);
                 if (vMsValue <= ERROR_DATA_VALUE + 1) {
                     vMsValue = v;
                 } else {
@@ -603,7 +690,10 @@ void Group::CalAverage(bool allCal) {
     }
 
     if (rCount == batterys_.size()) {
-        collectRStatus_ = 0;
+        if (collectRStatus_ != 0) {
+            collectRStatus_ = 0;
+            SaveAllBatRValue();
+        }
     }
 
     if (!vList.empty()) {
@@ -622,6 +712,9 @@ void Group::CalAverage(bool allCal) {
 }
 
 bool Group::CalNextMesTime() {
+    if (sleepStatus_ == 1) {
+        return false;//休眠状态，不更时间
+    }
     bool isCalAllAvg = false;
     //计算下一次采集时间，根据不同状态
     int cycle = 0;
@@ -630,7 +723,7 @@ bool Group::CalNextMesTime() {
         cycle = groupParam_.c_cycle;
         chargeStatus_ = GROUP_CHARGE;
     } else if ((iValue < groupParam_.c_cur && iValue > groupParam_.dc_cur) ||
-            iValue < ERROR_DATA_VALUE + 1) {//full charge
+            groupIValue_ <= ERROR_DATA_VALUE) {//full charge
         cycle = groupParam_.fc_cycle;
         chargeStatus_ = GROUP_FULLCHARGE;
     } else {// discharge
@@ -798,7 +891,11 @@ void Group::GroupAverageCal() {
     calThreadStatus_ = true;
     bool isCalAllAvg = false;
     while (groupRun_) {
-        long ts = UtilTime::GetMillisecond();
+        if (sleepStatus_ == 1) {
+            std::this_thread::sleep_for(20ms);
+            continue;
+        }
+//        long ts = UtilTime::GetMillisecond();
         std::this_thread::sleep_for(20ms);
         std::unique_lock<mutex> lk(mtxGroupConfig_);//避免设置参数时，与当前线程计算相冲突
         CalGroupI();
@@ -806,7 +903,7 @@ void Group::GroupAverageCal() {
         CalAverage(isCalAllAvg);
         isCalAllAvg = CalNextMesTime();
         CheckAlarmByThreshold();
-        long te = UtilTime::GetMillisecond();
+//        long te = UtilTime::GetMillisecond();
 //        cout<<"ustime:"<<te - ts<<endl;
     }
     calThreadStatus_ = false;

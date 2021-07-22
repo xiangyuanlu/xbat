@@ -107,25 +107,44 @@ int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
     return 0;
 }
 
-tuple<int, int> ConfigNorth::GetSleepInfo() {
-    int status = tableToml_["Sleep"]["status"].value_or(0);
+tuple<int, int> ConfigNorth::GetSleepConfig() {
+    int status = tableToml_["Sleep"]["configStatus"].value_or(0);
     int time = tableToml_["Sleep"]["time"].value_or(30);
     return {status, time};
 }
 
-int ConfigNorth::SetSleep(int status, int time) {
+int ConfigNorth::SetSleepConfig(int status, int time) {
     auto info = tableToml_["Sleep"].as_table();
     if (info) {
-        info->insert_or_assign("status", status);
+        info->insert_or_assign("configStatus", status);
         if (status) {
             info->insert_or_assign("time", time);
         }
     } else {
         toml::table tb;
-        tb.insert_or_assign("status", status);
+        tb.insert_or_assign("configStatus", status);
         if (status) {
             tb.insert_or_assign("time", time);
         }
+        tableToml_.insert_or_assign("Sleep", tb);
+    }
+    FileChange();
+    Save();
+    return 0;
+
+}
+
+int ConfigNorth::GetSleepStatus() {
+    return tableToml_["Sleep"]["sleepStatus"].value_or(0);
+}
+
+int ConfigNorth::SetSleepStatus(int status) {
+    auto info = tableToml_["Sleep"].as_table();
+    if (info) {
+        info->insert_or_assign("sleepStatus", status);
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("sleepStatus", status);
         tableToml_.insert_or_assign("Sleep", tb);
     }
     FileChange();

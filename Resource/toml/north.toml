@@ -2,7 +2,8 @@ AllProtocolEnable = false
 CurProtocol = "Modbus_TCP"
 
 [Sleep]
-status = 0
+configStatus = 0
+sleepStatus = 0
 time = 30
 
 [[MQTT]]

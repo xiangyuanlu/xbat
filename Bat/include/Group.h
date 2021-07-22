@@ -62,6 +62,10 @@ public:
 
     shared_ptr<Sensor> GetSensor(int port, int addr);//获取传感器对象
 
+    void SaveAllBatRValue();
+
+    int SetSleepStatus(int status, bool interrupt = true);
+
 private:
     void CalGroupI();
     void CalGroupV();
@@ -75,6 +79,7 @@ private:
     int collectTime_;
     int collectRtime_;//手动采集内阻时间
     int collectRStatus_;//内阻状态（0-未测试，1-手动测试，2-自动测试）
+    int sleepStatus_;//休眠状态 0:激活 1:唤醒
 
     int remainVolume_;//剩余放电容量
     int remainTime_;//剩余放电时间

@@ -73,6 +73,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
             return -3;
         }
         value = resp->GetUint16(0);
+        Invalidate();
     } else {
         auto resp = xbus->Query(addr_, cmd);
         if (resp != nullptr) {
@@ -174,6 +175,7 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
         SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
         return -3;
     }
+
     return 0;
 }
 
@@ -341,10 +343,11 @@ int Sensor::SetBaudrate(int baudrate) {
     if (resp != nullptr && resp->OK()) {
         return 0;
     }
+    SPDLOG_INFO("SetBaudrate port:{0} addr:{1} error", port_, addr_);
     return -1;
 }
 
-int Sensor::SetSensorSleep(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
+int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
     auto xbus =GetXbus();
     char cmd = 0xB6;
     if (status) {
@@ -352,16 +355,18 @@ int Sensor::SetSensorSleep(int status) {//1:get into deep-sleep mode   0:exit fr
     }
     auto req = xbus->QueryAsync(addr_, cmd);
     if (req == nullptr) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} req null", port_, addr_, status);
         return -1;
     }
     auto resp = req->Wait(300);
     if (resp == nullptr || !(resp->OK())) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null or not ok", port_, addr_, status);
         return -2;
     }
     return 0;
 }
 
-int Sensor::GetSleepStatus() {
+int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
     auto xbus =GetXbus();
     auto req = xbus->QueryAsync(addr_, 0xB7);
     if (req == nullptr) {
@@ -371,7 +376,8 @@ int Sensor::GetSleepStatus() {
     if (resp == nullptr || !(resp->OK())) {
         return -2;
     }
-    return 0;
+    int rc = resp->GetByte(4) == 0 ? 0 : 1;
+    return rc;
 }
 
 int Sensor::SetAlarm(char cmd) {
@@ -380,15 +386,14 @@ int Sensor::SetAlarm(char cmd) {
         return -1;
     }
 
-//    if (cmd == 0xB0 && alarmLigthStatus_ == 0) {
-//        return 0;
-//    }
     auto req = xbus->QueryAsync(addr_, cmd);
     if (req == nullptr) {
+        SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
         return -2;
     }
     auto resp = req->Wait(500);
     if (resp == nullptr) {
+        SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
         return -3;
     }
 
@@ -516,8 +521,7 @@ int Sensor::SetSensorRange(float range) {
     if (resp == nullptr || !(resp->OK())) {
         return -3;
     }
-    int version = resp->GetUint16(0);
-    return version;
+    return 0;
 }
 
 int Sensor::GetLastMsTime() {
@@ -529,7 +533,7 @@ int Sensor::GetLastMsRTime() {
 }
 
 int Sensor::GetValueV() {//三位小数精度
-//    return 12000 + rand()%1000;//TODO TEST
+    return 12000 + rand()%1000;//TODO TEST
     if (vValue_ <= ERROR_DATA_VALUE) {
         return vValue_;
     }
@@ -590,6 +594,24 @@ int Sensor::GetOnlineStatus() {
     return 1;
 }
 
+int Sensor::Invalidate() {
+    //通知组和蓄电池更新数据
+    unique_lock<mutex> lk(lstMtx_);
+    list<int> del;
+    for (auto iter : lstTrans_) {
+        auto stran = iter.second.lock();
+        if (stran) {
+            stran->Invalidate();
+        } else {
+            del.push_back(iter.first);
+        }
+    }
+    for (auto key : del) {
+        lstTrans_.erase(key);
+    }
+    return 0;
+}
+
 int Sensor::DO() {
     bool updateData = false;
     GroupManager& groupMgr = GroupManager::GetInstance();
@@ -615,10 +637,12 @@ int Sensor::DO() {
     }
 
     if (group == nullptr) {
+        SPDLOG_DEBUG("Find group error port:{0} addr:{1}", port_, addr_);
         group_ = -1;
         return 0;
     }
     if (lastMeasureTime_ < group->GetCollectionTime()) {
+        SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
         if (addr_ > 0 && addr_ < 255) {
             MeasureVandT();
         } else if (addr_ < 0x9000) {
@@ -632,6 +656,7 @@ int Sensor::DO() {
 
     if (addr_ > 0 && addr_ < 255) {
         if (lastMeasureRTime_ < group->GetRCollectionTime()) {
+            SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
             MeasureR();
             lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
             updateData = true;
@@ -642,20 +667,7 @@ int Sensor::DO() {
         return 0;
     }
 
-    //通知组和蓄电池更新数据
-    unique_lock<mutex> lk(lstMtx_);
-    list<int> del;
-    for (auto iter : lstTrans_) {
-        auto stran = iter.second.lock();
-        if (stran) {
-            stran->Invalidate();
-        } else {
-            del.push_back(iter.first);
-        }
-    }
-    for (auto key : del) {
-        lstTrans_.erase(key);
-    }
+    Invalidate();
     return 0;
 }
 }

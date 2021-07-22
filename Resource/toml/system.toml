@@ -8,3 +8,4 @@ temp_min = -9999.0
 [alarm]
 lightTime = 30
 saveTime = 18000
+

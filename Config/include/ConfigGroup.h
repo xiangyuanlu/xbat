@@ -85,6 +85,8 @@ public:
     int GetGroupVSensorNum(int groupId);
     tuple<int, int> GetGroupVSensor(int groupId, int index);
 
+    int SetRSensorRValue(int group, int index, int value);
+
 private:
     ConfigGroup();
 

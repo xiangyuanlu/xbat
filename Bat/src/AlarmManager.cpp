@@ -5,6 +5,7 @@
 #include <UtilString.h>
 #include <thread>
 #include <UtilFile.h>
+#include <spdlog/spdlog.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Transfer;
@@ -83,6 +84,8 @@ char AlarmInfo::GetAlarmCmd() {
             break;
         case ALARM_SENSOR_SLEEP_FAIL:
         case ALARM_SENSOR_AWAKEN_FAIL:
+        case ALARM_BAT_COMMUNICATION_EXCEPTION:
+        case ALARM_BAT_MEASURE_FAIL:
             cmd = 0;
             break;
         default:
@@ -486,6 +489,7 @@ int AlarmManager::SetAlarmTime(int time) {
 }
 
 int AlarmManager::SetAlarmSensorLigth(int status) {
+    SPDLOG_DEBUG("SetAlarmSensorLigth status:{0}", status);
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     for (auto alarm : realAlarmList_) {
         int port = alarm->port_;

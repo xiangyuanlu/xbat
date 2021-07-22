@@ -497,5 +497,17 @@ tuple<int, int> ConfigGroup::GetGroupVSensor(int groupId, int index) {
     return {port , addr};
 }
 
+int ConfigGroup::SetRSensorRValue(int groupId, int index, int value) {
+    auto group = GetGroupTable(groupId);
+    if (!group) {
+        return -1;
+    }
+    auto bat = (*group)["battery"][index].as_table();
+    if (bat) {
+        bat->insert_or_assign("r_value", value);
+    }
+    return 0;
+}
+
 }
 }

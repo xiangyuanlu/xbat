@@ -37,9 +37,13 @@ public:
 
     int SetSnmpInfo(int port, string snmp_write, string snmp_read);
 
-    tuple<int, int> GetSleepInfo();
+    tuple<int, int> GetSleepConfig();
 
-    int SetSleep(int status, int time);
+    int SetSleepConfig(int status, int time);
+
+    int GetSleepStatus();
+
+    int SetSleepStatus(int status);
 private:
     ConfigNorth();
 

@@ -452,7 +452,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
 
     server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
     server->set_http_handler<POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
-    server->set_http_handler<POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
+    server->set_http_handler<GET,POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
     server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});//设置时间同步
     server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息
     server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{}, log_user{});//获取设置继电器开闭

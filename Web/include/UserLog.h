@@ -8,8 +8,8 @@ using namespace cinatra;
 
 struct check_host {
     bool before(request &req, response &res) {
-//        string host = req.get_conn<cinatra::SSL>()->remote_address();
-        string host = string(req.get_header_value("host"));
+        string host = req.get_conn<cinatra::SSL>()->remote_address();
+//        string host = string(req.get_header_value("host"));
         host = host.substr(0, host.find(":"));
         if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) == 0) {
             return true;

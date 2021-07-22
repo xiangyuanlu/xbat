@@ -6,6 +6,7 @@
 #include <UtilString.h>
 #include <csvparser.h>
 #include <UserLog.h>
+#include <GroupManager.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -439,6 +440,7 @@ void handleUpgrade(request& req, response& res) {
     } else if (type == 2) {
         addr += 0x9000;
     }
+
     auto sensor = xbus->GetSensor(addr);
     if (sensor == nullptr) {
         rJson["error_code"] = "99";
@@ -466,6 +468,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = to_string(rc);
         rJson["error_msg"] = "Failed";
     }
+    FirmwareManager::GetInstance().SetUpgradeSensor(port, addr);
 
     //将波特率改回原值
     xbus->SetBaudrate(curBaudrate, addr);
@@ -793,6 +796,12 @@ void handleSensorCali(request& req, response& res) {
         jsData["value"] = Util::UtilString::IntToFString(rtValue, bit);
     }
 
+    if (sensor_type == 0 && cmd_type == 1) {//内阻校准，将校准后的值写入文件
+        auto gPtr = GroupManager::GetInstance().GetGroup(group);
+        if (gPtr) {
+            gPtr->SaveAllBatRValue();
+        }
+    }
     rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";

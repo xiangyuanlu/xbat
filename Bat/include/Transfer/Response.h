@@ -23,19 +23,15 @@ public:
 
     int GetBit(int index);
 
-    string GetString();
-
-    string GetCString();
+    int GetByte(int offset);
 
     int GetBytes(int offset, char *buffer, int length);
 
     bool OK();
 
-    string GetString(int index);
-
 private:
-    char *frame;
-    int length;
+    char *frame_;
+    int length_;
 };
 }
 }  // namespace transfer

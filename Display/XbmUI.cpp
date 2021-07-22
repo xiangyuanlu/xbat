@@ -365,8 +365,8 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         tScroll->AddItem("节数",to_string(group->GetBatNum()).c_str());
 
                         auto data = group->GetDataValue();
-                        float fI = std::get<0>(data) * 0.1;
-                        float fV = std::get<1>(data) * 0.001;
+                        int fI = std::get<0>(data);
+                        int fV = std::get<1>(data)*0.001;
                         auto status = std::get<2>(data);
 
                         tScroll->AddItem("电压V", UtilString::FloatToString(fV, 1).c_str());
@@ -374,7 +374,7 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         if (fI <= ERROR_DATA_VALUE) {
                             tScroll->AddItem("电流A","NA");
                         } else {
-                            tScroll->AddItem("电流A", UtilString::FloatToString(fI, 1).c_str());
+                            tScroll->AddItem("电流A", UtilString::IntToFString(fI, 1).c_str());
                         }
                         if (status == GROUP_DISCHARGE) {
                             tScroll->AddItem("状态", "放电");
@@ -387,8 +387,8 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         }
 
                         auto discharge = group->GetDisChargeData();
-                        int remainVolume = std::get<0>(data);
-                        int remainTime = std::get<1>(data);
+                        int remainVolume = std::get<0>(discharge);
+                        int remainTime = std::get<1>(discharge);
 
                         if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                             if (remainVolume <= 100 && remainVolume >= 0) {
@@ -756,7 +756,7 @@ void XbmUI::runLoop()
     {
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
-            string str1 = "设备运行状态";
+            string str1 = "运行";
             int size = AlarmManager::GetInstance().GetAlarmSize();
             if (size) {
                 str1 += "告警";

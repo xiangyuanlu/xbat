@@ -16,6 +16,8 @@ FirmwareManager &FirmwareManager::GetInstance() {
 }
 
 int FirmwareManager::Reload(string &filePath) {
+    port_ = -1;
+    addr_ = -1;
     std::lock_guard<std::mutex> guard(mutex_);//加锁进行保护，防止多线程干扰
 
     std::ifstream file(filePath, std::ios::binary | std::ios::ate);

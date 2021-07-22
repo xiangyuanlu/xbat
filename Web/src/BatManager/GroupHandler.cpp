@@ -8,6 +8,7 @@
 #include <ConfigGlobal.h>
 #include <AlarmManager.h>
 #include <UserLog.h>
+#include <ConfigNorth.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -695,6 +696,77 @@ void handleGroupBatList(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleSleep(request& req, response& res) {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int status = js["status"].get<int>();
+    int curStatus = ConfigNorth::GetInstance().GetSleepStatus();
+    if (curStatus == status) {
+        json rJson;
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    XbusManager& xbusManager = XbusManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        auto xbus = xbusManager.GetXbus(i);
+        if (xbus) {
+            auto sensor = xbus->GetSensor(0);
+            if (sensor) {
+                sensor->SetSleepStatus(status);
+            }
+        }
+    }
+    int rc = 0;
+    int groupId = 0;
+    std::this_thread::sleep_for(1000ms);
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            rc = group->SetSleepStatus(status);
+            if (rc != 0) {
+                groupId = i;
+                break;
+            }
+        }
+    }
+
+    json rJson;
+    json jsData;
+    if (rc != 0) {
+        for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+            auto xbus = xbusManager.GetXbus(i);
+            if (xbus) {
+                auto sensor = xbus->GetSensor(0);
+                if (sensor) {
+                    sensor->SetSleepStatus(curStatus);
+                }
+            }
+        }
+
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            auto group = groupMgr.GetGroup(i);
+            if (group) {
+                group->SetSleepStatus(curStatus, false);
+            }
+        }
+        jsData["group"] = groupId;
+        jsData["index"] = rc;
+        rJson["data"] = jsData;
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+    } else {
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+        ConfigNorth::GetInstance().SetSleepStatus(status);
+    }
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
@@ -711,7 +783,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
     server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList, check_host{}, log_user{});//获取网关组和电池节
-
+    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep);//set sleep status
     //TODO DEBUG
     server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/add", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除

@@ -18,6 +18,8 @@ namespace Xbat {
 namespace Transfer {
 
 Xbus::Xbus(int index): portIndex_(index) {
+    SPDLOG_DEBUG("Xbus Init port:{0}", portIndex_);
+
     auto &config = ConfigXbus::GetInstance();
     auto sNum = config.GetSensorCount(index);
     rSensorNum_ = std::get<0>(sNum);
@@ -40,7 +42,6 @@ Xbus::Xbus(int index): portIndex_(index) {
     if (serialPort_->Open() < 0) {
         SPDLOG_ERROR("Xbus{0} open serial fail.", portIndex_+1);
     }
-    ;// TODO open fail check
 
     //内阻模块从1开始，地址0的为发布广播指令使用
     for (int i = 0; i <= rSensorNum_; i++) {
@@ -81,6 +82,7 @@ json Xbus::GetInfo() {
 
 int Xbus::ExcAutoAddress() {
     if (xbusStatus_ != XBUS_FREE) {
+        SPDLOG_INFO("ExcAutoAddress xbusStatus_ != XBUS_FREE port:{0}", portIndex_);
         return 1;
     }
     xbusStatus_ = XBUS_ADDR;
@@ -216,6 +218,9 @@ int Xbus::setBaudrate() {
                 serialPort_->SetBaudRate(baudrateArr[j]);
                 rc = item.second->SetBaudrate(baudrate_);
                 if (rc == 0) break;
+            }
+            if (rc != 0) {
+                SPDLOG_ERROR("setBaudrate error. port:{0} addr:{1} baudrate:{2} .", portIndex_, item.first, baudrate_);
             }
             serialPort_->SetBaudRate(curBaudrate);//发送完之后，重新将波特率修改回来
         }
@@ -538,6 +543,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
     if (req) {
         auto resp = req->Wait(500);
         if (resp == nullptr || !(resp->OK())) {
+            SPDLOG_INFO("SetSensorAddress error, port:{0} rAddr:{1} iAddr:{2}", portIndex_, rAddr, iAddr);
             rc = -1;
         }
     }

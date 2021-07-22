@@ -12,9 +12,10 @@
 #include "WindowManager.h"
 #include "Window.h"
 #include "FBDevice.h"
+#include <AlarmManager.h>
 
 using namespace display::hw;
-
+using namespace Xbat;
 namespace display
 {
 namespace wm
@@ -84,6 +85,7 @@ void WindowManager::messageLoop()
         return;
     }
 
+    bool isSetAlarmLigth;
     while (true)
     {
         memset(&ev, 0, sizeof(struct input_event));
@@ -99,6 +101,27 @@ void WindowManager::messageLoop()
             if (this->curWindow != nullptr)
             {
                 this->curWindow->ProcessKey(ev.value, ev.code);
+            }
+            if (ev.code == KEY_1 || ev.code == KEY_0) {//长按1 关闭告警灯  //长按0 打开告警灯
+                if (ev.value) {
+                    isSetAlarmLigth = true;
+                    auto rebootHandle = [&](int status) {
+                        int count = 0;
+                        while (isSetAlarmLigth) {
+                            if (count < 3000) {
+                                count += 10;
+                                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                                continue;
+                            }
+                            AlarmManager::GetInstance().SetAlarmSensorLigth(status);
+                        }
+                    };
+                    int s = ev.code == KEY_0 ? 1 : 0;
+                    std::thread rbThread(rebootHandle, s);
+                    rbThread.detach();
+                } else {
+                    isSetAlarmLigth = false;
+                }
             }
         }
     }

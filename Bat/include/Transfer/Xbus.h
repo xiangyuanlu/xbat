@@ -18,7 +18,6 @@ enum XbusState {
     XBUS_ADDR,//自动编址
     XBUS_SETBR,//设置波特率
     XBUS_RTEST,//内阻测试
-    XBUS_SLEEP,//设置睡眠、唤醒
 };
 
 enum XbusAutoAddrState {
@@ -85,7 +84,6 @@ private:
 
     XbusAutoAddrState autoAddrStatus_;//3-已编址 2-编址失败 1-正在编址 0 - 未编址
     XbusState xbusStatus_;
-    int sleepStatus_;//0:激活 1:唤醒
 
     std::mutex mtxAllReqs_;
     map<int, shared_ptr<Request>> reqs_;
