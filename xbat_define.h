@@ -38,8 +38,6 @@ using namespace  xbrother;
 
 #define R_TEST_MAX_TIME 120 //内阻测试间隔要求在3min以上，此处给予200s
 
-#define SOC_FILE_PATH "/xbrother_xbat/app/xbat/config/groupDisChargeParam"
-
 //北向协议类型
 //定义resource id的类型，用於定義內部的測點
 enum E_RESOURCE_XBM_TYPE {//网关本机参数

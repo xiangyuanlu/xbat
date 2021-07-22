@@ -202,7 +202,10 @@ string XBusPack::Dump() {
         for (int i = 0; i < recvLen_; i++) {
             ss << std::setw(2) << static_cast<unsigned>((unsigned char)recvBuf_[i]) << " ";
         }
-        str += ss.str() + " recvLen:" + to_string(recvLen_);
+        if (recvLen_) {
+            str += ss.str();
+        }
+        str += " recvLen:" + to_string(recvLen_);
     }
     return str;
 }

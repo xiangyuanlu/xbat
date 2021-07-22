@@ -159,7 +159,7 @@ bool BatManager::DeleteGroupByPort(int port) {
                 DeleteGroup(i);
                 //删除组参数文件
                 string fileName = "Group_" + to_string(i) + ".xlsx";
-                string fpath = SOC_FILE_PATH;
+                string fpath = CurrentDir() + "/config/groupDisChargeParam";
                 fpath += "/" + fileName;
                 ExecCmdWithoutResult("rm -rf " + fpath);
                 continue;

@@ -164,9 +164,9 @@ void XBatGroup::init() {
     std::thread tDataMeasure(&XBatGroup::MeasureThreadProcess, this);
     tDataMeasure.detach();
 
-    m_HistoryThread.set(true, false, false, false);
-    std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
-    tHistoryMeasure.detach();
+//    m_HistoryThread.set(true, false, false, false);
+//    std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
+//    tHistoryMeasure.detach();
 
 }
 
@@ -1272,7 +1272,7 @@ void XBatGroup::HistoryDataThreadProcess() {
     msleep(5000);
     UpdateVandT();
     int isGetAllCount = 0;
-    string path = "/xbrother_xbat/data/group" + to_string(m_iGroupIndex) + ".tmp";
+//    string path = "/xbrother_xbat/data/group" + to_string(m_iGroupIndex) + ".tmp";
     string gv_res_id = getResourceId(Res_Group_V, 0);
     string gi_res_id = getResourceId(Res_Group_I, 0);
     bool fist_discharge = false;
@@ -1294,9 +1294,9 @@ void XBatGroup::HistoryDataThreadProcess() {
                 UpdateRemainVolume();
                 updateTime = curTime;
             }
-            if (m_tGrp.tGroupStatus.fI > ERROR_DATA_VALUE && CanAccess(path)) {
-                RemoveFile(path);
-            }
+//            if (m_tGrp.tGroupStatus.fI > ERROR_DATA_VALUE && CanAccess(path)) {
+//                RemoveFile(path);
+//            }
         }
 
         if (curTime % timeCount != 0) {
@@ -1308,11 +1308,11 @@ void XBatGroup::HistoryDataThreadProcess() {
             m_tGrp.tGroupStatus.iDischargeTime += timeCount;
             m_tGrp.tGroupStatus.iDischargeVolume += timeCount * fabs(m_tGrp.tGroupStatus.fI);
             string writeStr = to_string( m_tGrp.tGroupStatus.iDischargeVolume) + "_" + to_string( m_tGrp.tGroupStatus.iDischargeTime);
-            if (!CanAccess(path)) {
-                string cmd = "touch " + path;
-                ExecCmdWithoutResult(cmd);
-            }
-            WriteFile(path, writeStr);
+//            if (!CanAccess(path)) {
+//                string cmd = "touch " + path;
+//                ExecCmdWithoutResult(cmd);
+//            }
+//            WriteFile(path, writeStr);
         }
         UpdateRemainVolume();
         msleep(8000);
@@ -1870,7 +1870,7 @@ void XBatGroup::SetStatus(E_R_TEST_STATUS eStatus) {
 
 void XBatGroup::UpdateVandT() {
     if (m_socParam == nullptr) {
-        string fpath = SOC_FILE_PATH;
+        string fpath = CurrentDir() + "/config/groupDisChargeParam";;
         fpath += "/Group_" + to_string(m_iGroupIndex) + ".xlsx";
         if (CanAccess(fpath)) {
             m_socParam = new SocParamAnalysis(fpath);

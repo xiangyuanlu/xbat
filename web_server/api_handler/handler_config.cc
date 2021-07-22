@@ -696,15 +696,16 @@ void addBatGroupHandler(const HttpConnPtr &con) {
     }
 
     string socFile = "";
-    string fpath = SOC_FILE_PATH;
+    string fpath = CurrentDir() + "/config/groupDisChargeParam";;
     fpath += "/Group_" + to_string(groupInfo.iGroupIndex) + ".xlsx";
     reqParser.Get(Label::SOC_FILE, socFile);
     if (socFile.length() > 0) {
         string tempPath = "/tmp/groupParam/" + socFile;
         //判断路径是否存在，不存在则创建.先将文件保存到临时路径
-        if (!CanAccess(SOC_FILE_PATH)) {
+        string pathS = CurrentDir() + "/config/groupDisChargeParam";
+        if (!CanAccess(pathS)) {
             string cmdStr = "mkdir ";
-            cmdStr += SOC_FILE_PATH;
+            cmdStr += pathS;
             ExecCmdWithoutResult(cmdStr);
         }
         if (CanAccess(tempPath)) {
@@ -849,7 +850,7 @@ void exportParamHandler(const HttpConnPtr &con) {
     string groupStr = con.getRequest().getArg(Label::GROUP);
     int groupIndex = DecStringToInt(groupStr);
     string fileName = "Group_" + to_string(groupIndex) + ".xlsx";
-    string fpath = SOC_FILE_PATH;
+    string fpath = CurrentDir() + "/config/groupDisChargeParam";
     fpath += "/" + fileName;
 
     resp.clear();
@@ -861,7 +862,7 @@ void exportParamHandler(const HttpConnPtr &con) {
         fileName = "Group.xlsx";
         resp.headers["Content-Disposition"] = "attachment; filename=" + fileName;
         //将模板文件返回
-        string tempStr = SOC_FILE_PATH;
+        string tempStr = CurrentDir() + "/config/groupDisChargeParam";
         tempStr += "/Group.xlsx";
         resp.setStatus(200, "OK");
         con.sendFile(tempStr);
@@ -1156,7 +1157,7 @@ void delBatGroupHandler(const HttpConnPtr &con) {
     pBatMng->DeleteGroup(igroup);
     //删除组参数文件
     string fileName = "Group_" + to_string(igroup) + ".xlsx";
-    string fpath = SOC_FILE_PATH;
+    string fpath = CurrentDir() + "/config/groupDisChargeParam";
     fpath += "/" + fileName;
     ExecCmdWithoutResult("rm -rf " + fpath);
     respObj.SetSucceed();
