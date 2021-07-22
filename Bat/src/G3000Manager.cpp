@@ -157,6 +157,7 @@ void G3000Manager::OpenDevFile() {
         char buffer[64] = {0};
         read(fd, buffer, 64);
         string str = buffer;
+        str = str.substr(0, str.find("\n"));
         string name = "/sys/bus/w1/devices/w1_bus_master1/" + str + "/w1_slave";
         fdT1_ = open(name.c_str(), O_RDONLY);
         if (fdT1_ < 0) {
@@ -170,6 +171,7 @@ void G3000Manager::OpenDevFile() {
         char buffer[64] = {0};
         read(fd, buffer, 64);
         string str = buffer;
+        str = str.substr(0, str.find("\n"));
         string name = "/sys/bus/w1/devices/w1_bus_master2/" + str + "/w1_slave";
         fdT2_ = open(name.c_str(), O_RDONLY);
         if (fdT2_ < 0) {
