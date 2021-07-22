@@ -9,11 +9,9 @@ namespace Util {
 
 class CRC {
 public:
-    static uint16_t ComputeCRC(const uint8_t *buffer, int length);
-    static uint16_t CheckCRC(unsigned char *array, int length);
+    static unsigned short int ComputeCRC(const uint8_t *buffer, int length);
+    static unsigned short int CheckCRC(unsigned char *array, int length);
 
-private:
-    static uint16_t crcTable[256];
 };
 }
 }

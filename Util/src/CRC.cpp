@@ -4,7 +4,7 @@
 namespace Xbat {
 namespace Util {
 
-uint16_t CRC::crcTable[256] = {
+unsigned short int crcTable[256] = {
 
         0X0000, 0XC0C1, 0XC181, 0X0140, 0XC301, 0X03C0, 0X0280, 0XC241, 0XC601,
         0X06C0, 0X0780, 0XC741, 0X0500, 0XC5C1, 0XC481, 0X0440, 0XCC01, 0X0CC0,
@@ -37,9 +37,9 @@ uint16_t CRC::crcTable[256] = {
         0X4100, 0X81C1, 0X8081, 0X4040,
 };
 
-uint16_t CRC::ComputeCRC(const uint8_t *buffer, int length) {
-    uint8_t nTemp;
-    uint16_t wCRCWord = 0xFFFF;
+unsigned short int CRC::ComputeCRC(const uint8_t *buffer, int length) {
+    unsigned char nTemp;
+    unsigned short int wCRCWord = 0xFFFF;
 
     while (length--) {
         nTemp = *buffer++ ^ wCRCWord;
@@ -49,19 +49,19 @@ uint16_t CRC::ComputeCRC(const uint8_t *buffer, int length) {
     return wCRCWord;
 }
 
-uint16_t CRC::CheckCRC(unsigned char *array, int length) {
-    uint16_t crc_ta[16] = {
+unsigned short int CRC::CheckCRC(unsigned char *array, int length) {
+    unsigned short int crc_ta[16] = {
             0x0000,0x1021,0x2042,0x3063,0x4084,0x50a5,0x60c6,0x70e7,
             0x8108,0x9129,0xa14a,0xb16b,0xc18c,0xd1ad,0xe1ce,0xf1ef
     };
-    uint16_t crc;
-    uint8_t da;
+    unsigned short int crc;
+    unsigned char da;
     crc = 0;
     while (length-- != 0) {
-        da = ((uint8_t)(crc / 256)) / 16;
+        da = ((unsigned char)(crc / 256)) / 16;
         crc <<= 4;
         crc ^= crc_ta[da ^ (*array / 16)];
-        da = ((uint8_t)(crc / 256)) / 16;
+        da = ((unsigned char)(crc / 256)) / 16;
         crc <<= 4;
         crc ^= crc_ta[da ^ (*array & 0x0f)];
         array++;

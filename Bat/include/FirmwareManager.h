@@ -36,7 +36,7 @@ private:
 public:
     static FirmwareManager &GetInstance();
 
-    int Reload(string &content);
+    int Reload(string content);
 
     int SetUpgradeSensor(int port, int addr);
 

@@ -2,6 +2,8 @@
 #include <CRC.h>
 #include <fstream>
 #include <string.h>
+#include <spdlog/spdlog.h>
+#include <iostream>
 
 using namespace Xbat::Util;
 namespace Xbat {
@@ -15,7 +17,8 @@ FirmwareManager &FirmwareManager::GetInstance() {
     return firm;
 }
 
-int FirmwareManager::Reload(string &filePath) {
+int FirmwareManager::Reload(string filePath) {
+    std::cout<<"filep:"<<filePath<<std::endl;
     port_ = -1;
     addr_ = -1;
     std::lock_guard<std::mutex> guard(mutex_);//加锁进行保护，防止多线程干扰
@@ -33,12 +36,15 @@ int FirmwareManager::Reload(string &filePath) {
     file.seekg(0, std::ios::beg);
 
     //读取文件头并解析参数
-    file.read(tmpBuffer_, 128);
-    if (tmpBuffer_[0] != 0xAB) {//|| tmpBuffer_[8] != 0x01
+    memset(tmpBuffer_, 0, 128);
+    auto size_r = file.read(tmpBuffer_, 10).gcount();
+    std::cout<<"0::"<<(unsigned char)(tmpBuffer_[0])<<"  1::"<<0xAB<<std::endl;
+
+    if ((unsigned char)(tmpBuffer_[0]) != 0xAB) {
         return 3;
     }
 
-    int crc = ((unsigned) (tmpBuffer_[1]) << 8) | (unsigned) (tmpBuffer_[2]);
+    unsigned short crc = ((unsigned) (tmpBuffer_[1]) << 8) | (unsigned) (tmpBuffer_[2]);
     version_ = ((unsigned) (tmpBuffer_[5]) << 8) | (unsigned) (tmpBuffer_[4]);
     unsigned char *t = (unsigned char *) &version_;
     string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
@@ -53,7 +59,10 @@ int FirmwareManager::Reload(string &filePath) {
         frameNum_++;
     }
 
-    if (crc != CRC::CheckCRC((unsigned char *) buffer_, fileSize_)) {
+    unsigned short cCrc = CRC::CheckCRC((unsigned char *) buffer_, fileSize_);
+    cout<<"crc:"<<crc<<" fc:"<<cCrc<<endl;
+    if (crc != cCrc) {
+        SPDLOG_ERROR("file crc:{0} Compute crc:", crc, cCrc);
         fileSize_ = 0;
         frameNum_ = 0;
         return 4;

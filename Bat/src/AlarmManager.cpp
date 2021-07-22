@@ -389,7 +389,6 @@ void AlarmManager::DelAlarm(int group) {
     list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
     for (; iter != realAlarmList_.end();) {
         if ((*iter)->group_ == group) {
-            realAlarmList_.erase(iter++);
             //下发灭灯
             auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
             if (xbus) {
@@ -402,6 +401,7 @@ void AlarmManager::DelAlarm(int group) {
                     }
                 }
             }
+            realAlarmList_.erase(iter++);
         } else {
             ++iter;
         }
