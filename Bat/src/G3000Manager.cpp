@@ -181,7 +181,7 @@ void G3000Manager::MeasureT() {
             valueT1_ = temp * 0.001;
         }
     }
-    valueT1_ = 25.331;//TODO TEST
+//    valueT1_ = 25.331;//TODO TEST
     if (fdT2_ > 0) {
         memset(buffer, 0, 128);
         int length = read(fdT2_, buffer, 128);
@@ -191,7 +191,7 @@ void G3000Manager::MeasureT() {
             valueT2_ = temp * 0.001;
         }
     }
-    valueT2_ = 27.331;//TODO TEST
+//    valueT2_ = 27.331;//TODO TEST
 
     if (tempMax_ > -1000) {
         if (valueT1_ > tempMax_) {

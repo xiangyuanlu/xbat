@@ -481,6 +481,11 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
         //组号为0，查询环境温度告警及端口通讯故障告警
         //查询单个组  注 输入从1开始  取数据从0开始
+        if (grpNum == 0) {
+            grpNum = XBAT_MAX_GROUP_NUM;
+        } else {
+            grpNum -= 1;
+        }
         aMng.GetRealTimeAlarm(grpNum, alarmList);
         if (alarmList.empty()) {
             this->lTip->SetText("无数据");
@@ -489,13 +494,12 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         tScroll->StartScroll();
         tScroll->ClearItems();
         tScroll->SetItemWidth(160/2+32);
-        int alarmNum=0;
         for (auto &alarm : alarmList) {
             auto data = alarm->GetAlarmData();
             string sName = std::get<0>(data);
             string sValue = std::get<1>(data);
 
-            if (sName != "" && sValue != "") {
+            if (sName != "" || sValue != "") {
                 //分生2行显示
                 char line1[80];
                 int line1Len=0;
