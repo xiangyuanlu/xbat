@@ -364,7 +364,7 @@ void handleEnvData(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleSleep(request& req, response& res) {
+void handleSleepConfig(request& req, response& res) {
     json rJson;
     auto& mng = NorthManager::GetInstance();
     if (req.get_method() == "GET") {
@@ -459,7 +459,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
 
     server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);//获取环境数据
 
-    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleep, check_host{}, log_user{});//睡眠设置
+    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{}, log_user{});//睡眠设置
     server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});
     server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});
 
