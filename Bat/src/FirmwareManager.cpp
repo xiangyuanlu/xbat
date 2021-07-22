@@ -62,7 +62,7 @@ int FirmwareManager::Reload(string filePath) {
     unsigned short cCrc = CRC::CheckCRC((unsigned char *) buffer_, fileSize_);
     cout<<"crc:"<<crc<<" fc:"<<cCrc<<endl;
     if (crc != cCrc) {
-        SPDLOG_ERROR("file crc:{0} Compute crc:", crc, cCrc);
+        SPDLOG_ERROR("file crc:{0} Compute crc:{1}", crc, cCrc);
         fileSize_ = 0;
         frameNum_ = 0;
         return 4;

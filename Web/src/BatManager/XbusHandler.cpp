@@ -372,6 +372,8 @@ void handleSetSensor(request& req, response& res) {
 void handleFirmware(request &req, response &res) {
     json rJs;
     if (req.get_content_type() == content_type::multipart) {
+//        auto body = req.body();
+//        string bodyStr = string(body.begin(), body.end());
         auto &files = req.get_upload_files();
         string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/firmware.bin";
         if (access(filePath.c_str(), F_OK) == 0) {

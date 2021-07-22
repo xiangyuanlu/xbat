@@ -159,6 +159,9 @@ void G3000Manager::OpenDevFile() {
         string str = buffer;
         string name = "/sys/bus/w1/devices/w1_bus_master1/" + str + "/w1_slave";
         fdT1_ = open(name.c_str(), O_RDONLY);
+        if (fdT1_ < 0) {
+            SPDLOG_ERROR("Open T1 file error, path:{0}", name.c_str());
+        }
         close(fd);
     }
     //查找温度w2总线设备
@@ -169,6 +172,9 @@ void G3000Manager::OpenDevFile() {
         string str = buffer;
         string name = "/sys/bus/w1/devices/w1_bus_master2/" + str + "/w1_slave";
         fdT2_ = open(name.c_str(), O_RDONLY);
+        if (fdT2_ < 0) {
+            SPDLOG_ERROR("Open T2 file error, path:{0}", name.c_str());
+        }
         close(fd);
     }
 }
