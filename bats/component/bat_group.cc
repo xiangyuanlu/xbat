@@ -164,9 +164,9 @@ void XBatGroup::init() {
     std::thread tDataMeasure(&XBatGroup::MeasureThreadProcess, this);
     tDataMeasure.detach();
 
-//    m_HistoryThread.set(true, false, false, false);
-//    std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
-//    tHistoryMeasure.detach();
+    m_HistoryThread.set(true, false, false, false);
+    std::thread tHistoryMeasure(&XBatGroup::HistoryDataThreadProcess, this);
+    tHistoryMeasure.detach();
 
 }
 

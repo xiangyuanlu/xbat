@@ -157,8 +157,8 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         m_errCount++;
         if (m_errCount >= 3) {
             m_errCount = 0;
-            Errorf("XBUS%d SendAndRecv recv fail close", m_comNum+1);
-            Close();
+//            Errorf("XBUS%d SendAndRecv recv fail close", m_comNum+1);
+//            Close();
         }
     }
     recvLen = length;
