@@ -15,7 +15,7 @@ public:
     void UpdateConfig();
     bool Open();
     void Close();
-    bool SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout = 600);
+    bool SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout = 1000);
     bool Send(const char* sendBuf, int sendLen, int timeout = 3000);
     bool Recv(char* recvBuf, int& recvLen);
     int GetTransfAddr() { return m_transfAddr; };
@@ -27,8 +27,8 @@ private:
     int m_baudrate;
     int m_transfAddr = -1;
     ITransfer *m_pCom;
-    int m_errCount;
     int m_timeout;
+    int m_min_timeout;
     int m_transfType = 0;
 };
 

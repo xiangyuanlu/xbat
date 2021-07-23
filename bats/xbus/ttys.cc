@@ -3,11 +3,22 @@
 #include <iomanip>
 #include <sstream>
 #include "../../config/config/XbusConfig.h"
+#include "../../common/json/CJsonObject.h"
 
 TtyS::TtyS(int comNum) {
     m_comNum = comNum;
-    m_timeout = 600;
-    m_errCount = 0;
+
+    int timeout = 0;
+    CJsonObject obj;
+    CJsonObject global;
+    string configFile = CurrentDir() + "/config/global/config.json";
+    if (obj.BindFile(configFile) && obj.Get("global", global)) {
+        global.Get("xbus_timeout", timeout);
+    }
+    m_min_timeout = timeout > 0 ? timeout : 1000;
+    m_timeout = m_min_timeout;
+    Errorf("XBUS%d timeout:%d", m_comNum+1, m_timeout);
+
     m_baudrate = 0;
     m_pCom = nullptr;
     Open();
@@ -100,8 +111,8 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         }
     }
 
-    if (timeout != m_timeout && m_transfType == 0) {
-        m_timeout = timeout;
+    if (timeout != m_timeout && m_timeout != m_min_timeout && m_transfType == 0) {
+        m_timeout = timeout > m_min_timeout ? timeout : m_min_timeout;
         m_pCom->ResetTimeout(timeout);
     }
     m_pCom->Flush();
@@ -119,7 +130,7 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         length = m_pCom->Recv(recvBuf, recvLen);
     } else {
         int tc = 0;
-        while (tc < timeout) {
+        while (tc < timeout*2) {
             tc += m_timeout;
             int rc = m_pCom->Recv(recvBuf + length, recvLen - length);
             if (rc > 0) {
@@ -128,7 +139,6 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         }
     }
     if (length > 0) {
-        m_errCount = 0;
         if (length >= recvLen) {
             unsigned short int crcValue = 0;
             memcpy((void*)(&crcValue), recvBuf+(recvLen - 2), 2);
@@ -154,13 +164,6 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         } else {
             Errorf("XBUS%d SendAndRecv length(%d) < recvLen(%d)", m_comNum+1, length, recvLen);
         }
-    } else {
-        m_errCount++;
-        if (m_errCount >= 3) {
-            m_errCount = 0;
-//            Errorf("XBUS%d SendAndRecv recv fail close", m_comNum+1);
-//            Close();
-        }
     }
     recvLen = length;
     Errorf("XBUS%d %s", m_comNum+1, packet->Dump().c_str());
@@ -177,8 +180,8 @@ bool TtyS::Send(const char* sendBuf, int sendLen, int timeout) {
         }
     }
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
-    if (timeout != m_timeout) {
-        m_timeout = timeout;
+    if (timeout != m_timeout && m_timeout != m_min_timeout && m_transfType == 0) {
+        m_timeout = timeout > m_min_timeout ? timeout : m_min_timeout;
         m_pCom->ResetTimeout(timeout);
     }
 //    m_pCom->Flush();
@@ -228,20 +231,12 @@ bool TtyS::Recv(char* recvBuf, int& recvLen) {
 
     int length = m_pCom->Recv(recvBuf, recvLen);
     if (length == recvLen) {
-        m_errCount == 0;
         logFun();
         return true;
     }
     recvLen = length;
-    if (length > 0) {
-        m_errCount == 0;
-    } else {
+    if (length <= 0) {
         Errorf("Recv XBUS%d recv fail", m_comNum+1);
-        m_errCount++;
-        if (m_errCount >= 3) {
-            Close();
-            m_errCount = 0;
-        }
     }
     logFun();
     return false;

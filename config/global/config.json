@@ -24,7 +24,8 @@
         "period_other_timeout": 900,
         "lcd_password": "4321",
         "north_timeout" :-1,
-        "alarm_ligth": 1
+        "alarm_ligth": 1,
+        "xbus_timeout": 1000
     },
     "server": {
         "port": 8088
