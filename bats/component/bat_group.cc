@@ -1076,7 +1076,7 @@ bool XBatGroup::autoMeasureVandT() {
 
             rStatus.fV = fV;
             rStatus.fT = fT;
-            if (!bMes) {
+            if (fV < ERROR_DATA_VALUE+1 && fT < ERROR_DATA_VALUE+1) {
                 rStatus.bWorking = false;
                 BatManager::Inst()->GetWorkingStatus();
                 bWorking = false;
