@@ -1076,8 +1076,8 @@ bool XBatGroup::autoMeasureVandT() {
                     } else {
                         V_sum += rStatus.fV;
                     }
+                    R_cnt++;
                 }
-                R_cnt++;
                 rStatus.bWorking = true;
             }
             updateNorth(Res_Single_BAT_V, rStatus.fV, batIndex);
