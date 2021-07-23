@@ -1061,10 +1061,21 @@ bool XBatGroup::autoMeasureVandT() {
                 return false;
             }
 
-            bool bMes = xbusPort->MeasureVandT(rStatus.iIndex, rStatus.fV, rStatus.fT);
-            if (!bMes) {
-                bMes = xbusPort->MeasureVandT(rStatus.iIndex, rStatus.fV, rStatus.fT);
+            float fV = ERROR_DATA_VALUE;
+            float fT = ERROR_DATA_VALUE;
+
+            int cnt = m_tGrp.tGroupParam.iRetryCollectCnt;
+            if (cnt < 2) {
+                cnt = 2;
             }
+            while (cnt--) {
+                if (bMes = xbusPort->MeasureVandT(rStatus.iIndex, fV, fT)) {
+                    break;
+                }
+            }
+           
+            rStatus.fV = fV;
+            rStatus.fT = fT;
             if (!bMes) {
                 rStatus.bWorking = false;
                 BatManager::Inst()->GetWorkingStatus();
