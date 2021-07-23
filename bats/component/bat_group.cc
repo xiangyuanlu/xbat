@@ -1069,11 +1069,11 @@ bool XBatGroup::autoMeasureVandT() {
                 cnt = 2;
             }
             while (cnt--) {
-                if (bMes = xbusPort->MeasureVandT(rStatus.iIndex, fV, fT)) {
+                if (xbusPort->MeasureVandT(rStatus.iIndex, fV, fT)) {
                     break;
                 }
             }
-           
+
             rStatus.fV = fV;
             rStatus.fT = fT;
             if (!bMes) {
