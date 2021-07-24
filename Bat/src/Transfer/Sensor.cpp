@@ -413,6 +413,7 @@ int Sensor::Upgrade() {
     }
     int curBaudrate = xbus->GetBaudrate();
     auto sendData = [&](char* buf, int len) {
+        SPDLOG_INFO("send data len:{0}", len);
         int timeout = 2 * (len * 10000) / curBaudrate;
         if (timeout < 500) timeout = 500;
         if (timeout > 2500) timeout = 2500;
@@ -422,8 +423,8 @@ int Sensor::Upgrade() {
         if (addr_ == 0) {
             std::this_thread::sleep_for(std::chrono::milliseconds(timeout));
             return 0;
-        } else {
-            auto resp = req->Wait(timeout);
+        } else if (req) {
+            auto resp = req->Wait(timeout+50);
             if (resp != nullptr) {
                 return 0;
             }
@@ -440,9 +441,13 @@ int Sensor::Upgrade() {
                 count--;
             }
             if (count == 0) {
+                SPDLOG_INFO("111111111111");
                 return -1;
             }
             return 0;
+        } else {
+            SPDLOG_INFO("222222222222");
+            return -2;
         }
     };
 

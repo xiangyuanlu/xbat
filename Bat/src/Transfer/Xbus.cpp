@@ -209,6 +209,7 @@ int Xbus::setBaudrate() {
         if (setBaudrateAddr_ != 0 && item.first != setBaudrateAddr_) {
             continue;
         }
+        if (item.first == 0) continue;
         int rc = item.second->SetBaudrate(baudrate_);
         if (rc != 0) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
             for (int j = 0; j < 4; j++) {
@@ -235,6 +236,7 @@ int Xbus::setBaudrate() {
             }
         }
     }
+    serialPort_->SetBaudRate(baudrate_);
     config.SetBaudrate(portIndex_, baudrate_);
     return true;
 }
@@ -372,6 +374,13 @@ void Xbus::recvLoop() {
     int frmLen = 0;
     while (true) {
         int length = serialPort_->Read(buffer, 128);
+
+        if (length > 0) {
+            std::array<char, 256> rh;
+            std::memcpy(rh.data(), buffer, length);
+            SPDLOG_DEBUG("port rec data {0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+        }
+
         if (length <= 0) {
             if (frmLen >= 5) {
                 auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
@@ -411,6 +420,9 @@ void Xbus::recvLoop() {
                         SPDLOG_DEBUG("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                     int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
+                    if (frm[1] == 0xFE) {
+                        addr = frm[0];
+                    }
                     auto req = getReq(addr);
                     if (req != nullptr) {
                         req->Ack(frm, frmLen);
@@ -446,18 +458,20 @@ void Xbus::workLoop() {
             if (xbusStatus_ != XBUS_FREE) {
                 break;
             }
-            if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-                SPDLOG_DEBUG("Send data {0:n}", reqRealtime_->Dump().c_str());
+            if (spdlog::default_logger()->level() <= spdlog::level::debug) {
+                SPDLOG_DEBUG("Send data {0}", reqRealtime_->Dump().c_str());
             }
 
             int tWait = 500;//根据不同命令等待不同时间
             if (reqRealtime_->frm_[3] == 0x11) {//内阻采集
                 tWait = 5000;
             }
-            if (reqRealtime_->frm_[1]) {//升级
-                tWait = 2500;
+            if (reqRealtime_->frm_[1] == 0xFE) {//升级
+                int timeout = 2 * (reqRealtime_->frmLen_ * 10000) / baudrate_;
+                if (timeout < 500) timeout = 500;
+                if (timeout > 2500) timeout = 2500;
+                tWait = timeout;
             }
-
             serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
 
             setReq(reqRealtime_->Address(), reqRealtime_);

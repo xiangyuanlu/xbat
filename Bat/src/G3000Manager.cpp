@@ -182,10 +182,11 @@ void G3000Manager::OpenDevFile() {
 }
 //采集温湿度计
 void G3000Manager::MeasureT() {
-    char buffer[32] = {0};
+    char buffer[128] = {0};
     if (fdT1_ > 0) {
-        int length = read(fdT1_, buffer, 32);
-        string str = string(buffer, length);
+        int length = read(fdT1_, buffer, 128);
+        lseek(fdT1_, 0, SEEK_SET);
+        string str = buffer;
         if (str.rfind("=") != string::npos) {
             int temp = stoi(str.substr(str.rfind("=")+1));
             valueT1_ = temp * 0.001;
@@ -195,6 +196,7 @@ void G3000Manager::MeasureT() {
     if (fdT2_ > 0) {
         memset(buffer, 0, 128);
         int length = read(fdT2_, buffer, 128);
+        lseek(fdT2_, 0, SEEK_SET);
         string str = string(buffer, length);
         if (str.rfind("=") != string::npos) {
             int temp = stoi(str.substr(str.rfind("=") + 1));
