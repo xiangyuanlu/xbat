@@ -538,7 +538,7 @@ int Sensor::GetLastMsRTime() {
 }
 
 int Sensor::GetValueV() {//三位小数精度
-    return 12000 + rand()%1000;//TODO TEST
+//    return 12000 + rand()%1000;//TODO TEST
     if (vValue_ <= ERROR_DATA_VALUE) {
         return vValue_;
     }
