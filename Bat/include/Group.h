@@ -31,7 +31,7 @@ public:
 
     shared_ptr<Battery> GetBattery(int addr);
 
-    tuple<int, int, int> GetDataValue();
+    tuple<float, float, int> GetGroupDataValue();
     tuple<int, int> GetDisChargeData();
 
     int GetBatNum();//获取电池数
@@ -84,8 +84,8 @@ private:
     int remainVolume_;//剩余放电容量
     int remainTime_;//剩余放电时间
 
-    int groupIValue_;
-    int groupVValue_;
+    float groupIValue_;
+    float groupVValue_;
     ChargeStatus chargeStatus_;// 0充电 1放电 2浮充
 
     std::list<tuple<int, int, weak_ptr<Sensor>>> iSensors_;

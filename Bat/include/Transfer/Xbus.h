@@ -37,7 +37,7 @@ public:
 
     XbusState GetXbusStatus();
     XbusAutoAddrState GetAddressStatus();
-    void SetXbusStatus(int status);//提供内阻测试时设置状态，阻塞其他操作使用？不确定需要使用
+    void SetXbusStatus(XbusState status) {xbusStatus_ = status;};//提供内阻测试时设置状态，阻塞其他操作使用？不确定需要使用
 
     int GetBaudrate();
     int SetBaudrate(int baudrate, int addr = 0);
@@ -101,6 +101,13 @@ private:
 
     string setBaudrateRec_;
     int setBaudrateAddr_;
+
+
+    //-------TEST-------
+    void SetRecData(unsigned char *data, int len);
+    unsigned char tempTest_[128];
+    int tempLen_ = 0;
+    unsigned char sleepStatus = 0;
 
 };
 }

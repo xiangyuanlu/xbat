@@ -5,11 +5,11 @@
 using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int port, int group, int addr, int batIndex, int fR, float fR_base):
-        port_(port), group_(group), addr_(addr), batIndex_(batIndex), rValue_(fR), fRBase_(fR_base) {
+Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR_base):
+        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fRBase_(fR_base) {
     vValue_ = INIT_DATA_VALUE;
     tValue_ = INIT_DATA_VALUE;
-    rValue_ = rValue_ > 0 ? rValue_ : INIT_DATA_VALUE;
+    rValue_ = fR > 0.1 ? fR : INIT_DATA_VALUE;
 
     vEquilibrium_ = INIT_DATA_VALUE;
     rEquilibrium_ = INIT_DATA_VALUE;
@@ -30,14 +30,6 @@ json Battery::GetInfo() {
     json js;
     json nul;
 
-    auto checkIntData = [&](const string keyStr, int value, int bit) {
-        if (value <= ERROR_DATA_VALUE+1) {
-            js[keyStr] = nul;
-        } else {
-            js[keyStr] = Util::UtilString::IntToFString(value, bit);
-        }
-    };
-
     auto checkFloatData = [&](const string keyStr, float value, int bit) {
         if (value <= ERROR_DATA_VALUE+1) {
             js[keyStr] = nul;
@@ -48,9 +40,9 @@ json Battery::GetInfo() {
 
     js["group"] = group_;
     js["bat_index"] = batIndex_;
-    checkIntData("voltage", vValue_, 3);
-    checkIntData("temperature", tValue_, 1);
-    checkIntData("r", rValue_, 2);
+    checkFloatData("voltage", vValue_, 3);
+    checkFloatData("temperature", tValue_, 1);
+    checkFloatData("r", rValue_, 2);
     checkFloatData("r_equilibrium", rEquilibrium_, 2);
     checkFloatData("r_rate", rRate_, 1);
     checkFloatData("v_equilibrium", vEquilibrium_, 2);
@@ -83,7 +75,7 @@ int Battery::Invalidate() {
             rValue_ = r;
         }
         if (rValue_ > 0) {
-            rRate_ = fabs((rValue_*0.01 - fRBase_) * 100 / fRBase_);
+            rRate_ = fabs((rValue_ - fRBase_) * 100 / fRBase_);
         } else {
             rRate_ = ERROR_DATA_VALUE;
         }
@@ -94,8 +86,8 @@ int Battery::Invalidate() {
     return 0;
 }
 
-tuple<int, int, int, int, int> Battery::GetMeasureData() {
-    if (vValue_ <= ERROR_DATA_VALUE && tValue_ <= ERROR_DATA_VALUE) {
+tuple<float, float, float, int, int> Battery::GetMeasureData() {
+    if (vValue_ <= ERROR_DATA_VALUE+0.1 && tValue_ <= ERROR_DATA_VALUE+0.1) {
         GetSensor();
     }
 
@@ -112,11 +104,11 @@ tuple<float , int , int > Battery::GetRemainData() {
 }
 
 int Battery::UpdateVAvg(float v) {
-    vEquilibrium_ = vValue_*0.001 - v;
+    vEquilibrium_ = vValue_ - v;
     return 0;
 }
 int Battery::UpdateRAvg(float r) {
-    rEquilibrium_ = rValue_*0.01 - r;
+    rEquilibrium_ = rValue_ - r;
     return 0;
 }
 

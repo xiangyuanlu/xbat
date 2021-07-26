@@ -364,9 +364,9 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         tScroll->AddItem("组号",to_string(i + 1).c_str());
                         tScroll->AddItem("节数",to_string(group->GetBatNum()).c_str());
 
-                        auto data = group->GetDataValue();
-                        int fI = std::get<0>(data);
-                        int fV = std::get<1>(data)*0.001;
+                        auto data = group->GetGroupDataValue();
+                        float fI = std::get<0>(data);
+                        float fV = std::get<1>(data);
                         auto status = std::get<2>(data);
 
                         tScroll->AddItem("电压V", UtilString::FloatToString(fV, 1).c_str());
@@ -374,7 +374,7 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         if (fI <= ERROR_DATA_VALUE) {
                             tScroll->AddItem("电流A","NA");
                         } else {
-                            tScroll->AddItem("电流A", UtilString::IntToFString(fI, 1).c_str());
+                            tScroll->AddItem("电流A", UtilString::FloatToString(fI, 1).c_str());
                         }
                         if (status == GROUP_DISCHARGE) {
                             tScroll->AddItem("状态", "放电");
@@ -604,21 +604,21 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
             tScroll->AddItem("编号",to_string(batNum).c_str());
 
             auto md = bat->GetMeasureData();
-            int v = std::get<0>(md);
-            int t = std::get<0>(md);
-            int r = std::get<2>(md);
-            tScroll->AddItem("电压V", UtilString::IntToFString(v, 3).c_str());
-            tScroll->AddItem("温度℃",UtilString::IntToFString(t, 1).c_str());
+            float v = std::get<0>(md);
+            float t = std::get<1>(md);
+            float r = std::get<2>(md);
+            tScroll->AddItem("电压V", UtilString::FloatToString(v, 3).c_str());
+            tScroll->AddItem("温度℃",UtilString::FloatToString(t, 1).c_str());
 
             if (r <= ERROR_DATA_VALUE) {
                 tScroll->AddItem("内阻mΩ","未知");
             } else {
-                tScroll->AddItem("内阻mΩ",UtilString::IntToFString(r, 2).c_str());
+                tScroll->AddItem("内阻mΩ",UtilString::FloatToString(r, 2).c_str());
             }
 
             auto rd = bat->GetRemainData();
             float remainVolume = std::get<0>(rd);
-            int remainTime = std::get<0>(rd);
+//            int remainTime = std::get<0>(rd);
             int soh = std::get<2>(rd);
             if(soh >= 0 && soh <= 100){
                 tScroll->AddItem("SOH%",to_string(soh).c_str());

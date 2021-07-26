@@ -203,10 +203,10 @@ json Group::GetParam() {
     js["status"] = collectRStatus_;//内阻采集状态
 
     js["condition_for_charge"] = groupParam_.c_cur;
-    js["condition_for_disCharge"] = groupParam_.dc_cur;
-    js["period_on_charge"] = groupParam_.c_cycle;
-    js["period_on_disCharge"] = groupParam_.dc_cycle;
-    js["period_on_fullCharge"] = groupParam_.fc_cycle;
+//    js["condition_for_disCharge"] = groupParam_.dc_cur;
+    js["period_dc"] = groupParam_.c_cycle;
+//    js["period_on_disCharge"] = groupParam_.dc_cycle;
+    js["period_fc"] = groupParam_.fc_cycle;
     js["retry_count"] = groupParam_.try_cnt;
     return js;
 }
@@ -280,14 +280,14 @@ json Group::GetData() {
         js["i_group"] = nl;
     } else {
         if (groupIValue_ > ERROR_DATA_VALUE+1) {
-            js["i_group"] = UtilString::IntToFString(groupIValue_, 1);
+            js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
         } else {
             js["i_group"] = "NA";
         }
     }
 
     if (groupVValue_ > ERROR_DATA_VALUE+1) {
-        js["v_group"] = UtilString::IntToFString(groupVValue_, 3);
+        js["v_group"] = UtilString::FloatToString(groupVValue_, 3);
     } else {
         js["v_group"] = nl;
     }
@@ -339,7 +339,7 @@ shared_ptr<Battery> Group::GetBattery(int addr) {
     return nullptr;
 }
 
-tuple<int, int, int> Group::GetDataValue() {
+tuple<float, float, int> Group::GetGroupDataValue() {
     return {groupIValue_, groupVValue_, chargeStatus_};
 }
 
@@ -424,8 +424,9 @@ void Group::SaveAllBatRValue() {
     for (auto bat : batterys_) {
         if (!groupRun_) return;
         auto data = bat->GetMeasureData();
-        int r = std::get<2>(data);
+        float r = std::get<2>(data);
         config.SetRSensorRValue(groupIndex_, index, r);
+        index++;
     }
     config.FileChange();
     config.Save();
@@ -552,7 +553,7 @@ int Group::MeasureAllR() {
 }
 
 void Group::CalGroupI() {
-    int iMsValue = INIT_DATA_VALUE;
+    float iMsValue = INIT_DATA_VALUE;
     auto& aMng = AlarmManager::GetInstance();
 
     for (auto& item : iSensors_) {
@@ -567,7 +568,7 @@ void Group::CalGroupI() {
             }
         }
         if (sensor) {
-            int v = sensor->GetValueI();
+            float v = sensor->GetValueI();
             if (v <= ERROR_DATA_VALUE) {
                 if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
@@ -595,7 +596,7 @@ void Group::CalGroupI() {
 void Group::CalGroupV() {
     auto& aMng = AlarmManager::GetInstance();
 
-    int vMsValue = INIT_DATA_VALUE;
+    float vMsValue = INIT_DATA_VALUE;
     for (auto& i : vSensors_) {
         if (!groupRun_) return;
         int port = std::get<0>(i);
@@ -608,7 +609,7 @@ void Group::CalGroupV() {
             }
         }
         if (sensor) {
-            int v = sensor->GetValueGV();//根据不同返回值判断模块不同告警
+            float v = sensor->GetValueGV();//根据不同返回值判断模块不同告警
             if (v <= ERROR_DATA_VALUE + 1) {
                 if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
@@ -640,7 +641,7 @@ void Group::CalGroupV() {
             continue;
         }
         auto data = bat->GetMeasureData();
-        int v = std::get<0>(data);
+        float v = std::get<0>(data);
         if (v > ERROR_DATA_VALUE+1) {
             vSumValue += v;
         }
@@ -655,16 +656,16 @@ void Group::CalAverage(bool allCal) {
     //// 方法二：当采集时间点变更时，触发一次计算
     //方法三：先计算采集时间都大于当前采集时间点的模块，当采集时间点变更时，触发一次全部模块计算(当前采用方法)
     int rCount = 0;
-    int vSumValue = 0;
-    int rSumValue = 0;
+    float vSumValue = 0;
+    float rSumValue = 0;
     list<shared_ptr<Battery>> vList;
     list<shared_ptr<Battery>> rList;
     for (auto bat : batterys_) {
         if (!groupRun_) return;
 
         auto data = bat->GetMeasureData();
-        int v = std::get<0>(data);
-        int r = std::get<2>(data);
+        float v = std::get<0>(data);
+        float r = std::get<2>(data);
         int vTime = std::get<3>(data);
         int rTime = std::get<4>(data);
 
@@ -678,14 +679,12 @@ void Group::CalAverage(bool allCal) {
             }
         }
 
-        if (r > ERROR_DATA_VALUE+1) {
-            if (rTime >= GetRCollectionTime()) {
-                rCount++;
-                rSumValue += r;
-                rList.push_back(bat);
-            }
-        } else {
+        if (rTime >= GetRCollectionTime()) {
             rCount++;
+        }
+        if (r > ERROR_DATA_VALUE+1) {
+            rSumValue += r;
+            rList.push_back(bat);
         }
     }
 
@@ -697,14 +696,14 @@ void Group::CalAverage(bool allCal) {
     }
 
     if (!vList.empty()) {
-        float vAvg = vSumValue * 0.001 / vList.size();
+        float vAvg = vSumValue / vList.size();
         for (auto bat : vList) {
             bat->UpdateVAvg(vAvg);
         }
     }
 
     if (!rList.empty()) {
-        float rAvg = rSumValue * 0.01 / rList.size();
+        float rAvg = rSumValue / rList.size();
         for (auto bat : rList) {
             bat->UpdateRAvg(rAvg);
         }
@@ -718,11 +717,10 @@ bool Group::CalNextMesTime() {
     bool isCalAllAvg = false;
     //计算下一次采集时间，根据不同状态
     int cycle = 0;
-    float iValue = groupIValue_*0.1;
-    if (iValue >= groupParam_.c_cur) {//chargeing
+    if (groupIValue_ >= groupParam_.c_cur) {//chargeing
         cycle = groupParam_.c_cycle;
         chargeStatus_ = GROUP_CHARGE;
-    } else if ((iValue < groupParam_.c_cur && iValue > groupParam_.dc_cur) ||
+    } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
             groupIValue_ <= ERROR_DATA_VALUE) {//full charge
         cycle = groupParam_.fc_cycle;
         chargeStatus_ = GROUP_FULLCHARGE;
@@ -755,31 +753,30 @@ void Group::CheckAlarmByThreshold() {
 
     auto& aMng = AlarmManager::GetInstance();
 
-    float groupV = groupVValue_*0.001;
     float groupI = groupIValue_*0.1;
-    if (groupV > groupThreshold_.max_vol) {//组电压过高报警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupV);
+    if (groupVValue_ > groupThreshold_.max_vol) {//组电压过高报警
+        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
         aMng.AddAlarm(alarm);
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
     }
 
-    if (groupV < groupThreshold_.min_vol && groupV > ERROR_DATA_VALUE+1) {//组电压过低告警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupV);
+    if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE+1) {//组电压过低告警
+        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
         aMng.AddAlarm(alarm);
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
     }
 
-    if (groupI > groupThreshold_.max_c_cur) {//充电电流过高告警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupI);
+    if (groupIValue_ > groupThreshold_.max_c_cur) {//充电电流过高告警
+        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
         aMng.AddAlarm(alarm);
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
     }
 
-    if (groupI < 0 && groupI > ERROR_DATA_VALUE && fabs(groupI) > groupThreshold_.max_dc_cur) {//放电电流过高
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupI);
+    if (groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE && fabs(groupIValue_) > groupThreshold_.max_dc_cur) {//放电电流过高
+        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
         aMng.AddAlarm(alarm);
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_I_DISCHARGE_TOO_LARGE);
@@ -789,16 +786,16 @@ void Group::CheckAlarmByThreshold() {
     for (auto bat : batterys_) {
         iCount++;
         auto md = bat->GetMeasureData();
-        int v = std::get<0>(md);
-        int t = std::get<1>(md);
-        int r = std::get<2>(md);
+        float fv = std::get<0>(md);
+        float ft = std::get<1>(md);
+        float fr = std::get<2>(md);
 
         int port = bat->GetPort();
         int addr = bat->GetAddr();
-        if (v == INIT_DATA_VALUE && t == INIT_DATA_VALUE) {
+        if (fv <= INIT_DATA_VALUE+0.1 && ft <+ INIT_DATA_VALUE+0.1) {
             continue;//未采集，不计算
         }
-        if (v == ERROR_DATA_VALUE && t == ERROR_DATA_VALUE) {//通讯告警
+        if (fv <= ERROR_DATA_VALUE+0.1 && ft <= ERROR_DATA_VALUE+0.1) {//通讯告警
             auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
             aMng.AddAlarm(alarm);
             continue;
@@ -806,7 +803,6 @@ void Group::CheckAlarmByThreshold() {
             aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
         }
 
-        float fv = v * 0.001;
         if (chargeStatus_ == GROUP_CHARGE) {//充电
             if (fv > groupThreshold_.max_c_vol) {//充电电压过大
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_CHARGE_TOO_LARGE, fv);
@@ -838,7 +834,6 @@ void Group::CheckAlarmByThreshold() {
         }
 
         //检查温度告警
-        float ft = t * 0.1;
         if (ft > groupThreshold_.max_temp) {//温度上限
             auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_T_BATTERY_TOO_LARGE, ft);
             aMng.AddAlarm(alarm);
@@ -857,7 +852,7 @@ void Group::CheckAlarmByThreshold() {
         float vEquilibrium = std::get<0>(cd);
         float rEquilibrium = std::get<1>(cd);
         float rRate = std::get<2>(cd);
-        if (r > ERROR_DATA_VALUE) {//内阻小于0的时候意味着采集内阻值失败，不做检查
+        if (fr > ERROR_DATA_VALUE+0.1) {//内阻小于0的时候意味着采集内阻值失败，不做检查
             //检查电阻变化率告警
             if (rRate > groupThreshold_.max_rc_ir) {
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_R_CHANGE_TOO_LARGE, rRate);

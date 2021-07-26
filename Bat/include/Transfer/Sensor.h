@@ -55,11 +55,11 @@ public:
     int GetLastMsTime();
     int GetLastMsRTime();
 
-    int GetValueV();
-    int GetValueT();
-    int GetValueI();
-    int GetValueR();
-    int GetValueGV();
+    float GetValueV();
+    float GetValueT();
+    float GetValueI();
+    float GetValueR();
+    float GetValueGV();
 
     tuple<int, int> GetAlarmStatus();
     int UpdateAlarmLigthTime();

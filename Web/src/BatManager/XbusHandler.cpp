@@ -269,7 +269,7 @@ void handleTest(request& req, response& res) {
 
     json jsData;
     int rc = -1;
-    int value = 0;
+    float value = 0;
     float bit = 0;
     if (sensor_type == 0) {
         auto sensor = xbus->GetSensor(addr);
@@ -300,7 +300,7 @@ void handleTest(request& req, response& res) {
         if (sensor) {
             rc = sensor->MeasureGV(true);
             value = sensor->GetValueGV();
-            bit = 3;
+            bit = 1;
         }
     }
 
@@ -311,7 +311,7 @@ void handleTest(request& req, response& res) {
         return;
     }
 
-    jsData["value"] = Util::UtilString::IntToFString(value, bit);
+    jsData["value"] = Util::UtilString::FloatToString(value, bit);
     rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -463,6 +463,7 @@ void handleUpgrade(request& req, response& res) {
         }
         std::this_thread::sleep_for(1000ms);
     }
+    xbus->SetXbusStatus(XBUS_UPGRADE);
     int rc = sensor->Upgrade();
     if (rc == 0) {
         rJson["error_code"] = "00";
@@ -472,6 +473,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_msg"] = "Failed";
     }
     FirmwareManager::GetInstance().SetUpgradeSensor(port, addr);
+    xbus->SetXbusStatus(XBUS_FREE);
 
     //将波特率改回原值
     xbus->SetBaudrate(curBaudrate, addr);
@@ -664,7 +666,7 @@ void handleSensorCali(request& req, response& res) {
     int32_t addr = js["sensor_index"].get<int32_t>();
     int32_t cmd_type = js["cali_type"].get<int32_t>();
     float caliValue = 0;
-    int rtValue = 0;
+    float rtValue = 0;
     int bit = 0;
     if (js.find("value") != js.end()) {
         caliValue = js["value"].get<float>();
@@ -717,7 +719,7 @@ void handleSensorCali(request& req, response& res) {
                             sensor->MeasureV(true);
                             rtValue = sensor->GetValueV();
                             bit = 3;
-                            if (fabs(caliValue - rtValue*0.001) > 0.1) {
+                            if (fabs(caliValue - rtValue) > 0.1) {
                                 std::this_thread::sleep_for(1000ms);
                                 sensor->MeasureV(true);
                                 rtValue = sensor->GetValueV();
@@ -740,7 +742,7 @@ void handleSensorCali(request& req, response& res) {
                             sensor->MeasureT(true);
                             rtValue = sensor->GetValueT();
                             bit = 1;
-                            if (fabs(caliValue - rtValue*0.1) > 0.1) {
+                            if (fabs(caliValue - rtValue) > 0.1) {
                                 std::this_thread::sleep_for(1000ms);
                                 sensor->MeasureT(true);
                                 rtValue = sensor->GetValueT();
@@ -777,7 +779,7 @@ void handleSensorCali(request& req, response& res) {
             }
             if (rc == 0) {
                 rtValue = sensor->GetValueGV();
-                bit = 3;
+                bit = 1;
             }
         }
     }
@@ -796,7 +798,7 @@ void handleSensorCali(request& req, response& res) {
         jsData["cali"] = caliNum;
         jsData["n_cali"] = unCaliNum;
     } else {
-        jsData["value"] = Util::UtilString::IntToFString(rtValue, bit);
+        jsData["value"] = Util::UtilString::FloatToString(rtValue, bit);
     }
 
     if (sensor_type == 0 && cmd_type == 1) {//内阻校准，将校准后的值写入文件
@@ -855,14 +857,14 @@ void handleCaliFile() {
                 auto sensor = xbus->GetSensor(j);
                 if (sensor) {
                     int group = sensor->GetGroup();
-                    int vValue = sensor->GetValueV();
-                    int tValue = sensor->GetValueT();
-                    int rValue = sensor->GetValueR();
+                    float vValue = sensor->GetValueV();
+                    float tValue = sensor->GetValueT();
+                    float rValue = sensor->GetValueR();
 
                     string gStr = group < 0 ? "-" : to_string(group+1);
-                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(vValue, 3);
-                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(tValue, 1);
-                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::IntToFString(rValue, 3);
+                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(vValue, 3);
+                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(tValue, 1);
+                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(rValue, 3);
 
                     content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + ",\n";
                     content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + ",\n";

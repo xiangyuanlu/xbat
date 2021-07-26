@@ -20,6 +20,7 @@ public:
     int GetAddr();
 
     int GetUint16(int index);
+    int GetInt16(int index);
 
     int GetBit(int index);
 

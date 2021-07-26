@@ -5,7 +5,6 @@
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
 #include <FirmwareManager.h>
-#include <stdlib.h>
 
 using namespace std;
 using namespace Xbat;
@@ -72,12 +71,20 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             return -3;
         }
-        value = resp->GetUint16(0);
+        if (cmd == 0x12 || cmd == 0x13) {
+            value = resp->GetInt16(0);
+        } else {
+            value = resp->GetUint16(0);
+        }
         Invalidate();
     } else {
         auto resp = xbus->Query(addr_, cmd);
         if (resp != nullptr) {
-            value = resp->GetUint16(0);
+            if (cmd == 0x12 || cmd == 0x13) {
+                value = resp->GetInt16(0);
+            } else {
+                value = resp->GetUint16(0);
+            }
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} value:{3}", port_, addr_, cmd, value);
         } else {
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
@@ -108,6 +115,9 @@ int Sensor::MeasureT(bool isAsync) {
 }
 
 int Sensor::MeasureR(bool isAsync) {
+    if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120 || tValue_ > 400) {
+        return -9;
+    }
     int cmd = 0x11;
     int rc = Measure(cmd, 5000, rValue_, isAsync);
     lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
@@ -150,7 +160,7 @@ int Sensor::MeasureVandT() {
         auto resp = xbus->Query(addr_, 0x15);
         if (resp != nullptr) {
             vValue_ = resp->GetUint16(0);
-            tValue_ = resp->GetUint16(1);
+            tValue_ = resp->GetInt16(1);
         } else {
             SPDLOG_INFO("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
             vValue_ = ERROR_DATA_VALUE;
@@ -537,44 +547,43 @@ int Sensor::GetLastMsRTime() {
     return lastMeasureRTime_;
 }
 
-int Sensor::GetValueV() {//三位小数精度
-//    return 12000 + rand()%1000;//TODO TEST
+float Sensor::GetValueV() {//三位小数精度
     if (vValue_ <= ERROR_DATA_VALUE) {
         return vValue_;
     }
     auto xbus = GetXbus();
     if (xbus->GetProtocol() == 4) {//V3.1
-        return vValue_;
+        return vValue_* 0.001;
     }
-    return vValue_ * 10;
+    return vValue_ * 0.01;
 }
 
-int Sensor::GetValueT() {//一位小数精度
-//    return 260 + rand()%10;//TODO TEST
-    return tValue_;
+float Sensor::GetValueT() {//一位小数精度
+    if (tValue_ <= ERROR_DATA_VALUE) {
+        return tValue_;
+    }
+    return tValue_ * 0.1;
 }
 
-int Sensor::GetValueI() {//一位小数精度
-//    return -(50 + rand()%10);//TODO TEST
-    return iValue_;
+float Sensor::GetValueI() {//一位小数精度
+    if (iValue_ <= ERROR_DATA_VALUE) {
+        return iValue_;
+    }
+    return iValue_ * 0.1;
 }
 
-int Sensor::GetValueR() {//两位小数精度
-//    return 1000 + rand()%100;//TODO TEST
-    return rValue_;
+float Sensor::GetValueR() {//两位小数精度
+    if (rValue_ <= ERROR_DATA_VALUE) {
+        return rValue_;
+    }
+    return rValue_ * 0.01;
 }
 
-int Sensor::GetValueGV() {//三位小数精度
-//    return 450000+rand()%1000;//TODO TEST
-
+float Sensor::GetValueGV() {//1位小数精度
     if (gvValue_ <= ERROR_DATA_VALUE) {
         return gvValue_;
     }
-    auto xbus = GetXbus();
-    if (xbus->GetProtocol() == 4) {//V3.1
-        return gvValue_;
-    }
-    return gvValue_ * 10;
+    return gvValue_ * 0.1;
 }
 
 tuple<int, int> Sensor::GetAlarmStatus() {

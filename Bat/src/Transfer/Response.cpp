@@ -38,14 +38,30 @@ int Response::GetAddr() {
     if (frame_[3] == 0xF0 || frame_[3] == 0xF1) {
         return ERROR_DATA_VALUE;
     }
-    return ((unsigned)(frame_[2]) << 8) | (unsigned)(frame_[1]);
+    unsigned char ch1 = frame_[2];
+    unsigned char ch2 = frame_[1];
+    unsigned short rec = ((unsigned)(ch1 << 8) | (unsigned)(ch2));
+    return rec;
 }
 
 int Response::GetUint16(int index) {
     if (frame_[3] == 0xF0 || frame_[3] == 0xF1) {
         return ERROR_DATA_VALUE;
     }
-    return ((unsigned)(frame_[5 + index * 2]) << 8) | (unsigned)(frame_[4 + index * 2]);
+    unsigned char ch1 = frame_[5 + index * 2];
+    unsigned char ch2 = frame_[4 + index * 2];
+    unsigned short rec = ((unsigned)(ch1 << 8) | (unsigned)(ch2));
+    return  rec;
+}
+
+int Response::GetInt16(int index) {
+    if (frame_[3] == 0xF0 || frame_[3] == 0xF1) {
+        return ERROR_DATA_VALUE;
+    }
+    unsigned char ch1 = frame_[5 + index * 2];
+    unsigned char ch2 = frame_[4 + index * 2];
+    short rec = ((unsigned)(ch1 << 8) | (unsigned)(ch2));
+    return  rec;
 }
 
 int Response::GetByte(int offset) {
