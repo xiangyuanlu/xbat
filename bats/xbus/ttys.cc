@@ -7,6 +7,7 @@
 
 TtyS::TtyS(int comNum) {
     m_comNum = comNum;
+    m_sleepTime = 0;
 
     int timeout = 0;
     CJsonObject obj;
@@ -14,6 +15,10 @@ TtyS::TtyS(int comNum) {
     string configFile = CurrentDir() + "/config/global/config.json";
     if (obj.BindFile(configFile) && obj.Get("global", global)) {
         global.Get("xbus_timeout", timeout);
+        global.Get("xbus_sleepTime", m_sleepTime);
+    }
+    if (m_sleepTime <= 0) {
+        m_sleepTime = 100;
     }
     m_min_timeout = timeout > 0 ? timeout : 1000;
     m_timeout = m_min_timeout;
@@ -56,7 +61,7 @@ bool TtyS::Open() {
             m_baudrate = xbus->GetBaudrate(m_comNum);
         }
         param += "baudrate=" + to_string(m_baudrate) + ";";
-        param += "timeout=" + to_string(m_timeout) + ";";
+        param += "timeout=500;";
         param += "addr=13;"; //该字段目前是出于无用处状态，可写为任意值
         param += "parity=None;";
         param += "databits=8;";
@@ -111,12 +116,14 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         }
     }
 
-    if (timeout != m_timeout && m_timeout != m_min_timeout && m_transfType == 0) {
+    if (timeout != m_timeout && m_timeout != m_min_timeout) {
         m_timeout = timeout > m_min_timeout ? timeout : m_min_timeout;
-        m_pCom->ResetTimeout(timeout);
+        if (m_transfType == 0) {
+            m_pCom->ResetTimeout(timeout);
+        }
     }
     m_pCom->Flush();
-
+    msleep(m_sleepTime);
     int ret = m_pCom->Send(sendBuf, sendLen);
     if (ret < 0) {
         Errorf("XBUS%d write fail,ret:%d", m_comNum+1, ret);
@@ -130,8 +137,8 @@ bool TtyS::SendAndRecv(std::shared_ptr<XBusPack> packet, int timeout) {
         length = m_pCom->Recv(recvBuf, recvLen);
     } else {
         int tc = 0;
-        while (tc < timeout*2) {
-            tc += m_timeout;
+        while (tc < m_timeout) {
+            tc += 500;
             int rc = m_pCom->Recv(recvBuf + length, recvLen - length);
             if (rc > 0) {
                 length += rc;
@@ -180,9 +187,11 @@ bool TtyS::Send(const char* sendBuf, int sendLen, int timeout) {
         }
     }
     std::lock_guard<std::mutex> guard(m_mutex);//加锁进行保护，防止多线程干扰
-    if (timeout != m_timeout && m_timeout != m_min_timeout && m_transfType == 0) {
+    if (timeout != m_timeout && m_timeout != m_min_timeout) {
         m_timeout = timeout > m_min_timeout ? timeout : m_min_timeout;
-        m_pCom->ResetTimeout(timeout);
+        if (m_transfType == 0) {
+            m_pCom->ResetTimeout(timeout);
+        }
     }
 //    m_pCom->Flush();
 

@@ -29,6 +29,7 @@ private:
     ITransfer *m_pCom;
     int m_timeout;
     int m_min_timeout;
+    int m_sleepTime;
     int m_transfType = 0;
 };
 

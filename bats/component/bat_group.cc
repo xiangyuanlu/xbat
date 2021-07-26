@@ -1065,11 +1065,19 @@ bool XBatGroup::autoMeasureVandT() {
             float fT = ERROR_DATA_VALUE;
 
             int cnt = m_tGrp.tGroupParam.iRetryCollectCnt;
-            if (cnt < 2) {
+            if (cnt <= 0) {
                 cnt = 2;
             }
-            while (cnt--) {
-                if (xbusPort->MeasureVandT(rStatus.iIndex, fV, fT)) {
+            while (cnt-- > 0) {
+                fV = xbusPort->MeasureV(rStatus.iIndex);
+                if (fV > ERROR_DATA_VALUE+1) {
+                    break;
+                }
+            }
+
+            while (cnt-- > 0) {
+                fT = xbusPort->MeasureT(rStatus.iIndex);
+                if (fT > ERROR_DATA_VALUE+1) {
                     break;
                 }
             }
@@ -1095,7 +1103,7 @@ bool XBatGroup::autoMeasureVandT() {
             updateNorth(Res_Single_BAT_T, rStatus.fT, batIndex);
             updateNorth(Res_Single_BAT_R, rStatus.fR, batIndex);
 
-            rStatus.iUpdatedTime = curTime;
+            rStatus.iUpdatedTime = GetSystemTimeCount();
             batIndex++;
         }
     }
