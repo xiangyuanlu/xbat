@@ -52,7 +52,7 @@ bool TtyS::Open() {
         param = "transfer=TcpTransfer;";
         param += "ip=" + xbus->GetIp(m_comNum) + ";";
         param += "port=" + to_string(xbus->GetPort(m_comNum)) + ";";
-        param += "timeout=" + to_string(m_timeout);
+        param += "timeout=500";
         m_transfType = 1;
     } else {
         param = "transfer=ComTransfer;";
@@ -61,7 +61,7 @@ bool TtyS::Open() {
             m_baudrate = xbus->GetBaudrate(m_comNum);
         }
         param += "baudrate=" + to_string(m_baudrate) + ";";
-        param += "timeout=500;";
+        param += "timeout=" + to_string(m_timeout) + ";";
         param += "addr=13;"; //该字段目前是出于无用处状态，可写为任意值
         param += "parity=None;";
         param += "databits=8;";
