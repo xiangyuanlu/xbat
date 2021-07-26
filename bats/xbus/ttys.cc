@@ -18,7 +18,7 @@ TtyS::TtyS(int comNum) {
         global.Get("xbus_sleepTime", m_sleepTime);
     }
     if (m_sleepTime <= 0) {
-        m_sleepTime = 500;
+        m_sleepTime = 100;
     }
     m_min_timeout = timeout > 0 ? timeout : 1000;
     m_timeout = m_min_timeout;
