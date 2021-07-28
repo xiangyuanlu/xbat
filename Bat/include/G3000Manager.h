@@ -38,7 +38,7 @@ public:
     int SetSystemTime(string time, int time_zone);
     int SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate);
 
-    tuple<float, float, int, int> GetEnvData();
+    tuple<float, float, int> GetEnvData();
 
 private:
     void OpenDevFile();

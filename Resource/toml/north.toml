@@ -6,6 +6,7 @@ configStatus = 0
 sleepStatus = 0
 time = 30
 
+
 [[MQTT]]
 ip = ""
 port = 0

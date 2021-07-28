@@ -72,7 +72,9 @@ int G3000Manager::SetRelayConfig(int relay) {
 }
 
 int G3000Manager::GetRelayStatus() {
-    return ConfigGpio::GetInstance().IN("Relay");
+    int status = ConfigGpio::GetInstance().IN("Relay");
+    if (status < 0) status = 0;
+    return status;
 }
 
 int G3000Manager::SetRelayStatus(int status) {
@@ -137,8 +139,8 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     return 0;
 }
 
-tuple<float, float, int, int> G3000Manager::GetEnvData() {
-    return {valueT1_, valueT2_, 0, GetRelayStatus()};
+tuple<float, float, int> G3000Manager::GetEnvData() {
+    return {valueT1_, valueT2_, GetRelayStatus()};
 }
 
 void G3000Manager::workLoop() {
@@ -192,7 +194,7 @@ void G3000Manager::MeasureT() {
             valueT1_ = temp * 0.001;
         }
     }
-//    valueT1_ = 25.331;//TODO TEST
+
     if (fdT2_ > 0) {
         memset(buffer, 0, 128);
         int length = read(fdT2_, buffer, 128);
@@ -203,7 +205,6 @@ void G3000Manager::MeasureT() {
             valueT2_ = temp * 0.001;
         }
     }
-//    valueT2_ = 27.331;//TODO TEST
 
     if (tempMax_ > -1000) {
         if (valueT1_ > tempMax_) {
@@ -220,14 +221,14 @@ void G3000Manager::MeasureT() {
             AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_LARGE);
         }
 
-        if (valueT1_ < tempMin_) {
+        if (valueT1_ < tempMin_ && valueT1_ > -9999) {
             auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_SMALL);
         }
 
-        if (valueT2_ < tempMin_) {
+        if (valueT2_ < tempMin_ && valueT2_ > -9999) {
             auto alarm = make_shared<AlarmInfo>(-1, 2, XBAT_MAX_GROUP_NUM, 2, ALARM_T_ENV_TOO_SMALL, valueT2_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {

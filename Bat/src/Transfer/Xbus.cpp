@@ -215,9 +215,6 @@ int Xbus::setBaudrate() {
         int rc = item.second->SetBaudrate(baudrate_);
         if (rc != 0) {//发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
             for (int j = 0; j < 4; j++) {
-                if (baudrateArr[j] == curBaudrate) {
-                    continue;
-                }
                 serialPort_->SetBaudRate(baudrateArr[j]);
                 rc = item.second->SetBaudrate(baudrate_);
                 if (rc == 0) break;
@@ -270,7 +267,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
     shared_ptr<Response> resp = nullptr;
     if (cmd == 0x11) {
         resp = req->Wait(5000);//采集内阻时，等待时间较长
@@ -288,7 +285,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
     auto resp = req->Wait(300);
     return resp;
 }
@@ -302,7 +299,7 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
     return req;
 }
 
@@ -488,7 +485,7 @@ void Xbus::workLoop() {
             }
             serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
             setReq(reqRealtime_->Address(), reqRealtime_);
-            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
+            //SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
 
             reqRealtime_->Wait(tWait);
             reqRealtime_ = nullptr;
@@ -611,6 +608,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
 }
 
 void Xbus::SetRecData(unsigned char *data, int len) {
+    std::this_thread::sleep_for(100ms);
     if (data[1] == 0xFE) {
         if (data[3] == 0x01) {//加载启动命令
             memcpy(tempTest_, data, len);

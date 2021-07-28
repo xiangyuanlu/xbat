@@ -523,7 +523,7 @@ void handleResult(request& req, response& res) {
                 js["addr"] = i;
                 if (ver > 0) {
                     unsigned char* t = (unsigned char*)&ver;
-                    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+                    string vStr = "V" + to_string(t[1]) + "." + to_string(t[0]);
                     vStr.insert(2, ".");
                     js["version"] = vStr;
                 } else {
@@ -966,6 +966,48 @@ void handleCaliFileImport(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
+void handleSensorSleep(request& req, response& res) {
+    json rJson;
+    auto& mng = XbusManager::GetInstance();
+    if (req.get_method() == "GET") {
+        int32_t port = req.get_query_value<int32_t>("port");
+        int32_t addr = req.get_query_value<int32_t>("addr");
+        auto xbus = mng.GetXbus(port);
+        if (xbus) {
+            json jsData;
+            auto sensor = xbus->GetSensor(addr);
+            if (sensor) {
+                int rc = sensor->GetSleepStatus();
+                jsData["status"] = rc;
+            }
+            rJson["data"] = jsData;
+        }
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        int32_t port = js["port"].get<int32_t>();
+        int32_t addr = js["addr"].get<int32_t>();
+        int32_t status = js["status"].get<int32_t>();
+
+        auto xbus = mng.GetXbus(port);
+        if (xbus) {
+            json jsData;
+            auto sensor = xbus->GetSensor(addr);
+            if (sensor) {
+                int rc = sensor->SetSleepStatus(status);
+                jsData["status"] = rc;
+            }
+            rJson["data"] = jsData;
+        }
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
@@ -983,7 +1025,7 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList);//获取端口下模块模块列表
     server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
-
+    server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali);//校准
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//校准
 }

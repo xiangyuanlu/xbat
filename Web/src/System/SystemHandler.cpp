@@ -105,18 +105,24 @@ void handleNetWork(request& req, response& res) {
 }
 
 void handleTempThreshold(request& req, response& res) {
+    json rJs;
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
 
     float t_max = js["t_max"].get<float>();
     float t_min = js["t_min"].get<float>();
+    if (t_min > t_max) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+    }
     int relay_alarm = js["relay_alarm"].get<int>();
     auto& g3000 = G3000Manager::GetInstance();
     g3000.SetRelayConfig(relay_alarm);
     g3000.SetTempThreshold(t_max, t_min);
 
-    json rJs;
     rJs["error_code"] = "00";
     rJs["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
@@ -355,10 +361,10 @@ void handleEnvData(request& req, response& res) {
     } else {
         jsData["t2"] = nul;
     }
-    jsData["xbus_status"] = std::get<2>(data);
-    jsData["relay_status"] = std::get<3>(data);
-    rJson["data"] = jsData;
+    jsData["relay_status"] = std::get<2>(data);
+    jsData["xbus_status"] = NorthManager::GetInstance().GetSleepStatus();
 
+    rJson["data"] = jsData;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -368,7 +374,7 @@ void handleSleepConfig(request& req, response& res) {
     json rJson;
     auto& mng = NorthManager::GetInstance();
     if (req.get_method() == "GET") {
-        rJson["data"] = mng.GetSleepInfo();
+        rJson["data"] = mng.GetSleepConfig();
     } else {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
@@ -378,7 +384,7 @@ void handleSleepConfig(request& req, response& res) {
         if (status) {
             time = js["time"].get<int>();
         }
-        mng.SetSleep(status, time);
+        mng.SetSleepConfig(status, time);
     }
 
     rJson["error_code"] = "00";

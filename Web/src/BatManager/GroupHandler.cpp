@@ -555,13 +555,6 @@ void handleImportThreshold(request& req, response& res) {
         CsvParser_destroy(csvparser);
     } while (false);
 
-   if (!bRet) {
-       rJson["error_code"] = "99";
-       rJson["error_msg"] = "File parse error.";
-       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-       return;
-   }
-
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -783,7 +776,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
     server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList, check_host{}, log_user{});//获取网关组和电池节
-    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep);//set sleep status
+    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep);//set all sleep status
     //TODO DEBUG
     server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/add", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除

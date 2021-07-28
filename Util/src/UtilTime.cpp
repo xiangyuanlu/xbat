@@ -65,5 +65,30 @@ unsigned int UtilTime::GetTodayMorningCount(){
     return mktime(tm);
 }
 
+string UtilTime::TimestampToString(time_t t,int nType){
+    t = t + 28800; //偏移八个时区
+    struct tm *p;
+    char s[32];
+    string strTime = "";
+    p = gmtime(&t);
+    switch (nType){
+        case 0:{
+            strftime(s, 32, "%Y-%m-%d %H:%M:%S", p);
+            strTime = s;
+            break;
+        }
+        case 1:{
+            strftime(s, 32, "%Y-%m-%d", p);
+            strTime = s;
+            break;
+        }
+        case 2:{
+            strftime(s, 32, "%H:%M:%S", p);
+            strTime = s;
+            break;
+        }
+    }
+    return strTime;
+}
 }
 }

@@ -569,11 +569,15 @@ void Group::CalGroupI() {
         }
         if (sensor) {
             float v = sensor->GetValueI();
+            int mt = sensor->GetLastMsTime();
+            if (mt < 0 || (mt < collectTime_ && collectRtime_ - mt > 5)) {
+                return;//存在模块未采集，不计算电流
+            }
             if (v <= ERROR_DATA_VALUE) {
                 if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
                     aMng.AddAlarm(alarm);
-                } else {//模块与传感器连接异常
+                } else if (mt > 0) {//模块与传感器连接异常
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_MEASURE_FAIL, 0);
                     aMng.AddAlarm(alarm);
                     aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
@@ -610,11 +614,15 @@ void Group::CalGroupV() {
         }
         if (sensor) {
             float v = sensor->GetValueGV();//根据不同返回值判断模块不同告警
+            int mt = sensor->GetLastMsTime();
+            if (mt == 0 || (mt < collectTime_ && collectRtime_ - mt > 5)) {
+                return;//存在模块未采集，不计算电压
+            }
             if (v <= ERROR_DATA_VALUE + 1) {
                 if (sensor->GetOnlineStatus() == 0) {//模块通讯中断
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
                     aMng.AddAlarm(alarm);
-                } else {//模块与传感器连接异常
+                } else if (mt > 0) {//模块与传感器连接异常
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, 0, ALARM_BAT_MEASURE_FAIL, 0);
                     aMng.AddAlarm(alarm);
                     aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
@@ -642,6 +650,12 @@ void Group::CalGroupV() {
         }
         auto data = bat->GetMeasureData();
         float v = std::get<0>(data);
+        int mt = std::get<3>(data);
+
+        if (mt == 0) {
+            return;//存在模块未采集，不计算电压
+        }
+
         if (v > ERROR_DATA_VALUE+1) {
             vSumValue += v;
         }
@@ -909,8 +923,8 @@ void Group::workLoop() {
 
 }
 
-int Group::GetCollectionTime() {
-    return collectTime_;
+tuple<int, int> Group::GetCollectionParam() {
+    return {collectTime_, groupParam_.try_cnt};
 }
 
 int Group::GetRCollectionTime() {

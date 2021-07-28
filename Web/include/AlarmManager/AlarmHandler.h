@@ -4,4 +4,5 @@
 
 using namespace cinatra;
 
+void HandleExportAlarm(request& req, response& res);
 void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server);

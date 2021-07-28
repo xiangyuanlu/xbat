@@ -27,7 +27,7 @@ public:
     int r_next_time = 0;//内阻下次采集的时间(2020-01-01 23:00:00)
     float c_cur = 5;//充电判断条件(A)
     float dc_cur = -5;//放电判断条件(A)
-    int c_cycle = 60;//充电下采集周期(s)
+    int c_cycle = 3;//充电下采集周期(s)
     int fc_cycle = 60;//浮充下采集周期(s)
     int dc_cycle = 3;//放电下采集周期(s)
     int try_cnt = 2;//采集重试次数

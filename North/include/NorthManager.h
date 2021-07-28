@@ -23,8 +23,9 @@ private:
 public:
     json GetProtocolInfo();
     int SetProtocol(const json& js);
-    json GetSleepInfo();
-    int SetSleep(int stauts, int time);
+    json GetSleepConfig();
+    int SetSleepConfig(int stauts, int time);
+    int GetSleepStatus();
 
     int SetSnmp();
     int SetModbusTcp();

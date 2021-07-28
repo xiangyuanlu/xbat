@@ -78,7 +78,7 @@ int NorthManager::SetProtocol(const json& js) {
     return 0;
 }
 
-json NorthManager::GetSleepInfo() {
+json NorthManager::GetSleepConfig() {
     json js;
     auto& nConfig = ConfigNorth::GetInstance();
     string protocol = nConfig.GetCurProtocol();
@@ -88,9 +88,13 @@ json NorthManager::GetSleepInfo() {
     return js;
 }
 
-int NorthManager::SetSleep(int stauts, int time) {
+int NorthManager::SetSleepConfig(int stauts, int time) {
     auto& nConfig = ConfigNorth::GetInstance();
     nConfig.SetSleepConfig(stauts, time);
+    return 0;
+}
+
+int NorthManager::GetSleepStatus() {
     return 0;
 }
 

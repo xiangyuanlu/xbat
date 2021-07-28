@@ -327,6 +327,21 @@ AlarmManager::AlarmManager() {
     saveAlarmTime_ = config.GetAlarmSaveTime();
     lastSaveTime_ = UtilTime::GetSystemTimeCount();
 
+    //从文件读取实时告警
+    OSFile file;
+    string realAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/RealAlarmData";
+    file.OpenNormal(realAlarmFile.c_str(), false);
+    if (file.IsOpen() && file.FileSize() > 0) {
+        int dataLen = file.FileSize();
+        char *buf = new char[dataLen];
+        file.Read(buf, dataLen);
+        int index = 0;
+        while (index < dataLen) {
+            auto alarm = make_shared<AlarmInfo>(buf, index);
+            realAlarmList_.push_back(alarm);
+        }
+        delete buf;
+    }
     //启动采集线程
     thread trdWork(&AlarmManager::workLoop, this);
     trdWork.detach();
@@ -566,28 +581,57 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     json jsData;
     json jsList = json::array();
 
-    list<shared_ptr<AlarmInfo>> history;
+    int iCount = 0;
+    int start = (num - 1) * size;
+    int end = num * size;
 
+    list<shared_ptr<AlarmInfo>> history;
     //从文件读取告警记录
     OSFile file;
     string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
     file.OpenNormal(historyAlarmFile.c_str(), false);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
-        char *buf = new char[dataLen];
-        file.Read(buf, dataLen);
-        int index = 0;
-        while (index < dataLen) {
-            auto alarm = make_shared<AlarmInfo>(buf, index);
-            if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
-                continue;
+        char buf[1000] = {0};
+        int offset = 0;
+        int bufOff = 0;
+        while (true) {
+            int len = 1000 - bufOff;
+            if (dataLen - offset < len ) {
+                len = dataLen - offset;
             }
-            if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
-                continue;
+            file.Read(buf + bufOff, len, offset);
+            offset += len;
+            len += bufOff;
+            bufOff = 0;
+            int index = 0;
+            int alarmLen = 0;
+            while (index < len) {
+                auto alarm = make_shared<AlarmInfo>(buf, index);
+                if (alarmLen == 0) {
+                    alarmLen = index;
+                }
+                if (index > len) {
+                    bufOff = alarmLen - (index - len);
+                    memmove(buf, buf+(len-bufOff), bufOff);
+                    break;
+                }
+                if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+                    continue;
+                }
+                if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+                    continue;
+                }
+                iCount++;
+                if (iCount <= start || iCount > end) {
+                    continue;
+                }
+                history.push_back(alarm);
             }
-            history.push_back(alarm);
+            if (offset >= dataLen) {
+                break;
+            }
         }
-        delete buf;
     }
 
     //从本地获取告警记录
@@ -599,20 +643,18 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
            continue;
        }
-       history.push_back(alarm);
-   }
-
-    history.sort(sortRestoreTime);
-    int iCount = 0;
-    int start = (num - 1) * size;
-    int end = num * size;
-    for (auto alarm : history) {
         iCount++;
         if (iCount <= start || iCount > end) {
             continue;
         }
+       history.push_back(alarm);
+   }
+
+    history.sort(sortRestoreTime);
+    int id = start + 1;
+    for (auto alarm : history) {
         json js;
-        js["id"] = iCount;
+        js["id"] = id++;
         js["port"] = alarm->port_;
         js["group"] = alarm->group_;
         js["addr_num"] = alarm->GetName();
@@ -625,6 +667,103 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     jsData["list"] = jsList;
     jsData["total"] = iCount;
     return jsData;
+}
+
+void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath) {
+    list<shared_ptr<AlarmInfo>> history;
+    //从文件读取告警记录
+    OSFile file;
+    string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
+    file.OpenNormal(historyAlarmFile.c_str(), false);
+    if (file.IsOpen() && file.FileSize() > 0) {
+        int dataLen = file.FileSize();
+        char buf[4096] = {0};
+        int offset = 0;
+        int bufOff = 0;
+        while (true) {
+            int len = 4096 - bufOff;
+            if (dataLen - offset < len ) {
+                len = dataLen - offset;
+            }
+            file.Read(buf + bufOff, len, offset);
+            offset += len;
+            len += bufOff;
+            bufOff = 0;
+            int index = 0;
+            int alarmLen = 0;
+            while (index < len) {
+                auto alarm = make_shared<AlarmInfo>(buf, index);
+                if (alarmLen == 0) {//计算一个告警所需长度
+                    alarmLen = index;
+                }
+                if (index > len) {
+                    bufOff = alarmLen - (index - len);
+                    memmove(buf, buf+(len-bufOff), bufOff);
+                    break;
+                }
+                if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+                    continue;
+                }
+                if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+                    continue;
+                }
+                history.push_back(alarm);
+            }
+            if (offset >= dataLen) {
+                break;
+            }
+        }
+    }
+
+    //从本地获取告警记录
+    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+    for (auto alarm : historyAlarmList_) {
+        if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+            continue;
+        }
+        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+            continue;
+        }
+        history.push_back(alarm);
+    }
+
+    string content = "序号,电池组号,模块地址编号,告警内容,告警时间,恢复时间,当前状态\n";
+    int iCount = 0;
+    history.sort(sortRestoreTime);
+    for (auto alarm : history) {
+        iCount++;
+        string sGroup = "";
+        if (alarm->group_ < XBAT_MAX_GROUP_NUM) {
+            sGroup = to_string(alarm->group_+1);
+        }
+        string info = alarm->GetContent();
+        auto s = info.find(",");
+        if (s != string::npos) {
+            info.replace(s, 1, " ");
+        }
+        content += to_string(iCount) + "," + sGroup + "," + alarm->GetName() + "," + info + ",";
+        content += UtilTime::TimestampToString((time_t)alarm->alarmTime_,0) + ",";
+        content += UtilTime::TimestampToString((time_t)alarm->restoreTime_,0) + ",";
+        content += alarm->restoreTime_ > 0 ? "恢复正常" : "告警";
+        content += "\n";
+
+        if (content.size() > 4096) {
+            fstream out(filePath, ios::out | ios::binary | ios::app);
+            if (out.is_open()) {
+                out.write(content.c_str(), content.size());
+                out.close();
+                content = "";
+            }
+        }
+    }
+    if (content.size() > 0) {
+        fstream out(filePath, ios::out | ios::binary | ios::app);
+        if (out.is_open()) {
+            out.write(content.c_str(), content.size());
+            out.close();
+            content = "";
+        }
+    }
 }
 
 void AlarmManager::workLoop() {

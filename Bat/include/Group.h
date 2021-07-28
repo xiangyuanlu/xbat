@@ -53,7 +53,7 @@ public:
     void workLoop();//线程：
     void GroupAverageCal();//线程：计算均值和组电池、电压等
 
-    int GetCollectionTime();//获取采集时间，给传感器判断是否需要采集
+    tuple<int, int> GetCollectionParam();//获取采集时间，给传感器判断是否需要采集
     int GetRCollectionTime();//获取内阻采集时间，判断是否需要采集内阻
 
     int Invalidate() override;

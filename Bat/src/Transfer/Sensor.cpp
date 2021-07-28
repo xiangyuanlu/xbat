@@ -103,7 +103,7 @@ int Sensor::MeasureV(bool isAsync) {
         return -1;
     }
     int cmd = 0x10;
-    if (xbus->GetProtocol() == 4) {
+    if (xbus->GetProtocol() == 3) {
         cmd = 0x17;
     }
     return Measure(cmd, 500, vValue_, isAsync);
@@ -140,7 +140,7 @@ int Sensor::MeasureGV(bool isAsync) {
         return -1;
     }
     int cmd = 0x16;
-    if (xbus->GetProtocol() == 4) {
+    if (xbus->GetProtocol() == 3) {
         cmd = 0x18;
     }
     return Measure(cmd, 500, gvValue_, isAsync);
@@ -153,20 +153,21 @@ int Sensor::MeasureVandT() {
     }
 
     int protocol = xbus->GetProtocol();
-    if (protocol < 2 || protocol == 4) {
-        MeasureV();
-        MeasureT();
-    } else {
-        auto resp = xbus->Query(addr_, 0x15);
-        if (resp != nullptr) {
-            vValue_ = resp->GetUint16(0);
-            tValue_ = resp->GetInt16(1);
-        } else {
-            SPDLOG_INFO("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
-            vValue_ = ERROR_DATA_VALUE;
-            tValue_ = ERROR_DATA_VALUE;
-        }
+    int cmd = 0x15;
+    if (protocol == 3) {
+        cmd = 0x18;
     }
+    auto resp = xbus->Query(addr_, cmd);
+    if (resp != nullptr) {
+        vValue_ = resp->GetUint16(0);
+        tValue_ = resp->GetInt16(1);
+    } else {
+        SPDLOG_INFO("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
+        vValue_ = ERROR_DATA_VALUE;
+        tValue_ = ERROR_DATA_VALUE;
+        return -2;
+    }
+
     return 0;
 }
 
@@ -350,11 +351,14 @@ int Sensor::RestoreGV() {
 int Sensor::SetBaudrate(int baudrate) {
     auto xbus =GetXbus();
     auto resp = xbus->Query(addr_, 0xc3, baudrate);
-    if (resp != nullptr && resp->OK()) {
-        return 0;
+    if (resp == nullptr) {
+        SPDLOG_INFO("SetBaudrate port:{0} addr:{1} resp null", port_, addr_);
+        return -1;
+    } else if (!(resp->OK())) {
+        SPDLOG_INFO("SetBaudrate port:{0} addr:{1} resp not OK", port_, addr_);
+        return -2;
     }
-    SPDLOG_INFO("SetBaudrate port:{0} addr:{1} error", port_, addr_);
-    return -1;
+    return 0;
 }
 
 int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
@@ -368,11 +372,15 @@ int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit fr
         SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} req null", port_, addr_, status);
         return -1;
     }
-    auto resp = req->Wait(300);
-    if (resp == nullptr || !(resp->OK())) {
-        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null or not ok", port_, addr_, status);
+    auto resp = req->Wait(1000);
+    if (resp == nullptr) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null", port_, addr_, status);
         return -2;
+    } else if (!(resp->OK())) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp not OK", port_, addr_, status);
+        return -3;
     }
+
     return 0;
 }
 
@@ -380,11 +388,16 @@ int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
     auto xbus =GetXbus();
     auto req = xbus->QueryAsync(addr_, 0xB7);
     if (req == nullptr) {
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} req null", port_, addr_);
         return -1;
     }
-    auto resp = req->Wait(300);
-    if (resp == nullptr || !(resp->OK())) {
+    auto resp = req->Wait(3000);
+    if (resp == nullptr) {
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp null", port_, addr_);
         return -2;
+    } else if (!(resp->OK())) {
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp not OK", port_, addr_);
+        return -3;
     }
     int rc = resp->GetByte(4) == 0 ? 0 : 1;
     return rc;
@@ -401,7 +414,7 @@ int Sensor::SetAlarm(char cmd) {
         SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
         return -2;
     }
-    auto resp = req->Wait(500);
+    auto resp = req->Wait(3000);
     if (resp == nullptr) {
         SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
         return -3;
@@ -552,7 +565,7 @@ float Sensor::GetValueV() {//三位小数精度
         return vValue_;
     }
     auto xbus = GetXbus();
-    if (xbus->GetProtocol() == 4) {//V3.1
+    if (xbus->GetProtocol() == 3) {//V3.0
         return vValue_* 0.001;
     }
     return vValue_ * 0.01;
@@ -655,14 +668,35 @@ int Sensor::DO() {
         group_ = -1;
         return 0;
     }
-    if (lastMeasureTime_ < group->GetCollectionTime()) {
+    auto col = group->GetCollectionParam();
+    int cTime = std::get<0>(col);
+    int tryCnt = std::get<1>(col);
+    int cnt = 0;
+    int protocol = GetXbus()->GetProtocol();
+    if (lastMeasureTime_ < cTime) {
         SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
         if (addr_ > 0 && addr_ < 255) {
-            MeasureVandT();
+            if (protocol < 2) {
+                while (cnt++ < tryCnt) {
+                    if (MeasureV() == 0) break;
+                }
+                cnt = 0;
+                while (cnt++ < tryCnt) {
+                    if (MeasureT() == 0) break;
+                }
+            } else {
+                while (cnt++ < tryCnt) {
+                    if (MeasureVandT() == 0) break;
+                }
+            }
         } else if (addr_ < 0x9000) {
-            MeasureI();
+            while (cnt++ < tryCnt) {
+                if (MeasureI() == 0) break;
+            }
         } else {
-            MeasureGV();
+            while (cnt++ < tryCnt) {
+                if (MeasureGV() == 0) break;
+            }
         }
         lastMeasureTime_ = UtilTime::GetSystemTimeCount();
         updateData = true;

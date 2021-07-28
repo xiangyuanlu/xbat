@@ -81,6 +81,7 @@ public:
     json GetRealTimeAlarm(int group, int size, int num);
     void GetRealTimeAlarm(int group, std::list<std::shared_ptr<AlarmInfo>>& alarmList);
     json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num);
+    void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath);
     int GetAlarmSize() { return realAlarmList_.size(); };
 
     void AddAlarm(std::shared_ptr<AlarmInfo> alarm);//添加告警

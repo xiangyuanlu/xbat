@@ -1,10 +1,12 @@
 #include <AlarmManager/AlarmHandler.h>
 #include <AlarmManager.h>
 #include <UserLog.h>
+#include <ConfigSystem.h>
 
 #include <cinatra/nlohmann_json.hpp>
 using namespace nlohmann;
 using namespace Xbat;
+using namespace Xbat::Config;
 using namespace std;
 
 void handleAlarmLatest(request& req, response& res) {
@@ -78,6 +80,41 @@ void handleAlarmLighting(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+
+
+void HandleExportAlarm(request& req, response& res) {
+    int32_t group = req.get_query_value<int32_t>("group");
+
+    int32_t time_start = 0;
+    if (!req.get_query_value("time_start").empty()) {
+        time_start = req.get_query_value<int32_t>("time_start");
+    }
+    int32_t time_end = 0;
+    if (!req.get_query_value("time_end").empty()) {
+        time_end = req.get_query_value<int32_t>("time_end");
+    }
+    json rJson;
+    if (time_end < time_start) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Time param error";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "/www/download/";
+
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "history_alarm.csv";
+    if (access(fileDir.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    auto& aMng = AlarmManager::GetInstance();
+    aMng.GetHistoryAlarm(group, time_start, time_end, fileDir);
 }
 
 void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {

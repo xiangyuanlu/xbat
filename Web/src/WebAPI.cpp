@@ -45,6 +45,9 @@ WebAPI::WebAPI() {
         if (url.find("system_backup.tgz") != string::npos) {
             HandleSystemBackup();
         }
+        if (url.find("history_alarm.csv") != string::npos) {
+            HandleExportAlarm(req, res);
+        }
         return true;
     });
 
