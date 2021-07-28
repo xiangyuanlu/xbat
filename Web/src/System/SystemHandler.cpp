@@ -112,7 +112,7 @@ void handleTempThreshold(request& req, response& res) {
 
     float t_max = js["t_max"].get<float>();
     float t_min = js["t_min"].get<float>();
-    if (t_min > t_max) {
+    if (t_min >= t_max) {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
@@ -163,7 +163,7 @@ void handleOperation(request& req, response& res) {
             // 等待1000ms，足够回复resp给网页的时间
             std::this_thread::sleep_for(1000ms);
             SPDLOG_ERROR("start reboot");
-            //system("reboot");
+            system("reboot");
             //TODO 调试时不重启
         };
         std::thread rebootThread(rebootHandler);
@@ -176,7 +176,7 @@ void handleOperation(request& req, response& res) {
             system(cmd.c_str());
 
             SPDLOG_ERROR("start restore");
-            //system("reboot");
+            system("reboot");
         };
         std::thread rebootThread(rebootHandler);
         rebootThread.join();

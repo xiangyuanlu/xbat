@@ -147,6 +147,13 @@ void G3000Manager::workLoop() {
     while (true) {
         MeasureT();
         SyncTime();
+        if (relayConfig_) {
+            if (AlarmManager::GetInstance().GetAlarmSize()) {
+                SetRelayStatus(1);
+            } else {
+                SetRelayStatus(0);
+            }
+        }
         std::this_thread::sleep_for(20ms);
     }
 
