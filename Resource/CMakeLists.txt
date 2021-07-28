@@ -19,16 +19,17 @@ cmrc_add_resource_library(
         "toml/gpio.toml"
 )
 
-#cmrc_add_resource_library(
-#        resource_misc
-#        NAMESPACE
-#        misc
-#        WHENCE
-#        misc
-#        PREFIX
-#        misc
-#        "misc/S68xassets"
-#
-#)
+cmrc_add_resource_library(
+        resource_misc
+        NAMESPACE
+        misc
+        WHENCE
+        misc
+        PREFIX
+        misc
+        "misc/S45app"
+        "misc/xbm.sh"
+
+)
 
 

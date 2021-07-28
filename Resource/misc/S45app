@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Start/stop dhcpcd
+#
+
+DAEMON=/usr/bin/xbm.sh
+PIDFILE=/var/run/xbmsh.pid
+
+[ -f $CONFIG ] || exit 0
+
+case "$1" in
+  start)
+	echo "Stop ser2net"
+	killall ser2net
+	#echo "Stop Legion"
+	#/bin/sh /usr/bin/killpidbyname.sh Legion
+	echo "Starting xbat..."
+	/bin/sh $DAEMON >/dev/null 2>&1 &
+
+	#/bin/sh /xbrother/test/while.sh 1800 &
+	;;
+  stop)
+	echo "Stopping xbat..."
+	/bin/sh /usr/bin/killpidbyname.sh xbm.sh
+	/bin/sh /usr/bin/killpidbyname.sh xbat
+	#/bin/sh /usr/bin/killpidbyname.sh while.sh
+	#echo "Stop Legion"
+	#/bin/sh /usr/bin/killpidbyname.sh Legion
+	#echo "Start ser2net"
+	#ser2net
+	;;
+  reload|force-reload|restart)
+	#echo "Reloading xbat configuration..."
+	#;;
+  #restart)
+	"$0" stop
+	sleep 1 # Prevent race condition: ensure dhcpcd stops before start.
+	"$0" start
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart|reload|force-reload}"
+	exit 1
+esac

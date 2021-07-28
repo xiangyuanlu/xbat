@@ -189,89 +189,81 @@ void handleOperation(request& req, response& res) {
 
 void handleSystemUpdate(request &req, response &res) {
     json rJs;
-    if (req.get_content_type() == content_type::multipart) {
-        auto &files = req.get_upload_files();
-        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
-        for (auto &file : files) {
-            rename( file.get_file_path().c_str(), filePath.c_str());
-        }
 
-        if (access(filePath.c_str(), F_OK) != 0) {
-            rJs["error_code"] = "99";
-            rJs["error_msg"] = "Failed";
-            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-            return;
-        }
-
-        auto GetVersion = [&](string path, string& version) {
-            if (access(path.c_str(), F_OK) != 0) {
-                return;
-            }
-            string cmd = "chmod 777 " + path;
-            system(cmd.c_str());
-            version = Exec::Run(path + " --version");
-
-            auto index = version.find("V");
-            if (index != string::npos) {
-                int len = version.find('\n') - index;
-                version = version.substr(index, len);
-            } else {
-                version = "";
-            }
-        };
-
-        //将升级包解压并将里面的升级脚本覆盖
-        string curDir = ConfigGlobal::GetInstance().CurrentDir();
-        string upgradeDir = curDir + "upgrade/";
-        system(string("rm -rf " + upgradeDir).c_str());
-        system(string("mkdir -p " + upgradeDir).c_str());
-        system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
-        system(("rm -rf " + filePath).c_str());
-
-
-        //获取旧版本号
-        string versionOld = "";
-        GetVersion(curDir + "xbat", versionOld);
-
-        //运行一次获取版本号，然后将文件夹改为版本名称
-        string versionNew = "";
-        GetVersion(upgradeDir + "xbat", versionNew);
-
-        if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
-            //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
-            rJs["error_code"] = "99";
-            rJs["error_msg"] = "Failed";
-            system(string("rm -rf " + upgradeDir).c_str());
-            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-            return;
-        }
-
-        system(string("rm -rf " + curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
-        system(string("rm -rf " + curDir + "xbat").c_str());
-        if (versionOld != "") {
-            system(string("rm -rf " + curDir + "XBM*").c_str());
-        }
-        system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
-        system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
-        system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
-        //TODO 旧版本升级时读取数据文件并回写到配置文件中
-
-        //等待超时再重启
-        auto rebootHandler = [&]() {
-            std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
-            system("reboot");
-        };
-
-        std::thread rebootThread(rebootHandler);
-        rebootThread.detach();
-
-        rJs["error_code"] = "00";
-        rJs["error_msg"] = "Okay";
-    } else {
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+    if (access(filePath.c_str(), F_OK) != 0) {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
     }
 
+    auto GetVersion = [&](string path, string& version) {
+        if (access(path.c_str(), F_OK) != 0) {
+            return;
+        }
+        string cmd = "chmod 777 " + path;
+        system(cmd.c_str());
+        version = Exec::Run(path + " --version");
+
+        auto index = version.find("XBM");
+        if (index != string::npos) {
+            int len = version.find('\n') - index;
+            version = version.substr(index, len);
+        } else {
+            version = "";
+        }
+    };
+
+    //将升级包解压并将里面的升级脚本覆盖
+    string curDir = ConfigGlobal::GetInstance().CurrentDir();
+    string upgradeDir = curDir + "upgrade/";
+    system(string("rm -rf " + upgradeDir).c_str());
+    system(string("mkdir -p " + upgradeDir).c_str());
+    system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
+    system(("rm -rf " + filePath).c_str());
+
+
+    //获取旧版本号
+    string versionOld = "";
+    GetVersion(curDir + "xbat", versionOld);
+
+    //运行一次获取版本号，然后将文件夹改为版本名称
+    string versionNew = "";
+    GetVersion(upgradeDir + "xbat", versionNew);
+
+    if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
+        //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+        system(string("rm -rf " + upgradeDir).c_str());
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+    }
+
+    system(string("rm -rf " + curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
+    system(string("rm -rf " + curDir + "xbat").c_str());
+    if (versionOld != "") {
+        system(string("rm -rf " + curDir + "XBM*").c_str());
+    }
+    system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+    system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
+    system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
+
+    system(string(curDir + versionNew + "/xbat --script").c_str());
+    //TODO 旧版本升级时读取数据文件并回写到配置文件中
+
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
+        system("reboot");
+    };
+
+    std::thread rebootThread(rebootHandler);
+    rebootThread.detach();
+
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Okay";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -450,6 +442,47 @@ void handleSystemImport(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleUpdateFile(request& req, response& res) {
+    json rJs;
+    if (req.get_content_type() == content_type::multipart) {
+        auto &files = req.get_upload_files();
+        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+        if (access(filePath.c_str(), F_OK) == 0) {
+            remove(filePath.c_str());
+        }
+
+        for (auto &file : files) {
+            rename( file.get_file_path().c_str(), filePath.c_str());
+        }
+
+        if (access(filePath.c_str(), F_OK) != 0) {
+            rJs["error_code"] = "99";
+            rJs["error_msg"] = "Failed";
+            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+            return;
+        }
+
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Succeed";
+    } else {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+    }
+
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void handleSystemCancel(request& req, response& res) {
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+    if (access(filePath.c_str(), F_OK) == 0) {
+        remove(filePath.c_str());
+    }
+    json rJs;
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
     server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
@@ -457,7 +490,9 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});
 
     server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
-    server->set_http_handler<POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
+    server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{}, log_user{});//系统升级文件上传
+    server->set_http_handler<GET>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
+    server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{}, log_user{});//取消系统升级
     server->set_http_handler<GET,POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
     server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});//设置时间同步
     server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息

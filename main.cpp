@@ -28,7 +28,9 @@
 #include <NorthManager.h>
 #include <G3000Manager.h>
 #include "XbmUI.h"
+#include <cmrc/cmrc.hpp>
 
+CMRC_DECLARE(misc);
 using namespace std;
 using namespace Xbat::Config;
 int lockfd = -1;
@@ -88,11 +90,34 @@ int main(int argc, char** argv) {
     cmdline::parser p;
 
     p.add("version", 'v', "show version");
+    p.add("script", 's', "replace script");
     p.add("git", 'g', "show git info");
 
     p.parse_check(argc, argv);
     if (p.exist("version")) {
         cout << tag_name << endl;
+        return 0;
+    }
+
+    if (p.exist("script")) {//替换脚本
+        auto checkFile = [&](const string &srcPath, const string &dstPath, bool del) {
+            if (del && access(dstPath.c_str(), F_OK) == 0) {
+                system(string("rm -rf " + dstPath).c_str());
+            }
+
+            auto fs = cmrc::misc::get_filesystem();
+            auto cfgMisc = fs.open(srcPath.c_str());
+            int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
+            if (fd >= 0) {
+                int r = write(fd, cfgMisc.cbegin(), cfgMisc.size());
+                ::close(fd);
+            }
+            system(string("chmod +x " + dstPath).c_str());
+
+        };
+
+        checkFile("misc/S45app", "/etc/init.d/S45app", false);
+        checkFile("misc/xbm.sh", "/usr/bin/xbm.sh", true);
         return 0;
     }
 

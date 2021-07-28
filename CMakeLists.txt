@@ -82,4 +82,4 @@ add_subdirectory(Display)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE web display bat north util breakpad_client pthread)
+target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread)
