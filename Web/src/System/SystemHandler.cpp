@@ -164,7 +164,6 @@ void handleOperation(request& req, response& res) {
             std::this_thread::sleep_for(1000ms);
             SPDLOG_ERROR("start reboot");
             system("reboot");
-            //TODO 调试时不重启
         };
         std::thread rebootThread(rebootHandler);
         rebootThread.join();
@@ -191,9 +190,42 @@ void handleOperation(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
+void handleUpdateFile(request& req, response& res) {
+    json rJs;
+    if (req.get_content_type() == content_type::multipart) {
+        auto &files = req.get_upload_files();
+        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+        if (access(filePath.c_str(), F_OK) == 0) {
+            remove(filePath.c_str());
+        }
+
+        for (auto &file : files) {
+            rename( file.get_file_path().c_str(), filePath.c_str());
+        }
+
+        if (access(filePath.c_str(), F_OK) != 0) {
+            rJs["error_code"] = "99";
+            rJs["error_msg"] = "Failed";
+            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+            return;
+        }
+
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Succeed";
+    } else {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+    }
+
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
 void handleSystemUpdate(request &req, response &res) {
     json rJs;
-
+    if (req.get_method() == "POST") {
+        handleUpdateFile(req, res);
+    }
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
     if (access(filePath.c_str(), F_OK) != 0) {
         rJs["error_code"] = "99";
@@ -446,36 +478,6 @@ void handleSystemImport(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleUpdateFile(request& req, response& res) {
-    json rJs;
-    if (req.get_content_type() == content_type::multipart) {
-        auto &files = req.get_upload_files();
-        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
-        if (access(filePath.c_str(), F_OK) == 0) {
-            remove(filePath.c_str());
-        }
-
-        for (auto &file : files) {
-            rename( file.get_file_path().c_str(), filePath.c_str());
-        }
-
-        if (access(filePath.c_str(), F_OK) != 0) {
-            rJs["error_code"] = "99";
-            rJs["error_msg"] = "Failed";
-            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-            return;
-        }
-
-        rJs["error_code"] = "00";
-        rJs["error_msg"] = "Succeed";
-    } else {
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
-    }
-
-    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-}
-
 void handleSystemCancel(request& req, response& res) {
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
     if (access(filePath.c_str(), F_OK) == 0) {
@@ -495,7 +497,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
 
     server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
     server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{}, log_user{});//系统升级文件上传
-    server->set_http_handler<GET>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
+    server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
     server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{}, log_user{});//取消系统升级
     server->set_http_handler<GET,POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
     server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});//设置时间同步

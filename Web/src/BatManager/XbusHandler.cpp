@@ -912,12 +912,14 @@ void handleCaliFileImport(request& req, response& res) {
                 bRet = true;
                 break;
             }
-            if (rowFields[0] == nullptr) {
+            if (rowFields[0] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
+            || rowFields[6] == nullptr) {
                 CsvParser_destroy_row(row);
                 row = nullptr;
                 continue;
             }
             int port = atoi(rowFields[0]) -1; //导入时端口号要减1 导出时端口号要加1
+
             int addr = atoi(rowFields[3]);
             string tStr = rowFields[4];
             int cmd_type = -1;

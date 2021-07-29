@@ -546,6 +546,18 @@ int Group::MeasureAllR() {
     if (UtilTime::GetSystemTimeCount() - groupParam_.r_last_time < 120) {
         return -2;
     }
+    for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试
+        if (!groupRun_) return -3;
+
+        auto data = bat->GetMeasureData();
+        float v = std::get<0>(data);
+        if (v > 30) {
+            return -4;
+        }
+    }
+//    if () {//
+//
+//    }
     groupParam_.r_last_time = UtilTime::GetSystemTimeCount();
     collectRStatus_ = 1;
     auto& config = ConfigGroup::GetInstance();

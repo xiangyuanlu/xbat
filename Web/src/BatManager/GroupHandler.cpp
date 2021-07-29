@@ -760,6 +760,16 @@ void handleSleep(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
+
+void handleHistroyData(request& req, response& res) {
+    json rJson;
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
@@ -775,14 +785,8 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
-    server->set_http_handler<DEL>("/api/v3/bat/history_data/all_bat", handleGroupBatList, check_host{}, log_user{});//获取网关组和电池节
-    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep);//set all sleep status
-    //TODO DEBUG
-    server->set_http_handler<GET>("/api/v3/bat/group/one", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<POST>("/api/v3/bat/group/add", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<DEL>("/api/v3/bat/group/delete", handleGroup);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<GET>("/api/v3/bat/param/collect/r_list", handleGroupCollectR);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<POST>("/api/v3/bat/param/collect/r_update", handleGroupCollectR);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<GET>("/api/v3/bat/param/collect/high_list", handleGroupCollectH);//电池组 - 获取单个电池组信息/新增/更改/删除
-    server->set_http_handler<POST>("/api/v3/bat/param/collect/high_update", handleGroupCollectH);//电池组 - 获取单个电池组信息/新增/更改/删除
+    server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
+    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep, check_host{}, log_user{});//set all sleep status
+    server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData);//set all sleep status
+
 }
