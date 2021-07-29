@@ -21,7 +21,6 @@ Group::Group(int index) : groupIndex_(index) {
 
     chargeStatus_ = GROUP_FULLCHARGE;
     groupRun_ = true;
-    collectRtime_ = 0;
     collectRStatus_ = 0;
 
     auto &config = ConfigGroup::GetInstance();
@@ -76,7 +75,7 @@ Group::Group(int index) : groupIndex_(index) {
     thread trdWork(&Group::workLoop, this);
     trdWork.detach();
 
-    thread calThread(&Group::GroupAverageCal, this);
+    thread calThread(&Group::AverageCalLoop, this);
     calThread.detach();
 }
 
@@ -544,11 +543,15 @@ int Group::MeasureAllR() {
     if (collectRStatus_ != 0) {
         return -1;
     }
-    if (UtilTime::GetSystemTimeCount() - collectRtime_ < 120) {
+    if (UtilTime::GetSystemTimeCount() - groupParam_.r_last_time < 120) {
         return -2;
     }
-    collectRtime_ = UtilTime::GetSystemTimeCount();
+    groupParam_.r_last_time = UtilTime::GetSystemTimeCount();
     collectRStatus_ = 1;
+    auto& config = ConfigGroup::GetInstance();
+    config.SetGroupParam(groupIndex_, groupParam_);
+    config.FileChange();
+    config.Save();
     return 0;
 }
 
@@ -570,7 +573,7 @@ void Group::CalGroupI() {
         if (sensor) {
             float v = sensor->GetValueI();
             int mt = sensor->GetLastMsTime();
-            if (mt < 0 || (mt < collectTime_ && collectRtime_ - mt > 5)) {
+            if (mt < 0 || (mt < collectTime_ && collectTime_ - mt > 10)) {
                 return;//存在模块未采集，不计算电流
             }
             if (v <= ERROR_DATA_VALUE) {
@@ -615,7 +618,7 @@ void Group::CalGroupV() {
         if (sensor) {
             float v = sensor->GetValueGV();//根据不同返回值判断模块不同告警
             int mt = sensor->GetLastMsTime();
-            if (mt == 0 || (mt < collectTime_ && collectRtime_ - mt > 5)) {
+            if (mt == 0 || (mt < collectTime_ && collectTime_ - mt > 10)) {
                 return;//存在模块未采集，不计算电压
             }
             if (v <= ERROR_DATA_VALUE + 1) {
@@ -674,6 +677,7 @@ void Group::CalAverage(bool allCal) {
     float rSumValue = 0;
     list<shared_ptr<Battery>> vList;
     list<shared_ptr<Battery>> rList;
+    int index = 0;
     for (auto bat : batterys_) {
         if (!groupRun_) return;
 
@@ -682,6 +686,7 @@ void Group::CalAverage(bool allCal) {
         float r = std::get<2>(data);
         int vTime = std::get<3>(data);
         int rTime = std::get<4>(data);
+        bool rUpdate = std::get<5>(data);
 
         if (v > ERROR_DATA_VALUE+1) {
             if (allCal) {//计算全部模块
@@ -694,14 +699,22 @@ void Group::CalAverage(bool allCal) {
         }
 
         if (rTime >= GetRCollectionTime()) {
-            rCount++;
+            rCount++;//计算本轮采集周期内已采集的内阻数
         }
         if (r > ERROR_DATA_VALUE+1) {
             rSumValue += r;
             rList.push_back(bat);
         }
+        index++;
+        if (rUpdate && collectRStatus_ == 0) {//如果有单独采集测试或校准后的内阻值，直接保存到文件中
+            auto &config = ConfigGroup::GetInstance();
+            config.SetRSensorRValue(groupIndex_, index, r);
+            config.FileChange();
+            config.Save();
+        }
     }
 
+    //如果当前处于内阻测试状态，并且所有内阻已经测试完毕，将数据保存文件
     if (rCount == batterys_.size()) {
         if (collectRStatus_ != 0) {
             collectRStatus_ = 0;
@@ -709,6 +722,7 @@ void Group::CalAverage(bool allCal) {
         }
     }
 
+    //计算电压均值，并更新到蓄电池模块中
     if (!vList.empty()) {
         float vAvg = vSumValue / vList.size();
         for (auto bat : vList) {
@@ -716,6 +730,7 @@ void Group::CalAverage(bool allCal) {
         }
     }
 
+    //计算内阻均值，并更新到蓄电池模块中
     if (!rList.empty()) {
         float rAvg = rSumValue / rList.size();
         for (auto bat : rList) {
@@ -724,11 +739,10 @@ void Group::CalAverage(bool allCal) {
     }
 }
 
-bool Group::CalNextMesTime() {
+bool Group::CalNextMesTime() {//计算下次采集时间
     if (sleepStatus_ == 1) {
         return false;//休眠状态，不更时间
     }
-    bool isCalAllAvg = false;
     //计算下一次采集时间，根据不同状态
     int cycle = 0;
     if (groupIValue_ >= groupParam_.c_cur) {//chargeing
@@ -743,9 +757,21 @@ bool Group::CalNextMesTime() {
         cycle = groupParam_.dc_cycle;
 
     }
-    if (UtilTime::GetSystemTimeCount() - collectTime_ >= cycle) {
+    if (UtilTime::GetSystemTimeCount() - collectTime_ >= cycle
+    || collectTime_ > UtilTime::GetSystemTimeCount()) {//修改时间后，且时间是往前修改，立即更新采集时间
+        CalAverage(true);
         collectTime_ = UtilTime::GetSystemTimeCount();
-        isCalAllAvg = true;
+    }
+
+    //修改时间后，且时间是往前修改,导致上次采集时间大于当前时间，重置内阻采集时间
+    if (groupParam_.r_last_time > UtilTime::GetSystemTimeCount()) {
+        groupParam_.r_last_time = 0;
+        groupParam_.r_next_time =  UtilTime::GetTodayMorningCount() + groupParam_.r_cycle * 24 * 60 * 60 + groupParam_.r_time;
+        auto& config = ConfigGroup::GetInstance();
+        config.SetGroupParam(groupIndex_, groupParam_);
+        config.FileChange();
+        config.Save();
+        collectRStatus_ = 0;
     }
 
     if (UtilTime::GetSystemTimeCount() >  groupParam_.r_next_time && groupParam_.r_next_time > 0) {
@@ -757,7 +783,7 @@ bool Group::CalNextMesTime() {
         config.Save();
         collectRStatus_ = 2;
     }
-    return isCalAllAvg;
+    return true;
 }
 
 void Group::CheckAlarmByThreshold() {
@@ -895,10 +921,9 @@ void Group::CheckAlarmByThreshold() {
 
 }
 
-void Group::GroupAverageCal() {
+void Group::AverageCalLoop() {
     std::this_thread::sleep_for(1000ms);
     calThreadStatus_ = true;
-    bool isCalAllAvg = false;
     while (groupRun_) {
         if (sleepStatus_ == 1) {
             std::this_thread::sleep_for(20ms);
@@ -907,10 +932,10 @@ void Group::GroupAverageCal() {
 //        long ts = UtilTime::GetMillisecond();
         std::this_thread::sleep_for(20ms);
         std::unique_lock<mutex> lk(mtxGroupConfig_);//避免设置参数时，与当前线程计算相冲突
+        CalNextMesTime();
         CalGroupI();
         CalGroupV();
-        CalAverage(isCalAllAvg);
-        isCalAllAvg = CalNextMesTime();
+        CalAverage(false);
         CheckAlarmByThreshold();
 //        long te = UtilTime::GetMillisecond();
 //        cout<<"ustime:"<<te - ts<<endl;
@@ -928,8 +953,7 @@ tuple<int, int> Group::GetCollectionParam() {
 }
 
 int Group::GetRCollectionTime() {
-    int time = collectRtime_ > groupParam_.r_last_time ? collectRtime_ : groupParam_.r_last_time;
-    return time;
+    return groupParam_.r_last_time;
 }
 
 }

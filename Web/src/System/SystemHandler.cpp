@@ -175,6 +175,10 @@ void handleOperation(request& req, response& res) {
             string cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/Config";
             system(cmd.c_str());
 
+            cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/AlarmData";
+            system(cmd.c_str());
+            
+            //TODO 删除历史数据
             SPDLOG_ERROR("start restore");
             system("reboot");
         };

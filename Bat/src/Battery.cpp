@@ -20,6 +20,8 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
     soh_ = INIT_DATA_VALUE;
 
     lastMeasureTime_ = 0;
+    lastMeasureRTime_ = 0;
+    rValueUpdate_ = false;
 }
 
 Battery::~Battery() {
@@ -70,8 +72,10 @@ int Battery::Invalidate() {
     if (sensor) {
         vValue_ = sensor->GetValueV();
         tValue_ = sensor->GetValueT();
+        lastMeasureTime_ = sensor->GetLastMsTime();
+
         float r = sensor->GetValueR();
-        if (r > ERROR_DATA_VALUE + 0.1 ) {//内阻为非初始值
+        if (r > INIT_DATA_VALUE + 0.1 ) {//内阻为非初始值
             rValue_ = r;
         }
         if (rValue_ > 0) {
@@ -80,18 +84,23 @@ int Battery::Invalidate() {
             rRate_ = ERROR_DATA_VALUE;
         }
 
-        lastMeasureTime_ = sensor->GetLastMsTime();
+        if (lastMeasureRTime_ > 0 && lastMeasureRTime_ < sensor->GetLastMsRTime()) {
+            rValueUpdate_ = true;
+        }
         lastMeasureRTime_ = sensor->GetLastMsRTime();
     }
     return 0;
 }
 
-tuple<float, float, float, int, int> Battery::GetMeasureData() {
+tuple<float, float, float, int, int, bool> Battery::GetMeasureData() {
     if (vValue_ <= ERROR_DATA_VALUE+0.1 && tValue_ <= ERROR_DATA_VALUE+0.1) {
         GetSensor();
     }
-
-    return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_};
+    bool rUpdate = rValueUpdate_;
+    if (rValueUpdate_) {
+        rValueUpdate_ = false;
+    }
+    return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate};
 }
 
 tuple<float , float , float > Battery::GetCalData() {
