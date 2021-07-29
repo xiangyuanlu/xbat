@@ -51,7 +51,7 @@ public:
     int MeasureAllR();//手动测试
 
     void workLoop();//线程：
-    void GroupAverageCal();//线程：计算均值和组电池、电压等
+    void AverageCalLoop();//线程：计算均值和组电池、电压等
 
     tuple<int, int> GetCollectionParam();//获取采集时间，给传感器判断是否需要采集
     int GetRCollectionTime();//获取内阻采集时间，判断是否需要采集内阻
@@ -77,7 +77,7 @@ private:
     bool calThreadStatus_;
     int groupIndex_;
     int collectTime_;
-    int collectRtime_;//手动采集内阻时间
+//    int collectRtime_;//手动采集内阻时间
     int collectRStatus_;//内阻状态（0-未测试，1-手动测试，2-自动测试）
     int sleepStatus_;//休眠状态 0:激活 1:唤醒
 

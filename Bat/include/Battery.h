@@ -18,7 +18,7 @@ public:
 
     int Invalidate() override;
 
-    tuple<float, float, float, int, int> GetMeasureData();
+    tuple<float, float, float, int, int, bool> GetMeasureData();
     tuple<float , float , float > GetCalData();
     tuple<float , int , int > GetRemainData();
 
@@ -47,6 +47,7 @@ private:
 
     int lastMeasureTime_;
     int lastMeasureRTime_;
+    bool rValueUpdate_;
 };
 }
 

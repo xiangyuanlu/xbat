@@ -2,9 +2,9 @@
 VERSION=$(git describe --tags HEAD | awk -F '-' '{print $1}')
 
 PACKAGE=X86-${VERSION}_XBAT.tgz
-MD5=AX86-${VERSION}_XBAT.md5
+MD5=X86-${VERSION}_XBAT.md5
 
-DIST=dist
+DIST=dist-x86
 
 rm -rf  ${DIST}
 mkdir -p ${DIST}

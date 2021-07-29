@@ -16,7 +16,7 @@ namespace Transfer {
 Sensor::Sensor(int port, int addr) :
         port_(port), addr_(addr) {
     lastMeasureTime_ = 0;
-    lastMeasureRTime_ = UtilTime::GetSystemTimeCount() - 120;
+    lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
     group_ = -1;
     vValue_ = INIT_DATA_VALUE;
     rValue_ = INIT_DATA_VALUE;
@@ -673,7 +673,7 @@ int Sensor::DO() {
     int tryCnt = std::get<1>(col);
     int cnt = 0;
     int protocol = GetXbus()->GetProtocol();
-    if (lastMeasureTime_ < cTime) {
+    if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
         SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
         if (addr_ > 0 && addr_ < 255) {
             if (protocol < 2) {
@@ -703,7 +703,12 @@ int Sensor::DO() {
     }
 
     if (addr_ > 0 && addr_ < 255) {
-        if (lastMeasureRTime_ < group->GetRCollectionTime()) {
+        int rt = group->GetRCollectionTime();
+        int ct = UtilTime::GetSystemTimeCount();
+        if (lastMeasureRTime_ > ct) {//时间被修改，重置上次内阻采集时间
+            lastMeasureRTime_ = ct;
+        }
+        if (lastMeasureRTime_ < rt && rt <= ct) {
             SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
             MeasureR();
             lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
