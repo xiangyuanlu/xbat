@@ -272,7 +272,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
     if (cmd == 0x11) {
         resp = req->Wait(5000);//采集内阻时，等待时间较长
     } else {
-        resp = req->Wait(300);
+        resp = req->Wait(500);
     }
     return resp;
 }
@@ -286,7 +286,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
-    auto resp = req->Wait(300);
+    auto resp = req->Wait(500);
     return resp;
 }
 
@@ -423,7 +423,7 @@ void Xbus::recvLoop() {
                     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_INFO("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
+                        SPDLOG_INFO("Recv packet {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                     unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
                     unsigned char ch = frm[1];
