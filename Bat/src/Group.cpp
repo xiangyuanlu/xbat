@@ -598,20 +598,23 @@ int Group::MeasureAllR(int isAuto) {
     if (collectRStatus_ != 0) {
         return -1;
     }
-    if (UtilTime::GetSystemTimeCount() - groupParam_.r_last_time < 120) {
+    if (sleepStatus_ == 1) {
         return -2;
     }
+    if (UtilTime::GetSystemTimeCount() - groupParam_.r_last_time < 120) {
+        return -3;
+    }
     for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试
-        if (!groupRun_) return -3;
+        if (!groupRun_) return -4;
 
         auto data = bat->GetMeasureData();
         float v = std::get<0>(data);
         if (v > 30) {
-            return -4;
+            return -5;
         }
     }
     if (chargeStatus_ != GROUP_FULLCHARGE) {//
-        return -5;
+        return -6;
     }
 
     groupParam_.r_last_time = UtilTime::GetSystemTimeCount();

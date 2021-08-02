@@ -52,11 +52,19 @@ NorthManager &NorthManager::GetInstance() {
 int NorthManager::SetSleepConfig(int status, int time) {
     std::unique_lock<mutex> lk(mtxNorth_);
     sleepCheckTime_ = time;
-    if (sleepConfigStatus_ == 0 && status != 0) {
+    if (sleepConfigStatus_ == 0 && status == 1) {
         sleepConfigStatus_ = status;
         //启动线程检查北向，确定是否需要休眠
         thread tm(&NorthManager::CheckNorthSleep, this);
         tm.detach();
+    }
+
+    if (curSleepStatus_ == 1 && status == 0) {//当前为休眠状态，且需要关闭休眠功能
+        sleepConfigStatus_ = status;
+        SPDLOG_INFO("Set Xbus Awaken.");
+        //当处于休眠状态，且收到采集。执行唤醒
+        GroupManager& groupMgr = GroupManager::GetInstance();
+        groupMgr.SetSleepStatus(0, false);
     }
     sleepConfigStatus_ = status;
     return 0;

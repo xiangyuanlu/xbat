@@ -16,7 +16,7 @@ namespace Transfer {
 Sensor::Sensor(int port, int addr) :
         port_(port), addr_(addr) {
     lastMeasureTime_ = 0;
-    lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
+    lastMeasureRTime_ = 0;
     group_ = -1;
     vValue_ = INIT_DATA_VALUE;
     rValue_ = INIT_DATA_VALUE;
@@ -116,7 +116,7 @@ int Sensor::MeasureT(bool isAsync) {
 
 int Sensor::MeasureR(bool isAsync) {
     if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120 || tValue_ > 300) {
-        SPDLOG_ERROR("MeasureR port:{0} addr:{1} -9", port_, addr_);
+        SPDLOG_ERROR("MeasureR port:{0} addr:{1} tValue_:{2}", port_, addr_, tValue_);
         return -9;
     }
     int cmd = 0x11;
@@ -706,6 +706,9 @@ int Sensor::DO() {
     if (addr_ > 0 && addr_ < 255) {
         int rt = group->GetRCollectionTime();
         int ct = UtilTime::GetSystemTimeCount();
+        if (lastMeasureRTime_ == 0 ) {
+            lastMeasureRTime_ = rt;
+        }
         if (lastMeasureRTime_ > ct) {//时间被修改，重置上次内阻采集时间
             lastMeasureRTime_ = ct;
         }

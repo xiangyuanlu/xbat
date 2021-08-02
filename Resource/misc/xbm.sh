@@ -8,6 +8,7 @@ do
     if [ "$pids" = "" ]; then
 		if [ $count -lt 10 ]; then
 			echo -n $(date +"%y-%m-%d %H:%M:%S") " restart xbat " >> /home/xbrother/data/xbat_memlog.txt
+			echo  >> /home/xbrother/data/xbat_memlog.txt
 			/xbrother/app/xbat/xbat &
 			count=$(expr $count + 1)
 			sleep 10

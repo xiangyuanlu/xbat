@@ -306,7 +306,12 @@ void handleTest(request& req, response& res) {
 
     if (rc != 0 || value <= ERROR_DATA_VALUE + 1) {
         rJson["error_code"] = to_string(rc);
-        rJson["error_msg"] = "Failed";
+        if (rc == -9) {
+            rJson["error_msg"] = "模块温度过高或测试频繁，内阻测试失败";
+        } else {
+            rJson["error_msg"] = "手动测试失败";
+
+        }
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
