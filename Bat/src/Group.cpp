@@ -5,6 +5,7 @@
 #include <UtilString.h>
 #include <AlarmManager.h>
 #include <ConfigNorth.h>
+#include <Monitor/MetricManager.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -71,6 +72,7 @@ Group::Group(int index) : groupIndex_(index) {
         vSensors_.push_back({port, addr, s});
     }
 
+    InitTelemetry();
     //start thread
     thread trdWork(&Group::workLoop, this);
     trdWork.detach();
@@ -197,7 +199,7 @@ json Group::GetParam() {
     js["group"] = groupIndex_;
     js["plan_period"] = groupParam_.r_cycle;
     js["plan_time"] = groupParam_.r_time;
-    js["pre_day"] = groupParam_.r_last_time;
+    js["pre_day"] = groupParam_.r_last_time > 0 ? groupParam_.r_last_time : 0;
     js["next_day"] = groupParam_.r_next_time;
     js["status"] = collectRStatus_;//内阻采集状态
 
@@ -452,15 +454,12 @@ int Group::SetSleepStatus(int status, bool interrupt) {
                 rc = sensor->SetSleepStatus(status);
                 if (rc == 0) {//下发成功，再次查询休眠状态是否相同
                     rc = sensor->GetSleepStatus();
-                    if (rc != status && interrupt) {//休眠状态不同，返回控制错误
-                        auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, index, alarmType, 0);
-                        aMng.AddAlarm(alarm);
-                        aMng.ResAlarm(port, addr, alarmType);
-                        SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}",
-                                     port, addr, groupIndex_, rc);
-                        return index;
+                    if (rc == status) {
+                        continue;
                     }
-                } else if (interrupt) {//下发控制，返回控制错误
+                }
+
+                if (interrupt) {//下发控制，返回控制错误
                     auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, index, alarmType, 0);
                     aMng.AddAlarm(alarm);
                     aMng.ResAlarm(port, addr, alarmType);
@@ -529,17 +528,73 @@ bool Group::ContainPort(int port) {
     return false;
 }
 
+int Group::Invalidate(int mod) {
+    if (mod == 0) {
+        timeInvalid_ = std::time(nullptr);
+    }
+    for (auto tele : mpTelemetry_) {
+        auto m = tele.second->GetterMetric();
+        if (m != nullptr) {
+            MetricManager::GetInstance().AddMetric(m);
+        }
+    }
+    return 0;
+}
+
 int Group::Invalidate() {
     return 0;
 }
 
 void Group::InvalidateAll() {
-    Invalidate();
+    Invalidate(1);
     for (auto bat : batterys_) {
         bat->Invalidate();
     }
 }
-int Group::MeasureAllR() {
+
+void Group::InitTelemetry() {
+    AddTelemetry();
+
+    AddTelemetry(1, "内阻模块数量", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
+
+    AddTelemetry(2, "组电压", "float", "V", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupVValue_, 1); });
+    AddTelemetry(3, "组电流", "float", "A", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupIValue_, 1); });
+    AddTelemetry(4, "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
+    AddTelemetry(5, "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(6, "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
+    AddTelemetry(7, "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
+    AddTelemetry(8, "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
+    AddTelemetry(9, "内阻不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
+}
+
+void Group::AddTelemetry() {
+    string id = to_string(groupIndex_+1) + "_0_0";
+    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, 0, "Group" + to_string(groupIndex_+1));
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+void Group::AddTelemetry(int index, string name, string vtype, string unit,
+        function<shared_ptr<Metric>()> getter) {
+
+    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype, unit, getter);
+    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+void Group::AddTelemetry(int index, string name, string vtype, string unit,
+        function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
+
+    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype,
+            unit, getter, setter);
+    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
+    mpTelemetry_[id] = telem;
+
+    MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+int Group::MeasureAllR(int isAuto) {
     if (collectRStatus_ != 0) {
         return -1;
     }
@@ -555,11 +610,12 @@ int Group::MeasureAllR() {
             return -4;
         }
     }
-//    if () {//
-//
-//    }
+    if (chargeStatus_ != GROUP_FULLCHARGE) {//
+        return -5;
+    }
+
     groupParam_.r_last_time = UtilTime::GetSystemTimeCount();
-    collectRStatus_ = 1;
+    collectRStatus_ = isAuto;
     auto& config = ConfigGroup::GetInstance();
     config.SetGroupParam(groupIndex_, groupParam_);
     config.FileChange();
@@ -658,7 +714,7 @@ void Group::CalGroupV() {
         return;
     }
 
-    int vSumValue = 0;
+    float vSumValue = 0;
     for (auto bat : batterys_) {
         if (bat == nullptr) {
             continue;
@@ -775,26 +831,41 @@ bool Group::CalNextMesTime() {//计算下次采集时间
         collectTime_ = UtilTime::GetSystemTimeCount();
     }
 
-    //修改时间后，且时间是往前修改,导致上次采集时间大于当前时间，重置内阻采集时间
-    if (groupParam_.r_last_time > UtilTime::GetSystemTimeCount()) {
-        groupParam_.r_last_time = 0;
-        groupParam_.r_next_time =  UtilTime::GetTodayMorningCount() + groupParam_.r_cycle * 24 * 60 * 60 + groupParam_.r_time;
-        auto& config = ConfigGroup::GetInstance();
-        config.SetGroupParam(groupIndex_, groupParam_);
-        config.FileChange();
-        config.Save();
-        collectRStatus_ = 0;
+    if (groupParam_.r_next_time > 0) {//开启内阻定期采集
+        //修改时间后，且时间是往前修改,导致上次采集时间大于当前时间，重置内阻采集时间
+        if (groupParam_.r_last_time > UtilTime::GetSystemTimeCount()) {
+            groupParam_.r_last_time = 0;
+            groupParam_.r_next_time =  UtilTime::GetTodayMorningCount() + groupParam_.r_cycle * 24 * 60 * 60 + groupParam_.r_time;
+            auto& config = ConfigGroup::GetInstance();
+            config.SetGroupParam(groupIndex_, groupParam_);
+            config.FileChange();
+            config.Save();
+            collectRStatus_ = 0;
+        }
+
+        //更新下一次采集时间
+        if (UtilTime::GetSystemTimeCount() >  groupParam_.r_next_time) {
+            if (groupParam_.r_last_time == 0) {
+                groupParam_.r_last_time = -1;
+            }
+            groupParam_.r_next_time = groupParam_.r_next_time + groupParam_.r_cycle * 24 * 60 * 60;
+            auto& config = ConfigGroup::GetInstance();
+            config.SetGroupParam(groupIndex_, groupParam_);
+            config.FileChange();
+            config.Save();
+        }
+
+        //MeasureAllR中如果不满足条件可以执行内阻测试，将不会修改r_last_time，线程继续尝试，直至满足条件进行自动内阻测试
+        //下一次采集时间和上一次采集时间差值大于一个周期，满足条件启动内阻自动测试
+        if (groupParam_.r_last_time > 0 && groupParam_.r_next_time - groupParam_.r_last_time > (groupParam_.r_cycle * 24 * 60 * 60)) {
+            MeasureAllR(2);
+        }
+
+        if (groupParam_.r_last_time < 0) {//没有上一次采集时间，但已经过了周期。满足条件启动内阻自动测试
+            MeasureAllR(2);
+        }
     }
 
-    if (UtilTime::GetSystemTimeCount() >  groupParam_.r_next_time && groupParam_.r_next_time > 0) {
-        groupParam_.r_last_time = groupParam_.r_next_time;
-        groupParam_.r_next_time = groupParam_.r_last_time + groupParam_.r_cycle * 24 * 60 * 60;
-        auto& config = ConfigGroup::GetInstance();
-        config.SetGroupParam(groupIndex_, groupParam_);
-        config.FileChange();
-        config.Save();
-        collectRStatus_ = 2;
-    }
     return true;
 }
 
@@ -823,17 +894,23 @@ void Group::CheckAlarmByThreshold() {
     if (groupIValue_ > groupThreshold_.max_c_cur) {//充电电流过高告警
         auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
         aMng.AddAlarm(alarm);
+        alarmStatus_[0] = 1;
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
+        alarmStatus_[0] = 0;
     }
 
     if (groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE && fabs(groupIValue_) > groupThreshold_.max_dc_cur) {//放电电流过高
         auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
         aMng.AddAlarm(alarm);
+        alarmStatus_[1] = 1;
     } else {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_I_DISCHARGE_TOO_LARGE);
+        alarmStatus_[1] = 0;
     }
 
+    bool volEquAlarm = false;
+    bool rEquAlarm = false;
     int iCount = 0;
     for (auto bat : batterys_) {
         iCount++;
@@ -917,6 +994,7 @@ void Group::CheckAlarmByThreshold() {
             if (fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_R_EQUILIBRIUM_TOO_LARGE, rEquilibrium);
                 aMng.AddAlarm(alarm);
+                rEquAlarm = true;
             } else {
                 aMng.ResAlarm(port, addr, ALARM_R_EQUILIBRIUM_TOO_LARGE);
             }
@@ -926,11 +1004,14 @@ void Group::CheckAlarmByThreshold() {
         if (fabs(vEquilibrium) > groupThreshold_.max_equ_vol && vEquilibrium > ERROR_DATA_VALUE) {
             auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
             aMng.AddAlarm(alarm);
+            volEquAlarm = true;
         } else {
             aMng.ResAlarm(port, addr, ALARM_V_EQUILIBRIUM_TOO_LARGE);
         }
     }
 
+    alarmStatus_[2] = volEquAlarm ? 1 : 0;
+    alarmStatus_[3] = rEquAlarm ? 1 : 0;
 }
 
 void Group::AverageCalLoop() {
@@ -949,6 +1030,7 @@ void Group::AverageCalLoop() {
         CalGroupV();
         CalAverage(false);
         CheckAlarmByThreshold();
+        Invalidate(0);
 //        long te = UtilTime::GetMillisecond();
 //        cout<<"ustime:"<<te - ts<<endl;
     }

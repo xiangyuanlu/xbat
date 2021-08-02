@@ -32,4 +32,15 @@ cmrc_add_resource_library(
 
 )
 
+cmrc_add_resource_library(
+        resource_csv
+        NAMESPACE
+        csv
+        WHENCE
+        csv
+        PREFIX
+        csv
+        "csv/modbus.csv"
+        "csv/snmp.csv"
+)
 

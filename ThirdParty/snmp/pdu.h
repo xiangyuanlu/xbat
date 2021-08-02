@@ -24,8 +24,8 @@ public:
     PduV1();
     ~PduV1();
 
-    byte PduType();
-    void SetPduType(byte t);
+    cbyte PduType();
+    void SetPduType(cbyte t);
     int RequestId();
     void SetRequestId(int id);
     int ErrorStatus();
@@ -36,14 +36,14 @@ public:
     void SetMaxRepetitions(int v);
     std::vector<VarBind *> &GetVarBind();
     int Parse(const asn_ber &tlv);
-    int Build(std::vector<byte> &varbinds, int &pos);
+    int Build(std::vector<cbyte> &varbinds, int &pos);
 
 private:
     bool preParse();
     bool createVarBinds(int count);
 
 private:
-    byte type_;
+    cbyte type_;
     int request_id_;
     int error_status_;
     int error_index_;
@@ -51,8 +51,8 @@ private:
     asn_ber *status_tlv_;
     asn_ber *index_tlv_;
     asn_ber *var_binds_tlv_;
-    byte *var_binds_buf_;
-    byte *pdu_ptr_;
+    cbyte *var_binds_buf_;
+    cbyte *pdu_ptr_;
     std::vector<VarBind *> var_binds_;
 };
 
@@ -61,7 +61,7 @@ public:
     ScopedPdu();
     ~ScopedPdu();
 
-    byte PduType();
+    cbyte PduType();
     int RequestId();
     void SetRequestId(int id);
     int ErrorStatus();
@@ -73,13 +73,13 @@ public:
     void AppendVarBind(shared_ptr<VarBind> &oid);
 
 private:
-    byte type_;
+    cbyte type_;
     int request_id_;
     int error_status_;
     int error_index_;
     std::vector<shared_ptr<VarBind>> var_binds_;
-    std::vector<byte> context_engine_id_;
-    std::vector<byte> context_name_;
+    std::vector<cbyte> context_engine_id_;
+    std::vector<cbyte> context_name_;
 };
 
 #endif //SNMP_PDU_H

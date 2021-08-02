@@ -1,4 +1,5 @@
 #include <ConfigNorth.h>
+#include "../../Bat/include/XbatDefine.h"
 
 namespace Xbat {
 namespace Config {
@@ -49,10 +50,10 @@ int ConfigNorth::SetMqttInfo(string ip, int port, string name, int index) {
     return 0;
 }
 
-tuple<int, string> ConfigNorth::GetModbusTcpInfo() {
+tuple<int, int> ConfigNorth::GetModbusTcpInfo() {
     int port = tableToml_[N_Modbus_TCP]["port"].value_or(502);
-    string modbus_file = tableToml_[N_Modbus_TCP]["modbus_file"].value_or("");
-    return {port, modbus_file};
+    int byteModel = tableToml_[N_Modbus_TCP]["byteModel"].value_or(1);
+    return {port, byteModel};
 }
 
 int ConfigNorth::SetModbusTcpInfo(int port) {
@@ -65,14 +66,13 @@ int ConfigNorth::SetModbusTcpInfo(int port) {
     return 0;
 }
 
-tuple<int, int, string, string, string> ConfigNorth::GetModbusRtuInfo() {
-    int slave_addr = tableToml_[N_Modbus_TCP]["slave_addr"].value_or(1);
-    int baudrate = tableToml_[N_Modbus_TCP]["baudrate"].value_or(9600);
-    string data_format = tableToml_[N_Modbus_TCP]["data_format"].value_or("8、N、1");
-    string com = tableToml_[N_Modbus_TCP]["com"].value_or("/dev/ttyS2");
-    string modbus_file = tableToml_[N_Modbus_TCP]["modbus_file"].value_or("");
-
-    return {slave_addr, baudrate, data_format, com, modbus_file};
+tuple<int, int, string, string, int> ConfigNorth::GetModbusRtuInfo() {
+    int slave_addr = tableToml_[N_Modbus_RTU]["slave_addr"].value_or(1);
+    int baudrate = tableToml_[N_Modbus_RTU]["baudrate"].value_or(9600);
+    string data_format = tableToml_[N_Modbus_RTU]["data_format"].value_or("8、N、1");
+    string com = tableToml_[N_Modbus_RTU]["com"].value_or("/dev/ttyS2");
+    int byteModel = tableToml_[N_Modbus_RTU]["byteModel"].value_or(1);
+    return {slave_addr, baudrate, data_format, com, byteModel};
 }
 
 int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
@@ -86,13 +86,13 @@ int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
     return 0;
 }
 
-tuple<int, string, string, string, string> ConfigNorth::GetSnmpInfo() {
+tuple<int, string, string, string> ConfigNorth::GetSnmpInfo() {
     int port = tableToml_[N_SNMP]["port"].value_or(161);
     string snmp_version = tableToml_[N_SNMP]["snmp_version"].value_or("SNMPv2c");
     string snmp_write = tableToml_[N_SNMP]["snmp_write"].value_or("private");
     string snmp_read = tableToml_[N_SNMP]["snmp_read"].value_or("public");
     string snmp_file = tableToml_[N_SNMP]["snmp_file"].value_or("");
-    return {port, snmp_version, snmp_write, snmp_read, snmp_file};
+    return {port, snmp_version, snmp_write, snmp_read};
 }
 
 int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {

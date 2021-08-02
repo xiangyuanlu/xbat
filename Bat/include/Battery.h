@@ -1,6 +1,8 @@
 #pragma once
 
 #include <Transfer/Sensor.h>
+#include "Monitor/Telemetry.h"
+
 #include <cinatra/nlohmann_json.hpp>
 using json = nlohmann::json;
 
@@ -28,6 +30,10 @@ public:
     shared_ptr<Sensor> GetSensor();
 
 private:
+    void InitTelemetry();
+    void AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter);
+
+private:
     int port_;
     int group_;
     int batIndex_;
@@ -48,6 +54,9 @@ private:
     int lastMeasureTime_;
     int lastMeasureRTime_;
     bool rValueUpdate_;
+
+    std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
+
 };
 }
 

@@ -7,9 +7,7 @@
 
 #include <cstdint>
 #include <vector>
-#include "lib/log/log.h"
 
-using namespace xbrother;
 using namespace std;
 
 #define TAG_BOOLEAN             0x01
@@ -20,13 +18,13 @@ using namespace std;
 #define TAG_OID                 0x06
 #define TAG_SEQUENCE            0x30
 
-typedef unsigned char byte;
+typedef unsigned char cbyte;
 
 struct asn_ber {
-  byte tag;  //
-  byte len_len; //长度域的字节数
+  cbyte tag;  //
+  cbyte len_len; //长度域的字节数
   int len;
-  byte *value;
+  cbyte *value;
 
   asn_ber() :
     tag(0x00),
@@ -41,19 +39,19 @@ struct asn_ber {
   }
 };
 
-bool ber_parse_len(const byte *data, int data_length, int32_t &len, byte &len_len);
+bool ber_parse_len(const cbyte *data, int data_length, int32_t &len, cbyte &len_len);
 
-bool ber_parse(const byte *data, int data_length, asn_ber &tlv);
+bool ber_parse(const cbyte *data, int data_length, asn_ber &tlv);
 
-bool ber_parse_sequence(const byte *data, int data_length, asn_ber &tlv);
+bool ber_parse_sequence(const cbyte *data, int data_length, asn_ber &tlv);
 
-bool ber_parse_int(const byte *data, int data_length, asn_ber &tlv, int *v);
+bool ber_parse_int(const cbyte *data, int data_length, asn_ber &tlv, int *v);
 
-bool ber_parse_string(const byte *data, int data_length, asn_ber &tlv);
+bool ber_parse_string(const cbyte *data, int data_length, asn_ber &tlv);
 
-bool ber_parse_oid(const byte *data, int data_length, asn_ber &tlv);
+bool ber_parse_oid(const cbyte *data, int data_length, asn_ber &tlv);
 
-int ber_child_count(const byte *data, int data_length);
+int ber_child_count(const cbyte *data, int data_length);
 
 int ber_len_len(unsigned int len);
 
@@ -61,11 +59,11 @@ int ber_tag_int_size(int val);
 
 bool ber_build_int(int val, asn_ber &tlv);
 
-bool ber_build_int(int val, std::vector<byte> &buf);
+bool ber_build_int(int val, std::vector<cbyte> &buf);
 
-bool ber_build_len(int len, std::vector<byte> &buf);
+bool ber_build_len(int len, std::vector<cbyte> &buf);
 
-bool ber_build_oid(const std::vector<int> &oid, asn_ber &tlv, std::vector<byte> &buf);
+bool ber_build_oid(const std::vector<int> &oid, asn_ber &tlv, std::vector<cbyte> &buf);
 
 bool get_int_value(asn_ber &tlv, int *v);
 

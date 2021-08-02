@@ -115,7 +115,8 @@ int Sensor::MeasureT(bool isAsync) {
 }
 
 int Sensor::MeasureR(bool isAsync) {
-    if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120 || tValue_ > 400) {
+    if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120 || tValue_ > 300) {
+        SPDLOG_ERROR("MeasureR port:{0} addr:{1} -9", port_, addr_);
         return -9;
     }
     int cmd = 0x11;

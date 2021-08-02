@@ -21,8 +21,8 @@ class IMessage {
     virtual int Version() = 0;
     virtual void SetVersion(int ver) = 0;
     virtual PduV1 &GetPdu() = 0;
-    virtual int Parse(const SNMPArguments &args, std::vector<byte> &buf) = 0;
-    virtual int Build(std::vector<byte> &varbinds, std::vector<byte> &buf) = 0;
+    virtual int Parse(const SNMPArguments &args, std::vector<cbyte> &buf) = 0;
+    virtual int Build(std::vector<cbyte> &varbinds, std::vector<cbyte> &buf) = 0;
     virtual int CheckMessage(const SNMPArguments &args) = 0;
 };
 
@@ -35,8 +35,8 @@ public:
     int Version() override;
     void SetVersion(int ver) override;
     PduV1 &GetPdu() override;
-    int Parse(const SNMPArguments &args, std::vector<byte> &buf) override;
-    int Build(std::vector<byte> &varbinds, std::vector<byte> &buf) override;
+    int Parse(const SNMPArguments &args, std::vector<cbyte> &buf) override;
+    int Build(std::vector<cbyte> &varbinds, std::vector<cbyte> &buf) override;
     int CheckMessage(const SNMPArguments &args) override;
 
 private:
@@ -49,13 +49,13 @@ private:
     asn_ber *pdu_tlv_;
     string community_;
     PduV1 pdu_;
-    std::vector<byte> msg_bytes_;
+    std::vector<cbyte> msg_bytes_;
 };
 
 struct GlobalDataV3 {
     int message_id_;
     int message_max_size_;
-    byte message_flags_;
+    cbyte message_flags_;
     int security_model_;
 
     GlobalDataV3() : message_id_(0), message_max_size_(484), message_flags_(0x00), security_model_(0) {
@@ -66,7 +66,7 @@ struct GlobalDataV3 {
         return (message_flags_ & 0x04) == 0x04;
     };
 
-    byte ScopedFlag() {
+    cbyte ScopedFlag() {
         return message_flags_ & 0x03;
     };
 
@@ -95,8 +95,8 @@ struct SecurityParameterV3 {
     int auth_engine_time;
     string auth_engine_id;  //snmp_engine_id
     string user_name_;
-    std::vector<byte> auth_parameter_;
-    std::vector<byte> priv_parameter;
+    std::vector<cbyte> auth_parameter_;
+    std::vector<cbyte> priv_parameter;
 
     SecurityParameterV3() : auth_engine_time(0), auth_engine_boots(1) {
 
@@ -135,12 +135,12 @@ public:
     bool Init(const SNMPArguments &args, const shared_ptr<IMessage> &recv_msg) override;
     int Version() override;
     void SetVersion(int ver) override;
-    int Parse(const SNMPArguments &args, std::vector<byte> &buf) override;
+    int Parse(const SNMPArguments &args, std::vector<cbyte> &buf) override;
     PduV1 &GetPdu() override;
-    int Build(std::vector<byte> &varbinds, std::vector<byte> &buf) override;
+    int Build(std::vector<cbyte> &varbinds, std::vector<cbyte> &buf) override;
     int CheckMessage(const SNMPArguments &args) override;
     int GetMessageID();
-    byte GetMessageFlag();
+    cbyte GetMessageFlag();
 
 private:
     bool preParse();
@@ -161,7 +161,7 @@ private:
     GlobalDataV3 global_data_v3_;
     SecurityParameterV3 sec_param_usm_v3_;
     PduV1 pdu_;
-    std::vector<byte> msg_bytes_;
+    std::vector<cbyte> msg_bytes_;
 };
 
 #endif //SNMP_MESSAGE_H

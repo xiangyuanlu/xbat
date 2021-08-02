@@ -127,7 +127,11 @@ int ConfigGroup::SetGroupParam(int groupId, const GroupParam& data) {
     toml::table param;
     param.insert_or_assign("r_cycle", data.r_cycle);
     param.insert_or_assign("r_time", data.r_time);
-    param.insert_or_assign("r_last_time", data.r_last_time);
+    if (data.r_last_time > 0) {
+        param.insert_or_assign("r_last_time", data.r_last_time);
+    } else {
+        param.insert_or_assign("r_last_time", 0);
+    }
     param.insert_or_assign("r_next_time", data.r_next_time);
     param.insert_or_assign("c_cur", data.c_cur);
     param.insert_or_assign("dc_cur", data.dc_cur);

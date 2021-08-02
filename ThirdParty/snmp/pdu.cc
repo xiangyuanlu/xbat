@@ -3,7 +3,6 @@
 //
 
 #include "pdu.h"
-#include "lib/log/log.h"
 #include "string.h"
 #include "tlv_pool.h"
 
@@ -46,11 +45,11 @@ PduV1::~PduV1() {
   }
 }
 
-byte PduV1::PduType() {
+cbyte PduV1::PduType() {
   return type_;
 }
 
-void PduV1::SetPduType(byte t) {
+void PduV1::SetPduType(cbyte t) {
   type_ = t;
   if (pdu_ptr_) {
     pdu_ptr_[0] = t;
@@ -126,7 +125,7 @@ int PduV1::Parse(const asn_ber &tlv) {
   if ((varbind_count < 0) || (!createVarBinds(varbind_count))) {
     return ERROR_PDU_PARSE;
   }
-  byte *buf = var_binds_tlv_->value;
+  cbyte *buf = var_binds_tlv_->value;
   rem_len = var_binds_tlv_->len;
 
   for (int i = 0; i < varbind_count; i++) {
@@ -168,7 +167,7 @@ bool PduV1::createVarBinds(int count) {
   VarBind *var_bind_p = nullptr;
   int var_bind_size = sizeof(VarBind);
   var_binds_.reserve(count);
-  var_binds_buf_ = new byte[count * var_bind_size];
+  var_binds_buf_ = new cbyte[count * var_bind_size];
 
   for (int i = 0; i < count; i++) {
     var_bind_p = (VarBind * )(var_binds_buf_ + i * var_bind_size);
@@ -180,10 +179,10 @@ bool PduV1::createVarBinds(int count) {
   return true;
 }
 
-int PduV1::Build(vector<byte> &varbinds, int &pos) {
+int PduV1::Build(vector<cbyte> &varbinds, int &pos) {
   int tag_len = varbinds.size() - SNMP_PDU_HEADER_MAXSIZE;
 
-  vector<byte> tmp_buf;
+  vector<cbyte> tmp_buf;
   pos = SNMP_PDU_HEADER_MAXSIZE;
   int i;
   tmp_buf.reserve(8);
@@ -244,7 +243,7 @@ ScopedPdu::~ScopedPdu() {
 
 }
 
-byte ScopedPdu::PduType() {
+cbyte ScopedPdu::PduType() {
   return 0;
 }
 

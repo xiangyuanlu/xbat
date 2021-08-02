@@ -155,7 +155,7 @@ int main(int argc, char** argv) {
     Xbat::GroupManager::GetInstance();
     Xbat::G3000Manager::GetInstance();
 
-    Xbat::NorthManager::GetInstance();
+    Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
 
     XbmUI *ui = new XbmUI();

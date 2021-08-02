@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Monitor/Telemetry.h"
 #include <cinatra/nlohmann_json.hpp>
 
 using json = nlohmann::json;
@@ -43,7 +43,10 @@ public:
 private:
     void OpenDevFile();
     void MeasureT();
-    void SyncTime();
+    void SyncTime(bool sync = false);
+
+    void InitTelemetry();
+    void AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter);
 
 private:
     float tempMax_;//环境温度阀值上限
@@ -58,6 +61,10 @@ private:
     float valueT2_;//温度值2
 
     int lastSyncTime_;
+
+    std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
+
+
 };
 
 }

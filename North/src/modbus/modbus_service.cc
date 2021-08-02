@@ -1,39 +1,96 @@
-#include <unistd.h>
 #include "modbus_service.h"
-#include "modbus-private.h"
-#include <ConfigNorth.h>
+#include <XbatDefine.h>
+#include <spdlog/spdlog.h>
+#include <thread>
+#include <sys/socket.h>
+#include <Monitor/MetricManager.h>
 
 using namespace std;
-using namespace Xbat::Config;
+using defer = std::shared_ptr<void>;
 
 namespace Xbat {
-namespace North {
+namespace XNorth {
 
-ModbusService::ModbusService(string protocol) {
-    m_protocol = protocol;
-
+ModbusService::ModbusService(int port, int byteModel) {
+    m_protocol = N_Modbus_TCP;
+    m_byteModel = byteModel;
     m_ctx = nullptr;
-    m_bIsThreadRunning = false;
-    m_socket = -1;
-    lastReqTime = 0;
-    northTimeout = -1;
-    m_byteModel = false;
-    m_mpSize = 5;
-    m_bInit = false;
-    m_ModbusMp = nullptr;
-    thread_count = 0;
-    m_init_ivalue = 0;
-    m_init_fvalue = -99999;
-    m_thread = -1;
+    m_bIsThreadRunning = true;
+    m_port = port;
+    lastNorthTime_ = 0;
+}
+
+ModbusService::ModbusService(int addr, std::string com, int baudrate,
+              std::string dataFormat, int byteModel) {
+    m_protocol = N_Modbus_RTU;
+    m_byteModel = byteModel;
+    m_ctx = nullptr;
+    m_bIsThreadRunning = true;
+    m_com = com;
+    m_addr = addr;
+    m_baudrate = baudrate;
+    m_dataFormat = dataFormat;
+    lastNorthTime_ = 0;
 }
 
 ModbusService::~ModbusService() {
+
+}
+
+int ModbusService::Start() {
+    InitMobusRegister();
+    if (m_protocol == N_Modbus_TCP) {
+        m_socket = -1;
+        m_ctx = modbus_new_tcp("0.0.0.0", m_port);
+        m_socket = modbus_tcp_listen(m_ctx, 3);
+        if (m_socket < 0 || m_ctx == nullptr) {
+            SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", m_port);
+            return -1;
+        }
+
+        auto acpHandler = [&]() {
+            this->TcpAccept();
+        };
+        thread th(acpHandler);
+//        m_thread = th.native_handle();
+        th.detach();
+    } else if (m_protocol == N_Modbus_RTU) {
+        m_ctx = modbus_new_rtu(m_com.c_str(), m_baudrate, 'N', 8, 1);
+        modbus_set_slave(m_ctx, m_addr);
+        int rc = modbus_connect(m_ctx);
+        if (rc == -1) {
+            SPDLOG_ERROR("Unable to open com {0}", m_com.c_str());
+            modbus_free(m_ctx);
+            return -2;
+        }
+        auto recHandler = [&](modbus_t *ctx) {
+            this->ReceiveData(ctx);
+        };
+        std::thread th(recHandler, m_ctx);
+//        m_thread = th.native_handle();
+        th.detach();
+    }
+
+    SPDLOG_INFO("InitModbus successed, protocol:{0} ", m_protocol.c_str());
+    return 0;
+}
+
+
+int ModbusService::Stop() {
     m_bIsThreadRunning = false;
+    //停止线程
+    for (int i = 0; i < 10; i++) {
+        std::this_thread::sleep_for(500ms);
+        if (m_threadRunning.load() <= 0) {
+            break;
+        }
+    }
+    //关闭socket
     if (m_protocol == N_Modbus_TCP) {
         if (m_socket != -1) {
             close(m_socket);
         }
-        for (auto s : m_client_list) {
+        for (auto s : m_socketList) {
             if (s != -1) {
                 shutdown(s, SHUT_RDWR);
                 close(s);
@@ -41,159 +98,79 @@ ModbusService::~ModbusService() {
         }
     }
 
-    int i = 0;
-    while (thread_count > 0) {
-        msleep(1000);
-        ++i;
-        if (i > 5) {
-            Errorf("~ModbusService thread time out.");
-            if (m_thread >= 0)
-                pthread_cancel(m_thread);
-            break;
-        }
-    }
-    if (m_protocol == NORTH_PROTOCOL_MODBUS_RTU) {
+    //释放
+    if (m_protocol == N_Modbus_RTU) {
         modbus_close(m_ctx);
     }
 
     modbus_free(m_ctx);
-    if (m_ModbusMp != nullptr) {
-        modbus_mapping_free(m_ModbusMp);
-        m_ModbusMp = nullptr;
-    }
+
     m_ctx = nullptr;
-    Errorf("~ModbusService end");
+    SPDLOG_ERROR("~ModbusService end.");
+
+    return 0;
 }
 
-void ModbusService::Init(string fpath) {
-    if (!LoadCsv(fpath)) {
-        Errorf("LoadCsv Error.");
-        return;
-    }
-    //初始化寄存器值
-    m_ModbusMp = modbus_mapping_new(0, 0, m_mpSize, 0);
-    for (auto &iter : m_poitMap) {
-        if (iter.second.addr > m_mpSize) {
-            continue;
+void ModbusService::InitMobusRegister() {
+    auto addMetric = [&](string id, int addr, string value_type, string value) {
+        ModbusPoit mp;
+        mp.resource_id = id;
+        if (value_type == "float") {
+            mp.type = E_FLOAT;
+        } else {
+            mp.type = E_INT16;
         }
+        mp.staticValue = value;
 
-        if (iter.second.type == E_INT16) {
-            m_ModbusMp->tab_registers[iter.second.addr] = m_init_ivalue;
-        } else if (iter.second.type == E_FLOAT) {
-            unsigned char *pV = (unsigned char *) &m_init_fvalue;
-            char *reg1 = (char *) &m_ModbusMp->tab_registers[iter.second.addr];
-            char *reg2 = (char *) &m_ModbusMp->tab_registers[iter.second.addr + 1];
-            if (m_byteModel) {//小端
-                memcpy(reg1 + 1, pV + 3, 1);
-                memcpy(reg1, pV + 2, 1);
-                memcpy(reg2 + 1, pV + 1, 1);
-                memcpy(reg2, pV, 1);
-            } else {//大端
-                memcpy(reg1 + 1, pV, 1);
-                memcpy(reg1, pV + 1, 1);
-                memcpy(reg2 + 1, pV + 2, 1);
-                memcpy(reg2, pV + 3, 1);
-            }
+        m_MetricMap[addr] = mp;
+    };
+
+    int addr = 1;
+    //添加网关测点
+    addMetric("0_0_1", addr, "float", "");//电池容量
+    addr+=2;
+    addMetric("0_0_2", addr++, "int16", "");//剩余时间
+    addMetric("0_0_3", addr++, "int16", "");//电池巡检仪故障 0:正常 1:故障
+    addMetric("0_0_4", addr++, "int16", "");//继电器状态 0:断开 1:闭合
+    addMetric("0_0_5", addr, "float", "");//环境温度1
+    addr+=2;
+    addMetric("0_0_6", addr, "float", "");//环境温度1
+    addr+=2;
+
+    //添加组测点
+    for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
+        string id = to_string(i) + "_0_";
+        addMetric(id + "0", addr++, "int16", to_string(i));//组号
+        addMetric(id + "1", addr++, "int16", "");//内阻模块数量
+        addMetric(id + "2", addr, "float", "");//组电压
+        addr+=2;
+        addMetric(id + "3", addr, "float", "");//组电流
+        addr+=2;
+        addMetric(id + "4", addr, "float", "");//剩余容量
+        addr+=2;
+        addMetric(id + "5", addr++, "int16", "");//剩余时间
+        addMetric(id + "6", addr++, "int16", "");//充电电流过高 0:正常 1:报警
+        addMetric(id + "7", addr++, "int16", "");//放电电流过高 0:正常 1:报警
+        addMetric(id + "8", addr++, "int16", "");//电压不均 0:正常 1:报警
+        addMetric(id + "9", addr++, "int16", "");//内阻不均 0:正常 1:报警
+
+        //添加电池模块测点
+        for (int j = 1; j < 255; j++) {
+            id = to_string(i) + "_" + to_string(j) + "_";
+            addMetric(id + "1", addr, "float", "");//电压
+            addr+=2;
+            addMetric(id + "2", addr, "float", "");//内阻
+            addr+=2;
+            addMetric(id + "3", addr, "float", "");//温度
+            addr+=2;
         }
     }
 
-    //初始化
-    map<string, string>::iterator iter = m_staticValueMap.begin();
-    map<string, ModbusPoit>::iterator mIter;
-    for (iter; iter != m_staticValueMap.end(); iter++) {
-        mIter = m_poitMap.find(iter->first);
-        if (mIter != m_poitMap.end() && mIter->second.addr < m_mpSize) {
-            if (mIter->second.type == E_INT16) {
-                m_ModbusMp->tab_registers[mIter->second.addr] = DecStringToInt(iter->second);
-            } else if (mIter->second.type == E_FLOAT) {
-                float fV = ToFloat(iter->second);
-                unsigned char *pV = (unsigned char *) &fV;
-                if (m_byteModel) {//小端
-                    m_ModbusMp->tab_registers[mIter->second.addr] = (int16_t) pV[2];
-                    m_ModbusMp->tab_registers[mIter->second.addr + 1] = (int16_t) pV[0];
-                } else {//大端
-                    m_ModbusMp->tab_registers[mIter->second.addr] = (int16_t) pV[0];
-                    m_ModbusMp->tab_registers[mIter->second.addr + 1] = (int16_t) pV[2];
-                }
-            }
-        }
-    }
-    m_bIsThreadRunning = true;
-    m_bInit = true;
-}
-
-void ModbusService::SetNorthTimeout(int to) {
-    northTimeout = to;
-}
-
-bool ModbusService::NorthTimeout() {
-    if (northTimeout < 0) {
-        return false;
-    }
-    if (lastReqTime <= 0) {
-        lastReqTime = std::time(nullptr);
-        return false;
-    }
-
-    uint32_t tmNow = std::time(nullptr);
-    if (tmNow - lastReqTime < northTimeout) return false;
-
-    return true;
-}
-
-bool ModbusService::Start() {
-    T_NorthInterface tNorthInterface;
-    BatManager *pBatMng = BatManager::Inst();
-    pBatMng->GetNorthInterface(tNorthInterface);
-    m_protocol = tNorthInterface.iProtocol;
-    if (tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_TCP) {
-        T_ModbusTcp tModbusTcp;
-        pBatMng->GetModbusTcpConfig(tModbusTcp);
-        m_ctx = modbus_new_tcp("0.0.0.0", tModbusTcp.iPort);
-        m_socket = modbus_tcp_listen(m_ctx, 1);
-        if (m_socket < 0 || m_ctx == nullptr) {
-            Errorf("modbus_tcp_listen error");
-            return false;
-        }
-
-        auto acpHandler = [&]() {
-            this->TcpAccept();
-        };
-        thread th(acpHandler);
-        m_thread = th.native_handle();
-        th.detach();
-        thread_count++;
-        return true;
-    } else if (tNorthInterface.iProtocol == NORTH_PROTOCOL_MODBUS_RTU) {
-        T_ModbusRtu tModbusRtu;
-        pBatMng->GetModbusRtuConfig(tModbusRtu);
-        m_ctx = modbus_new_rtu("/dev/ttyS2", tModbusRtu.iBaudRate, 'N', 8, 1);
-        modbus_set_slave(m_ctx, tModbusRtu.iSlaveAddr);
-        int rc = modbus_connect(m_ctx);
-        if (rc == -1) {
-            Errorf("Unable to connect %s", modbus_strerror(errno));
-            modbus_free(m_ctx);
-            return false;
-        }
-        auto recHandler = [&](modbus_t *ctx) {
-            this->ReceiveData(ctx);
-        };
-        std::thread th(recHandler, m_ctx);
-        m_thread = th.native_handle();
-        th.detach();
-        thread_count++;
-        return true;
-    }
-
-    Errorf("InitModbus error, protocol=%d", tNorthInterface.iProtocol);
-    return false;
-}
-
-void ModbusService::Stop() {
-    m_bIsThreadRunning = false;
 }
 
 void ModbusService::TcpAccept() {
+    m_threadRunning++;
+    defer _(nullptr, std::bind([&] { m_threadRunning--; }));
     while (m_bIsThreadRunning) {
         if (m_ctx == nullptr) {
             break;
@@ -203,218 +180,194 @@ void ModbusService::TcpAccept() {
             break;
         }
         if (s != -1) {
-            m_client_list.push_back(s);
+            m_socketList.push_back(s);
             auto recHandler = [&](modbus_t *ctx) {
                 this->ReceiveData(ctx);
             };
             thread th(recHandler, m_ctx);
             th.detach();
-            thread_count++;
         }
-        msleep(100);
+        this_thread::sleep_for(100ms);
     }
-    thread_count--;
-    m_thread = -1;
 }
 
 void ModbusService::ReceiveData(modbus_t *ctx) {
+    m_threadRunning++;
+    defer _(nullptr, std::bind([&] { m_threadRunning--; }));
+
     modbus_t mCtx = *ctx;
-    Errorf("ModbusService ReceiveData thread start, s=%d", mCtx.s);
-    int s = mCtx.s;
-    int rc = -1;
-    uint8_t buff[MODBUS_TCP_MAX_ADU_LENGTH];
+    SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
+
+    int rc;
+    uint8_t buff[260];
+    uint8_t rsp[260];
+
     while (m_bIsThreadRunning) {
-        memset(buff, 0, MODBUS_TCP_MAX_ADU_LENGTH);
         do {
             rc = modbus_receive(&mCtx, buff);
             /* Filtered queries return 0 */
         } while (rc == 0 && m_bIsThreadRunning);
+        lastNorthTime_ = std::time(nullptr);
 
         if (!m_bIsThreadRunning) {
-            thread_count--;
-            Errorf("ModbusService ReceiveData thread stop, s=%d", mCtx.s);
-            return;
+            break;
         }
         if (rc == -1 && errno != EMBBADCRC) {
-            if (m_bIsThreadRunning && m_protocol == NORTH_PROTOCOL_MODBUS_TCP) {
+            if (m_protocol == N_Modbus_TCP) {
                 break;
             } else {
                 continue;
             }
         }
         //处理接收到的数据并返回
-        lastReqTime = std::time(nullptr);
-        modbus_reply(&mCtx, buff, rc, m_ModbusMp);
+//        lastReqTime = std::time(nullptr);
+
+        int rLen = ModbusReply(buff, rsp, rc);
+        if (rLen) {
+            if (m_protocol == N_Modbus_RTU) {
+                write(mCtx.s, rsp, rLen);
+            } else {
+                send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
+            }
+        }
         //发送完毕后等5ms
-        msleep(5);
+        this_thread::sleep_for(5ms);
     }
-    if (m_bIsThreadRunning && m_protocol == NORTH_PROTOCOL_MODBUS_TCP) {
-        list<int>::iterator iter = m_client_list.begin();
-        for (; iter != m_client_list.end(); iter++) {
+    if (m_bIsThreadRunning && m_protocol == N_Modbus_TCP) {
+        list<int>::iterator iter = m_socketList.begin();
+        for (; iter != m_socketList.end(); iter++) {
             if (*iter == mCtx.s) {
-                m_client_list.erase(iter);
+                m_socketList.erase(iter);
                 break;
             }
         }
     }
 
-    thread_count--;
-    Errorf("ModbusService ReceiveData thread end, s=%d", mCtx.s);
+    SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }
 
-bool ModbusService::LoadCsv(string fpath) {
-    std::vector<string> vctResult;
-    CsvParser *csvparser = CsvParser_new(fpath.c_str(), ",", 1);
-    if (csvparser == nullptr) {
-        return false;
-    }
-    const CsvRow *header = CsvParser_getHeader(csvparser);
-    if (header == NULL) {
-        Errorf("LoadCsv error:%s", CsvParser_getErrorMessage(csvparser));
-        CsvParser_destroy(csvparser);
-        return false;
+int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length) {
+    if (m_ctx == nullptr) {
+        return 0;
     }
 
-    CsvParser_getFields(header);
-    CsvRow *row;
-    int i_line = 1;
-    while ((row = CsvParser_getRow(csvparser))) {
-        const char **rowFields = CsvParser_getFields(row);//测点名称,测点ID,寄存器号,数据类型,单位,测点类型,预处理,描述,模式,初始值I,初始值F
-        if (rowFields == nullptr) {
-            CsvParser_destroy_row(row);
-            row = nullptr;
-            break;
-        }
-        auto checkData = [&](const char *c, string &s) {
-            if (c == nullptr) {
-                return false;
-            }
-            s = c;
-            return true;
-        };
-        //添加单节电池状态表
-        string resource_id = "";
-        string addr = "";
-        string value_type = "";
-        string poit_type = "";
-        string poit_value = "";
-        if (!checkData(rowFields[1], resource_id)) break;
-        if (!checkData(rowFields[2], addr)) break;
-        if (!checkData(rowFields[3], value_type)) break;
-        if (!checkData(rowFields[5], poit_type)) break;
-        if (!checkData(rowFields[6], poit_value)) break;
+    auto& mMng = MetricManager::GetInstance();
+    int rsp_length = 0;
+    sft_t sft;
 
-        if (resource_id.size() == 0) {
-            CsvParser_destroy_row(row);
-            continue;
-        }
+    int offset = modbus_get_header_length(m_ctx);
+    int slave = req[offset - 1];
+    int function = req[offset];
+    uint16_t address = (req[offset + 1] << 8) + req[offset + 2];
 
-        ModbusPoit mp;
-        mp.addr = DecStringToInt(addr);
-        if (value_type == "float") {
-            mp.type = E_FLOAT;
-        } else if (value_type == "int16") {
-            mp.type = E_INT16;
-        } else {
-            mp.type = E_INT16;
-        }
+    sft.slave = slave;
+    sft.function = function;
+    sft.t_id = m_ctx->backend->prepare_response_tid(req, &req_length);
 
-        m_poitMap[resource_id] = mp;
-        m_mpSize = mp.addr > m_mpSize ? mp.addr : m_mpSize;
-
-        if (poit_type == "static") {
-            m_staticValueMap[resource_id] = poit_value;
-        }
-
-        if (i_line == 1) {
-            string mStr = "";
-            checkData(rowFields[8], mStr);
-            if (ContainString(mStr, "小")) {
-                m_byteModel = true;
+    if (m_protocol == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
+        return 0;//广播且不是本地址数据，不做处理
+    }
+    /* Data are flushed on illegal number of values errors. */
+    switch (function) {
+        case MODBUS_FC_READ_HOLDING_REGISTERS:
+        case MODBUS_FC_READ_INPUT_REGISTERS: {
+            const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
+            int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
+            if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+                rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
             } else {
-                m_byteModel = false;
-            }
+                rsp_length = m_ctx->backend->build_response_basis(&sft, rsp);
+                rsp[rsp_length++] = nb << 1;
+                for (int i = address; i < address + nb;) {
+                    bool isFloat = false;
+                    int iv = -9999;
+                    float fv = INIT_DATA_VALUE;
+                    auto mp = m_MetricMap.find(i);
+                    if (mp != m_MetricMap.end()) {
+                        if (mp->second.staticValue.size() > 0) {//表格中默认值
+                            iv = atoi(mp->second.staticValue.c_str());
+                        } else {//查找对应测点值
+                            auto mt = mMng.GetMetric(mp->second.resource_id);
+                            if (mt) {
+                                if (mp->second.type == E_FLOAT) {
+                                    fv = mt->ValueFloat();
+                                    isFloat = true;
+                                } else {
+                                    iv = mt->ValueInt();
+                                }
+                            }
+                        }
+                    }
 
-            checkData(rowFields[9], mStr);
-            if (mStr.size() != 0) {
-                m_init_ivalue = DecStringToInt(mStr);
-            }
-            checkData(rowFields[10], mStr);
-            if (mStr.size() != 0) {
-                m_init_fvalue = ToFloat(mStr);
+                    if (isFloat) {
+                        uint16_t ut[2];
+                        int len = sizeof(uint16_t) * 2;
+                        switch (m_byteModel) {
+                            case 0:
+                                modbus_set_float_abcd(fv, ut);
+                                break;
+                            case 1:
+                                modbus_set_float_badc(fv, ut);
+                                break;
+                            case 2:
+                                modbus_set_float_cdab(fv, ut);
+                                break;
+                            case 3:
+                            default:
+                                modbus_set_float_dcba(fv, ut);
+                                break;
+
+                        }
+                        memcpy((void *) (rsp+rsp_length), ut, len);
+                        rsp_length += len;
+                        i += 2;
+                    } else {
+                        rsp[rsp_length++] = iv >> 8;
+                        rsp[rsp_length++] = iv & 0xFF;
+                        i++;
+                    }
+                }
             }
         }
-        i_line++;
-        CsvParser_destroy_row(row);
+            break;
+
+        case MODBUS_FC_WRITE_SINGLE_REGISTER:
+            //TODO write metric
+            break;
+
+        case MODBUS_FC_WRITE_MULTIPLE_REGISTERS:
+            break;
+
+        default:
+            break;
+
     }
-    CsvParser_destroy(csvparser);
-    return true;
+
+    rsp_length = m_ctx->backend->send_msg_pre(rsp, rsp_length);
+    return rsp_length;
 }
 
-bool ModbusService::UpdateValue(const string &resource_id, const string &value) {
-    if (!m_bInit) {
-        return m_bInit;
+int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rsp,
+                              unsigned int to_flush) {
+    int rsp_length;
+
+    /* Flush if required */
+    if (to_flush) {
+        //_sleep_response_timeout(ctx);
+        //modbus_flush(ctx);
     }
-    map<string, ModbusPoit>::iterator iter = m_poitMap.find(resource_id);
-    if (iter == m_poitMap.end() || iter->second.addr > m_mpSize) {
-        return false;
-    }
-    if (iter->second.type == E_INT16) {
-        m_ModbusMp->tab_registers[iter->second.addr] = DecStringToInt(value);
-    } else if (iter->second.type == E_FLOAT) {
-        string vStr = value;
-        float fV = ToFloat(vStr);
-        unsigned char *pV = (unsigned char *) &fV;
-        char *reg1 = (char *) &m_ModbusMp->tab_registers[iter->second.addr];
-        char *reg2 = (char *) &m_ModbusMp->tab_registers[iter->second.addr + 1];
-        if (m_byteModel) {//小端
-            memcpy(reg1 + 1, pV + 3, 1);
-            memcpy(reg1, pV + 2, 1);
-            memcpy(reg2 + 1, pV + 1, 1);
-            memcpy(reg2, pV, 1);
-        } else {//大端
-            memcpy(reg1 + 1, pV, 1);
-            memcpy(reg1, pV + 1, 1);
-            memcpy(reg2 + 1, pV + 2, 1);
-            memcpy(reg2, pV + 3, 1);
-        }
-    }
-    return true;
+
+    /* Build exception response */
+    sft->function = sft->function + 0x80;
+    rsp_length = m_ctx->backend->build_response_basis(sft, rsp);
+    rsp[rsp_length++] = exception_code;
+
+    return rsp_length;
 }
 
-void ModbusService::DeleteGroup(int group) {
-    if (!m_bInit) {
-        return;
-    }
-    string gStr = to_string(group + 1) + "_";
-    for (auto &iter : m_poitMap) {
-        if (iter.second.addr > m_mpSize) {
-            continue;
-        }
-
-        if (!StringStartWith(iter.first, gStr)) {
-            continue;
-        }
-        if (iter.second.type == E_INT16) {
-            m_ModbusMp->tab_registers[iter.second.addr] = m_init_ivalue;
-        } else if (iter.second.type == E_FLOAT) {
-            unsigned char *pV = (unsigned char *) &m_init_fvalue;
-            char *reg1 = (char *) &m_ModbusMp->tab_registers[iter.second.addr];
-            char *reg2 = (char *) &m_ModbusMp->tab_registers[iter.second.addr + 1];
-            if (m_byteModel) {//小端
-                memcpy(reg1 + 1, pV + 3, 1);
-                memcpy(reg1, pV + 2, 1);
-                memcpy(reg2 + 1, pV + 1, 1);
-                memcpy(reg2, pV, 1);
-            } else {//大端
-                memcpy(reg1 + 1, pV, 1);
-                memcpy(reg1, pV + 1, 1);
-                memcpy(reg2 + 1, pV + 2, 1);
-                memcpy(reg2, pV + 3, 1);
-            }
-        }
-    }
-
+int ModbusService::GetLastNorthTime() {
+    return lastNorthTime_;
 }
+
 }
 }

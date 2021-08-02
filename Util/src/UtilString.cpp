@@ -18,6 +18,7 @@ vector<string> UtilString::splitString(const string &str, const string &pattern,
 
     size_t offset = strs.find(pattern);
     if (!containString(str, pattern)) {
+        resultVec.push_back(str);
         return resultVec;
     }
     int i = 0;

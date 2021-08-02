@@ -1,8 +1,7 @@
 #pragma once
 #include <functional>
 #include <Transfer/Xbus.h>
-
-#define XBAT_MAX_XBUS_NUM 4  //从0开始
+#include <XbatDefine.h>
 
 using namespace std;
 

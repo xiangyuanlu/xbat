@@ -15,18 +15,17 @@ id = ""
 
 [Modbus_TCP]
 port = 502
-modbus_file = ""
+byteModel = 1 # 0:CDAB 1:DCBA 2:ABCD 3:BADC
 
 [Modbus_RTU]
 slave_addr = 1
 com = "/dev/ttyS2"
 baudrate = 9600
 data_format = "8、N、1"
-modbus_file = ""
+byteModel = 1
 
 [SNMP]
 port = 161
 snmp_version = "SNMPv2c"
 snmp_write = "private"
 snmp_read = "public"
-snmp_file = ""

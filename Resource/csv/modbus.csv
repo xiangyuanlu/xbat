@@ -1,0 +1,18 @@
+归属,测点名称,数据类型,单位,描述
+G3000,电池容量,float,%,
+G3000,剩余时间,int16,min,
+G3000,电池巡检仪故障,int16,,0:正常 1:故障
+G3000,继电器状态,int16,,0:断开 1:闭合
+G3000,环境温度1,float,℃,
+G3000,环境温度2,float,℃,
+Group,Index,int16,,
+Group,内阻模块数量,int16,,数量为0或小于0（-9999）代表没有这个组
+Group,电压,float,V,
+Group,电流,float,A,
+Group,剩余容量,float,%,
+Group,剩余时间,int16,min,
+Group,充电电流过高,int16,,0:正常 1:报警
+Group,放电电流过高,int16,,0:正常 1:报警
+Group,电压不均,int16,,0:正常 1:报警
+Group,内阻不均,int16,,0:正常 1:报警
+Group,batInfo,float,254,

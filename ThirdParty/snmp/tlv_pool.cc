@@ -38,7 +38,7 @@ void TlvPool::release(asn_ber *tlv) {
 void TlvPool::reserve() {
     int tlv_size = sizeof(asn_ber);
     int count = BYTE_BLOCK_RESERVE / tlv_size;
-    byte *buf = new byte[BYTE_BLOCK_RESERVE];
+    cbyte *buf = new cbyte[BYTE_BLOCK_RESERVE];
     byte_block_.push_back(buf);
     tlv_count_ += count;
     if (tlv_count_ > tlv_list_.capacity()) {

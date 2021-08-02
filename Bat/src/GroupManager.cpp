@@ -2,6 +2,7 @@
 #include <GroupManager.h>
 #include <spdlog/spdlog.h>
 #include <thread>
+#include <Transfer/XbusManager.h>
 
 using namespace Xbat::Config;
 namespace Xbat {
@@ -65,6 +66,33 @@ void GroupManager::InvalidateAll() {
             groups_[i]->InvalidateAll();
         }
     }
+}
+
+int GroupManager::SetSleepStatus(int status, bool isBreak) {
+    XbusManager& xbusManager = XbusManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        auto xbus = xbusManager.GetXbus(i);
+        if (xbus) {
+            auto sensor = xbus->GetSensor(0);
+            if (sensor) {
+                sensor->SetSleepStatus(status);
+            }
+        }
+    }
+    int rc = 0;
+    std::this_thread::sleep_for(1000ms);
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        if (groups_[i] != nullptr) {
+            rc = groups_[i]->SetSleepStatus(status);
+            if (rc != 0) {
+                SPDLOG_ERROR("SetSleepStatus {0} error, group:{1} code:{2}", status, i, rc);
+                if (isBreak) {
+                    break;
+                }
+            }
+        }
+    }
+    return rc;
 }
 
 }

@@ -9,7 +9,6 @@
 #include <fstream>
 
 CMRC_DECLARE(toml);
-//CMRC_DECLARE(misc);
 
 namespace Xbat {
 namespace Config {

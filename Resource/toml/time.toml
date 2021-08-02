@@ -1,7 +1,7 @@
 [ntpInfo]
 time_server = ""
 last_update_time = ""
-update_status = 0
+update_status = 1
 auto_update = 0
 sync_time = 900
 

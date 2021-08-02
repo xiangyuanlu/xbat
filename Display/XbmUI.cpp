@@ -693,7 +693,8 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         }
         int rc = group->MeasureAllR();
         if (rc != 0) {
-            lRTest->SetText("内阻测试失败");
+            string s = "内阻测试失败" + to_string(rc);
+            lRTest->SetText(s.c_str());
             return;
         }
         lRTest->SetText("内阻测试中..");

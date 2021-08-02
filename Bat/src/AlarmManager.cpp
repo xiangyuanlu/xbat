@@ -6,8 +6,7 @@
 #include <thread>
 #include <UtilFile.h>
 #include <spdlog/spdlog.h>
-
-#define XBAT_MAX_GROUP_NUM 16 //从0开始
+#include <XbatDefine.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Transfer;

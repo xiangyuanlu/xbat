@@ -1,11 +1,14 @@
 #pragma once
 
-#include <cinatra/nlohmann_json.hpp>
+#include <North.h>
+#include <map>
+#include <thread>
+#include <mutex>
 
-using json = nlohmann::json;
 using namespace std;
 
 namespace Xbat {
+namespace XNorth {
 
 class NorthManager {
 public:
@@ -20,22 +23,28 @@ private:
 
     NorthManager &operator=(const NorthManager &) = delete;
 
+    int StopNorth(string name);
+
 public:
-    json GetProtocolInfo();
-    int SetProtocol(const json& js);
-    json GetSleepConfig();
-    int SetSleepConfig(int stauts, int time);
+    int SetSleepConfig(int status, int time);
     int GetSleepStatus();
 
-    int SetSnmp();
-    int SetModbusTcp();
-    int SetModbusRtu();
-    int SetMqtt();
+    int StartNorth(string name);
 
+    void CheckNorthSleep();
 
 private:
+    bool allProtocolEnable_ = false;
 
+    //加锁
+    mutex mtxNorth_;
+    map<std::string, shared_ptr<North>> mpNorth_;
 
+    int sleepConfigStatus_;//是否休眠  0：关闭休眠功能  1：打开休眠功能
+    int sleepCheckTime_;//配置休眠时间，当超过该时间没有北向读取时，进行休眠操作
+    int curSleepStatus_;//当前休眠状态 0:唤醒 1:休眠
+    int lastSetSleepTime_;//记录上次设置休眠状态时间，用来计算失败时下一次设置时间
+    int setSleepErrorCnt_;
 };
-
+}
 }

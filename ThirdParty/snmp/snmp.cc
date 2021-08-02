@@ -10,7 +10,7 @@ int snmp_init(const SNMPArguments &args) {
     return 0;
 }
 
-int getMsgVer(const byte *data, int data_len, int &ver) {
+int getMsgVer(const cbyte *data, int data_len, int &ver) {
     asn_ber tlv;
     if (!ber_parse_sequence(data, data_len, tlv)) {
         return ERROR_VERSION;
@@ -22,7 +22,7 @@ int getMsgVer(const byte *data, int data_len, int &ver) {
     return ERROR_OK;
 }
 
-shared_ptr<IMessage> ParseMessage(const SNMPArguments &args, std::vector<byte> &buf) {
+shared_ptr<IMessage> ParseMessage(const SNMPArguments &args, std::vector<cbyte> &buf) {
     shared_ptr<IMessage> msg = nullptr;
     int ret, ver;
 
@@ -121,9 +121,9 @@ int getBulkOidIndex(const shared_ptr<IMessage> &recv_msg, const shared_ptr<IOidV
 }
 
 int BuildResponse(const SNMPArguments &args, const shared_ptr<IMessage> &recv_msg,
-                  const shared_ptr<IOidValue> &oid_value, std::vector<byte> &buf) {
+                  const shared_ptr<IOidValue> &oid_value, std::vector<cbyte> &buf) {
     shared_ptr<IMessage> send_msg;
-    byte recv_pdu = recv_msg->GetPdu().PduType();
+    cbyte recv_pdu = recv_msg->GetPdu().PduType();
     //1,构建响应实例并初始化
     if (recv_msg->Version() == SNMP_VERSION_1 || recv_msg->Version() == SNMP_VERSION_2C) {
         send_msg = make_shared<MessageV1>();
@@ -160,7 +160,7 @@ int BuildResponse(const SNMPArguments &args, const shared_ptr<IMessage> &recv_ms
             return ERROR_PDU_TYPE;
     }
     //3，组包
-    std::vector<byte> var_binds_buf; //
+    std::vector<cbyte> var_binds_buf; //
     ////数据包大小超过限制
     if (var_binds_buf_size > args.MessageMaxSize) {
         var_binds_buf.resize(30);
@@ -229,11 +229,11 @@ int BuildResponse(const SNMPArguments &args, const shared_ptr<IMessage> &recv_ms
     return send_msg->Build(var_binds_buf, buf);
 }
 
-int BuildReport(const SNMPArguments &args, const shared_ptr<IMessage> &recv_msg, int error_code, std::vector<byte> &buf) {
-    std::vector<byte> var_binds_buf;
+int BuildReport(const SNMPArguments &args, const shared_ptr<IMessage> &recv_msg, int error_code, std::vector<cbyte> &buf) {
+    std::vector<cbyte> var_binds_buf;
     int var_binds_size = SNMP_PDU_HEADER_MAXSIZE;
     int oid_map_index;
-    std::vector<byte> oid_info;
+    std::vector<cbyte> oid_info;
 
     switch (error_code) {
         case ERROR_REPORT_ENGINE_ID:
@@ -285,7 +285,7 @@ int BuildReport(const SNMPArguments &args, const shared_ptr<IMessage> &recv_msg,
 }
 
 int BuildGet(const SNMPArguments &args, int request_id, int var_bind_len,
-             const std::vector<VarBindRequest *> &req_oid, std::vector<byte> &buf) {
+             const std::vector<VarBindRequest *> &req_oid, std::vector<cbyte> &buf) {
     shared_ptr<IMessage> send_msg;
     shared_ptr<IMessage> recv_msg = nullptr;
     //1,构建响应实例并初始化
@@ -303,7 +303,7 @@ int BuildGet(const SNMPArguments &args, int request_id, int var_bind_len,
 
     //2，组包
     int var_binds_buf_size = 0;
-    std::vector<byte> var_binds_buf; //
+    std::vector<cbyte> var_binds_buf; //
     //预留PDU头数据空间大小
     var_binds_buf_size += SNMP_PDU_HEADER_MAXSIZE;
 

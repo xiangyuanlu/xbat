@@ -1,30 +1,28 @@
-//
-// Created by zhangyongchang on 2019/11/6.
-//
-
 #include "snmp_service.h"
 
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #include <netinet/in.h>
-
-#include "lib/log/log.h"
-#include "lib/excel/excel_reader.h"
-#include "lib/snmp.h"
+#include <spdlog/spdlog.h>
+#include "snmp.h"
 #include <iostream>
-#include "../../bats/bat_manager.h"
+#include <csvparser.h>
+#include <cmrc/cmrc.hpp>
 
-using namespace xbrother;
+
+CMRC_DECLARE(csv);
 using namespace std;
 
-SnmpService::SnmpService() :
-  m_bRunFlag(false),
-  lastNorthTime(0),
-  northTimeout(-1),
-  m_fdUdpSocket(-1),
-  m_pOidMgr(make_shared<OidManager>()) {
-
+namespace Xbat {
+namespace XNorth {
+SnmpService::SnmpService(int port, string snmp_version, string snmp_write, string snmp_read) :
+        m_bRunFlag(false),
+        m_fdUdpSocket(-1),
+        m_pOidMgr(make_shared<OidManager>()) {
+    lastNorthTime = 0;
+    initSnmpArgs(port, snmp_version, snmp_write, snmp_read);
+    loadMib();
 }
 
 SnmpService::~SnmpService() {
@@ -34,103 +32,97 @@ SnmpService::~SnmpService() {
     }
 }
 
-string SnmpService::Name() {
-      return "snmp";
-}
 
-bool SnmpService::Init(const unordered_map<string, string> &params/*, const shared_ptr<IUpdateValue> &set_value_handler*/) {
-    //m_pControl = set_value_handler;
-    //初始化参数
-    if (!initSnmpArgs(params)) {
-        Errorf("SnmpService Init fail");
-        return false;
-    }
-
-    return loadMib();
-}
-
-bool SnmpService::Start() {
+int SnmpService::Start() {
     if (m_bRunFlag) {
-        Errorf("SnmpService fail m_bRunFlag true");
+        SPDLOG_ERROR("SnmpService fail m_bRunFlag true");
         return true;
     }
     m_bRunFlag = true;
     if (!startServer()) {
         m_bRunFlag = false;
-        Errorf("SnmpService start server failed");
+        SPDLOG_ERROR("SnmpService start server failed");
         return false;
     }
+    mq = MetricManager::GetInstance().AddMetricQueue();
+
     thread tm(&SnmpService::CheckAndProcess, this);
     m_threadRun.swap(tm);
 
     thread tm_time(&SnmpService::EngineTimeRecorder, this);
     m_threadTime.swap(tm_time);
 
+    thread tm_update(&SnmpService::UpdateMetric, this);
+    m_threadUpdate.swap(tm_update);
     return true;
 }
 
-void SnmpService::Stop() {
+int SnmpService::Stop() {
     if (!m_bRunFlag) {
-        return;
+        return 0;
     }
     m_bRunFlag = false;
     stopServer();
     m_threadRun.join();
     m_threadTime.join();
+    m_threadUpdate.join();
+    return 0;
 }
 
-bool SnmpService::UpdateValue(const string &resource_id, const string &value) {
-    return (m_pOidMgr->Update(resource_id, value) == 0);
+
+int SnmpService::GetLastNorthTime() {
+    return lastNorthTime;
 }
 
-
-bool SnmpService::NorthTimeout(){
-    if(northTimeout<0){
-        return false;
-    }
-    if(lastNorthTime<=0) return false;
-    uint32_t tmNow=std::time(nullptr);
-    if(tmNow-lastNorthTime<northTimeout) return false;
-
-    return true;
-}
-
-void SnmpService::SetNorthTimeout(int to){
-    northTimeout=to;
-}
-
-bool SnmpService::initSnmpArgs(const unordered_map<string, string> &params) {
+bool SnmpService::initSnmpArgs(int port, string snmp_version, string snmp_write, string snmp_read) {
     string str;
 
-    T_Snmp tSnmp;
-    BatManager *pBatMng = BatManager::Inst();
-    if (pBatMng->GetSnmpConfig(tSnmp)) {
-        m_argSnmp.Port = tSnmp.iPort;
-        m_argSnmp.Community = tSnmp.sCommunityRead;
-    } else {
-        m_argSnmp.Port            = atoi(getValue(params, "Port", "161").c_str());
-        m_argSnmp.Community       = getValue(params, "Community", "public");
-    }
-
-    m_argSnmp.Version         = atoi(getValue(params, "Version", "0").c_str());
-    m_argSnmp.Network         = getValue(params, "Network", "udp");
-    m_argSnmp.Address         = getValue(params, "Address", "Address").c_str();
-    m_argSnmp.Timeout         = atoi(getValue(params, "Timeout", "5").c_str());
-    m_argSnmp.Retries         = atoi(getValue(params, "Retries", "3").c_str());
-    m_argSnmp.MessageMaxSize  = atoi(getValue(params, "MessageMaxSize", "5242880").c_str());
-    m_argSnmp.UserName        = getValue(params, "UserName", "u1");
-    m_argSnmp.SecurityLevel   = atoi(getValue(params, "SecurityLevel", "0").c_str());
-    m_argSnmp.AuthProtocol    = getValue(params, "AuthProtocol", "MD5");
-    m_argSnmp.AuthPassword    = getValue(params, "AuthPassword", "123456");
-    m_argSnmp.PrivProtocol    = getValue(params, "PrivProtocol", "DES");
-    m_argSnmp.PrivPassword    = getValue(params, "PrivPassword", "1234567812345678");
-    m_argSnmp.SecurityEngineId = getValue(params, "SecurityEngineId", "80001211");
-    m_argSnmp.ContextEngineId = getValue(params, "ContextEngineId", "80001212");
-    m_argSnmp.ContextName     = getValue(params, "ContextName", "snmp");
+    m_argSnmp.Port = port;
+    m_argSnmp.Community = snmp_read;
+    m_argSnmp.Version = 0;
+    m_argSnmp.Network = "udp";
+    m_argSnmp.Address = "127.0.0.1";
+    m_argSnmp.Timeout = 5;
+    m_argSnmp.Retries = 3;
+    m_argSnmp.MessageMaxSize = 5242880;
+    m_argSnmp.UserName = "usm1";
+    m_argSnmp.SecurityLevel = 0;
+    m_argSnmp.AuthProtocol = "MD5";
+    m_argSnmp.AuthPassword = "123456";
+    m_argSnmp.PrivProtocol = "DES";
+    m_argSnmp.PrivPassword = "1234567812345678";
+    m_argSnmp.SecurityEngineId = "80001211";
+    m_argSnmp.ContextEngineId = "80001212";
+    m_argSnmp.ContextName = "snmp";
     m_argSnmp.authEngineBoots = 1;
-    m_argSnmp.authEngineTime  = 0;
+    m_argSnmp.authEngineTime = 0;
 
-    m_sMibFilePath = getValue(params, "MIBFile", "/xbrother/app/xbat/config/global/XBM_snmp_mib.xlsx");
+    char buffer[128] = {0};
+    int i;
+    int rslt = readlink("/proc/self/exe", buffer, 128);
+    if (rslt < 0 || (rslt >= 128)) {
+        return false;
+    }
+    buffer[rslt] = '\0';
+    for (i = rslt; i >= 0; i--) {
+        if (buffer[i] == '/') {
+            buffer[i + 1] = '\0';
+            break;
+        }
+    }
+    string fPath = buffer;
+    fPath += "Config/snmp.csv";
+    if (access(fPath.c_str(), F_OK) != 0) {
+        auto fs = cmrc::csv::get_filesystem();
+        auto cfgYaml = fs.open("csv/snmp.csv");
+        int fd = open(fPath.c_str(), O_RDWR | O_CREAT, 0660);
+        if (fd >= 0) {
+            int r = write(fd, cfgYaml.cbegin(), cfgYaml.size());
+            close(fd);
+            system("sync");
+        }
+    }
+    m_sMibFilePath = fPath;
 
     snmp_init(m_argSnmp);
     return true;
@@ -138,60 +130,73 @@ bool SnmpService::initSnmpArgs(const unordered_map<string, string> &params) {
 
 bool SnmpService::loadMib() {
     unordered_map<string, unsigned char> tag_map = {
-        {"INTEGER32",     TAG_INTEGER},
-        {"DisplayString", TAG_OCTET_STRING},
-        {"OctetString",   TAG_OCTET_STRING},
+            {"INTEGER32",     TAG_INTEGER},
+            {"DisplayString", TAG_OCTET_STRING},
+            {"OctetString",   TAG_OCTET_STRING},
     };
-    xbrother::excel::ExcelReader excel_reader;
 
-    if (!excel_reader.open(m_sMibFilePath.data())) {
-        Errorf("snmp read mib file(%s) failed", m_sMibFilePath.c_str());
+    CsvParser *csvparser = CsvParser_new(m_sMibFilePath.c_str(), ",", 1);
+    if (csvparser == nullptr) {
+        SPDLOG_ERROR("LoadCsv {0} error", m_sMibFilePath.c_str());
         return false;
     }
 
-    auto static_sheet = excel_reader.getSheet("测点表");
-    if (static_sheet == nullptr) {
-        Errorf("snmp read mib file(%s) failed:read sheet(测点表) error", m_sMibFilePath.c_str());
-        return true;
+    const CsvRow *header = CsvParser_getHeader(csvparser);
+    if (header == NULL) {
+        SPDLOG_ERROR("LoadCsv error:{0}", CsvParser_getErrorMessage(csvparser));
+        CsvParser_destroy(csvparser);
+        return false;
     }
-    int row_count = static_sheet->getDimension().lastRow - 1;
-    if (row_count <= 0) {
-        Errorf("snmp read mib file(%s) oid empty", m_sMibFilePath.c_str());
-        return true;
-    }
-    m_pOidMgr->Reserve(row_count);
+    CsvParser_getFields(header);
 
-    //添加单节电池状态表
-    for (int r = 2; r <= static_sheet->getDimension().lastRow - 1; ++r) {
-        const auto cell_oid = static_sheet->getCell(r, 5);
-        const auto cell_tag = static_sheet->getCell(r, 7);
-        const auto cell_id = static_sheet->getCell(r, 4);
-        const auto cell_valueType = static_sheet->getCell(r, 6);
-        const auto cell_value = static_sheet->getCell(r, 9);
+    CsvRow *row;
 
-        if (cell_oid == nullptr || cell_tag == nullptr || cell_id == nullptr || cell_valueType == nullptr) {
-            Errorf("snmp load mib: fail(%d)", r);
-            continue;
+    m_pOidMgr->Reserve(1200);
+    int iCount = 1;
+    while ((row = CsvParser_getRow(csvparser))) {
+        iCount++;
+        const char **rowFields = CsvParser_getFields(row);
+        if (rowFields == nullptr) {
+            CsvParser_destroy_row(row);
+            break;
         }
-        string oid_string = cell_oid->value;
-        if (oid_string.size() == 0) {
-            continue;
-        }
-        string resource_id = cell_id->value;
-        string value_type = cell_valueType->value;
-        if (value_type == "static") {
-            if (cell_value == nullptr) {
-                Errorf("snmp load mib: fail(%d)", r);
-                continue;
+
+        auto checkData = [&](const char *c, string &s) {
+            if (c == nullptr) {
+                return false;
             }
-            if (!m_pOidMgr->AddOidStatic(cell_id->value, cell_oid->value, tag_map.find(cell_tag->value) == tag_map.end() ? TAG_OCTET_STRING : tag_map[cell_tag->value], cell_value->value)) {
-                Errorf("snmp load mib: oid(%s) parse failed", cell_oid->value.c_str());
+            s = c;
+            return true;
+        };
+
+        string cell_oid = "";
+        string cell_tag = "";
+        string resource_id = "";
+        string value_type = "";
+        string cell_value = "";
+        checkData(rowFields[2], cell_oid);
+        checkData(rowFields[4], cell_tag);
+        checkData(rowFields[1], resource_id);
+        checkData(rowFields[3], value_type);
+        checkData(rowFields[6], cell_value);
+
+        if (cell_oid == "" || cell_tag == "" || resource_id == "" || value_type == "") {
+            SPDLOG_ERROR("snmp load mib: fail({0})", iCount);
+            continue;
+        }
+
+        if (value_type == "static") {
+            if (!m_pOidMgr->AddOidStatic(resource_id, cell_oid,
+                                         tag_map.find(cell_tag) == tag_map.end() ? TAG_OCTET_STRING : tag_map[cell_tag],
+                                         cell_value)) {
+                SPDLOG_ERROR("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
             }
         } else {
             //将单节电池进行逐一添加
-            if (!m_pOidMgr->AddOid(resource_id, oid_string,
-                                   tag_map.find(cell_tag->value) == tag_map.end() ? TAG_OCTET_STRING : tag_map[cell_tag->value])) {
-                Errorf("snmp load mib: oid(%s) parse failed", cell_oid->value.c_str());
+            if (!m_pOidMgr->AddOid(resource_id, cell_oid,
+                                   tag_map.find(cell_tag) == tag_map.end() ? TAG_OCTET_STRING
+                                                                                  : tag_map[cell_tag])) {
+                SPDLOG_ERROR("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
             }
         }
     }
@@ -212,6 +217,17 @@ void SnmpService::EngineTimeRecorder() {
     }
 }
 
+void SnmpService::UpdateMetric() {
+    while (m_bRunFlag) {
+        this_thread::sleep_for(chrono::milliseconds(300));
+        auto metrics = mq->GetMetrics();
+
+        for (auto m : metrics) {
+            m_pOidMgr->Update(m->ID(), m->ValueTxt());
+        }
+    }
+}
+
 void SnmpService::CheckAndProcess() {
     fd_set rfds, wfds;
     struct timeval tv_sleep;
@@ -227,7 +243,7 @@ void SnmpService::CheckAndProcess() {
             if (!m_bRunFlag) {
                 break;
             }
-            Errorf("snmp udp socket error");
+            SPDLOG_ERROR("snmp udp socket error");
             exit(2);
         }
         if (FD_ISSET(m_fdUdpSocket, &rfds)) {
@@ -240,27 +256,28 @@ void SnmpService::handleUdpClient() {
     ssize_t rv;
     struct sockaddr_in client_addr;
     socklen_t socklen;
-    std::vector<byte> recv_buf;
-    std::vector<byte> send_buf;
+    std::vector<cbyte> recv_buf;
+    std::vector<cbyte> send_buf;
     recv_buf.resize(64 * 1024);
     socklen = sizeof(client_addr);
 
     rv = recvfrom(m_fdUdpSocket, recv_buf.data(), recv_buf.size(), 0, (struct sockaddr *) &client_addr, &socklen);
     if (rv < 1) {
-        Errorf("snmp recv error");
+        SPDLOG_ERROR("snmp recv error");
         return;
     }
 
+    lastNorthTime = std::time(nullptr);
     auto recv_msg = ParseMessage(m_argSnmp, recv_buf);
     if (recv_msg == nullptr) {
-        Errorf("snmp parse msg failed(len=%d)", rv);
+        SPDLOG_ERROR("snmp parse msg failed(len={0})", rv);
         return;
     }
 
     int ret = recv_msg->CheckMessage(m_argSnmp);//no use
     if (ret != ERROR_OK && recv_msg->Version() == SNMP_VERSION_3) {
         if (BuildReport(m_argSnmp, recv_msg, ret, send_buf) != ERROR_OK) {
-            Errorf("snmp build report failed");
+            SPDLOG_ERROR("snmp build report failed");
             return;
         }
     } else {
@@ -271,14 +288,15 @@ void SnmpService::handleUdpClient() {
 
 
         if (BuildResponse(m_argSnmp, recv_msg, m_pOidMgr, send_buf) != ERROR_OK) {
-            Errorf("snmp build response failed");
+            SPDLOG_ERROR("snmp build response failed");
             return;
         }
     }
 
-    rv = sendto(m_fdUdpSocket, send_buf.data(), send_buf.size(), MSG_DONTWAIT, (struct sockaddr *) &client_addr, socklen);
+    rv = sendto(m_fdUdpSocket, send_buf.data(), send_buf.size(), MSG_DONTWAIT, (struct sockaddr *) &client_addr,
+                socklen);
     if (rv < send_buf.size()) {
-        Errorf("snmp send to failed:%d", rv);
+        SPDLOG_ERROR("snmp send to failed:%d", rv);
     }
 }
 
@@ -309,14 +327,14 @@ bool SnmpService::startServer() {
     struct sockaddr_in server_addr;
     m_fdUdpSocket = socket(AF_INET, SOCK_DGRAM, 0);
     if (m_fdUdpSocket == -1) {
-        Errorf("snmp create udp socket failed");
+        SPDLOG_ERROR("snmp create udp socket failed");
         return false;
     }
     server_addr.sin_family = AF_INET;
     server_addr.sin_addr.s_addr = htonl(INADDR_ANY);
     server_addr.sin_port = htons(m_argSnmp.Port);
     if (bind(m_fdUdpSocket, (struct sockaddr *) &server_addr, sizeof(server_addr)) == -1) {
-        Errorf("snmp create udp bind(%d) failed", m_argSnmp.Port);
+        SPDLOG_ERROR("snmp create udp bind({0}) failed", m_argSnmp.Port);
         return false;
     }
 
@@ -330,9 +348,5 @@ void SnmpService::stopServer() {
     }
 }
 
-string SnmpService::getValue(const unordered_map<string, string> &params, const string &key, const string &default_value) {
-    if (params.find(key) != params.end()) {
-        return params.find(key)->second;
-    }
-    return default_value;
+}
 }

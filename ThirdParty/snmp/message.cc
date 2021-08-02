@@ -7,12 +7,9 @@
 #include <cstring>
 #include <math.h>
 
-#include "lib/log/log.h"
-
 #include "tlv_pool.h"
 #include "usm.h"
 
-using namespace xbrother;
 
 MessageV1::MessageV1() :
   version_(SNMP_VERSION_2C),
@@ -51,21 +48,21 @@ void MessageV1::SetVersion(int ver) {
     version_ = ver;
 }
 
-int MessageV1::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
+int MessageV1::Parse(const SNMPArguments &args, std::vector<cbyte> &buf) {
     int data_len = 0;
-    byte *buf_ptr = nullptr;
+    cbyte *buf_ptr = nullptr;
     msg_bytes_.swap(buf);
     if (!preParse()) {
         return ERROR_MSG_PARSE;
     }
     if (!ber_parse_sequence(msg_bytes_.data(), msg_bytes_.size(), *msg_tlv_)) {
-        Errorf("parse start failed: tag(%d) len(%d) len_len(%d) data_len(%d)", msg_tlv_->tag, msg_tlv_->len, msg_tlv_->len_len, msg_bytes_.size());
+        //Errorf("parse start failed: tag(%d) len(%d) len_len(%d) data_len(%d)", msg_tlv_->tag, msg_tlv_->len, msg_tlv_->len_len, msg_bytes_.size());
         return ERROR_VERSION;
     }
     data_len = msg_tlv_->len;
     //解析版本号
     if (!ber_parse_int(msg_tlv_->value, msg_tlv_->len, *ver_tlv_, &version_)) {
-        Errorf("parse version failed: tag(%d) len(%d) len_len(%d) data_len(%d)", ver_tlv_->tag, ver_tlv_->len, ver_tlv_->len_len, msg_tlv_->len);
+        //Errorf("parse version failed: tag(%d) len(%d) len_len(%d) data_len(%d)", ver_tlv_->tag, ver_tlv_->len, ver_tlv_->len_len, msg_tlv_->len);
         return ERROR_BER_PARSE;
     }
     if ((version_ != SNMP_VERSION_1) && (version_ != SNMP_VERSION_2C)) {
@@ -75,7 +72,7 @@ int MessageV1::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
     data_len -= ver_tlv_->ber_len();
     buf_ptr = ver_tlv_->value + ver_tlv_->len;
     if (!ber_parse_string(buf_ptr, data_len, *com_tlv_)) {
-        Errorf("parse community failed: tag(%d) len(%d) len_len(%d) data_len(%d)", com_tlv_->tag, com_tlv_->len,com_tlv_->len_len, data_len);
+        //Errorf("parse community failed: tag(%d) len(%d) len_len(%d) data_len(%d)", com_tlv_->tag, com_tlv_->len,com_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     string recv_community;
@@ -83,14 +80,14 @@ int MessageV1::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
         recv_community.assign((const char *) com_tlv_->value, com_tlv_->len);
     }
     if (recv_community != args.Community) {
-        Errorf("community wrong:%s", recv_community.c_str());
+        //Errorf("community wrong:%s", recv_community.c_str());
         return ERROR_MSG_PARSE;
     }
     //PDU
     data_len -= com_tlv_->ber_len();
     buf_ptr += com_tlv_->ber_len();
     if (!ber_parse(buf_ptr, data_len, *pdu_tlv_)) {
-        Errorf("parse pdu failed: tag(%d) len(%d) len_len(%d) data_len(%d)", pdu_tlv_->tag, pdu_tlv_->len,pdu_tlv_->len_len, data_len);
+        //Errorf("parse pdu failed: tag(%d) len(%d) len_len(%d) data_len(%d)", pdu_tlv_->tag, pdu_tlv_->len,pdu_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     return pdu_.Parse(*pdu_tlv_);
@@ -116,7 +113,7 @@ PduV1 &MessageV1::GetPdu() {
     return pdu_;
 }
 
-int MessageV1::Build(std::vector<byte> &varbinds, std::vector<byte> &buf) {
+int MessageV1::Build(std::vector<cbyte> &varbinds, std::vector<cbyte> &buf) {
     int pos = 0;
     int ret = 0;
     int msg_len = 0;
@@ -200,9 +197,9 @@ void MessageV3::SetVersion(int ver) {
     version_ = ver;
 }
 
-int MessageV3::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
+int MessageV3::Parse(const SNMPArguments &args, std::vector<cbyte> &buf) {
     int data_len = 0;
-    byte *buf_ptr = nullptr;
+    cbyte *buf_ptr = nullptr;
     int ret;
     msg_bytes_.swap(buf);
 
@@ -211,15 +208,15 @@ int MessageV3::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
     }
 
     if (!ber_parse_sequence(msg_bytes_.data(), msg_bytes_.size(), *msg_tlv_)) {
-        Errorf("parse start failed: tag(%d) len(%d) len_len(%d) data_len(%d)", msg_tlv_->tag, msg_tlv_->len,
-               msg_tlv_->len_len, msg_bytes_.size());
+//        Errorf("parse start failed: tag(%d) len(%d) len_len(%d) data_len(%d)", msg_tlv_->tag, msg_tlv_->len,
+//               msg_tlv_->len_len, msg_bytes_.size());
         return ERROR_VERSION;
     }
     data_len = msg_tlv_->len;
     //解析版本号
     if (!ber_parse_int(msg_tlv_->value, msg_tlv_->len, *ver_tlv_, &version_)) {
-        Errorf("parse version failed: tag(%d) len(%d) len_len(%d) data_len(%d)", ver_tlv_->tag, ver_tlv_->len,
-               ver_tlv_->len_len, data_len);
+//        Errorf("parse version failed: tag(%d) len(%d) len_len(%d) data_len(%d)", ver_tlv_->tag, ver_tlv_->len,
+//               ver_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     if (version_ != SNMP_VERSION_3) {
@@ -229,8 +226,8 @@ int MessageV3::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
     data_len -= ver_tlv_->ber_len();
     buf_ptr = ver_tlv_->value + ver_tlv_->len;
     if (!ber_parse_sequence(buf_ptr, data_len, *global_tlv_)) {
-        Errorf("parse global failed: tag(%d) len(%d) len_len(%d) data_len(%d)", global_tlv_->tag, global_tlv_->len,
-               global_tlv_->len_len, data_len);
+//        Errorf("parse global failed: tag(%d) len(%d) len_len(%d) data_len(%d)", global_tlv_->tag, global_tlv_->len,
+//               global_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     ret = parseGloablData();
@@ -241,8 +238,8 @@ int MessageV3::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
     data_len -= global_tlv_->ber_len();
     buf_ptr += global_tlv_->ber_len();
     if (!ber_parse(buf_ptr, data_len, *param_tlv_)) {
-        Errorf("parse param failed: tag(%d) len(%d) len_len(%d) data_len(%d)", param_tlv_->tag, param_tlv_->len,
-               param_tlv_->len_len, data_len);
+//        Errorf("parse param failed: tag(%d) len(%d) len_len(%d) data_len(%d)", param_tlv_->tag, param_tlv_->len,
+//               param_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     if (parseSecurityParameters() != ERROR_OK) {
@@ -252,8 +249,8 @@ int MessageV3::Parse(const SNMPArguments &args, std::vector<byte> &buf) {
     data_len -= param_tlv_->ber_len();
     buf_ptr += param_tlv_->ber_len();
     if (!ber_parse(buf_ptr, data_len, *scoped_pdu_tlv_)) {
-        Errorf("parse scoped pdu failed: tag(%d) len(%d) len_len(%d) data_len(%d)", scoped_pdu_tlv_->tag, scoped_pdu_tlv_->len,
-               scoped_pdu_tlv_->len_len, data_len);
+//        Errorf("parse scoped pdu failed: tag(%d) len(%d) len_len(%d) data_len(%d)", scoped_pdu_tlv_->tag, scoped_pdu_tlv_->len,
+//               scoped_pdu_tlv_->len_len, data_len);
         return ERROR_BER_PARSE;
     }
     return parseScopedPdu();
@@ -263,7 +260,7 @@ PduV1 &MessageV3::GetPdu() {
     return pdu_;
 }
 
-int MessageV3::Build(std::vector<byte> &varbinds, std::vector<byte> &buf) {
+int MessageV3::Build(std::vector<cbyte> &varbinds, std::vector<cbyte> &buf) {
     int pos = 0;
     int ret = 0;
     int msg_len = 0;
@@ -273,7 +270,7 @@ int MessageV3::Build(std::vector<byte> &varbinds, std::vector<byte> &buf) {
     int sec_param_len = 0;
     int sec_param_size = 0;
     int auth_param_pos = 0;
-    std::vector<byte> scoped_pdu_buf;
+    std::vector<cbyte> scoped_pdu_buf;
     //build pdu
     ret = pdu_.Build(varbinds, pos);
     if (ret != ERROR_OK) {
@@ -322,7 +319,7 @@ int MessageV3::Build(std::vector<byte> &varbinds, std::vector<byte> &buf) {
         msg_len += scoped_pdu_buf.size();
     }
     {
-        std::vector<byte> v_t;
+        std::vector<cbyte> v_t;
         varbinds.swap(v_t);
     }
 
@@ -513,7 +510,7 @@ int MessageV3::parseSecurityParameters() {
 
     asn_ber tlv;
     int data_len = param_tlv_->len;
-    byte *buf_ptr = nullptr;
+    cbyte *buf_ptr = nullptr;
     if (!ber_parse_sequence(param_tlv_->value, data_len, tlv)) {
         return ERROR_BER_PARSE;
     }
@@ -590,7 +587,7 @@ int MessageV3::parseScopedPdu() {
         return ERROR_BER_PARSE;
     }
     //
-    byte *buf_ptr = tlv.value;
+    cbyte *buf_ptr = tlv.value;
     int data_len = tlv.len;
     if (!ber_parse_string(buf_ptr, data_len, tlv)) {
         return ERROR_BER_PARSE;
@@ -641,6 +638,6 @@ int MessageV3::GetMessageID() {
     return global_data_v3_.message_id_;
 }
 
-byte MessageV3::GetMessageFlag() {
+cbyte MessageV3::GetMessageFlag() {
     return global_data_v3_.message_flags_;
 }

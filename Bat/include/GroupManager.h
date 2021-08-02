@@ -2,8 +2,7 @@
 
 #include <Group.h>
 #include <cinatra/nlohmann_json.hpp>
-
-#define XBAT_MAX_GROUP_NUM 16 //从0开始
+#include <XbatDefine.h>
 
 using json = nlohmann::json;
 using namespace std;
@@ -24,7 +23,7 @@ private:
     GroupManager &operator=(const GroupManager &) = delete;
 
 public:
-    bool SetSleepStatus(bool status);
+    int SetSleepStatus(int status, bool isBreak);
 
     int AddGroup(int groupId);
 
@@ -33,8 +32,6 @@ public:
     shared_ptr<Group> GetGroup(int id);
 
     void InvalidateAll();
-
-    bool sleepStatus_;
 
     shared_ptr<Group> groups_[XBAT_MAX_GROUP_NUM];
 };

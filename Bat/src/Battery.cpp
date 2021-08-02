@@ -1,6 +1,7 @@
 #include <Battery.h>
 #include <Transfer/XbusManager.h>
 #include <UtilString.h>
+#include <Monitor/MetricManager.h>
 
 using namespace Xbat::Transfer;
 namespace Xbat {
@@ -22,6 +23,8 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
     lastMeasureTime_ = 0;
     lastMeasureRTime_ = 0;
     rValueUpdate_ = false;
+
+    InitTelemetry();
 }
 
 Battery::~Battery() {
@@ -89,6 +92,13 @@ int Battery::Invalidate() {
         }
         lastMeasureRTime_ = sensor->GetLastMsRTime();
     }
+
+    for (auto tele : mpTelemetry_) {
+        auto m = tele.second->GetterMetric();
+        if (m != nullptr) {
+            MetricManager::GetInstance().AddMetric(m);
+        }
+    }
     return 0;
 }
 
@@ -141,6 +151,20 @@ int Battery::GetPort() {
 
 int Battery::GetAddr() {
     return addr_;
+}
+
+void Battery::InitTelemetry() {
+    AddTelemetry(1, to_string(addr_) + "电压", "float", "V", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(vValue_, 1); });
+    AddTelemetry(2, to_string(addr_) + "内阻", "float", "mhm", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(rValue_, 1); });
+    AddTelemetry(3, to_string(addr_) + "温度", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(tValue_, 1); });
+}
+
+void Battery::AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter) {
+
+    auto telem = std::make_shared<Telemetry>(group_+1, addr_, index, name, vtype, unit, getter);
+    string id = to_string(group_+1) + "_0_" + to_string(index);
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
 }
 
 }

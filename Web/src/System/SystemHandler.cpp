@@ -5,6 +5,7 @@
 #include <ConfigGlobal.h>
 #include <Network.h>
 #include <NorthManager.h>
+#include <ConfigNorth.h>
 #include <Exec.h>
 #include <spdlog/spdlog.h>
 #include <UserLog.h>
@@ -13,6 +14,7 @@ using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Config;
 using namespace Xbat::Util;
+using namespace Xbat::XNorth;
 
 void handleWhitelist(request& req, response& res) {
     json rJson;
@@ -132,20 +134,65 @@ void handleNorth(request& req, response& res) {
     json rJson;
     auto& nMng = NorthManager::GetInstance();
     if (req.get_method() == "GET") {
-        json jsData = nMng.GetProtocolInfo();
+        json jsData;
+        auto &nConfig = ConfigNorth::GetInstance();
+        string protocol = nConfig.GetCurProtocol();
+        jsData["protocol"] = protocol;
+
+        if (protocol == N_MQTT) {
+            jsData["type"] = 0;
+            auto data = nConfig.GetMqttInfo();
+            jsData["ip"] = std::get<0>(data);
+            jsData["port"] = std::get<1>(data);
+            jsData["name"] = std::get<2>(data);
+            jsData["id"] = std::get<3>(data);
+        } else if (protocol == N_Modbus_TCP) {
+            jsData["type"] = 0;
+            auto data = nConfig.GetModbusTcpInfo();
+            jsData["port"] = std::get<0>(data);
+        } else if (protocol == N_Modbus_RTU) {
+            jsData["type"] = 1;
+            auto data = nConfig.GetModbusRtuInfo();
+            jsData["slave_addr"] = std::get<0>(data);
+            jsData["baudrate"] = std::get<1>(data);
+            jsData["data_format"] = std::get<2>(data);
+        } else {
+            jsData["type"] = 0;
+            auto data = nConfig.GetSnmpInfo();
+            jsData["port"] = std::get<0>(data);
+            jsData["snmp_version"] = std::get<1>(data);
+            jsData["snmp_read"] = std::get<2>(data);
+            jsData["snmp_write"] = std::get<3>(data);
+        }
         rJson["data"] = jsData;
     } else {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
-        if (int rc = nMng.SetProtocol(js) != 0) {
-            rJson["error_code"] = to_string(rc);
-            rJson["error_msg"] = "Failed";
-            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            return;
-        }
-    }
 
+        auto &nConfig = ConfigNorth::GetInstance();
+        string protocol = js["protocol"].get<string>();
+        nConfig.SetCurProtocol(protocol);
+        if (protocol == N_MQTT) {
+            string ip = js["ip"].get<string>();
+            int32_t port = js["port"].get<int32_t>();
+            string name = js["name"].get<string>();
+            nConfig.SetMqttInfo(ip, port, name);
+        } else if (protocol == N_Modbus_TCP) {
+            int32_t port = js["port"].get<int32_t>();
+            nConfig.SetModbusTcpInfo(port);
+        } else if (protocol == N_Modbus_RTU) {
+            int32_t slave_addr = js["slave_addr"].get<int32_t>();
+            int32_t baudrate = js["baudrate"].get<int32_t>();
+            nConfig.SetModbusRtuInfo(slave_addr, baudrate);
+        } else {
+            int32_t port = js["port"].get<int32_t>();
+            string snmp_read = js["snmp_read"].get<string>();
+            string snmp_write = js["snmp_write"].get<string>();
+            nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
+        }
+        NorthManager::GetInstance().StartNorth(protocol);
+    }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -400,9 +447,13 @@ void handleEnvData(request& req, response& res) {
 
 void handleSleepConfig(request& req, response& res) {
     json rJson;
-    auto& mng = NorthManager::GetInstance();
+    auto &nConfig = ConfigNorth::GetInstance();
     if (req.get_method() == "GET") {
-        rJson["data"] = mng.GetSleepConfig();
+        json js;
+        auto data = nConfig.GetSleepConfig();
+        js["status"] = std::get<0>(data);
+        js["time"] = std::get<1>(data);
+        rJson["data"] =js;
     } else {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
@@ -412,7 +463,8 @@ void handleSleepConfig(request& req, response& res) {
         if (status) {
             time = js["time"].get<int>();
         }
-        mng.SetSleepConfig(status, time);
+        nConfig.SetSleepConfig(status, time);
+        NorthManager::GetInstance().SetSleepConfig(status, time);
     }
 
     rJson["error_code"] = "00";
@@ -473,6 +525,17 @@ void handleSystemImport(request& req, response& res) {
     }
     string cmd = "tar -xf " + filePath + " -C " + curPath + "/Config";
     system(cmd.c_str());
+
+    //等待超时再重启
+    auto rebootHandler = [&]() {
+        // 等待1000ms，足够回复resp给网页的时间
+        std::this_thread::sleep_for(1000ms);
+        SPDLOG_ERROR("start reboot");
+        system("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.join();
+
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -493,7 +556,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
     server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
     server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);//设置环境温度阀值
-    server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});
+    server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});//北向处理
 
     server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
     server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{}, log_user{});//系统升级文件上传

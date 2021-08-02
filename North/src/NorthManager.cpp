@@ -3,11 +3,42 @@
 #include <spdlog/spdlog.h>
 #include <thread>
 #include <ConfigNorth.h>
+#include <modbus/modbus_service.h>
+#include <snmp/snmp_service.h>
+#include <GroupManager.h>
 
+using namespace Xbat;
 using namespace Xbat::Config;
 namespace Xbat {
+namespace XNorth {
 
 NorthManager::NorthManager() {
+    auto &nConfig = ConfigNorth::GetInstance();
+    allProtocolEnable_ = nConfig.GetAllProtocolEnable();
+    if (!allProtocolEnable_) {
+        string protocol = nConfig.GetCurProtocol();
+        StartNorth(protocol);
+    } else {
+        StartNorth(N_MQTT);
+        StartNorth(N_Modbus_TCP);
+        StartNorth(N_Modbus_RTU);
+        StartNorth(N_SNMP);
+    }
+
+    setSleepErrorCnt_ = 0;
+    lastSetSleepTime_ = 0;
+    sleepConfigStatus_ = 0;
+    sleepCheckTime_ = 0;
+    auto sleepConfig = nConfig.GetSleepConfig();
+    sleepConfigStatus_ = std::get<0>(sleepConfig);
+    sleepCheckTime_ = std::get<1>(sleepConfig);
+
+    curSleepStatus_ = nConfig.GetSleepStatus();
+    if (sleepConfigStatus_ == 1) {
+        //启动线程检查北向，确定是否需要休眠
+        thread tm(&NorthManager::CheckNorthSleep, this);
+        tm.detach();
+    }
 
 }
 
@@ -18,105 +49,147 @@ NorthManager &NorthManager::GetInstance() {
     return mng;
 }
 
-json NorthManager::GetProtocolInfo() {
-    json js;
-    auto& nConfig = ConfigNorth::GetInstance();
-    string protocol = nConfig.GetCurProtocol();
-    js["protocol"] = protocol;
-
-    if (protocol == N_MQTT) {
-        js["type"] = 0;
-        auto data = nConfig.GetMqttInfo();
-        js["ip"] = std::get<0>(data);
-        js["port"] = std::get<1>(data);
-        js["name"] = std::get<2>(data);
-        js["id"] = std::get<3>(data);
-    } else if (protocol == N_Modbus_TCP) {
-        js["type"] = 0;
-        auto data = nConfig.GetModbusTcpInfo();
-        js["port"] = std::get<0>(data);
-    } else if (protocol == N_Modbus_RTU) {
-        js["type"] = 1;
-        auto data = nConfig.GetModbusRtuInfo();
-        js["slave_addr"] = std::get<0>(data);
-        js["baudrate"] = std::get<1>(data);
-        js["data_format"] = std::get<2>(data);
-    } else {
-        js["type"] = 0;
-        auto data = nConfig.GetSnmpInfo();
-        js["port"] = std::get<0>(data);
-        js["snmp_version"] = std::get<1>(data);
-        js["snmp_read"] = std::get<2>(data);
-        js["snmp_write"] = std::get<3>(data);
+int NorthManager::SetSleepConfig(int status, int time) {
+    std::unique_lock<mutex> lk(mtxNorth_);
+    sleepCheckTime_ = time;
+    if (sleepConfigStatus_ == 0 && status != 0) {
+        sleepConfigStatus_ = status;
+        //启动线程检查北向，确定是否需要休眠
+        thread tm(&NorthManager::CheckNorthSleep, this);
+        tm.detach();
     }
-    return js;
-}
-
-int NorthManager::SetProtocol(const json& js) {
-    auto& nConfig = ConfigNorth::GetInstance();
-    string protocol = js["protocol"].get<string>();
-    nConfig.SetCurProtocol(protocol);
-    if (protocol == N_MQTT) {
-        string ip = js["ip"].get<string>();
-        int32_t port = js["port"].get<int32_t>();
-        string name = js["name"].get<string>();
-        nConfig.SetMqttInfo(ip, port, name);
-    } else if (protocol == N_Modbus_TCP) {
-        int32_t port = js["port"].get<int32_t>();
-        nConfig.SetModbusTcpInfo(port);
-    } else if (protocol == N_Modbus_RTU) {
-        int32_t slave_addr = js["slave_addr"].get<int32_t>();
-        int32_t baudrate = js["baudrate"].get<int32_t>();
-        nConfig.SetModbusRtuInfo(slave_addr, baudrate);
-    } else {
-        int32_t port = js["port"].get<int32_t>();
-        string snmp_read = js["snmp_read"].get<string>();
-        string snmp_write = js["snmp_write"].get<string>();
-        nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
-    }
-
-    return 0;
-}
-
-json NorthManager::GetSleepConfig() {
-    json js;
-    auto& nConfig = ConfigNorth::GetInstance();
-    string protocol = nConfig.GetCurProtocol();
-    auto data = nConfig.GetSleepConfig();
-    js["status"] = std::get<0>(data);
-    js["time"] = std::get<1>(data);
-    return js;
-}
-
-int NorthManager::SetSleepConfig(int stauts, int time) {
-    auto& nConfig = ConfigNorth::GetInstance();
-    nConfig.SetSleepConfig(stauts, time);
+    sleepConfigStatus_ = status;
     return 0;
 }
 
 int NorthManager::GetSleepStatus() {
+    return curSleepStatus_;
+}
+
+int NorthManager::StartNorth(string name) {
+    StopNorth(name);
+    std::this_thread::sleep_for(1000ms);
+
+    std::unique_lock<mutex> lk(mtxNorth_);
+    auto &nConfig = ConfigNorth::GetInstance();
+    if (name == N_MQTT) {
+
+    } else if (name == N_Modbus_TCP) {
+        auto data = nConfig.GetModbusTcpInfo();
+        int port = std::get<0>(data);
+        int byteModel = std::get<1>(data);
+
+        auto north = make_shared<ModbusService>(port, byteModel);
+        north->Start();
+        mpNorth_[N_Modbus_TCP] = north;
+    } else if (name == N_Modbus_RTU) {
+        auto data = nConfig.GetModbusRtuInfo();
+        int slave_addr = std::get<0>(data);
+        int baudrate = std::get<1>(data);
+        string data_format = std::get<2>(data);
+        string com = std::get<3>(data);
+        int byteModel = std::get<4>(data);
+
+        auto north = make_shared<ModbusService>(slave_addr, com, baudrate, data_format, byteModel);
+        north->Start();
+        mpNorth_[N_Modbus_RTU] = north;
+    } else if (name == N_SNMP) {
+        auto data = nConfig.GetSnmpInfo();
+        int port = std::get<0>(data);
+        string snmp_version = std::get<1>(data);
+        string snmp_write = std::get<2>(data);
+        string snmp_read = std::get<3>(data);
+        auto north = make_shared<SnmpService>(port, snmp_version, snmp_write, snmp_read);
+        north->Start();
+        mpNorth_[N_SNMP] = north;
+    } else {
+        SPDLOG_ERROR("Can not start north {0}", name.c_str());
+        return -1;
+    }
+    SPDLOG_INFO("Start north {0}", name.c_str());
     return 0;
 }
 
-int NorthManager::SetModbusTcp() {
-    return 0;
 
+int NorthManager::StopNorth(string name) {
+    std::unique_lock<mutex> lk(mtxNorth_);
+    if (allProtocolEnable_) {
+        if (mpNorth_.find(name) != mpNorth_.end()) {
+            if (mpNorth_[name] != nullptr) {
+                mpNorth_[name]->Stop();
+                mpNorth_.erase(name);
+            }
+        }
+    } else {
+        for (auto north : mpNorth_) {
+            if (north.second != nullptr) {
+                north.second->Stop();
+            }
+        }
+        mpNorth_.clear();
+    }
+    return 0;
 }
 
-int NorthManager::SetModbusRtu() {
-    return 0;
+void NorthManager::CheckNorthSleep() {
+    int lastTime = 0;
+    while (true) {
+        this_thread::sleep_for(100ms);
+        std::unique_lock<mutex> lk(mtxNorth_);
+        if (sleepConfigStatus_ == 0) {
+            break;
+        }
+        for (auto north : mpNorth_) {
+            if (north.second != nullptr) {
+                int t = north.second->GetLastNorthTime();
+                lastTime = lastTime > t ? lastTime : t;
+            }
+        }
 
+        if (lastTime == 0 && curSleepStatus_ == 0) lastTime = std::time(nullptr);
+
+        int curTime = std::time(nullptr);
+        if (curTime - lastTime > sleepCheckTime_*60 && curSleepStatus_ == 0 &&
+        curTime - lastSetSleepTime_ > sleepCheckTime_*60) {
+            SPDLOG_INFO("Set Xbus Sleep.");
+            //当前状态处于唤醒状态，执行休眠
+            GroupManager& groupMgr = GroupManager::GetInstance();
+            int rc = groupMgr.SetSleepStatus(1, true);
+            if (rc != 0) {
+                lastSetSleepTime_ = std::time(nullptr);
+                groupMgr.SetSleepStatus(0, false);
+            } else {
+                lastSetSleepTime_ = 0;
+                ConfigNorth::GetInstance().SetSleepStatus(1);
+                curSleepStatus_ = 1;
+            }
+        }
+
+        if (curTime - lastTime < sleepCheckTime_*60 && curSleepStatus_ == 1) {
+            int checkTime = sleepCheckTime_*60*(setSleepErrorCnt_+1);
+            if (checkTime > 480*60) checkTime = 480*60;
+            if ( curTime - lastSetSleepTime_ < checkTime) {
+                continue;
+            }
+            SPDLOG_INFO("Set Xbus Awaken.");
+            //当处于休眠状态，且收到采集。执行唤醒
+            GroupManager& groupMgr = GroupManager::GetInstance();
+            int rc = groupMgr.SetSleepStatus(0, true);
+            if (rc != 0) {
+                setSleepErrorCnt_++;
+                lastSetSleepTime_ = std::time(nullptr);
+                groupMgr.SetSleepStatus(1, false);
+            } else {
+                lastSetSleepTime_ = 0;
+                setSleepErrorCnt_ = 0;
+                ConfigNorth::GetInstance().SetSleepStatus(0);
+                curSleepStatus_ = 0;
+            }
+        }
+
+
+    }
 }
-
-int NorthManager::SetMqtt() {
-    return 0;
-
 }
-
-int NorthManager::SetSnmp() {
-    return 0;
-
-}
-
 }
 

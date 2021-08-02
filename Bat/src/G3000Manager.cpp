@@ -7,6 +7,7 @@
 #include <UtilTime.h>
 #include <ConfigGpio.h>
 #include <AlarmManager.h>
+#include <Monitor/MetricManager.h>
 
 #include "../../Version/version.h"
 
@@ -31,6 +32,7 @@ G3000Manager::G3000Manager() {
 
     OpenDevFile();
 
+    InitTelemetry();
     //启动采集线程
     thread trdWork(&G3000Manager::workLoop, this);
     trdWork.detach();
@@ -111,13 +113,19 @@ json G3000Manager::GetSystemInfo() {
 
 json G3000Manager::GetSystemTimeInfo() {
     json js;
+    json jnl;
     auto& tConfig = ConfigTime::GetInstance();
     js["current_time"] = UtilTime::GetSystemTime();
     js["time_zone"] = tConfig.GetTimeZone();
     auto data = tConfig.GetTimeSyncInfo();
     js["time_server"] = std::get<0>(data);
-    js["last_update_time"] = std::get<1>(data);
-    js["update_status"] = std::get<2>(data);
+    if (std::get<1>(data).size() > 0) {
+        js["last_update_time"] = std::get<1>(data);
+        js["update_status"] = std::get<2>(data);
+    } else {
+        js["last_update_time"] = jnl;
+        js["update_status"] = jnl;
+    }
     js["auto_update"] = std::get<3>(data);
     return js;
 }
@@ -134,7 +142,7 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     if(nowUpdate) {
         tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
         lastSyncTime_ = 0;
-        SyncTime();
+        SyncTime(true);
     }
     return 0;
 }
@@ -245,12 +253,12 @@ void G3000Manager::MeasureT() {
 
 }
 
-void G3000Manager::SyncTime() {
+void G3000Manager::SyncTime(bool sync) {
     //获取时间配置，查看是否需要在线程中执行时间同步任务
     auto& config = ConfigTime::GetInstance();
     auto data = config.GetTimeSyncInfo();
     int auto_status = std::get<3>(data);
-    if (auto_status == 0) {
+    if (auto_status == 0 && !sync) {
         return;
     }
     string timeServer = std::get<0>(data);
@@ -262,7 +270,29 @@ void G3000Manager::SyncTime() {
         string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
         system(strCmd.c_str());
         lastSyncTime_ = UtilTime::GetSystemTimeCount();
+        config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
     }
+}
+
+void G3000Manager::InitTelemetry() {
+    AddTelemetry(1, "电池容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
+    AddTelemetry(2, "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(3, "电池巡检仪故障", "int", "", [&]() -> shared_ptr<Metric> {
+        int rc = AlarmManager::GetInstance().GetAlarmSize() > 0 ? 1 : 0;
+        return make_shared<Metric>(rc, 1); });
+    AddTelemetry(4, "继电器状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetRelayStatus(), 1); });
+    AddTelemetry(5, "环境温度1", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT1_, 1); });
+    AddTelemetry(6, "环境温度2", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT2_, 1); });
+    AddTelemetry(7, "通讯状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });
+    AddTelemetry(8, "报警状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });
+}
+
+void G3000Manager::AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter) {
+
+    auto telem = std::make_shared<Telemetry>(0, 0, index, name, vtype, unit, getter);
+    string id = to_string(0) + "_0_" + to_string(index);
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
 }
 
 }

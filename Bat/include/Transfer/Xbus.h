@@ -75,7 +75,7 @@ private:
 
 private:
     int portIndex_;
-    int protocol_;//protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3,v3.1=4
+    int protocol_;//protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3
     int baudrate_;
 
     int rSensorNum_;

@@ -30,7 +30,7 @@ private:
     };
 
     int tlv_count_;
-    std::vector<byte *> byte_block_;
+    std::vector<cbyte *> byte_block_;
     std::vector<asn_ber *> tlv_list_;
     mutex m_lock;
 };

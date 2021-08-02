@@ -267,7 +267,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
     shared_ptr<Response> resp = nullptr;
     if (cmd == 0x11) {
         resp = req->Wait(5000);//采集内阻时，等待时间较长
@@ -285,7 +285,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
     auto resp = req->Wait(300);
     return resp;
 }
@@ -299,7 +299,7 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
 
     serialPort_->Write(req->frm_, req->frmLen_);
     setReq(addr, req);
-    //SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
     return req;
 }
 
@@ -423,29 +423,29 @@ void Xbus::recvLoop() {
                     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_DEBUG("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
+                        SPDLOG_INFO("Recv data {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                     unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
                     unsigned char ch = frm[1];
                     if (ch == 0xFE) {
                         addr = frm[0];
                     }
-                    bool rrr = false;
+                    bool isAck = false;
                     auto req = getReq(addr);
                     if (req != nullptr) {
                         req->Ack(frm, frmLen);
-                        rrr = true;
+                        isAck = true;
                     }
                     auto req0 = getReq(0);
                     if (req0 != nullptr) {
                         req0->Ack(frm, frmLen);
                         setReq(0, nullptr);
                         SPDLOG_DEBUG("Ack 0");
-                        rrr = true;
+                        isAck = true;
 
                     }
-                    if (!rrr) {
-                        SPDLOG_DEBUG("Ack false addr:{0}", addr);
+                    if (!isAck) {
+                        SPDLOG_ERROR("Ack false addr:{0}", addr);
                     }
                     frmLen = 0;
                 }
@@ -485,7 +485,7 @@ void Xbus::workLoop() {
             }
             serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
             setReq(reqRealtime_->Address(), reqRealtime_);
-            //SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
+//            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
 
             reqRealtime_->Wait(tWait);
             reqRealtime_ = nullptr;

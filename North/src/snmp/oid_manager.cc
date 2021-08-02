@@ -1,12 +1,13 @@
-//
-// Created by zhangyongchang on 2019/11/19.
-//
 #include "oid_manager.h"
-#include "../../bats/bat_manager.h"
+
 #include <algorithm>
+#include <spdlog/spdlog.h>
+
+namespace Xbat {
+namespace XNorth {
 
 OidManager::OidManager() :
-  m_iOidCount(0) {
+        m_iOidCount(0) {
 }
 
 OidManager::~OidManager() {
@@ -19,7 +20,7 @@ int OidManager::Update(const string &resource_id, const string &value) {
         return -1;
     }
     auto oid_info = m_mapResourceId2OidInfo[resource_id];
-    byte tag = oid_info->oid->value->tag;
+    cbyte tag = oid_info->oid->value->tag;
     if (tag == TAG_INTEGER) {
         int val = atoi(value.data());
         ber_build_int(val, *oid_info->oid->value);
@@ -38,8 +39,9 @@ int OidManager::Update(const string &resource_id, const string &value) {
     return 0;
 }
 
-bool OidManager::AddOid(const string &resource_id, const string &str_oid, byte value_tag) {
-    if (m_mapResourceId2OidInfo.find(resource_id) != m_mapResourceId2OidInfo.end() || m_iOidCount >= m_vctOidInfoPtr.size()) {
+bool OidManager::AddOid(const string &resource_id, const string &str_oid, cbyte value_tag) {
+    if (m_mapResourceId2OidInfo.find(resource_id) != m_mapResourceId2OidInfo.end() ||
+        m_iOidCount >= m_vctOidInfoPtr.size()) {
         return false;
     }
     if (value_tag < TAG_BOOLEAN || value_tag > TAG_NULL) {
@@ -59,16 +61,16 @@ bool OidManager::AddOid(const string &resource_id, const string &str_oid, byte v
     } else if (value_tag == TAG_OCTET_STRING) {
         string value = "-99999";//默认初始值，腾讯mib规范
 
-        std::vector<string> s = SplitString(resource_id, "_");
-        if (s.size() == 0) {
-            Errorf("AddOid fail: %s", resource_id.c_str());
-            return false;
-        }
-        E_RESOURCE_BAT_TYPE batType = (E_RESOURCE_BAT_TYPE)DecStringToInt(s[0]);
-        if (batType >= Res_Group_ChargeCurrentH && batType <= Res_Group_ResistanceUneven) {
-            //value = "-99997";//不支持测点的值，腾讯mib规范
-            value = "-99999";//不支持测点的值，腾讯mib规范
-        }
+//        std::vector<string> s = SplitString(resource_id, "_");
+//        if (s.size() == 0) {
+//            SPDLOG_ERROR("AddOid fail: {0}", resource_id.c_str());
+//            return false;
+//        }
+//        E_RESOURCE_BAT_TYPE batType = (E_RESOURCE_BAT_TYPE) DecStringToInt(s[0]);
+//        if (batType >= Res_Group_ChargeCurrentH && batType <= Res_Group_ResistanceUneven) {
+//            //value = "-99997";//不支持测点的值，腾讯mib规范
+//            value = "-99999";//不支持测点的值，腾讯mib规范
+//        }
 
         oid_info->oid->value->len_len = ber_len_len(value.size());
         oid_info->oid->value->len = value.size();
@@ -82,8 +84,9 @@ bool OidManager::AddOid(const string &resource_id, const string &str_oid, byte v
     return buildOid(str_oid, oid_info);
 }
 
-bool OidManager::AddOidStatic(const string &resource_id, const string &str_oid, byte value_tag, const string &value) {
-    if (m_mapResourceId2OidInfo.find(resource_id) != m_mapResourceId2OidInfo.end() || m_iOidCount >= m_vctOidInfoPtr.size()) {
+bool OidManager::AddOidStatic(const string &resource_id, const string &str_oid, cbyte value_tag, const string &value) {
+    if (m_mapResourceId2OidInfo.find(resource_id) != m_mapResourceId2OidInfo.end() ||
+        m_iOidCount >= m_vctOidInfoPtr.size()) {
         return false;
     }
     if (value_tag < TAG_BOOLEAN || value_tag > TAG_NULL) {
@@ -120,8 +123,8 @@ bool OidManager::AddOidStatic(const string &resource_id, const string &str_oid, 
 }
 
 void OidManager::Reserve(int new_cap) {
-    shared_ptr<OidInfo> oid_info;
-    byte *p = nullptr;
+    shared_ptr <OidInfo> oid_info;
+    cbyte *p = nullptr;
     int count = new_cap - m_vctOidInfoPtr.size();
     int var_bind_size = sizeof(VarBind);
     int asn_ber_size = sizeof(asn_ber);
@@ -132,14 +135,14 @@ void OidManager::Reserve(int new_cap) {
         return;
     }
     m_vctOidInfoPtr.reserve(new_cap);
-    p = new byte[memory_size];
+    p = new cbyte[memory_size];
     m_vctOidMemory.push_back(p);
     for (int i = 0; i < count; ++i) {
         oid_info = make_shared<OidInfo>();
-        oid_info->oid = (VarBind *) (p);
-        oid_info->oid->tlv = (asn_ber *) (p + var_bind_size);
-        oid_info->oid->oid = (asn_ber *) (p + var_bind_size + asn_ber_size);
-        oid_info->oid->value = (asn_ber *) (p + var_bind_size + 2 * asn_ber_size);
+        oid_info->oid = (VarBind * )(p);
+        oid_info->oid->tlv = (asn_ber * )(p + var_bind_size);
+        oid_info->oid->oid = (asn_ber * )(p + var_bind_size + asn_ber_size);
+        oid_info->oid->value = (asn_ber * )(p + var_bind_size + 2 * asn_ber_size);
         initTlv(oid_info->oid->tlv, TAG_SEQUENCE);
         initTlv(oid_info->oid->oid, TAG_OID);
         initTlv(oid_info->oid->value, TAG_NULL);
@@ -206,8 +209,8 @@ int OidManager::GetOidNextIndex(asn_ber *oid) {
             break;
         } else if (res < 0) {
             if (left == right) {
-            index = n + 1;
-            break;
+                index = n + 1;
+                break;
             }
             left = n + 1;
         } else {
@@ -230,21 +233,20 @@ int OidManager::GetVarBindSize(int index) {
     return total + ber_len_len(total) + 1;
 }
 
-int OidManager::GetOidValue(int index, std::vector<byte> &buf) {
+int OidManager::GetOidValue(int index, std::vector<cbyte> &buf) {
     //更新系统时间戳
     time_t now_time = time(NULL);
     time_t gm_time = now_time;
-    tm * tm_local = localtime(&now_time);
-    char tempTime[30];
-    memset(tempTime, 0, 30);
-    sprintf(tempTime, "%d%02d%02dT%02d%02d%02d", tm_local->tm_year + 1900, tm_local->tm_mon + 1, tm_local->tm_mday, tm_local->tm_hour, tm_local->tm_min, tm_local->tm_sec);
+    tm *tm_local = localtime(&now_time);
+    char tempTime[30] = {0};
+    sprintf(tempTime, "%d%02d%02dT%02d%02d%02d", tm_local->tm_year + 1900, tm_local->tm_mon + 1, tm_local->tm_mday,
+            tm_local->tm_hour, tm_local->tm_min, tm_local->tm_sec);
 
     now_time = mktime(tm_local);
-    tm * tm_utc = gmtime(&gm_time);
+    tm *tm_utc = gmtime(&gm_time);
     gm_time = mktime(tm_utc);
     int timezone = (now_time - gm_time) / 3600;
-    char tempZ[5];
-    memset(tempZ, 0, 5);
+    char tempZ[5] = {0};
     if (timezone >= 0) {
         sprintf(tempZ, "+%02d", timezone);
     } else {
@@ -252,20 +254,20 @@ int OidManager::GetOidValue(int index, std::vector<byte> &buf) {
     }
     string tStr = tempTime;
     tStr += tempZ;
-    Update("0_0_4", tStr);
+    Update("0_10", tStr);
 
     int var_bind_len;
     VarBind *var_bind_ptr = nullptr;
     if (index < 0 || index >= m_iOidCount) {
-        Errorf("GetOidValue, index illegal(%d)", index);
+        SPDLOG_ERROR("GetOidValue, index illegal({0})", index);
         return ERROR_BLD_OID;
     }
-    lock_guard<mutex> lock(m_lock);
+    lock_guard <mutex> lock(m_lock);
 
     /*------------Get bat data start------------*/
-  //  string resource_id = m_vctOidInfoPtr[index]->resource_id;
-   // string value;
-   // BatManager::Inst()->GetGroupValueByResourceId(resource_id, value);
+    //  string resource_id = m_vctOidInfoPtr[index]->resource_id;
+    // string value;
+    // BatManager::Inst()->GetGroupValueByResourceId(resource_id, value);
     /*------------Get bat data end------------*/
 
     var_bind_ptr = m_vctOidInfoPtr[index]->oid;
@@ -281,7 +283,7 @@ int OidManager::GetOidValue(int index, std::vector<byte> &buf) {
     if (var_bind_ptr->value->len == 0) {
         buf.push_back(TAG_NO_SUCH_INSTANCE);
         buf.push_back(0x00);
-        Errorf("GetOidValue, value len(0)");
+        SPDLOG_ERROR("GetOidValue, value len(0)");
         return ERROR_OK;
     }
     ////value tag
@@ -289,11 +291,12 @@ int OidManager::GetOidValue(int index, std::vector<byte> &buf) {
     ////value len
     ber_build_len(var_bind_ptr->value->len, buf);
     ////value value
-    buf.insert(buf.end(), m_vctOidInfoPtr[index]->value_buf.begin(), m_vctOidInfoPtr[index]->value_buf.begin() + var_bind_ptr->value->len);
+    buf.insert(buf.end(), m_vctOidInfoPtr[index]->value_buf.begin(),
+               m_vctOidInfoPtr[index]->value_buf.begin() + var_bind_ptr->value->len);
     return ERROR_OK;
 }
 
-void OidManager::initTlv(asn_ber *tlv, byte tag) {
+void OidManager::initTlv(asn_ber *tlv, cbyte tag) {
     tlv->tag = tag;
     tlv->len = 0;
     tlv->len_len = 1;
@@ -301,30 +304,30 @@ void OidManager::initTlv(asn_ber *tlv, byte tag) {
 }
 
 void OidManager::Sort() {
-  int sort_count = 0;
-  sort(m_vctOidInfoPtr.begin(), m_vctOidInfoPtr.end(),
-        [&sort_count](const shared_ptr<OidInfo> &a, const shared_ptr<OidInfo> &b) {
-            sort_count += 1;
-            int count = a->oid->oid->len > b->oid->oid->len ? b->oid->oid->len : a->oid->oid->len;
-            for (int i = 0; i < count; i++) {
-                if (a->oid->oid->value[i] == b->oid->oid->value[i]) {
-                    continue;
-                }
-                return a->oid->oid->value[i] < b->oid->oid->value[i];
-            }
-            return a->oid->oid->len < b->oid->oid->len;
-        });
+    int sort_count = 0;
+    sort(m_vctOidInfoPtr.begin(), m_vctOidInfoPtr.end(),
+         [&sort_count](const shared_ptr <OidInfo> &a, const shared_ptr <OidInfo> &b) {
+             sort_count += 1;
+             int count = a->oid->oid->len > b->oid->oid->len ? b->oid->oid->len : a->oid->oid->len;
+             for (int i = 0; i < count; i++) {
+                 if (a->oid->oid->value[i] == b->oid->oid->value[i]) {
+                     continue;
+                 }
+                 return a->oid->oid->value[i] < b->oid->oid->value[i];
+             }
+             return a->oid->oid->len < b->oid->oid->len;
+         });
 
     for (int i = 0; i < m_iOidCount; ++i) {
         addOidIndex(i, m_vctOidInfoPtr[i]->oid->oid);
     }
 }
 
-bool OidManager::buildOid(const string &str_oid, shared_ptr<OidInfo> &oid_info) {
+bool OidManager::buildOid(const string &str_oid, shared_ptr <OidInfo> &oid_info) {
     int oid_size = 0;
     int start_pos = 0;
     int oid_value_len = 0;
-    byte objid_size[128];
+    cbyte objid_size[128];
     std::vector<string> oid_split;
     std::vector<int> oid_int;
     splitOid(str_oid, oid_split);
@@ -392,14 +395,14 @@ bool OidManager::buildOid(const string &str_oid, shared_ptr<OidInfo> &oid_info) 
     }
 
     int len = 0;
-    oid_info->oid_buf.push_back(static_cast<byte>(oid_int[0] * 40 + oid_int[1]));
+    oid_info->oid_buf.push_back(static_cast<cbyte>(oid_int[0] * 40 + oid_int[1]));
     for (int i = 2; i < oid_size; i++) {
         len = objid_size[i];
         while (len--) {
-        if (len)
-            oid_info->oid_buf.push_back(static_cast<byte>(((oid_int[i] >> (7 * len)) & 0x7F) | 0x80));
-        else
-            oid_info->oid_buf.push_back(static_cast<byte>(oid_int[i] & 0x7F));
+            if (len)
+                oid_info->oid_buf.push_back(static_cast<cbyte>(((oid_int[i] >> (7 * len)) & 0x7F) | 0x80));
+            else
+                oid_info->oid_buf.push_back(static_cast<cbyte>(oid_int[i] & 0x7F));
         }
     }
     oid_tlv->value = &oid_info->oid_buf[oid_tlv->len_len + 1];
@@ -449,3 +452,6 @@ int OidManager::compareOid(asn_ber *oid1, asn_ber *oid2) {
     return oid1->len > oid2->len ? 1 : -1;
 }
 
+}
+
+}

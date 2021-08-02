@@ -649,9 +649,10 @@ void handleGroupRTest(request& req, response& res) {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto groupPtr = groupMgr.GetGroup(groupId);
     if (groupPtr) {
-        if (groupPtr->MeasureAllR() != 0) {
+        int rc = groupPtr->MeasureAllR();
+        if (rc != 0) {
             json rJson;
-            rJson["error_code"] = "99";
+            rJson["error_code"] = to_string(rc);
             rJson["error_msg"] = "Failed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         }
@@ -689,85 +690,75 @@ void handleGroupBatList(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleSleep(request& req, response& res) {
-    auto body = req.body();
-    string bodyStr = string(body.begin(), body.end());
-    json js = json::parse(bodyStr.c_str());
-    int status = js["status"].get<int>();
-    int curStatus = ConfigNorth::GetInstance().GetSleepStatus();
-    if (curStatus == status) {
-        json rJson;
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
+void handleHistroyData(request& req, response& res) {
+    json rJson;
+    int32_t time_start = req.get_query_value<int32_t>("time_start");
+    int32_t time_end = req.get_query_value<int32_t>("time_end");
+    int32_t type = req.get_query_value<int32_t>("type");
+    if (time_start >= time_end || type < 0 || type > 4) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Param error";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
 
-    XbusManager& xbusManager = XbusManager::GetInstance();
-    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-        auto xbus = xbusManager.GetXbus(i);
-        if (xbus) {
-            auto sensor = xbus->GetSensor(0);
-            if (sensor) {
-                sensor->SetSleepStatus(status);
+    int data_cnt = 0;
+    int total = 0;
+    string context = R"({"error_code":"00","error_msg":"Succeed","data":{"type":")" + to_string(type) + ",";
+    switch (type) {
+        case 0://组电压
+        case 1://组电流
+        {
+            auto s = req.get_query_value("group_list");
+            string groupStr = string(s.begin(), s.end());
+            if (groupStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param group_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
             }
-        }
-    }
-    int rc = 0;
-    int groupId = 0;
-    std::this_thread::sleep_for(1000ms);
-    GroupManager& groupMgr = GroupManager::GetInstance();
-    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-        auto group = groupMgr.GetGroup(i);
-        if (group) {
-            rc = group->SetSleepStatus(status);
-            if (rc != 0) {
-                groupId = i;
-                break;
+            context += "\"group_list\":[";
+            vector <string> vStr;
+            vStr = UtilString::splitString(groupStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(groupStr);
             }
+            //TODO Get group history
+            break;
         }
+        case 2://电压
+        case 3://内阻
+        case 4://温度
+        {
+            auto s = req.get_query_value("bat_list");
+            string batStr = string(s.begin(), s.end());
+            if (batStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param bat_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+            context += "\"bat_list\":[";
+
+            string patternGroup = "-";
+            vector <string> vStr;
+            vStr = UtilString::splitString(batStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(batStr);
+            }
+            //TODO Get group history
+            break;
+        }
+        default:
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Param error";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
     }
 
-    json rJson;
-    json jsData;
-    if (rc != 0) {
-        for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-            auto xbus = xbusManager.GetXbus(i);
-            if (xbus) {
-                auto sensor = xbus->GetSensor(0);
-                if (sensor) {
-                    sensor->SetSleepStatus(curStatus);
-                }
-            }
-        }
-
-        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-            auto group = groupMgr.GetGroup(i);
-            if (group) {
-                group->SetSleepStatus(curStatus, false);
-            }
-        }
-        jsData["group"] = groupId;
-        jsData["index"] = rc;
-        rJson["data"] = jsData;
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "Failed";
-    } else {
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
-        ConfigNorth::GetInstance().SetSleepStatus(status);
-    }
+    context += "], \"data_cnt\":" + to_string(data_cnt) + ", \"total\":" + to_string(total) + "}}";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-
-
-void handleHistroyData(request& req, response& res) {
-    json rJson;
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+//    res.set_status_and_content(status_type::ok, &context, req_content_type::json);
 }
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
@@ -786,7 +777,6 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
     server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
-    server->set_http_handler<POST>("/api/v3/bat/sleep", handleSleep, check_host{}, log_user{});//set all sleep status
     server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData);//set all sleep status
 
 }

@@ -2,11 +2,14 @@
 #include <string.h>
 #include <map>
 #include <mutex>
+#include <North.h>
+#include <list>
+#include <atomic>
 #include <modbus.h>
-#include "modbus_define.h"
+#include "modbus-private.h"
 
 namespace Xbat {
-namespace North {
+namespace XNorth {
 
 enum E_POIT_TYPE {
     E_INT16 = 0,
@@ -14,44 +17,57 @@ enum E_POIT_TYPE {
 };
 
 struct ModbusPoit {
-    unsigned short addr;  //寄存器地址
+    std::string resource_id;
     E_POIT_TYPE type;  //数据类型
+    std::string staticValue = "";
 };
 
-class ModbusService {
+class ModbusService : public North {
 public:
-    ModbusService(std::string protocol);
+    ModbusService(int port, int byteModel);
+
+    ModbusService(int addr, std::string com, int baudrate,
+            std::string dataFormat, int byteModel);
 
     ~ModbusService();
 
+    int Start();
 
+    int Stop();
+
+    int GetLastNorthTime();
 
 private:
+
     void TcpAccept();
 
     void ReceiveData(modbus_t *ctx);
 
-    bool LoadCsv(std::string fpath);
+    int ModbusReply(const uint8_t *req, uint8_t *resp, int req_length);
 
-    std::string m_protocol;
+    int responseException(sft_t *sft, int exception_code, uint8_t *rsp, unsigned int to_flush);
 
-    uint32_t lastReqTime;
-    int northTimeout;
-    modbus_t *m_ctx;
-    modbus_mapping_t *m_ModbusMp;
-    int m_mpSize;//寄存器数量
-    std::map<std::string, ModbusPoit> m_poitMap;
-    std::map<std::string, std::string> m_staticValueMap;
-    bool m_bIsThreadRunning;
+    void InitMobusRegister();
+
+    std::string m_protocol;//协议名称
+    int m_byteModel;//字节顺序，0:CDAB 1:DCBA 2:ABCD 3:BADC
+
     int m_socket;
-    std::mutex m_mutex;
-    bool m_byteModel;//字节顺序，true 小端， false 大端
-    bool m_bInit;
-    std::list<int> m_client_list;
-    int thread_count;
-    int m_init_ivalue;
-    float m_init_fvalue;
-    pthread_t m_thread;
+    int m_port;//modbus tcp 端口号
+
+    std::string m_com;
+    int m_addr;
+    int m_baudrate;
+    std::string m_dataFormat;
+
+    std::atomic<int> m_threadRunning{0};
+    std::list<int> m_socketList;
+    bool m_bIsThreadRunning;
+
+    modbus_t *m_ctx;
+    std::map<int, ModbusPoit> m_MetricMap;
+
+    int lastNorthTime_;
 };
 
 }
