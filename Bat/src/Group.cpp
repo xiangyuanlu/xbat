@@ -601,7 +601,10 @@ int Group::MeasureAllR(int isAuto) {
     if (sleepStatus_ == 1) {
         return -2;
     }
-    if (UtilTime::GetSystemTimeCount() - groupParam_.r_last_time < 120) {
+    int curTime = UtilTime::GetSystemTimeCount();
+    if (curTime - groupParam_.r_last_time < 120) {
+        SPDLOG_ERROR("MeasureAllR error CurTime:{0} lastTime:{1} count:{2}",
+                curTime, groupParam_.r_last_time, curTime - groupParam_.r_last_time);
         return -3;
     }
     for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试

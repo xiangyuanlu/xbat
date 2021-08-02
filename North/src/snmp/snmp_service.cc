@@ -296,7 +296,7 @@ void SnmpService::handleUdpClient() {
     rv = sendto(m_fdUdpSocket, send_buf.data(), send_buf.size(), MSG_DONTWAIT, (struct sockaddr *) &client_addr,
                 socklen);
     if (rv < send_buf.size()) {
-        SPDLOG_ERROR("snmp send to failed:%d", rv);
+        SPDLOG_ERROR("snmp send to failed:{0}", rv);
     }
 }
 
