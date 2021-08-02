@@ -115,8 +115,12 @@ int Sensor::MeasureT(bool isAsync) {
 }
 
 int Sensor::MeasureR(bool isAsync) {
-    if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120 || tValue_ > 300) {
+    int curTime = UtilTime::GetSystemTimeCount();
+    if (curTime - lastMeasureRTime_ < 120 || tValue_ > 300) {
         SPDLOG_ERROR("MeasureR port:{0} addr:{1} tValue_:{2}", port_, addr_, tValue_);
+        if (curTime - lastMeasureRTime_ < 120) {
+            SPDLOG_ERROR("CurTime:{0} lastTime:{1} count:{3}", curTime, lastMeasureRTime_, curTime - lastMeasureRTime_);
+        }
         return -9;
     }
     int cmd = 0x11;
