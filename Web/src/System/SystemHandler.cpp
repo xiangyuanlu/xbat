@@ -495,17 +495,19 @@ void handleLog(request& req, response& res) {
 
 void HandleSystemBackup() {
     string curPath = ConfigGlobal::GetInstance().CurrentDir();
-    string fileDir = curPath + "/www/download/";
-    if (access(fileDir.c_str(), F_OK) != 0) {
-        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    string downloadPath = curPath + "/www/download/";
+    if (access(downloadPath.c_str(), F_OK) != 0) {
+        mkdir(downloadPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }
-    fileDir += "system_backup.tgz";
-
+    string fileDir = downloadPath + "system_backup.tgz";
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
 
-    string cmd = "tar -czf " + fileDir + " Config";
+    string cmd = "cp -r " + curPath + "/Config " + downloadPath;
+    system(cmd.c_str());
+
+    cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
     system(cmd.c_str());
 }
 

@@ -665,7 +665,6 @@ int Sensor::DO() {
                 lstTrans_.erase(key);
             }
         }
-        return 0;
     }
 
     if (group == nullptr) {

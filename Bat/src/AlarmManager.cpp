@@ -420,7 +420,11 @@ void AlarmManager::DelAlarm(int group) {
             ++iter;
         }
     }
+    lastSaveTime_ = 0;
+}
 
+void AlarmManager::SaveAlarm() {
+    lastSaveTime_ = 0;
 }
 
 void AlarmManager::ResAlarm(int group, Xbat::AlarmType type) {

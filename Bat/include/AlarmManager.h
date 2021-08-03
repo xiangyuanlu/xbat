@@ -87,6 +87,7 @@ public:
     void AddAlarm(std::shared_ptr<AlarmInfo> alarm);//添加告警
     void DelAlarm(int port, int addr);//删除告警（删除组或编辑组时，已不存在的电池告警直接删除）
     void DelAlarm(int group);//删除告警（删除组或编辑组时，已不存在的电池告警直接删除）
+    void SaveAlarm();
 
     void ResAlarm(int group, AlarmType type);//恢复告警
     void ResAlarm(int port, int addr, AlarmType type);//恢复告警

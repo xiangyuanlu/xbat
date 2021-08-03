@@ -231,6 +231,7 @@ void handleAddGroup(request& req, response& res) {
         configGroup.DelGroupBattery(groupId, std::get<0>(item), std::get<1>(item));
         aMng.DelAlarm(std::get<0>(item), std::get<1>(item));
     }
+    aMng.SaveAlarm();
 
     //添加内阻模块
     for (auto listItem : portBatList) {

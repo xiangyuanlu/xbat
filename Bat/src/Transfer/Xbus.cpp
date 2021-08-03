@@ -98,8 +98,9 @@ int Xbus::autoAddress() {
     rSensorNum_ = 0;
     iSensorNum_ = 0;
     vSensorNum_ = 0;
-    sensors_.clear();
     {
+        std::unique_lock<mutex> lks(mtxAllSensor_);
+        sensors_.clear();
         std::unique_lock<mutex> lk(mtxAllReqs_);
         reqs_.clear();
     }
@@ -399,8 +400,8 @@ void Xbus::recvLoop() {
                     }
                     auto req0 = getReq(0);
                     if (req0 != nullptr) {
-                        req0->Ack(frm, frmLen);
                         setReq(0, nullptr);
+                        req0->Ack(frm, frmLen);
                     }
                 }
             }
@@ -537,6 +538,7 @@ int Xbus::SetBaudrate(int baudrate, int addr) {
 }
 
 shared_ptr<Sensor> Xbus::GetSensor(int addr) {
+    std::unique_lock<mutex> lks(mtxAllSensor_);
     map<int, shared_ptr<Sensor>>::iterator iter = sensors_.find(addr);
     if (iter != sensors_.end()) {
         return iter->second;
