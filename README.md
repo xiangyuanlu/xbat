@@ -47,6 +47,9 @@ target_include_directories(
 ## 3.3 google breakpad
 
 arm cross-compile
+
+
+
 ./configure --host=arm-linux --prefix=/usr/
 make  
 make DESTDIR=/usr/local/sdk-xbm/arm-xbrother-linux-gnueabi/sysroot/ install    
