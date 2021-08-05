@@ -138,7 +138,7 @@ void handleNorth(request& req, response& res) {
         auto &nConfig = ConfigNorth::GetInstance();
         string protocol = nConfig.GetCurProtocol();
         jsData["protocol"] = protocol;
-
+        
         if (protocol == N_MQTT) {
             jsData["type"] = 0;
             auto data = nConfig.GetMqttInfo();
@@ -181,7 +181,7 @@ void handleNorth(request& req, response& res) {
         } else if (protocol == N_Modbus_TCP) {
             int32_t port = js["port"].get<int32_t>();
             nConfig.SetModbusTcpInfo(port);
-        } else if (protocol == N_Modbus_RTU) {
+        } else if (protocol == N_Modbus_RTU) {         
             int32_t slave_addr = js["slave_addr"].get<int32_t>();
             int32_t baudrate = js["baudrate"].get<int32_t>();
             nConfig.SetModbusRtuInfo(slave_addr, baudrate);
