@@ -172,23 +172,26 @@ void handleNorth(request& req, response& res) {
 
         auto &nConfig = ConfigNorth::GetInstance();
         string protocol = js["protocol"].get<string>();
-        nConfig.SetCurProtocol(protocol);
         if (protocol == N_MQTT) {
             string ip = js["ip"].get<string>();
             int32_t port = js["port"].get<int32_t>();
             string name = js["name"].get<string>();
+            nConfig.SetCurProtocol(protocol);
             nConfig.SetMqttInfo(ip, port, name);
         } else if (protocol == N_Modbus_TCP) {
             int32_t port = js["port"].get<int32_t>();
+            nConfig.SetCurProtocol(protocol);
             nConfig.SetModbusTcpInfo(port);
         } else if (protocol == N_Modbus_RTU) {
             int32_t slave_addr = js["slave_addr"].get<int32_t>();
             int32_t baudrate = js["baudrate"].get<int32_t>();
+            nConfig.SetCurProtocol(protocol);
             nConfig.SetModbusRtuInfo(slave_addr, baudrate);
         } else {
             int32_t port = js["port"].get<int32_t>();
             string snmp_read = js["snmp_read"].get<string>();
             string snmp_write = js["snmp_write"].get<string>();
+            nConfig.SetCurProtocol(protocol);
             nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
         }
         NorthManager::GetInstance().StartNorth(protocol);
