@@ -6,8 +6,8 @@
 #define INIT_DATA_VALUE -99999 //数据初始值
 #define ERROR_DATA_VALUE -99998 //数据采集错误返回值
 
-#define N_Modbus_TCP "Modbus_TCP"
-#define N_Modbus_RTU "Modbus_RTU"
+#define N_Modbus_TCP "Modbus-TCP"
+#define N_Modbus_RTU "Modbus-RTU"
 #define N_SNMP "SNMP"
 #define N_MQTT "MQTT"
 
