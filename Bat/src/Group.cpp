@@ -612,7 +612,7 @@ int Group::MeasureAllR(int isAuto) {
 
         auto data = bat->GetMeasureData();
         float v = std::get<1>(data);
-        if (v > 30) {
+        if (v > 40) {
             return -5;
         }
     }

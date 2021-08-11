@@ -45,9 +45,9 @@ int FirmwareManager::Reload(string filePath) {
     }
 
     unsigned short crc = ((unsigned) (tmpBuffer_[1]) << 8) | (unsigned) (tmpBuffer_[2]);
-    version_ = ((unsigned) (tmpBuffer_[5]) << 8) | (unsigned) (tmpBuffer_[4]);
+    version_ = ((unsigned) (tmpBuffer_[4]) << 8) | (unsigned) (tmpBuffer_[5]);
     unsigned char *t = (unsigned char *) &version_;
-    string vStr = "V" + to_string(t[0]) + "." + to_string(t[1]);
+    string vStr = "V" + to_string(t[1]) + "." + to_string(t[0]);
     vStr.insert(2, ".");
 //    cout << "version_:" << version_ << " vs:" << vStr << endl;
 

@@ -60,9 +60,14 @@ int ConfigNorth::SetModbusTcpInfo(int port) {
     auto info = tableToml_[N_Modbus_TCP].as_table();
     if (info) {
         info->insert_or_assign("port", port);
-        FileChange();
-        Save();
+
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("port", port);
+        tableToml_.insert_or_assign(N_Modbus_TCP, tb);
     }
+    FileChange();
+    Save();
     return 0;
 }
 
@@ -80,9 +85,14 @@ int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
     if (info) {
         info->insert_or_assign("slave_addr", addr);
         info->insert_or_assign("baudrate", baudrate);
-        FileChange();
-        Save();
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("slave_addr", addr);
+        tb.insert_or_assign("baudrate", baudrate);
+        tableToml_.insert_or_assign(N_Modbus_RTU, tb);
     }
+    FileChange();
+    Save();
     return 0;
 }
 
@@ -101,9 +111,15 @@ int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
         info->insert_or_assign("port", port);
         info->insert_or_assign("snmp_write", snmp_write);
         info->insert_or_assign("snmp_read", snmp_read);
-        FileChange();
-        Save();
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("port", port);
+        tb.insert_or_assign("snmp_write", snmp_write);
+        tb.insert_or_assign("snmp_read", snmp_read);
+        tableToml_.insert_or_assign(N_SNMP, tb);
     }
+    FileChange();
+    Save();
     return 0;
 }
 

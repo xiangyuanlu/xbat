@@ -116,7 +116,7 @@ int Sensor::MeasureT(bool isAsync) {
 
 int Sensor::MeasureR(bool isAsync) {
     int curTime = UtilTime::GetSystemTimeCount();
-    if (curTime - lastMeasureRTime_ < 120 || tValue_ > 300) {
+    if (curTime - lastMeasureRTime_ < 120 || tValue_ > 400) {
         SPDLOG_ERROR("MeasureR port:{0} addr:{1} tValue_:{2}", port_, addr_, tValue_);
         if (curTime - lastMeasureRTime_ < 120) {
             SPDLOG_ERROR("CurTime:{0} lastTime:{1} count:{2}", curTime, lastMeasureRTime_, curTime - lastMeasureRTime_);
@@ -709,12 +709,10 @@ int Sensor::DO() {
     if (addr_ > 0 && addr_ < 255) {
         int rt = group->GetRCollectionTime();
         int ct = UtilTime::GetSystemTimeCount();
-        if (lastMeasureRTime_ == 0 ) {
-            lastMeasureRTime_ = rt;
+        if (lastMeasureRTime_ == 0 || lastMeasureRTime_ > ct) {//时间被修改，重置上次内阻采集时间
+            lastMeasureRTime_ = rt > 0 ? rt : (ct - 120);
         }
-        if (lastMeasureRTime_ > ct) {//时间被修改，重置上次内阻采集时间
-            lastMeasureRTime_ = ct;
-        }
+
         if (lastMeasureRTime_ < rt && rt <= ct) {
             SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
             MeasureR();

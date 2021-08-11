@@ -52,6 +52,12 @@ void handleAutoAddr(request& req, response& res) {
     }
     int rc = xbus->ExcAutoAddress();
     if (rc == 0) {
+        while (true) {
+            if (xbus->GetXbusStatus() != XBUS_ADDR) {
+                break;
+            }
+            this_thread::sleep_for(100ms);
+        }
         json rJson;
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
@@ -833,7 +839,13 @@ void handleTestStatus(request& req, response& res) {
             }
         }
     }
-    data["status"] = status;
+    if (status == XBUS_ADDR) {
+        data["status"] = 1;
+    } else if (status == XBUS_RTEST) {
+        data["status"] = 2;
+    } else {
+        data["status"] = status;
+    }
     rJs["data"] = data;
     rJs["error_code"] = "00";
     rJs["error_msg"] = "Succeed";

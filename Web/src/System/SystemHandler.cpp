@@ -182,7 +182,7 @@ void handleNorth(request& req, response& res) {
             int32_t port = js["port"].get<int32_t>();
             nConfig.SetCurProtocol(protocol);
             nConfig.SetModbusTcpInfo(port);
-        } else if (protocol == N_Modbus_RTU) {         
+        } else if (protocol == N_Modbus_RTU) {
             int32_t slave_addr = js["slave_addr"].get<int32_t>();
             int32_t baudrate = js["baudrate"].get<int32_t>();
             nConfig.SetCurProtocol(protocol);
