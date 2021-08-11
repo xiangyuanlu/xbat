@@ -896,7 +896,7 @@ void handleCaliFileImport(request& req, response& res) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& mng = XbusManager::GetInstance();
-    bool bRet = false;
+    bool bRet = true;
     do {
         CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
         if (csvparser == nullptr) {
@@ -909,12 +909,12 @@ void handleCaliFileImport(request& req, response& res) {
         }
         CsvParser_getFields(header);
         CsvRow *row = nullptr;
-        while ((row = CsvParser_getRow(csvparser))) {
+        while (row = CsvParser_getRow(csvparser)) {
             const char **rowFields = CsvParser_getFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
                 row = nullptr;
-                bRet = true;
+                bRet = false;
                 break;
             }
             if (rowFields[0] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
