@@ -145,9 +145,6 @@ int Sensor::MeasureGV(bool isAsync) {
         return -1;
     }
     int cmd = 0x16;
-    if (xbus->GetProtocol() == 3) {
-        cmd = 0x18;
-    }
     return Measure(cmd, 500, gvValue_, isAsync);
 }
 
@@ -645,6 +642,8 @@ int Sensor::Invalidate() {
 }
 
 int Sensor::DO() {
+    if (addr_ == 0)
+        return 0;
     bool updateData = false;
     GroupManager& groupMgr = GroupManager::GetInstance();
     //查找组
