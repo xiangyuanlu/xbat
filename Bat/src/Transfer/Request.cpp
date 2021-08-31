@@ -85,8 +85,8 @@ Request::Request(int addr, char cmd, int rAddr, int iAddr)
     frmLen_ = 10;
 
     frm_[0] = 0xAB;
-    frm_[1] = 0x00;
-    frm_[2] = 0x00;
+    frm_[1] = (addr >> 0) & 0xff;
+    frm_[2] = (addr >> 8) & 0xff;
     frm_[3] = cmd;
     frm_[4] = (rAddr >> 0) & 0xff;
     frm_[5] = (rAddr >> 8) & 0xff;

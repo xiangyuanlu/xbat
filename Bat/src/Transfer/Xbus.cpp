@@ -162,9 +162,9 @@ int Xbus::autoAddress() {
         } else if (iSensorNum_ + 0x8005 == sensorAddr) {
             //this is V sensor,mannul set address
             this_thread::sleep_for(std::chrono::milliseconds(2000));
-            req = Query(0, 0x35, sensorAddr, vSensorNum_ + 0x9001);
-            resp = req->Wait(300);
-            if (resp == nullptr && !resp->OK()) {
+            req = Query(sensorAddr, 0x35, 0, vSensorNum_ + 0x9001);
+            resp = req->Wait(3000);
+            if (resp == nullptr || !resp->OK()) {
                 SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
                 if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());
                 autoAddrStatus_ = ADDRESSED_FAIL;
@@ -299,7 +299,16 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
-    setReq(addr, req);
+    if(cmd == 0x35){
+        if(rAddr > 0){
+        setReq(rAddr,req);
+    }else if(iAddr > 0){
+        setReq(iAddr,req);
+    }
+    }else{
+        setReq(addr, req);
+    }
+    
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
     return req;
 }

@@ -207,7 +207,7 @@ int Sensor::CaliV(float caliValue) {
         return -3;
     }
 
-    float factor = caliValue / (vValue_ * 0x001);
+    float factor = caliValue / (vValue_ * 0.001);
     rc = Cali(0x20, caliValue, factor);
     if (rc != 0) return -4;
     return 0;
