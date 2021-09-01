@@ -135,7 +135,7 @@ int Xbus::autoAddress() {
             SPDLOG_ERROR("WriteGpio GPIO_HIGH end.");
         }
 
-        shared_ptr<Response> resp = req->Wait(3000);
+        shared_ptr<Response> resp = req->Wait(5000);
         if (resp == nullptr || !(resp->OK())) {
             autoAddrStatus_ = ADDRESSED_FAIL;
             SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
@@ -301,9 +301,9 @@ shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     serialPort_->Write(req->frm_, req->frmLen_);
     if(cmd == 0x35){
         if(rAddr > 0){
-        setReq(rAddr,req);
-    }else if(iAddr > 0){
-        setReq(iAddr,req);
+            setReq(rAddr,req);
+        }else if(iAddr > 0){
+            setReq(iAddr,req);
     }
     }else{
         setReq(addr, req);
@@ -442,14 +442,14 @@ void Xbus::recvLoop() {
                     }
                     bool isAck = false;
                     auto req = getReq(addr);
-                    if (req != nullptr) {
+                    if (req != nullptr) {   
                         req->Ack(frm, frmLen);
                         isAck = true;
                     }
                     auto req0 = getReq(0);
                     if (req0 != nullptr) {
-                        req0->Ack(frm, frmLen);
                         setReq(0, nullptr);
+                        req0->Ack(frm, frmLen);
                         SPDLOG_DEBUG("Ack 0");
                         isAck = true;
 
