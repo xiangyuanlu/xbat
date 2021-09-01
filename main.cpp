@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
     auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
                                               confGbl.GetLogSize(), confGbl.GetLogFileNum());
     spdlog::set_default_logger(logger);
-    logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
+    logger->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
 
     auto log_level = confGbl.GetLogLevel();
     spdlog::set_level(static_cast<spdlog::level::level_enum>(log_level));
@@ -145,7 +145,7 @@ int main(int argc, char** argv) {
 
     auto oplog = spdlog::rotating_logger_mt(
             "user_op", confGbl.GetLogDir() + "/user_op.log", confGbl.GetLogSize(), 3);
-    oplog->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
+    oplog->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
     oplog->set_level(static_cast<spdlog::level::level_enum>(2));
     oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
 

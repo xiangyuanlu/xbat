@@ -56,44 +56,35 @@ AlarmInfo::~AlarmInfo() {
 }
 
 char AlarmInfo::GetAlarmCmd() {
-    char cmd = 0xA1;
     switch (alarmType_) {
         case ALARM_R_CHANGE_TOO_LARGE:
         case ALARM_R_EQUILIBRIUM_TOO_LARGE:
-            cmd = 0xA3;//Resistance > pre-setting level
-            break;
+            return 0xA3;//Resistance > pre-setting level
         case ALARM_V_FC_TOO_LARGE: //浮充电压过大
         case ALARM_V_CHARGE_TOO_LARGE: //充电电压过大
-            cmd = 0xA1;// Voltage > high level
-            break;
+            return 0xA1;// Voltage > high level
         case ALARM_V_FC_TOO_SMALL: //浮充电压过小
         case ALARM_V_DISCHARGE_TOO_SMALL: //放电电压过小
-            cmd = 0xA2;//Voltage < low level
-            break;
+            return 0xA2;//Voltage < low level
 
             //0x40 温度告警
         case ALARM_T_BATTERY_TOO_LARGE:
-            cmd = 0xA4;//Temperature > high level
-            break;
+            return 0xA4;//Temperature > high level
         case ALARM_T_BATTERY_TOO_SMALL:
-            cmd = 0xA5;//Temperature < low level
-            break;
+            return 0xA5;//Temperature < low level
             //0x60 电流告警
         case ALARM_I_CHARGE_TOO_LARGE:
         case ALARM_I_DISCHARGE_TOO_LARGE:
-            cmd = 0xA6;// Current > high level
-            break;
+            return 0xA6;// Current > high level
         case ALARM_SENSOR_SLEEP_FAIL:
         case ALARM_SENSOR_AWAKEN_FAIL:
         case ALARM_BAT_COMMUNICATION_EXCEPTION:
         case ALARM_BAT_MEASURE_FAIL:
-            cmd = 0;
-            break;
+        case ALARM_PORT_COMMUNICATION_EXCEPTION:
+            return 0;
         default:
-            cmd = 0xA1;
-            break;
+            return 0xA1;
     }
-    return cmd;
 }
 
 std::string AlarmInfo::GetContent() {
@@ -363,11 +354,11 @@ void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
     }
     realAlarmList_.push_back(alarm);
     auto xbus = XbusManager::GetInstance().GetXbus(alarm->port_);
-    if (xbus) {
+    if (xbus && alarm->addr_ != 0) {
         auto sensor = xbus->GetSensor(alarm->addr_);
         if (sensor) {
             char cmd = alarm->GetAlarmCmd();
-            if (cmd > 0) {
+            if (cmd != 0) {
                 sensor->SetAlarm(cmd);
             }
         }
@@ -386,12 +377,11 @@ void AlarmManager::DelAlarm(int port, int addr) {
     }
     //下发灭灯
     auto xbus = XbusManager::GetInstance().GetXbus(port);
-    if (xbus) {
+    if (xbus && addr != 0) {
         auto sensor = xbus->GetSensor(addr);
         if (sensor) {
-            auto data = sensor->GetAlarmStatus();
-            int stauts = std::get<0>(data);
-            if (stauts == 1) {
+            auto [status, atime] = sensor->GetAlarmStatus();
+            if (status != 0) {
                 sensor->SetAlarm(0xB0);
             }
         }
@@ -405,12 +395,12 @@ void AlarmManager::DelAlarm(int group) {
         if ((*iter)->group_ == group) {
             //下发灭灯
             auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
-            if (xbus) {
+            if (xbus && (*iter)->addr_ != 0) {
                 auto sensor = xbus->GetSensor((*iter)->addr_);
                 if (sensor) {
                     auto data = sensor->GetAlarmStatus();
                     int stauts = std::get<0>(data);
-                    if (stauts == 1) {
+                    if (stauts != 0) {
                         sensor->SetAlarm(0xB0);
                     }
                 }
@@ -465,12 +455,12 @@ void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
     }
     if (iCount == 1) {//当模块中已经没有其他告警时，下发灭灯命令
         auto xbus = XbusManager::GetInstance().GetXbus(port);
-        if (xbus) {
+        if (xbus && addr != 0) {
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
                 auto data = sensor->GetAlarmStatus();
                 int stauts = std::get<0>(data);
-                if (stauts == 1) {
+                if (stauts != 0) {
                     sensor->SetAlarm(0xB0);
                 }
             }
@@ -499,7 +489,7 @@ int AlarmManager::SetAlarmTime(int time) {
             if (sensor) {
                 auto data = sensor->GetAlarmStatus();
                 int stauts = std::get<0>(data);
-                if (stauts ==1) {
+                if (stauts != 0) {
                     sensor->UpdateAlarmLigthTime();
                 }
             }
@@ -515,14 +505,16 @@ int AlarmManager::SetAlarmSensorLigth(int status) {
         int port = alarm->port_;
         int addr = alarm->addr_;
         auto xbus = XbusManager::GetInstance().GetXbus(port);
-        if (xbus) {
+        if (xbus && addr != 0) {
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
                 char cmd = 0xB0;
                 if (status) {
                     cmd = alarm->GetAlarmCmd();
                 }
-                sensor->SetAlarm(cmd);
+                if (cmd != 0) {
+                    sensor->SetAlarm(cmd);
+                }
             }
         }
     }
@@ -782,15 +774,8 @@ void AlarmManager::workLoop() {
             if (xbus) {
                 auto sensor = xbus->GetSensor(addr);
                 if (sensor) {
-                   auto data = sensor->GetAlarmStatus();
-                   int stauts = std::get<0>(data);
-                   int aTime = std::get<1>(data);
-                   if (stauts < 0) {//启动初始化时，将读取回的实时告警，重新下发模块亮灯
-                       char cmd = alarm->GetAlarmCmd();
-                       if (cmd > 0) {
-                           sensor->SetAlarm(cmd);
-                       }
-                   } else if (stauts == 1 && UtilTime::GetSystemTimeCount() - aTime > alarmLightTime_) {
+                   auto [stauts, aTime] = sensor->GetAlarmStatus();
+                   if (stauts != 0 && UtilTime::GetSystemTimeCount() - aTime > alarmLightTime_) {
                        sensor->SetAlarm(0xB0);//模块处于亮灯状态，且超过告警亮灯时长，清除告警
                    }
                 }

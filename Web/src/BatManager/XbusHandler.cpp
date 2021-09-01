@@ -41,6 +41,19 @@ void handleAutoAddr(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     int32_t port = js["port"].get<int32_t>();
 
+    //遍历组，当存在组进行内阻测试时，不进行自动编址
+    auto& gMng = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto gPtr = gMng.GetGroup(i);
+        if (gPtr && gPtr->ContainPort(port) && gPtr->GetRCollectStatus() != 0) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "内阻测试中";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+    }
+
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
     if (!xbus) {
@@ -863,7 +876,18 @@ void handleCaliFile() {
         remove(fileDir.c_str());
     }
 
-    string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导入值\n";
+    auto stamp2time = [=] (int ts) {
+        int ms = ts % 1000;
+        time_t tick = (time_t) (ts/1000);
+        struct tm tm;
+        char s[40] = {0};
+        tm = *localtime(&tick);
+        strftime(s, sizeof(s), "%Y-%m-%d %H:%M:%S", &tm);
+        string str(s);
+        str = str + "." + to_string(ms);
+        return str;
+    };
+    string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n";
     auto& mng = XbusManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
         auto xbus = mng.GetXbus(i);
@@ -883,9 +907,12 @@ void handleCaliFile() {
                     string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(tValue, 1);
                     string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(rValue, 3);
 
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + ",\n";
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + ",\n";
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + ",\n";
+                    string msTime = stamp2time(sensor->GetLastMsTime());
+                    string msRTime = stamp2time(sensor->GetLastMsRTime());
+
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
                 }
             }
         }
@@ -902,18 +929,25 @@ void handleCaliFile() {
 void handleCaliFileImport(request& req, response& res) {
     json rJson;
 
+    //保存文件
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
     for (auto &file : files) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& mng = XbusManager::GetInstance();
-    bool bRet = true;
+    int successNum = 0;//校准成功数量
+    int rowIndex = 0;//行号
+    list<int> fIndexList;//校准失败行数
+
+    int groupArr[XBAT_MAX_GROUP_NUM] = {0};//记录内阻校准的组，将校准后的值写入文件
     do {
+        //解析csv
         CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
         if (csvparser == nullptr) {
             break;
         }
+        //解析字段名称
         const CsvRow *header = CsvParser_getHeader(csvparser);
         if (header == NULL) {
             CsvParser_destroy(csvparser);
@@ -922,17 +956,16 @@ void handleCaliFileImport(request& req, response& res) {
         CsvParser_getFields(header);
         CsvRow *row = nullptr;
         while (row = CsvParser_getRow(csvparser)) {
+            rowIndex++;
             const char **rowFields = CsvParser_getFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
-                row = nullptr;
-                bRet = false;
                 break;
             }
             if (rowFields[0] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
-            || rowFields[6] == nullptr) {
+            || rowFields[7] == nullptr) {//字段名称参考上面导出时格式内容
                 CsvParser_destroy_row(row);
-                row = nullptr;
+                fIndexList.push_back(rowIndex);
                 continue;
             }
             int port = atoi(rowFields[0]) -1; //导入时端口号要减1 导出时端口号要加1
@@ -946,6 +979,10 @@ void handleCaliFileImport(request& req, response& res) {
                 cmd_type = 1;
             } else if (tStr.find("2") != string::npos) {
                 cmd_type = 2;
+            } else {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
             }
 
             tStr = rowFields[6];
@@ -959,29 +996,51 @@ void handleCaliFileImport(request& req, response& res) {
                         case 0:
                             sensor->CaliV(caliValue); break;
                         case 1:
-                            sensor->CaliR(caliValue); break;
+                        {
+                            int rc = sensor->CaliR(caliValue);
+                            if (rc == 0) {
+                                std::this_thread::sleep_for(3000ms);
+                                sensor->MeasureR(true);
+                            }
+                            string gStr = rowFields[1];
+                            if (gStr != "-") {
+                                int g = atoi(gStr.c_str());
+                                if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
+                                    groupArr[g] = 1;
+                                }
+                            }
+                            break;
+                        }
                         case 2:
                             sensor->CaliT(caliValue); break;
-                        default:
-                            break;
                     }
                 }
             }
+            successNum++;
             CsvParser_destroy_row(row);
-            row = nullptr;
         }
         CsvParser_destroy(csvparser);
     } while (false);
 
-    if (!bRet) {
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "File parse error.";
-        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        return;
+    for (int i=0; i<XBAT_MAX_GROUP_NUM; i++) {
+        auto gPtr = GroupManager::GetInstance().GetGroup(i);
+        if (gPtr && groupArr[i] == 1) {
+            gPtr->SaveAllBatRValue();
+        }
     }
 
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
+
+    json data;
+    data["successNum"] = successNum;
+    json jList = json::array();
+    for (auto i : fIndexList) {
+        jList.push_back(i);
+    }
+    data["fail_list"] = jList;
+
+    rJson["data"] = data;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -1046,5 +1105,5 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali);//校准
-    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//校准
+    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//批量校准
 }

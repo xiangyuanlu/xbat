@@ -13,7 +13,7 @@ rm -rf build-arm
 mkdir -p build-arm
 cd build-arm
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../toolchain-xbm.cmake ../
-make -j4
+make -j12
 
 dump_syms ./xbat > xbat.sym
 SYMBOS_PATH=$(head -n1 xbat.sym | awk -F ' ' '{print $4}')

@@ -25,7 +25,7 @@ Sensor::Sensor(int port, int addr) :
     gvValue_ = INIT_DATA_VALUE;
 
     alarmLigthStatus_ = -1;
-    alarmLigthTime_ = 0;
+    alarmLigthTime_ = UtilTime::GetSystemTimeCount();
 
     errorCount_ = 0;
 }
@@ -667,7 +667,7 @@ int Sensor::DO() {
     }
 
     if (group == nullptr) {
-        SPDLOG_DEBUG("Find group error port:{0} addr:{1}", port_, addr_);
+        //SPDLOG_DEBUG("Find group error port:{0} addr:{1}", port_, addr_);
         group_ = -1;
         return 0;
     }

@@ -7,7 +7,7 @@
 #include <memory>
 #include <ConfigGpio.h>
 #include <stdlib.h>
-
+#include <AlarmManager.h>
 
 using namespace std;
 using namespace Xbat::Config;
@@ -84,7 +84,7 @@ json Xbus::GetInfo() {
 
 int Xbus::ExcAutoAddress() {
     if (xbusStatus_ != XBUS_FREE) {
-        SPDLOG_INFO("ExcAutoAddress xbusStatus_ != XBUS_FREE port:{0}", portIndex_);
+        SPDLOG_INFO("XBUS{0} ExcAutoAddress xbusStatus_ != XBUS_FREE", portIndex_+1);
         return 1;
     }
     xbusStatus_ = XBUS_ADDR;
@@ -92,8 +92,13 @@ int Xbus::ExcAutoAddress() {
 }
 
 int Xbus::autoAddress() {
-    SPDLOG_ERROR("AutoAddress start xbus{0}", portIndex_+1);
+    SPDLOG_ERROR("XBUS{0} AutoAddress start", portIndex_+1);
     autoAddrStatus_ = ADDRESSING;
+
+    if (sensors_[0]) {
+        sensors_[0]->SetAlarm(0xB0);//编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
+    }
+
     //clean sensor
     rSensorNum_ = 0;
     iSensorNum_ = 0;
@@ -109,7 +114,7 @@ int Xbus::autoAddress() {
     string inGpio = "Xbus" + to_string(portIndex_+1) + "_IN";
     string outGpio = "Xbus" + to_string(portIndex_+1) + "_OUT";
     int rc = config.OUT(outGpio , GPIO_LOW);
-    if (rc != 0) SPDLOG_ERROR("AutoAddress write gpio rc:{0}", rc);
+    if (rc != 0) SPDLOG_ERROR("XBUS{0} AutoAddress write gpio rc:{1}",  portIndex_+1, rc);
     bool first = true;
     while (true) {
         if (config.IN(inGpio) == GPIO_LOW) {
@@ -123,7 +128,7 @@ int Xbus::autoAddress() {
                 }
                 std::this_thread::sleep_for(1000ms);
             }
-            SPDLOG_ERROR("gpio in is low, auto address finish");
+            SPDLOG_ERROR("XBUS{0} gpio in is low, auto address finish",  portIndex_+1);
             break;
         }
 
@@ -132,17 +137,17 @@ int Xbus::autoAddress() {
             std::this_thread::sleep_for(200ms);
             config.OUT(outGpio , GPIO_HIGH);
             first = false;
-            SPDLOG_ERROR("WriteGpio GPIO_HIGH end.");
+            SPDLOG_ERROR("XBUS{0} WriteGpio GPIO_HIGH end.", portIndex_+1);
         }
 
-        shared_ptr<Response> resp = req->Wait(5000);
+        shared_ptr<Response> resp = req->Wait(3000);
         if (resp == nullptr || !(resp->OK())) {
             autoAddrStatus_ = ADDRESSED_FAIL;
-            SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
-            if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());
+            SPDLOG_ERROR("XBUS{0} AutoAddressing recv data error. send data:{1}",  portIndex_+1, req->Dump().c_str());
+            if (resp) SPDLOG_ERROR("XBUS{0} recv data {1}",  portIndex_+1, resp->Dump().c_str());
             if (first) {
                 config.OUT(outGpio, GPIO_HIGH);
-                SPDLOG_ERROR("WriteGpio GPIO_HIGH end.");
+                SPDLOG_ERROR("XBUS{0} WriteGpio GPIO_HIGH end.",  portIndex_+1);
             }
             break;
         }
@@ -150,11 +155,11 @@ int Xbus::autoAddress() {
         if (first && protocol_ < 2) {
             config.OUT(outGpio, GPIO_HIGH);
             first = false;
-            SPDLOG_ERROR("WriteGpio GPIO_HIGH end.");
+            SPDLOG_ERROR("XBUS{0} WriteGpio GPIO_HIGH end.",  portIndex_+1);
         }
 
         int sensorAddr = resp->GetAddr();
-        SPDLOG_INFO("sensorAddr {0}", sensorAddr);
+        SPDLOG_INFO("XBUS{0} sensorAddr {1}",  portIndex_+1, sensorAddr);
         if (rSensorNum_ + 1 == sensorAddr) {
             rSensorNum_++;
         } else if (iSensorNum_ + 0x8001 == sensorAddr) {
@@ -163,17 +168,17 @@ int Xbus::autoAddress() {
             //this is V sensor,mannul set address
             this_thread::sleep_for(std::chrono::milliseconds(2000));
             req = Query(sensorAddr, 0x35, 0, vSensorNum_ + 0x9001);
-            resp = req->Wait(3000);
+            resp = req->Wait(500);
             if (resp == nullptr || !resp->OK()) {
-                SPDLOG_ERROR("AutoAddressing recv data error. send data:{0}", req->Dump().c_str());
-                if (resp) SPDLOG_ERROR("recv data {0}", resp->Dump().c_str());
+                SPDLOG_ERROR("XBUS{0} AutoAddressing recv data error. send data:{1}",  portIndex_+1, req->Dump().c_str());
+                if (resp) SPDLOG_ERROR("XBUS{0} recv data {1}",  portIndex_+1, resp->Dump().c_str());
                 autoAddrStatus_ = ADDRESSED_FAIL;
                 break;
             }
             vSensorNum_++;
         } else {
-            SPDLOG_ERROR("AutoAddressing data error.send data:{0} recv data:{1}.",
-                    req->Dump().c_str(), resp->Dump().c_str());
+            SPDLOG_ERROR("XBUS{0} AutoAddressing data error.send data:{1} recv data:{2}.",
+                         portIndex_+1, req->Dump().c_str(), resp->Dump().c_str());
             autoAddrStatus_ = ADDRESSED_FAIL;
             break;
         }
@@ -197,7 +202,7 @@ int Xbus::autoAddress() {
     }
     auto &xbusConfig = ConfigXbus::GetInstance();
     xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
-    SPDLOG_ERROR("AutoAddress end xbus{0}, rNum:{1} iNum:{2} vNum:{3}",
+    SPDLOG_ERROR("XBUS{0} AutoAddress end, rNum:{1} iNum:{2} vNum:{3}",
             portIndex_+1, rSensorNum_, iSensorNum_, vSensorNum_);
     return 0;
 }
@@ -221,7 +226,7 @@ int Xbus::setBaudrate() {
                 if (rc == 0) break;
             }
             if (rc != 0) {
-                SPDLOG_ERROR("setBaudrate error. port:{0} addr:{1} baudrate:{2} .", portIndex_, item.first, baudrate_);
+                SPDLOG_ERROR("XBUS{0} setBaudrate error. addr:{1} baudrate:{2} .", portIndex_+1, item.first, baudrate_);
             }
             serialPort_->SetBaudRate(curBaudrate);//发送完之后，重新将波特率修改回来
         }
@@ -263,7 +268,7 @@ shared_ptr<Request> Xbus::getReq(int addr) {
 shared_ptr<Response> Xbus::Query(int addr, int cmd) {
     auto req = make_shared<Request>(addr, cmd);
     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
-        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
+        SPDLOG_DEBUG( "XBUS{0} Send data:{1}",  portIndex_+1, req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -281,7 +286,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
     auto req = make_shared<Request>(addr, cmd, baudrate);
     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
-        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
+        SPDLOG_DEBUG( "Xbus{0} Send data:{1}", portIndex_+1, req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
@@ -295,20 +300,14 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 shared_ptr<Request>  Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
-        SPDLOG_DEBUG( "Send data:{0}", req->Dump().c_str());
+        SPDLOG_DEBUG( "Xbus{0} Send data:{1}", portIndex_+1, req->Dump().c_str());
     }
 
     serialPort_->Write(req->frm_, req->frmLen_);
-    if(cmd == 0x35){
-        if(rAddr > 0){
-            setReq(rAddr,req);
-        }else if(iAddr > 0){
-            setReq(iAddr,req);
+    if (cmd == 0x35) {
+        addr = rAddr > iAddr ? rAddr : iAddr;
     }
-    }else{
-        setReq(addr, req);
-    }
-    
+    setReq(addr, req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
     return req;
 }
@@ -392,9 +391,11 @@ void Xbus::recvLoop() {
 //            tempLen_ = 0;
 //        }
         if (length > 0) {
-            std::array<char, 256> rh;
-            std::memcpy(rh.data(), buffer, length);
-            SPDLOG_DEBUG("port rec data {0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+            if (spdlog::default_logger()->level() <= spdlog::level::debug) {
+                std::array<char, 256> rh;
+                std::memcpy(rh.data(), buffer, length);
+                SPDLOG_DEBUG("XBUS{0} port rec data {1:n}", portIndex_+1, spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+            }
         }
 
         if (length <= 0) {
@@ -403,14 +404,15 @@ void Xbus::recvLoop() {
                 auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
                 if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff))
                     || (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
-                    auto req = getReq(frm[0]);
-                    if (req != nullptr) {
-                        req->Ack(frm, frmLen);
-                    }
                     auto req0 = getReq(0);
                     if (req0 != nullptr) {
                         setReq(0, nullptr);
                         req0->Ack(frm, frmLen);
+                    }
+
+                    auto req = getReq(frm[0]);
+                    if (req != nullptr) {
+                        req->Ack(frm, frmLen);
                     }
                 }
             }
@@ -433,7 +435,7 @@ void Xbus::recvLoop() {
                     if (spdlog::default_logger()->level() <= spdlog::level::debug) {
                         std::array<char, 256> hex;
                         std::memcpy(hex.data(), frm, frmLen);
-                        SPDLOG_INFO("Recv packet {0:n}", spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
+                        SPDLOG_DEBUG("XBUS{0} Recv packet {1:n}",  portIndex_+1, spdlog::to_hex(std::begin(hex), std::begin(hex) + frmLen));
                     }
                     unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
                     unsigned char ch = frm[1];
@@ -441,21 +443,22 @@ void Xbus::recvLoop() {
                         addr = frm[0];
                     }
                     bool isAck = false;
-                    auto req = getReq(addr);
-                    if (req != nullptr) {   
-                        req->Ack(frm, frmLen);
-                        isAck = true;
-                    }
                     auto req0 = getReq(0);
                     if (req0 != nullptr) {
                         setReq(0, nullptr);
                         req0->Ack(frm, frmLen);
-                        SPDLOG_DEBUG("Ack 0");
+                        SPDLOG_DEBUG("XBUS{0} Ack 0",  portIndex_+1);
                         isAck = true;
-
                     }
+
+                    auto req = getReq(addr);
+                    if (req != nullptr) {
+                        req->Ack(frm, frmLen);
+                        isAck = true;
+                    }
+
                     if (!isAck) {
-                        SPDLOG_ERROR("Ack false addr:{0}", addr);
+                        SPDLOG_ERROR("XBUS{0} Ack false addr:{1}",  portIndex_+1, addr);
                     }
                     frmLen = 0;
                 }
@@ -467,6 +470,7 @@ void Xbus::recvLoop() {
 
 //循环发送数据：先执行异步任务，然后循环本端口的传感器，然后执行其他需要循环的任务（当前没有）
 void Xbus::workLoop() {
+    auto& aMng = AlarmManager::GetInstance();
     while (true) {
         if (xbusStatus_ == XBUS_ADDR) {
             autoAddress();
@@ -480,7 +484,7 @@ void Xbus::workLoop() {
 
         while (reqRealtime_ != nullptr) {
             if (spdlog::default_logger()->level() <= spdlog::level::debug) {
-                SPDLOG_DEBUG("Send data {0}", reqRealtime_->Dump().c_str());
+                SPDLOG_DEBUG("XBUS{0} Send data {1}",  portIndex_+1, reqRealtime_->Dump().c_str());
             }
 
             int tWait = 500;//根据不同命令等待不同时间
@@ -503,12 +507,32 @@ void Xbus::workLoop() {
             std::this_thread::sleep_for(20ms);
         }
 
+        bool isCommAlarm = true;
+        int checkNum = 0;
         for (auto sensor : sensors_) {
             if (xbusStatus_ != XBUS_FREE || reqRealtime_ != nullptr) {
                 break;//优先执行自动编址或波特率设置 或其他异步请求
             }
             sensor.second->DO();
+            checkNum++;
+            //获取组号和模块在线状态
+            if (isCommAlarm) {
+                if (sensor.second->GetGroup() < 0 || sensor.second->GetOnlineStatus() != 0) {
+                    isCommAlarm = false;
+                }
+            }
         }
+
+        if (checkNum == sensors_.size()) {
+            //当全部模块都分配有组号且都离线，判断为通讯告警，否则恢复
+            if (isCommAlarm) {
+                auto alarm = make_shared<AlarmInfo>(portIndex_, 0, 0, 0, ALARM_PORT_COMMUNICATION_EXCEPTION, 0);
+                aMng.AddAlarm(alarm);
+            } else {
+                aMng.ResAlarm(portIndex_, 0, ALARM_PORT_COMMUNICATION_EXCEPTION);
+            }
+        }
+
         std::this_thread::sleep_for(10ms);
     }
 
@@ -579,7 +603,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
     if (req) {
         auto resp = req->Wait(500);
         if (resp == nullptr || !(resp->OK())) {
-            SPDLOG_INFO("SetSensorAddress error, port:{0} rAddr:{1} iAddr:{2}", portIndex_, rAddr, iAddr);
+            SPDLOG_INFO("XBUS{0} SetSensorAddress error, rAddr:{1} iAddr:{2}", portIndex_+1, rAddr, iAddr);
             rc = -1;
         }
     }

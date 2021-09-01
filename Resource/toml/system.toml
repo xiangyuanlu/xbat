@@ -6,6 +6,11 @@ temp_max = -9999.0
 temp_min = -9999.0
 
 [alarm]
-lightTime = 30
-saveTime = 18000
+lightTime = 30 #告警亮灯时长（min）
+saveTime = 18000 #告警记录存储周期
+
+[history]
+status = 1 #0关闭历史记录存储， 1 打开
+PeriodTime = 900 #非放电状态下历史记录存储周期（s）
+DCPeriodTime = 10 #放电下历史记录存储周期（s）
 

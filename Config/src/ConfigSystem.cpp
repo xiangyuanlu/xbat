@@ -211,6 +211,20 @@ int ConfigSystem::SetAlarmLightTime(int time) {
     return 0;
 }
 
+tuple<int, int, int> ConfigSystem::GetHistoryInfo() {
+    int status = tableToml_["history"]["status"].value_or(1);
+    int PeriodTime = tableToml_["history"]["PeriodTime"].value_or(900);
+    int DCPeriodTime = tableToml_["history"]["DCPeriodTime"].value_or(10);
+    return {status, PeriodTime, DCPeriodTime};
+}
+
+string ConfigSystem::GetHistoryFilePath() {
+    string path = tableToml_["history"]["path"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "/HistoryData";
+    }
+    return path;
+}
 
 }
 }
