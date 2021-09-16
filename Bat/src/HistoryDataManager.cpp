@@ -1,0 +1,467 @@
+#include "HistoryDataManager.h"
+#include <ConfigSystem.h>
+#include <thread>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <spdlog/spdlog.h>
+#include <UtilFile.h>
+#include <dirent.h>
+#include <UtilTime.h>
+
+using std::string;
+using Xbat::Util::UtilTime;
+using Xbat::Util::OSFile;
+using namespace nlohmann;
+
+namespace Xbat {
+
+HistoryDataManager::HistoryDataManager() {
+    //获取数据存储文件路径
+    FilePath_ = Config::ConfigSystem::GetInstance().GetHistoryFilePath();
+    StorageTime_ = Config::ConfigSystem::GetInstance().GetHisStorageTime();
+    StorageTime_ = 30;
+    StorageDays_ = Config::ConfigSystem::GetInstance().GetHisStorageDays();
+    if (access(FilePath_.c_str(), F_OK) != 0) {
+        mkdir(FilePath_.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+
+    BuffLen_ = 1024*1024*64;
+
+    NormalBuf_ = new char[BuffLen_];
+
+    //创建缓存处理线程，定时将缓存数据刷入页信息中
+    ThreadRun_ = true;
+    thread taskThread(&HistoryDataManager::compressLoop, this);
+    taskThread.detach();
+    return;
+}
+
+HistoryDataManager::~HistoryDataManager() {}
+
+HistoryDataManager &HistoryDataManager::GetInstance() {
+    static HistoryDataManager mng;
+    return mng;
+}
+
+bool HistoryDataManager::InsertData(std::shared_ptr<Xbat::InstDataUnit> data) {
+    std::unique_lock<mutex> lk(listDataMt_);
+    DataList_.push_back(data);
+    return true;
+}
+
+void HistoryDataManager::compressLoop() {
+    while (ThreadRun_) {
+       this_thread::sleep_for(chrono::seconds(StorageTime_));
+        CompressData();
+        DeleteFilesOutdate();
+    }
+}
+
+//文件存储格式：组号（1byte）+数据长度（2byte）+时间（4byte）+
+// 数据（组电压+组电流+电池1电压+电池1温度+电池1内阻+.....+电池n电压+电池n温度+电池n内阻）
+void HistoryDataManager::CompressData() {
+    if (DataList_.empty()) {
+        return;
+    }
+
+    auto saveFile = [=] (int date, int len) {
+        string filePath = FilePath_ + "/" + to_string(date);
+        OSFile compress_file;
+        if (access(filePath.c_str(), F_OK) != 0) {
+            compress_file.OpenNew(filePath.c_str());
+            compress_file.Write(NormalBuf_, len);
+        } else {
+            compress_file.OpenAdd( filePath.c_str());
+            compress_file.Write(NormalBuf_, len);
+        }
+        compress_file.Sync();
+        compress_file.Close();
+        SPDLOG_DEBUG("Save data, date:{0} len:{1}", date, len);
+    };
+
+    SPDLOG_DEBUG("Save history data start");
+    memset(NormalBuf_, 0, BuffLen_);
+    int index = 0;
+    int date_code = 0;
+    int SecondsPerDay = 24*60*60;
+    while (!DataList_.empty()) {
+        unsigned short dLen;
+        shared_ptr<InstDataUnit> data;
+        {
+            std::unique_lock<mutex> lk(listDataMt_);
+            data = DataList_.front();
+            dLen = data->data_.size()*sizeof(float);
+            int len = index + 1 + sizeof(unsigned short) + sizeof(int) + dLen;
+            int dc = data->time_ / SecondsPerDay;
+            if (date_code == 0) {
+                date_code = dc;
+            }
+            if (len >= BuffLen_ || date_code != dc) {//长度超出buff大小或跨天，将文件写入
+                //write file
+                saveFile(date_code, index);
+
+                index = 0;
+                date_code = dc;
+                memset(NormalBuf_, 0, BuffLen_);
+            }
+            DataList_.pop_front();
+        }
+
+        NormalBuf_[index++] = (unsigned char) data->group_;
+
+        memcpy(NormalBuf_+index, &dLen, sizeof(unsigned short));
+        index += sizeof(unsigned short);
+
+        memcpy(NormalBuf_+index, &(data->time_), sizeof(int));
+        index += sizeof(int);
+
+        for (auto f : data->data_) {
+            memcpy(NormalBuf_+index, &f, sizeof(float));
+            index += sizeof(float);
+        }
+    }
+
+    //write file
+    if (date_code != 0 && index != 0) {
+        saveFile(date_code, index);
+    }
+
+    SPDLOG_DEBUG("Save history data end");
+}
+
+
+bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList,
+                                       nlohmann::json &dataJson) {
+    SPDLOG_DEBUG("SearchRecData start");
+    list<string> file_paths;
+    ScanDir(startTime, endTime, file_paths);
+    if (file_paths.empty()) {
+        SPDLOG_DEBUG("cannot found any history file");
+        return true;
+    }
+
+    for (string &filepath : file_paths) {
+        OSFile osFile;
+        if (!osFile.OpenNormal(filepath.c_str(), true)) {
+            SPDLOG_ERROR("history file open error. {0}", filepath.c_str());
+            continue;
+        }
+        int file_size = osFile.FileSize();
+        if (file_size <= 7 || file_size > 5*1024*1024) {
+            SPDLOG_ERROR("history file size error. {0}", file_size);
+            continue;
+        }
+
+        char *pFileBase = new char[file_size];
+        if (!(osFile.Read(pFileBase, file_size))) {
+            SPDLOG_ERROR("Read error.path:{0} size:{1}", filepath.c_str(), file_size);
+            delete pFileBase;
+            continue;
+        }
+
+        int file_offset = 0;
+        int maxLen = (255*3 + 2) * sizeof(float);
+        while (file_offset < file_size) {
+            char cg = pFileBase[file_offset++];//组号
+            int groupId = cg;//组号
+            string groupStr = to_string(groupId);
+            unsigned short dLen;//数据长度，组电压+组电流+所有电池节（内阻+温度+电压）的数据长度
+            memcpy(&dLen, pFileBase + file_offset, sizeof(unsigned short));
+            file_offset += sizeof(unsigned short);
+
+            int time;//数据记录时间
+            memcpy(&time, pFileBase + file_offset, sizeof(int));
+            file_offset += sizeof(int);
+            string timeStr = to_string(time);
+
+            if (dLen > maxLen) {
+                SPDLOG_ERROR("File data error.path:{0} dLen:{1}", filepath.c_str(), dLen);
+                break;
+            }
+
+            if (time > endTime || time < startTime) {
+                file_offset += dLen;
+                continue;
+            }
+
+            for (auto &p : spotList) {
+                if (groupId == p.first) {
+                    switch (dataType) {
+                        case 0://组电压
+                        {
+                            float value;
+                            memcpy(&value, pFileBase + file_offset, sizeof(float));
+                            string str = groupStr + "|";
+                            str += fmt::format("{:.{}f}", value, 3);
+                            str += "|" + timeStr;
+                            dataJson.push_back(str);
+                            break;
+                        }
+                        case 1://组电流
+                        {
+                            float value;
+                            int offset = file_offset + sizeof(float);
+                            memcpy(&value, pFileBase + offset, sizeof(float));
+                            string str = groupStr + "|";
+                            str += fmt::format("{:.{}f}", value, 2);
+                            str += "|" + timeStr;
+                            dataJson.push_back(str);
+                            break;
+                        }
+                        case 2://电压
+                        {
+                            if (sizeof(float) * (2 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (2 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                str += fmt::format("{:.{}f}", value, 3);
+                                str += "|" + timeStr;
+                                dataJson.push_back(str);
+                            }
+                            break;
+                        }
+                        case 3://内阻
+                        {
+                            if (sizeof(float) * (4 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (4 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                str += fmt::format("{:.{}f}", value, 2);
+                                str += "|" + timeStr;
+                                dataJson.push_back(str);
+                            }
+                            break;
+                        }
+                        case 4://温度
+                        {
+                            if (sizeof(float) * (3 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (3 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                str += fmt::format("{:.{}f}", value, 1);
+                                str += "|" + timeStr;
+                                dataJson.push_back(str);
+                            }
+                            break;
+                        }
+                        default:
+                            SPDLOG_ERROR("dataType error,{0}", dataType);
+                            break;
+                    }
+                }
+            }
+            file_offset += dLen;
+        }
+        delete pFileBase;
+    }
+
+    SPDLOG_DEBUG("SearchRecData end");
+    return true;
+}
+
+
+
+bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList,
+                                       map<int, map<int, float>> &dataMap) {
+    SPDLOG_DEBUG("SearchRecData start");
+    list<string> file_paths;
+    ScanDir(startTime, endTime, file_paths);
+    if (file_paths.empty()) {
+        SPDLOG_DEBUG("cannot found any history file");
+        return true;
+    }
+
+    auto AddGroupData = [&] (int group, int time, float value) {
+        for (auto &d : dataMap) {
+            if (d.first == time ) {
+                d.second.insert(make_pair(group, value));
+                return;
+            }
+        }
+        std::map<int, float> tmap;
+        tmap[group] = value;
+        dataMap[time] = tmap;
+    };
+
+    auto AddBatData = [&] (int group, int bat, int time, float value) {
+        int id = group << 4 | bat;
+        for (auto &d : dataMap) {
+            if (d.first == time ) {
+                d.second.insert(make_pair(id, value));
+                return;
+            }
+        }
+        std::map<int, float> tmap;
+        tmap[id] = value;
+        dataMap[time] = tmap;
+    };
+
+    for (string &filepath : file_paths) {
+        OSFile osFile;
+        if (!osFile.OpenNormal(filepath.c_str(), true)) {
+            SPDLOG_ERROR("history file open error. {0}", filepath.c_str());
+            continue;
+        }
+        int file_size = osFile.FileSize();
+        if (file_size <= 7 || file_size > 5*1024*1024) {
+            SPDLOG_ERROR("history file size error. {0}", file_size);
+            continue;
+        }
+
+        char *pFileBase = new char[file_size];
+        if (!(osFile.Read(pFileBase, file_size))) {
+            SPDLOG_ERROR("Read error.path:{0} size:{1}", filepath.c_str(), file_size);
+            delete pFileBase;
+            continue;
+        }
+
+        int file_offset = 0;
+        int maxLen = (255*3 + 2) * sizeof(float);
+        while (file_offset < file_size) {
+            char cg = pFileBase[file_offset++];//组号
+            int ig = cg;//组号
+            unsigned short dLen;//数据长度，组电压+组电流+所有电池节（内阻+温度+电压）的数据长度
+            memcpy(&dLen, pFileBase + file_offset, sizeof(unsigned short));
+            file_offset += sizeof(unsigned short);
+
+            int time;//数据记录时间
+            memcpy(&time, pFileBase + file_offset, sizeof(int));
+            file_offset += sizeof(int);
+
+            if (dLen > maxLen) {
+                SPDLOG_ERROR("File data error.path:{0} dLen:{1}", filepath.c_str(), dLen);
+                break;
+            }
+
+            if (time > endTime || time < startTime) {
+                file_offset += dLen;
+                continue;
+            }
+
+            for (auto &p : spotList) {
+                if (ig == p.first) {
+                    switch (dataType) {
+                        case 0://组电压
+                        {
+                            float value;
+                            memcpy(&value, pFileBase + file_offset, sizeof(float));
+                            AddGroupData(ig, time, value);
+                            break;
+                        }
+                        case 1://组电流
+                        {
+                            float value;
+                            int offset = file_offset + sizeof(float);
+                            memcpy(&value, pFileBase + offset, sizeof(float));
+                            AddGroupData(ig, time, value);
+                            break;
+                        }
+                        case 2://电压
+                        {
+                            if (sizeof(float) * (2 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (2 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                AddBatData(ig, p.second, time, value);
+                            }
+                            break;
+                        }
+                        case 3://内阻
+                        {
+                            if (sizeof(float) * (4 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (4 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                AddBatData(ig, p.second, time, value);
+                            }
+                            break;
+                        }
+                        case 4://温度
+                        {
+                            if (sizeof(float) * (3 + (p.second - 1) * 3) < dLen) {
+                                float value;
+                                int offset = file_offset + sizeof(float) * (3 + (p.second - 1) * 3);
+                                memcpy(&value, pFileBase + offset, sizeof(float));
+                                AddBatData(ig, p.second, time, value);
+                            }
+                            break;
+                        }
+                        default:
+                            SPDLOG_ERROR("dataType error,{0}", dataType);
+                            break;
+                    }
+                }
+            }
+            file_offset += dLen;
+        }
+        delete pFileBase;
+    }
+
+    SPDLOG_DEBUG("SearchRecData end");
+    return true;
+}
+
+
+bool HistoryDataManager::ScanDir(int startTime, int endTime, std::list<std::string> &files) {
+    struct stat s;
+    lstat(FilePath_.c_str(),&s);
+    if(!S_ISDIR(s.st_mode)){
+        SPDLOG_ERROR("Path is not dir, path={0}", FilePath_.c_str());
+        return false;
+    }
+
+    int SecondsPerDay = 24*60*60;
+    int start_date = startTime / SecondsPerDay;
+    int end_date = endTime / SecondsPerDay;
+
+    struct dirent *filename;
+    DIR *dir;
+    dir=opendir(FilePath_.c_str());
+    if(NULL==dir){
+        SPDLOG_ERROR("Path open fail, path={0}", FilePath_.c_str());
+        return false;
+    }
+
+    vector <string> file_paths;
+    while((filename=readdir(dir))!=NULL){
+        if(strcmp(filename->d_name,".")==0 || strcmp(filename->d_name,"..")==0){
+            continue;
+        }
+
+        string strFile = FilePath_ + "/" + filename->d_name;
+        if (startTime < 0) {
+            files.push_back(strFile);
+        } else {
+            int sp = strFile.rfind("/");
+            string temp = strFile.substr(sp + 1, strFile.size() - sp - 1);
+            int date = atoi(temp.c_str());
+            if (date >= start_date && date <= end_date) {
+                files.push_back(strFile);
+            }
+        }
+    }
+    closedir(dir);
+    return true;
+}
+
+void HistoryDataManager::DeleteFilesOutdate() {
+    uint32_t curDay = static_cast<int32_t>(UtilTime::GetSystemTimeCount() / (24*60*60));
+
+    list<string> sub_dirs;
+    ScanDir(-1, -1, sub_dirs);
+    for (string &sub_dir : sub_dirs) {
+        int sp = sub_dir.rfind("/");
+        string temp = sub_dir.substr(sp + 1);
+        int dateCode = atoi(temp.c_str());
+        if (curDay < dateCode || curDay - dateCode > StorageDays_) {
+            string cmd = "rm -rf " + sub_dir;
+            system(cmd.c_str());
+            SPDLOG_ERROR("Remove history file. curDay:{0} dateCode:{1} {2}", curDay, dateCode, sub_dir.c_str());
+        }
+    }
+}
+
+}
