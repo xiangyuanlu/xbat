@@ -83,7 +83,6 @@ void handleAlarmLighting(request& req, response& res) {
 }
 
 
-
 void HandleExportAlarm(request& req, response& res) {
     int32_t group = req.get_query_value<int32_t>("group");
 

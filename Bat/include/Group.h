@@ -50,7 +50,7 @@ public:
 
     int MeasureAllR(int isAuto = 1);//全部内阻测试 isAuto:1手动测试  2:自动测试
 
-    void workLoop();//线程：
+    void HistoryLoop();//线程：
     void AverageCalLoop();//线程：计算均值和组电池、电压等
 
     tuple<int, int> GetCollectionParam();//获取采集时间，给传感器判断是否需要采集
@@ -83,7 +83,7 @@ private:
     void CheckAlarmByThreshold();
 
     bool groupRun_;
-    bool calThreadStatus_;
+    int RunThreadNum_;
     int groupIndex_;
     int collectTime_;
 //    int collectRtime_;//手动采集内阻时间

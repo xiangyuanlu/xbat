@@ -581,6 +581,23 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     int end = num * size;
 
     list<shared_ptr<AlarmInfo>> history;
+
+    //从本地获取告警记录
+    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+    for (auto alarm : historyAlarmList_) {
+        if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+            continue;
+        }
+        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+            continue;
+        }
+        iCount++;
+        if (iCount <= start || iCount > end) {
+            continue;
+        }
+        history.push_back(alarm);
+    }
+
     //从文件读取告警记录
     OSFile file;
     string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
@@ -628,22 +645,6 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
             }
         }
     }
-
-    //从本地获取告警记录
-    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
-    for (auto alarm : historyAlarmList_) {
-       if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
-           continue;
-       }
-       if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
-           continue;
-       }
-        iCount++;
-        if (iCount <= start || iCount > end) {
-            continue;
-        }
-       history.push_back(alarm);
-   }
 
     history.sort(sortRestoreTime);
     int id = start + 1;

@@ -162,8 +162,7 @@ void Battery::InitTelemetry() {
 void Battery::AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter) {
 
     auto telem = std::make_shared<Telemetry>(group_+1, addr_, index, name, vtype, unit, getter);
-    string id = to_string(group_+1) + "_0_" + to_string(index);
-    mpTelemetry_[id] = telem;
+    mpTelemetry_[telem->ID()] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
 }
 

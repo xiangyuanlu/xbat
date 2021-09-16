@@ -27,7 +27,9 @@ make
 
 ## 3.1 spdlog
 mkdir build && cd build && cmake ../ && make && make install
-## 3.2 mosquitto
+## 3.2 fmt
+mkdir build && cd build && cmake ../ && make && make install
+## 3.3 mosquitto
 mkdir build && cd build && cmake -DDOCUMENTATION=OFF ../ && make && make install  
 
 

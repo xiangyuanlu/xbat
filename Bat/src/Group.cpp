@@ -6,11 +6,15 @@
 #include <AlarmManager.h>
 #include <ConfigNorth.h>
 #include <Monitor/MetricManager.h>
+#include <HistoryDataManager.h>
+#include <ConfigSystem.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
 using namespace Xbat::Transfer;
 using namespace std;
+using defer = std::shared_ptr<void>;
+
 namespace Xbat {
 
 Group::Group(int index) : groupIndex_(index) {
@@ -23,6 +27,7 @@ Group::Group(int index) : groupIndex_(index) {
     chargeStatus_ = GROUP_FULLCHARGE;
     groupRun_ = true;
     collectRStatus_ = 0;
+    RunThreadNum_ = 0;
 
     auto &config = ConfigGroup::GetInstance();
     groupInfo_ = config.GetGroupInfo(index);
@@ -74,11 +79,14 @@ Group::Group(int index) : groupIndex_(index) {
 
     InitTelemetry();
     //start thread
-    thread trdWork(&Group::workLoop, this);
-    trdWork.detach();
+//    thread trdWork(&Group::workLoop, this);
+//    trdWork.detach();
 
     thread calThread(&Group::AverageCalLoop, this);
     calThread.detach();
+
+    thread historyThread(&Group::HistoryLoop, this);
+    historyThread.detach();
 }
 
 Group::~Group() {
@@ -502,7 +510,7 @@ void Group::Start() {
 
 void Group::Stop() {
     groupRun_ = false;
-    while (calThreadStatus_) {
+    while (RunThreadNum_ > 0) {
         std::this_thread::sleep_for(20ms);
         continue;
     }
@@ -886,18 +894,17 @@ void Group::CheckAlarmByThreshold() {
 
     auto& aMng = AlarmManager::GetInstance();
 
-    float groupI = groupIValue_*0.1;
     if (groupVValue_ > groupThreshold_.max_vol) {//组电压过高报警
         auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
         aMng.AddAlarm(alarm);
-    } else {//恢复
+    } else if (groupVValue_ < groupThreshold_.max_vol-0.1) {//恢复(告警阀值回差)
         aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
     }
 
     if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE+1) {//组电压过低告警
         auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
         aMng.AddAlarm(alarm);
-    } else {//恢复
+    } else if (groupVValue_ > groupThreshold_.min_vol+0.1) {//恢复
         aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
     }
 
@@ -1025,8 +1032,10 @@ void Group::CheckAlarmByThreshold() {
 }
 
 void Group::AverageCalLoop() {
+    RunThreadNum_++;
+    defer _(nullptr, std::bind([&] { RunThreadNum_--; }));
+
     std::this_thread::sleep_for(1000ms);
-    calThreadStatus_ = true;
     while (groupRun_) {
         if (sleepStatus_ == 1) {
             std::this_thread::sleep_for(20ms);
@@ -1044,12 +1053,82 @@ void Group::AverageCalLoop() {
 //        long te = UtilTime::GetMillisecond();
 //        cout<<"ustime:"<<te - ts<<endl;
     }
-    calThreadStatus_ = false;
 }
 
-void Group::workLoop() {
+void Group::HistoryLoop() {
+    RunThreadNum_++;
+    defer _(nullptr, std::bind([&] { RunThreadNum_--; }));
 
+    if (batterys_.empty() && iSensors_.empty() && vSensors_.empty()) {
+        SPDLOG_ERROR("HistoryDataThreadProcess stop, group {0} no R and I", groupIndex_);
+        return;
+    }
 
+    long curTime = 0;
+    int timeCount = 0;
+    int updateTime = 0;
+    this_thread::sleep_for(5000ms);
+//    UpdateVandT(); 采集一次温湿度？ //计算所有蓄电池总放电容量及总放电时间 //更新剩余电量和剩余时间
+    int isGetAllCount = 0;
+//    string gv_res_id = getResourceId(Res_Group_V, 0);
+//    string gi_res_id = getResourceId(Res_Group_I, 0);
+    bool fist_discharge = false;
+    auto [hisStatus, PeriodTime, DCPeriodTime] = ConfigSystem::GetInstance().GetHistoryInfo();
+    int maxNum = 1;
+    auto& hisMng = HistoryDataManager::GetInstance();
+    while (groupRun_) {
+        timeCount = PeriodTime;//默认15min存储一次数据
+        curTime = UtilTime::GetSystemTimeCount();
+        if (chargeStatus_ == GROUP_DISCHARGE) {
+            timeCount = DCPeriodTime;//充放电情况下10s存储一次
+//            if (maxNum == 1) {
+//                maxNum = 10;
+////                GetBatAllVolumeAndTime();
+//                hisMng.SetParam(maxNum);
+//            }
+        } else {
+//            if (maxNum == 10) {
+//                maxNum = 1;
+//                hisMng.SetParam(maxNum);
+//            }
+
+            if (curTime - updateTime > 10) {
+//                UpdateRemainVolume(); 为什么每10s计算一次？
+                updateTime = curTime;
+            }
+        }
+
+        if (curTime % timeCount != 0) {
+            this_thread::sleep_for(500ms);
+            continue;
+        }
+
+        //        UpdateRemainVolume();
+        if (hisStatus == 0) {
+            this_thread::sleep_for(100ms);
+            continue;
+        }
+
+        auto du = make_shared<InstDataUnit>();
+        du->group_ = groupIndex_;
+        du->time_ = curTime;
+        du->data_.push_back(groupVValue_);//组电压
+        du->data_.push_back(groupIValue_);//组电流
+
+        for (auto bat : batterys_) {
+            if (!groupRun_) {
+                SPDLOG_ERROR("HistoryDataThreadProcess threadStop. group {0}", groupIndex_);
+                return;
+            }
+            auto data = bat->GetMeasureData();
+            du->data_.push_back(get<0>(data));//电压
+            du->data_.push_back(get<1>(data));//温度
+            du->data_.push_back(get<2>(data));//内阻
+        }
+        hisMng.InsertData(du);
+        this_thread::sleep_for(1100ms);
+    }
+    SPDLOG_ERROR("HistoryDataThreadProcess threadStop, group {0}", groupIndex_);
 }
 
 tuple<int, int> Group::GetCollectionParam() {

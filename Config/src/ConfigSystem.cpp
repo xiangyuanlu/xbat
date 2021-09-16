@@ -226,5 +226,13 @@ string ConfigSystem::GetHistoryFilePath() {
     return path;
 }
 
+int ConfigSystem::GetHisStorageTime() {
+    return tableToml_["history"]["cycle"].value_or(300);//5 min
+}
+
+int ConfigSystem::GetHisStorageDays() {
+    return tableToml_["history"]["days"].value_or(90);//5 min
+}
+
 }
 }

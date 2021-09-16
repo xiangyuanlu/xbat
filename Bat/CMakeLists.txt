@@ -19,6 +19,7 @@ target_sources(
         "src/AlarmManager.cpp"
         "src/Group.cpp"
         "src/Battery.cpp"
+        "src/HistoryDataManager.cpp"
         "src/Transfer/Sensor.cpp"
         "src/Transfer/XbusManager.cpp"
         "src/Transfer/Xbus.cpp"

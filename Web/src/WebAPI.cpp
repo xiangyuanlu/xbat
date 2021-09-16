@@ -48,6 +48,9 @@ WebAPI::WebAPI() {
         if (url.find("history_alarm.csv") != string::npos) {
             HandleExportAlarm(req, res);
         }
+        if (url.find("history_data.csv") != string::npos) {
+            HandleExportHistory(req, res);
+        }
         return true;
     });
 

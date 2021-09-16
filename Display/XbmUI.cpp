@@ -20,18 +20,18 @@ XbmUI::XbmUI()
 
     this->wSystem = wm->CreateWindow("SystemWindow");
     this->lbSystem = new ListBox(this->wSystem, 0, 0, 128, 32, false);
-    this->lbSystem->AddItem("设备运行状态");
-    this->lbSystem->AddItem("告警信息");
+    this->lbSystem->AddItem((char*)"设备运行状态");
+    this->lbSystem->AddItem((char*)"告警信息");
     this->lbSystem->AddEventHandler(this);
     this->wSystem->AddWidget(this->lbSystem);
 
     this->wMain = wm->CreateWindow("MainWindow");
     this->lbMain = new ListBox(this->wMain, 0, 0, 128, 32, true);
-    this->lbMain->AddItem("[1]实时告警");
-    this->lbMain->AddItem("[2]实时数据");
-    this->lbMain->AddItem("[3]自动编址");
-    this->lbMain->AddItem("[4]内阻测试");
-    this->lbMain->AddItem("[5]网络设置");
+    this->lbMain->AddItem((char*)"[1]实时告警");
+    this->lbMain->AddItem((char*)"[2]实时数据");
+    this->lbMain->AddItem((char*)"[3]自动编址");
+    this->lbMain->AddItem((char*)"[4]内阻测试");
+    this->lbMain->AddItem((char*)"[5]网络设置");
 
     this->lbMain->AddEventHandler(this);
     this->wMain->AddWidget(this->lbMain);
@@ -40,7 +40,7 @@ XbmUI::XbmUI()
     this->wLV1->SetParent(this->wMain);
 
     this->teLV1 = new TextEdit(this->wLV1, 0, 0, 128, 16);
-    this->teLV1->SetTipMessage("输入组号:");
+    this->teLV1->SetTipMessage((char*)"输入组号:");
     this->teLV1->SetMaxInputLength(2);
     this->teLV1->AddEventHandler(this);
 
@@ -60,15 +60,15 @@ XbmUI::XbmUI()
     this->wLV2 = wm->CreateWindow("LV2");
     this->wLV2->SetParent(this->wMain);
     this->lbLV2 = new ListBox(this->wLV2, 0, 0, 128, 32, true);
-    this->lbLV2->AddItem("概览数据");
-    this->lbLV2->AddItem("详情数据");
+    this->lbLV2->AddItem((char*)"概览数据");
+    this->lbLV2->AddItem((char*)"详情数据");
     this->lbLV2->AddEventHandler(this);
     this->wLV2->AddWidget(this->lbLV2);
 
     this->wBatGrp = wm->CreateWindow("BatGroup");
     this->wBatGrp->SetParent(this->wLV2);
     this->teBatGrp = new TextEdit(this->wBatGrp, 0, 0, 128, 16);
-    this->teBatGrp->SetTipMessage("电池组号:");
+    this->teBatGrp->SetTipMessage((char*)"电池组号:");
     this->teBatGrp->SetMaxInputLength(2);
     this->teBatGrp->AddEventHandler(this);
 
@@ -79,7 +79,7 @@ XbmUI::XbmUI()
     this->wBatNum = wm->CreateWindow("BatNum");
     this->wBatNum->SetParent(this->wBatGrp);
     this->teBatNum = new TextEdit(this->wBatNum, 0, 0, 128, 16);
-    this->teBatNum->SetTipMessage("电池编号:");
+    this->teBatNum->SetTipMessage((char*)"电池编号:");
     this->teBatNum->SetMaxInputLength(3);
     this->teBatNum->AddEventHandler(this);
 
@@ -91,8 +91,8 @@ XbmUI::XbmUI()
     this->wLV2_1 = wm->CreateWindow("LV2_1");
     this->wLV2_1->SetParent(this->wLV2);
     this->lbLV2_1 = new ListBox(this->wLV2_1, 0, 0, 128, 32, true);
-    this->lbLV2_1->AddItem("环境温度");
-    this->lbLV2_1->AddItem("电池组信息");
+    this->lbLV2_1->AddItem((char*)"环境温度");
+    this->lbLV2_1->AddItem((char*)"电池组信息");
     this->lbLV2_1->AddEventHandler(this);
     this->wLV2_1->AddWidget(this->lbLV2_1);
 
@@ -106,7 +106,7 @@ XbmUI::XbmUI()
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
     this->tePortSel = new TextEdit(this->wPortSel, 0, 0, 128, 16);
-    this->tePortSel->SetTipMessage("端口编号:");
+    this->tePortSel->SetTipMessage((char*)"端口编号:");
     this->tePortSel->SetMaxInputLength(2);
     this->tePortSel->AddEventHandler(this);
 
@@ -120,7 +120,7 @@ XbmUI::XbmUI()
     this->wRTest = wm->CreateWindow("RTest");
     this->wRTest->SetParent(this->wMain);
     this->teRTest = new TextEdit(this->wRTest, 0, 0, 128, 16);
-    this->teRTest->SetTipMessage("输入组号:");
+    this->teRTest->SetTipMessage((char*)"输入组号:");
     this->teRTest->SetMaxInputLength(2);
     this->teRTest->AddEventHandler(this);
 
@@ -135,7 +135,7 @@ XbmUI::XbmUI()
     this->wPasswd->SetParent(this->wMain);
 
     this->tePasswd = new TextEdit(this->wPasswd, 0, 15, 128, 16);
-    this->tePasswd->SetTipMessage("  ");
+    this->tePasswd->SetTipMessage((char*)"  ");
     this->tePasswd->SetMaxInputLength(6);
     this->tePasswd->SetPassword(true);
     this->tePasswd->AddEventHandler(this);
@@ -148,10 +148,10 @@ XbmUI::XbmUI()
     this->wNet = wm->CreateWindow("Net");
     this->wNet->SetParent(this->wMain);
     this->lbNet = new ListBox(this->wNet, 0, 0, 128, 32, true);
-    this->lbNet->AddItem("IP地址");
-    this->lbNet->AddItem("子网掩码");
-    this->lbNet->AddItem("默认网关");
-    this->lbNet->AddItem("重置白名单");
+    this->lbNet->AddItem((char*)"IP地址");
+    this->lbNet->AddItem((char*)"子网掩码");
+    this->lbNet->AddItem((char*)"默认网关");
+    this->lbNet->AddItem((char*)"重置白名单");
     this->lbNet->AddEventHandler(this);
     this->wNet->AddWidget(this->lbNet);
 
@@ -187,7 +187,7 @@ XbmUI::XbmUI()
     this->wWhiteList = wm->CreateWindow("WhiteList");
     this->wWhiteList->SetParent(this->wNet);
     this->teWhiteList = new TextEdit(this->wWhiteList, 0, 0, 128, 16);
-    this->teWhiteList->SetTipMessage("确认重置白名单");
+    this->teWhiteList->SetTipMessage((char*)"确认重置白名单");
     this->teWhiteList->SetMaxInputLength(0);
     this->teWhiteList->AddEventHandler(this);
     this->lWhiteList=new widget::Label(this->wWhiteList, 0, 16, 128, 16);

@@ -2,14 +2,16 @@ set(TARGET_NAME web)
 
 add_library(${TARGET_NAME})
 
+set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
+include(asio)
+include(cinatra)
+include(fmt)
+
 target_include_directories(
         ${TARGET_NAME}
-        PUBLIC "include"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/asio/include"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/cinatra/include")
+        PUBLIC "include")
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
-target_compile_definitions(${TARGET_NAME} PUBLIC ASIO_STANDALONE)
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 target_link_libraries(
         ${TARGET_NAME}
@@ -17,6 +19,9 @@ target_link_libraries(
         config
         bat
         north
+        asio
+        cinatra
+        fmt
         pthread
         -lstdc++fs
         -latomic)

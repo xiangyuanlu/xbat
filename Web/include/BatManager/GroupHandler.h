@@ -6,6 +6,7 @@
 using namespace cinatra;
 
 void handleExportThreshold();
+void HandleExportHistory(request& req, response& res);
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server);
 

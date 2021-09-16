@@ -66,7 +66,6 @@ target_include_directories(
 message(("${PKG_BREAKPAD_INCLUDE_DIRS}"))
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
-target_compile_definitions(${TARGET_NAME} PUBLIC ASIO_STANDALONE)
 
 
 find_package(spdlog REQUIRED)

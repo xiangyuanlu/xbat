@@ -3,12 +3,15 @@
 #include <G3000Manager.h>
 #include <Transfer/XbusManager.h>
 #include <UtilString.h>
+#include <UtilTime.h>
 #include <cinatra/nlohmann_json.hpp>
 #include <csvparser.h>
 #include <ConfigGlobal.h>
 #include <AlarmManager.h>
 #include <UserLog.h>
 #include <ConfigNorth.h>
+#include <HistoryDataManager.h>
+#include "fmt/format.h"
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -691,7 +694,269 @@ void handleGroupBatList(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
 void handleHistroyData(request& req, response& res) {
+    json rJson;
+    int32_t time_start = req.get_query_value<int32_t>("time_start");
+    int32_t time_end = req.get_query_value<int32_t>("time_end");
+    int32_t type = req.get_query_value<int32_t>("type");
+    if (time_start >= time_end || type < 0 || type > 4) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Param error";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    switch (type) {
+        case 0://组电压
+        case 1://组电流
+        {
+            auto s = req.get_query_value("group_list");
+            string groupStr = string(s.begin(), s.end());
+            if (groupStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param group_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+            vector <string> vStr;
+            vStr = UtilString::splitString(groupStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(groupStr);
+            }
+            std::list<std::pair<int, int>> spotList;
+            for (auto &s : vStr) {
+                spotList.push_back(make_pair(atoi(s.c_str()), 0));
+            }
+
+            json jsData;
+            json groupList = json::array();
+            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, groupList);
+            jsData["group_list"] = groupList;
+
+            rJson["data"] = jsData;
+            rJson["error_code"] = "00";
+            rJson["error_msg"] = "Success";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+        case 2://电压
+        case 3://内阻
+        case 4://温度
+        {
+            auto s = req.get_query_value("bat_list");
+            string batStr = string(s.begin(), s.end());
+            if (batStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param bat_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+
+            vector <string> vStr;
+            vStr = UtilString::splitString(batStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(batStr);
+            }
+
+            std::list<std::pair<int, int>> spotList;
+            for (auto &s : vStr) {
+                int group = atoi(s.substr(0, s.find("_")).c_str());
+                int bat = atoi(s.substr(s.rfind("_") + 1).c_str());
+                spotList.push_back(make_pair(group, bat));
+            }
+
+            json jsData;
+            json batList = json::array();
+            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, batList);
+            jsData["bat_list"] = batList;
+
+            rJson["data"] = jsData;
+            rJson["error_code"] = "00";
+            rJson["error_msg"] = "Success";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+        default:
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Param error";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+    }
+}
+
+
+void HandleExportHistory(request& req, response& res) {
+    json rJson;
+    int32_t time_start = req.get_query_value<int32_t>("time_start");
+    int32_t time_end = req.get_query_value<int32_t>("time_end");
+    int32_t type = req.get_query_value<int32_t>("type");
+    if (time_start >= time_end || type < 0 || type > 4) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Param error";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "/www/download/";
+
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "history_data.csv";
+    if (access(fileDir.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    string context = "";
+
+    auto SaveFile = [&] () {
+        fstream out(fileDir, ios::out | ios::binary | ios::app);
+        if (out.is_open()) {
+            out.write(fileDir.c_str(), fileDir.size());
+            out.close();
+            fileDir = "";
+        }
+    };
+    switch (type) {
+        case 0://组电压
+        case 1://组电流
+        {
+            auto s = req.get_query_value("group_list");
+            string groupStr = string(s.begin(), s.end());
+            if (groupStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param group_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+            vector <string> vStr;
+            vStr = UtilString::splitString(groupStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(groupStr);
+            }
+
+            context = type == 0 ? "电压\n" : "电流\n ";
+
+            std::list<std::pair<int, int>> spotList;
+            for (auto &s : vStr) {
+                int iGroup = atoi(s.c_str());
+                context += ",组" + to_string(iGroup + 1);
+                spotList.push_back(make_pair(iGroup, 0));
+            }
+            context += "\n";
+
+            map<int, map<int, float>> dataMap;
+            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, dataMap);
+
+            for (auto &m : dataMap) {
+                int t = m.first;
+                context += UtilTime::TimestampToString((time_t)t, 0);
+                for (auto &p : spotList) {
+                    context += ",";
+                    auto r = m.second.find(p.first);
+                    if (r != m.second.end()) {
+                        if (type == 0) {
+                            context += fmt::format("{:.{}f}", r->second, 3);
+                        } else {
+                            context += fmt::format("{:.{}f}", r->second, 2);
+                        }
+                    }
+                }
+                context += "\n";
+
+                if (context.length() > 4194304) {//4k
+                    SaveFile();
+                    context = "";
+                }
+            }
+            if (context != "") {
+                SaveFile();
+            }
+            return;
+        }
+        case 2://电压
+        case 3://内阻
+        case 4://温度
+        {
+            auto s = req.get_query_value("bat_list");
+            string batStr = string(s.begin(), s.end());
+            if (batStr.empty()) {
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Param bat_list error";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+
+            vector <string> vStr;
+            vStr = UtilString::splitString(batStr, "-");
+            if (vStr.size() == 0) {
+                vStr.push_back(batStr);
+            }
+
+            if (type == 2) {
+                context = "电压\n";
+            } else if (type == 3) {
+                context = "内阻\n";
+            } else {
+                context = "温度\n";
+            }
+
+            std::list<std::pair<int, int>> spotList;
+            for (auto &s : vStr) {
+                int group = atoi(s.substr(0, s.find("_")).c_str());
+                int bat = atoi(s.substr(s.rfind("_") + 1).c_str());
+                context += ",组" + to_string(group + 1) + "-编号" + to_string(bat);
+                spotList.push_back(make_pair(group, bat));
+            }
+            context += "\n";
+
+            map<int, map<int, float>> dataMap;
+            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, dataMap);
+
+            for (auto &m : dataMap) {
+                int t = m.first;
+                context += UtilTime::TimestampToString((time_t)t, 0);
+                for (auto &p : spotList) {
+                    context += ",";
+                    int id = p.first << 4 | p.second;
+                    auto r = m.second.find(id);
+                    if (r != m.second.end()) {
+                        switch (type) {
+                            case 2://电压
+                                context += fmt::format("{:.{}f}", r->second, 3);
+                                break;
+                            case 3://内阻
+                                context += fmt::format("{:.{}f}", r->second, 2);
+                                break;
+                            case 4://温度
+                                context += fmt::format("{:.{}f}", r->second, 1);
+                                break;
+                        }
+                    }
+                }
+                context += "\n";
+
+                if (context.length() > 4194304) {//4k
+                    SaveFile();
+                    context = "";
+                }
+            }
+
+            if (context != "") {
+                SaveFile();
+            }
+            return;
+        }
+        default:
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Param error";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+    }
+}
+
+void handleHistroyData1(request& req, response& res) {
     json rJson;
     int32_t time_start = req.get_query_value<int32_t>("time_start");
     int32_t time_end = req.get_query_value<int32_t>("time_end");
