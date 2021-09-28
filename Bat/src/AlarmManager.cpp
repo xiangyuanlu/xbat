@@ -311,14 +311,14 @@ int AlarmInfo::GetInfoToChar(char *buf) {
     buf[index++] = (addr_ >> 8) & 0xff;
     buf[index++] = sIndex_;
     buf[index++] = alarmType_;
-    memcpy(buf + index, &alarmTime_, sizeof(alarmTime_));
-    index += sizeof(alarmTime_);
+    memcpy(buf + index, &alarmTime_, sizeof(int));
+    index += sizeof(int);
 
-    memcpy(buf + index, &restoreTime_, sizeof(restoreTime_));
-    index += sizeof(restoreTime_);
+    memcpy(buf + index, &restoreTime_, sizeof(int));
+    index += sizeof(int);
 
-    memcpy(buf + index, &alarmValue_, sizeof(alarmValue_));
-    index += sizeof(alarmValue_);
+    memcpy(buf + index, &alarmValue_, sizeof(float));
+    index += sizeof(float);
     return index;
 }
 
@@ -340,10 +340,16 @@ AlarmManager::AlarmManager() {
         int index = 0;
         while (index < dataLen) {
             auto alarm = make_shared<AlarmInfo>(buf, index);
-            realAlarmList_.push_back(alarm);
+            if (alarm->restoreTime_ > 0) {
+                historyAlarmList_.push_back(alarm);
+            } else {
+                realAlarmList_.push_back(alarm);
+            }
         }
         delete buf;
     }
+    file.Close();//先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
+    FileTool::RemoveFile(realAlarmFile.c_str());
     //启动采集线程
     thread trdWork(&AlarmManager::workLoop, this);
     trdWork.detach();

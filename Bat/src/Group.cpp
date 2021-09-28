@@ -85,8 +85,8 @@ Group::Group(int index) : groupIndex_(index) {
     thread calThread(&Group::AverageCalLoop, this);
     calThread.detach();
 
-    thread historyThread(&Group::HistoryLoop, this);
-    historyThread.detach();
+//    thread historyThread(&Group::HistoryLoop, this);
+//    historyThread.detach();
 }
 
 Group::~Group() {
@@ -348,12 +348,8 @@ shared_ptr<Battery> Group::GetBattery(int addr) {
     return nullptr;
 }
 
-tuple<float, float, int> Group::GetGroupDataValue() {
-    return {groupIValue_, groupVValue_, chargeStatus_};
-}
-
-tuple<int, int> Group::GetDisChargeData() {
-    return {remainVolume_, remainTime_};
+tuple<float, float, int, int, int> Group::GetGroupDataValue() {
+    return {groupIValue_, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
 }
 
 int Group::GetBatNum() {

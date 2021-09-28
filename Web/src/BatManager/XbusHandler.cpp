@@ -7,11 +7,13 @@
 #include <csvparser.h>
 #include <UserLog.h>
 #include <GroupManager.h>
+#include <NorthManager.h>
 
 using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Transfer;
 using namespace Xbat::Config;
+using namespace Xbat::XNorth;
 
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {
@@ -53,6 +55,13 @@ void handleAutoAddr(request& req, response& res) {
             return;
         }
     }
+    if ( NorthManager::GetInstance().GetSleepStatus() != 0) {
+        json rJson;
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "休眠状态下，无法编址";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
 
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
@@ -65,9 +74,10 @@ void handleAutoAddr(request& req, response& res) {
     }
     int rc = xbus->ExcAutoAddress();
     if (rc == 0) {
-        auto updateGroupSensor = [&]() {
+        auto updateGroupSensor = [&](int iPort) {
+            auto xbusPtr = XbusManager::GetInstance().GetXbus(iPort);
             while (true) {
-                if (xbus->GetXbusStatus() != XBUS_ADDR) {
+                if (xbusPtr->GetXbusStatus() != XBUS_ADDR) {
                     break;
                 }
                 this_thread::sleep_for(100ms);
@@ -81,7 +91,7 @@ void handleAutoAddr(request& req, response& res) {
                 }
             }
         };
-        std::thread th(updateGroupSensor);
+        std::thread th(updateGroupSensor, port);
         th.detach();
         json rJson;
         rJson["error_code"] = "00";

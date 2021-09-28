@@ -31,8 +31,7 @@ public:
 
     shared_ptr<Battery> GetBattery(int addr);
 
-    tuple<float, float, int> GetGroupDataValue();
-    tuple<int, int> GetDisChargeData();
+    tuple<float, float, int, int, int> GetGroupDataValue();
 
     int GetBatNum();//获取电池数
 

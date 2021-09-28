@@ -364,11 +364,8 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         tScroll->AddItem("组号",to_string(i + 1).c_str());
                         tScroll->AddItem("节数",to_string(group->GetBatNum()).c_str());
 
-                        auto data = group->GetGroupDataValue();
-                        float fI = std::get<0>(data);
-                        float fV = std::get<1>(data);
-                        auto status = std::get<2>(data);
 
+                        auto[fI, fV, status, remainVolume, remainTime] = group->GetGroupDataValue();
                         tScroll->AddItem("电压V", UtilString::FloatToString(fV, 1).c_str());
 
                         if (fI <= ERROR_DATA_VALUE) {
@@ -385,10 +382,6 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         }else{
                             tScroll->AddItem("状态", "未知");
                         }
-
-                        auto discharge = group->GetDisChargeData();
-                        int remainVolume = std::get<0>(discharge);
-                        int remainTime = std::get<1>(discharge);
 
                         if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                             if (remainVolume <= 100 && remainVolume >= 0) {

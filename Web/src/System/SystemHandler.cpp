@@ -518,8 +518,8 @@ void handleSystemImport(request& req, response& res) {
     json rJson;
 
     auto &files = req.get_upload_files();
-    string curPath = ConfigGlobal::GetInstance().GetUploadPath();
-    string filePath = curPath + "/system_backup.tgz";
+    string curPath = ConfigGlobal::GetInstance().CurrentDir();
+    string filePath = curPath + "system_backup.tgz";
 
     if (access(filePath.c_str(), F_OK) == 0) {
         remove(filePath.c_str());
@@ -528,13 +528,24 @@ void handleSystemImport(request& req, response& res) {
     for (auto &file : files) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
-    string cmd = "tar -xf " + filePath + " -C " + curPath + "/Config";
+
+    string configPath = curPath + "Config_backup";
+    string cmd = "mkdir -p " + configPath;
     system(cmd.c_str());
 
+    cmd = "tar -xf " + filePath + " -C " + configPath;
+    system(cmd.c_str());
+
+    cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
+    system(cmd.c_str());
+
+    cmd = "rm -rf " + configPath;
+    system(cmd.c_str());
+    remove(filePath.c_str());
     //等待超时再重启
     auto rebootHandler = [&]() {
         // 等待1000ms，足够回复resp给网页的时间
-        std::this_thread::sleep_for(1000ms);
+        std::this_thread::sleep_for(2000ms);
         SPDLOG_ERROR("start reboot");
         system("reboot");
     };
