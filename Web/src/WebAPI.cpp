@@ -65,9 +65,6 @@ WebAPI::WebAPI() {
     if (server->listen(confGbl.GetWebIP(), confGbl.GetWebPort())) {
         std::thread trdHttp([&] { server->run(); });
         trdHttp.detach();
-
-        std::thread trdHttp2([&] { server->run(); });
-        trdHttp2.detach();
     }
 
 }

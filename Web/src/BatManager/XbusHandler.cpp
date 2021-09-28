@@ -65,12 +65,24 @@ void handleAutoAddr(request& req, response& res) {
     }
     int rc = xbus->ExcAutoAddress();
     if (rc == 0) {
-        while (true) {
-            if (xbus->GetXbusStatus() != XBUS_ADDR) {
-                break;
+        auto updateGroupSensor = [&]() {
+            while (true) {
+                if (xbus->GetXbusStatus() != XBUS_ADDR) {
+                    break;
+                }
+                this_thread::sleep_for(100ms);
             }
-            this_thread::sleep_for(100ms);
-        }
+            //遍历组，刷新模块
+            auto& gMng = GroupManager::GetInstance();
+            for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+                auto gPtr = gMng.GetGroup(i);
+                if (gPtr) {
+                    gPtr->Start();
+                }
+            }
+        };
+        std::thread th(updateGroupSensor);
+        th.detach();
         json rJson;
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";

@@ -36,7 +36,7 @@ int GroupManager::AddGroup(int groupId) {
         groups_[groupId] = nullptr;
     }
     groups_[groupId] = make_shared<Group>(groupId);
-//    groups_[groupId]->Start();
+    groups_[groupId]->Start();
     return 0;
 }
 

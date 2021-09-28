@@ -149,7 +149,7 @@ int Sensor::MeasureR(bool isAsync) {
 
 int Sensor::MeasureRCal(bool isAsync) {
     int cmd = 0x14;
-    return Measure(cmd, 500, rValue_, isAsync);
+    return Measure(cmd, 3000, rValue_, isAsync);
 }
 
 int Sensor::MeasureI(bool isAsync) {
