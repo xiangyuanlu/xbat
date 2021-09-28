@@ -898,14 +898,17 @@ void handleCaliFile() {
                 auto sensor = xbus->GetSensor(j);
                 if (sensor) {
                     int group = sensor->GetGroup();
+                    if (group < 0) {
+                        continue;
+                    }
                     float vValue = sensor->GetValueV();
                     float tValue = sensor->GetValueT();
                     float rValue = sensor->GetValueR();
 
-                    string gStr = group < 0 ? "-" : to_string(group+1);
-                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(vValue, 3);
-                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(tValue, 1);
-                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : Util::UtilString::FloatToString(rValue, 3);
+                    string gStr = to_string(group+1);
+                    string vStr = vValue < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", vValue, 3);//Util::UtilString::FloatToString(vValue, 3);
+                    string tStr = tValue < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", tValue, 1);//Util::UtilString::FloatToString(tValue, 1);
+                    string rStr = rValue < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", rValue, 3);//Util::UtilString::FloatToString(rValue, 3);
 
                     string msTime = stamp2time(sensor->GetLastMsTime());
                     string msRTime = stamp2time(sensor->GetLastMsRTime());

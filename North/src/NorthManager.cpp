@@ -201,7 +201,15 @@ void NorthManager::CheckNorthSleep() {
             }
         }
 
+    }
+}
 
+void NorthManager::CheckIPWhiteList() {
+    std::unique_lock<mutex> lk(mtxNorth_);
+    for (auto north : mpNorth_) {
+        if (north.second != nullptr) {
+            north.second->CheckIPWhiteList();
+        }
     }
 }
 }

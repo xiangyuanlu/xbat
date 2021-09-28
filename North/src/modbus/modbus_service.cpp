@@ -15,25 +15,28 @@ namespace Xbat {
 namespace XNorth {
 
 ModbusService::ModbusService(int port, int byteModel) {
-    m_protocol = N_Modbus_TCP;
-    m_byteModel = byteModel;
-    m_ctx = nullptr;
-    m_bIsThreadRunning = true;
-    m_port = port;
+    protocol_ = N_Modbus_TCP;
+    byteModel_ = byteModel;
+    ctx_ = nullptr;
+    bThreadRunning_ = true;
+    port_ = port;
     lastNorthTime_ = 0;
+    checkWhiteList_ = 0;
 }
 
 ModbusService::ModbusService(int addr, std::string com, int baudrate,
               std::string dataFormat, int byteModel) {
-    m_protocol = N_Modbus_RTU;
-    m_byteModel = byteModel;
-    m_ctx = nullptr;
-    m_bIsThreadRunning = true;
-    m_com = com;
+    protocol_ = N_Modbus_RTU;
+    byteModel_ = byteModel;
+    ctx_ = nullptr;
+    bThreadRunning_ = true;
+    com_ = com;
     m_addr = addr;
-    m_baudrate = baudrate;
-    m_dataFormat = dataFormat;
+    baudrate_ = baudrate;
+//    m_dataFormat = dataFormat;
     lastNorthTime_ = 0;
+    checkWhiteList_ = 0;
+    port_ = -1;
 }
 
 ModbusService::~ModbusService() {
@@ -42,12 +45,12 @@ ModbusService::~ModbusService() {
 
 int ModbusService::Start() {
     InitMobusRegister();
-    if (m_protocol == N_Modbus_TCP) {
-        m_socket = -1;
-        m_ctx = modbus_new_tcp("0.0.0.0", m_port);
-        m_socket = modbus_tcp_listen(m_ctx, 3);
-        if (m_socket < 0 || m_ctx == nullptr) {
-            SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", m_port);
+    if (protocol_ == N_Modbus_TCP) {
+        socket_ = -1;
+        ctx_ = modbus_new_tcp("0.0.0.0", port_);
+        socket_ = modbus_tcp_listen(ctx_, 3);
+        if (socket_ < 0 || ctx_ == nullptr) {
+            SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", port_);
             return -1;
         }
 
@@ -55,60 +58,58 @@ int ModbusService::Start() {
             this->TcpAccept();
         };
         thread th(acpHandler);
-//        m_thread = th.native_handle();
         th.detach();
-    } else if (m_protocol == N_Modbus_RTU) {
-        m_ctx = modbus_new_rtu(m_com.c_str(), m_baudrate, 'N', 8, 1);
-        modbus_set_slave(m_ctx, m_addr);
-        int rc = modbus_connect(m_ctx);
+    } else if (protocol_ == N_Modbus_RTU) {
+        ctx_ = modbus_new_rtu(com_.c_str(), baudrate_, 'N', 8, 1);
+        modbus_set_slave(ctx_, m_addr);
+        int rc = modbus_connect(ctx_);
         if (rc == -1) {
-            SPDLOG_ERROR("Unable to open com {0}", m_com.c_str());
-            modbus_free(m_ctx);
+            SPDLOG_ERROR("Unable to open com {0}", com_.c_str());
+            modbus_free(ctx_);
             return -2;
         }
         auto recHandler = [&](modbus_t *ctx) {
-            this->ReceiveData(ctx);
+            this->ReceiveData(ctx, "");
         };
-        std::thread th(recHandler, m_ctx);
-//        m_thread = th.native_handle();
+        std::thread th(recHandler, ctx_);
         th.detach();
     }
 
-    SPDLOG_INFO("InitModbus successed, protocol:{0} ", m_protocol.c_str());
+    SPDLOG_INFO("InitModbus successed, protocol:{0} ", protocol_.c_str());
     return 0;
 }
 
 
 int ModbusService::Stop() {
-    m_bIsThreadRunning = false;
+    bThreadRunning_ = false;
     //停止线程
     for (int i = 0; i < 10; i++) {
         std::this_thread::sleep_for(500ms);
-        if (m_threadRunning.load() <= 0) {
+        if (threadRunning_.load() <= 0) {
             break;
         }
     }
     //关闭socket
-    if (m_protocol == N_Modbus_TCP) {
-        if (m_socket != -1) {
-            close(m_socket);
+    if (protocol_ == N_Modbus_TCP) {
+        if (socket_ != -1) {
+            close(socket_);
         }
-        for (auto s : m_socketList) {
-            if (s != -1) {
-                shutdown(s, SHUT_RDWR);
-                close(s);
-            }
-        }
+//        for (auto s : socketList_) {
+//            if (s != -1) {
+//                shutdown(s, SHUT_RDWR);
+//                close(s);
+//            }
+//        }
     }
 
     //释放
-    if (m_protocol == N_Modbus_RTU) {
-        modbus_close(m_ctx);
+    if (protocol_ == N_Modbus_RTU) {
+        modbus_close(ctx_);
     }
 
-    modbus_free(m_ctx);
+    modbus_free(ctx_);
 
-    m_ctx = nullptr;
+    ctx_ = nullptr;
     SPDLOG_ERROR("~ModbusService end.");
 
     return 0;
@@ -125,7 +126,7 @@ void ModbusService::InitMobusRegister() {
         }
         mp.staticValue = value;
 
-        m_MetricMap[addr] = mp;
+        metricMap_[addr] = mp;
     };
 
     int addr = 1;
@@ -172,14 +173,15 @@ void ModbusService::InitMobusRegister() {
 }
 
 void ModbusService::TcpAccept() {
-    m_threadRunning++;
-    defer _(nullptr, std::bind([&] { m_threadRunning--; }));
-    while (m_bIsThreadRunning) {
-        if (m_ctx == nullptr) {
+    threadRunning_++;
+    defer _(nullptr, std::bind([&] { threadRunning_--; }));
+    while (bThreadRunning_) {
+        if (ctx_ == nullptr) {
             break;
         }
-        int s = modbus_tcp_accept(m_ctx, &m_socket);
-        if (!m_bIsThreadRunning) {
+
+        int s = modbus_tcp_accept(ctx_, &socket_);
+        if (!bThreadRunning_) {
             break;
         }
         if (s != -1) {
@@ -197,21 +199,23 @@ void ModbusService::TcpAccept() {
             }
 
             if (ip != "" && Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) == 0) {
-                m_socketList.push_back(s);
-                auto recHandler = [&](modbus_t *ctx) {
-                    this->ReceiveData(ctx);
+//                socketList_.push_back(s);
+                auto recHandler = [&](modbus_t *ctx, string sip) {
+                    this->ReceiveData(ctx, sip);
                 };
-                thread th(recHandler, m_ctx);
+                thread th(recHandler, ctx_, ip);
                 th.detach();
+            } else {
+                close(s);//注意查看句柄释放
             }
         }
         this_thread::sleep_for(100ms);
     }
 }
 
-void ModbusService::ReceiveData(modbus_t *ctx) {
-    m_threadRunning++;
-    defer _(nullptr, std::bind([&] { m_threadRunning--; }));
+void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
+    threadRunning_++;
+    defer _(nullptr, std::bind([&] { threadRunning_--; }));
 
     modbus_t mCtx = *ctx;
     SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
@@ -220,18 +224,23 @@ void ModbusService::ReceiveData(modbus_t *ctx) {
     uint8_t buff[260];
     uint8_t rsp[260];
 
-    while (m_bIsThreadRunning) {
+    while (bThreadRunning_) {
+        if (port_ > 0 && checkWhiteList_ < threadRunning_-1 && ip != "") {
+           if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) != 0) {
+               break;
+           }
+        }
         do {
             rc = modbus_receive(&mCtx, buff);
             /* Filtered queries return 0 */
-        } while (rc == 0 && m_bIsThreadRunning);
+        } while (rc == 0 && bThreadRunning_);
         lastNorthTime_ = std::time(nullptr);
 
-        if (!m_bIsThreadRunning) {
+        if (!bThreadRunning_) {
             break;
         }
         if (rc == -1 && errno != EMBBADCRC) {
-            if (m_protocol == N_Modbus_TCP) {
+            if (protocol_ == N_Modbus_TCP) {
                 break;
             } else {
                 continue;
@@ -242,7 +251,7 @@ void ModbusService::ReceiveData(modbus_t *ctx) {
 
         int rLen = ModbusReply(buff, rsp, rc);
         if (rLen) {
-            if (m_protocol == N_Modbus_RTU) {
+            if (protocol_ == N_Modbus_RTU) {
                 write(mCtx.s, rsp, rLen);
             } else {
                 send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
@@ -251,21 +260,21 @@ void ModbusService::ReceiveData(modbus_t *ctx) {
         //发送完毕后等5ms
         this_thread::sleep_for(5ms);
     }
-    if (m_bIsThreadRunning && m_protocol == N_Modbus_TCP) {
-        list<int>::iterator iter = m_socketList.begin();
-        for (; iter != m_socketList.end(); iter++) {
-            if (*iter == mCtx.s) {
-                m_socketList.erase(iter);
-                break;
-            }
-        }
-    }
-
+//    if (m_bIsThreadRunning && m_protocol == N_Modbus_TCP) {
+//        list<int>::iterator iter = socketList_.begin();
+//        for (; iter != socketList_.end(); iter++) {
+//            if (*iter == mCtx.s) {
+//                socketList_.erase(iter);
+//                break;
+//            }
+//        }
+//    }
+    close(mCtx.s);//TODO 检查多次连接断开，句柄是否释放
     SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }
 
 int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length) {
-    if (m_ctx == nullptr) {
+    if (ctx_ == nullptr) {
         return 0;
     }
 
@@ -273,16 +282,16 @@ int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length)
     int rsp_length = 0;
     sft_t sft;
 
-    int offset = modbus_get_header_length(m_ctx);
+    int offset = modbus_get_header_length(ctx_);
     int slave = req[offset - 1];
     int function = req[offset];
     uint16_t address = (req[offset + 1] << 8) + req[offset + 2];
 
     sft.slave = slave;
     sft.function = function;
-    sft.t_id = m_ctx->backend->prepare_response_tid(req, &req_length);
+    sft.t_id = ctx_->backend->prepare_response_tid(req, &req_length);
 
-    if (m_protocol == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
+    if (protocol_ == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
         return 0;//广播且不是本地址数据，不做处理
     }
     /* Data are flushed on illegal number of values errors. */
@@ -294,14 +303,14 @@ int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length)
             if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
                 rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
             } else {
-                rsp_length = m_ctx->backend->build_response_basis(&sft, rsp);
+                rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
                 rsp[rsp_length++] = nb << 1;
                 for (int i = address; i < address + nb;) {
                     bool isFloat = false;
                     int iv = -9999;
                     float fv = INIT_DATA_VALUE;
-                    auto mp = m_MetricMap.find(i);
-                    if (mp != m_MetricMap.end()) {
+                    auto mp = metricMap_.find(i);
+                    if (mp != metricMap_.end()) {
                         if (mp->second.staticValue.size() > 0) {//表格中默认值
                             iv = atoi(mp->second.staticValue.c_str());
                         } else {//查找对应测点值
@@ -320,7 +329,7 @@ int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length)
                     if (isFloat) {
                         uint16_t ut[2];
                         int len = sizeof(uint16_t) * 2;
-                        switch (m_byteModel) {
+                        switch (byteModel_) {
                             case 0:
                                 modbus_set_float_abcd(fv, ut);
                                 break;
@@ -361,7 +370,7 @@ int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length)
 
     }
 
-    rsp_length = m_ctx->backend->send_msg_pre(rsp, rsp_length);
+    rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
     return rsp_length;
 }
 
@@ -377,7 +386,7 @@ int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rs
 
     /* Build exception response */
     sft->function = sft->function + 0x80;
-    rsp_length = m_ctx->backend->build_response_basis(sft, rsp);
+    rsp_length = ctx_->backend->build_response_basis(sft, rsp);
     rsp[rsp_length++] = exception_code;
 
     return rsp_length;
@@ -387,5 +396,8 @@ int ModbusService::GetLastNorthTime() {
     return lastNorthTime_;
 }
 
+void ModbusService::CheckIPWhiteList() {
+    checkWhiteList_ = 0;
+}
 }
 }

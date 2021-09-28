@@ -48,7 +48,7 @@ void handleWhitelist(request& req, response& res) {
         } else {
             rc = config.AddWhiteList(new_startip, new_endip);
         }
-
+        NorthManager::GetInstance().CheckIPWhiteList();
     } else {
         string start_ip = string(req.get_query_value("start_ip"));
         string end_ip = string(req.get_query_value("end_ip"));

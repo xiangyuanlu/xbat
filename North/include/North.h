@@ -12,6 +12,8 @@ public:
 
     virtual int GetLastNorthTime() = 0;
 
+    virtual void CheckIPWhiteList() {};
+
 };
 }
 }

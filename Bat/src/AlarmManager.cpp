@@ -34,9 +34,14 @@ AlarmInfo::AlarmInfo(const char *buf, int& index) {
     sIndex_ = buf[index++];
     alarmType_ = (AlarmType)buf[index++];
 
-    alarmTime_ = *(int *)(buf + index); index += sizeof(int);
-    restoreTime_ = *(int *)(buf + index); index += sizeof(int);
-    alarmValue_ = *(float *)(buf + index); index += sizeof(float);
+    memcpy(&alarmTime_, buf + index, sizeof(int));
+    index += sizeof(int);
+
+    memcpy(&restoreTime_, buf + index, sizeof(int));
+    index += sizeof(int);
+
+    memcpy(&alarmValue_, buf + index, sizeof(float));
+    index += sizeof(float);
 }
 
 AlarmInfo::AlarmInfo(int port, int addr, int group,
@@ -134,6 +139,13 @@ std::string AlarmInfo::GetContent() {
             break;
         case ALARM_I_DISCHARGE_TOO_LARGE:
             content = "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
+            break;
+
+        case ALARM_SENSOR_SLEEP_FAIL:
+            content += "模块休眠失败";
+            break;
+        case ALARM_SENSOR_AWAKEN_FAIL:
+            content += "模块唤醒失败";
             break;
 
             /*---以下属于系统类告警----*/
@@ -576,10 +588,6 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     json jsData;
     json jsList = json::array();
 
-    int iCount = 0;
-    int start = (num - 1) * size;
-    int end = num * size;
-
     list<shared_ptr<AlarmInfo>> history;
 
     //从本地获取告警记录
@@ -591,17 +599,13 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
         if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
             continue;
         }
-        iCount++;
-        if (iCount <= start || iCount > end) {
-            continue;
-        }
         history.push_back(alarm);
     }
 
     //从文件读取告警记录
     OSFile file;
     string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
-    file.OpenNormal(historyAlarmFile.c_str(), false);
+    file.OpenNormal(historyAlarmFile.c_str(), true);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
         char buf[1000] = {0};
@@ -634,10 +638,6 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
                 if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
                     continue;
                 }
-                iCount++;
-                if (iCount <= start || iCount > end) {
-                    continue;
-                }
                 history.push_back(alarm);
             }
             if (offset >= dataLen) {
@@ -647,10 +647,17 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     }
 
     history.sort(sortRestoreTime);
-    int id = start + 1;
+
+    int start = (num - 1) * size;
+    int end = num * size;
+    int index = 0;
     for (auto alarm : history) {
+        index++;
+        if (index <= start || index > end) {
+            continue;
+        }
         json js;
-        js["id"] = id++;
+        js["id"] = index;
         js["port"] = alarm->port_;
         js["group"] = alarm->group_;
         js["addr_num"] = alarm->GetName();
@@ -661,7 +668,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
         jsList.push_back(js);
     }
     jsData["list"] = jsList;
-    jsData["total"] = iCount;
+    jsData["total"] = history.size();
     return jsData;
 }
 

@@ -35,6 +35,24 @@ Sensor::~Sensor() {
 }
 
 int Sensor::GetGroup() {
+    if (group_ >= 0) {
+        return group_;
+    }
+    //查找组
+    if (lstTrans_.size() > 0) {
+        unique_lock<mutex> lk(lstMtx_);
+        list<int> del;
+        for (auto iter : lstTrans_) {
+            if (iter.second.lock()) {
+                group_ = iter.first;
+            } else {
+                del.push_back(iter.first);
+            }
+        }
+        for (auto key : del) {
+            lstTrans_.erase(key);
+        }
+    }
     return group_;
 }
 

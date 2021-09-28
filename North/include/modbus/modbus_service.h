@@ -37,11 +37,13 @@ public:
 
     int GetLastNorthTime();
 
+    void CheckIPWhiteList();
+
 private:
 
     void TcpAccept();
 
-    void ReceiveData(modbus_t *ctx);
+    void ReceiveData(modbus_t *ctx, std::string ip);
 
     int ModbusReply(const uint8_t *req, uint8_t *resp, int req_length);
 
@@ -49,25 +51,25 @@ private:
 
     void InitMobusRegister();
 
-    std::string m_protocol;//协议名称
-    int m_byteModel;//字节顺序，0:CDAB 1:DCBA 2:ABCD 3:BADC
+    std::string protocol_;//协议名称
+    int byteModel_;//字节顺序，0:CDAB 1:DCBA 2:ABCD 3:BADC
 
-    int m_socket;
-    int m_port;//modbus tcp 端口号
+    int socket_;
+    int port_;//modbus tcp 端口号
 
-    std::string m_com;
+    std::string com_;
     int m_addr;
-    int m_baudrate;
-    std::string m_dataFormat;
+    int baudrate_;
 
-    std::atomic<int> m_threadRunning{0};
-    std::list<int> m_socketList;
-    bool m_bIsThreadRunning;
+    std::atomic<int> threadRunning_{0};
+    std::list<int> socketList_;
+    bool bThreadRunning_;
 
-    modbus_t *m_ctx;
-    std::map<int, ModbusPoit> m_MetricMap;
+    modbus_t *ctx_;
+    std::map<int, ModbusPoit> metricMap_;
 
     int lastNorthTime_;
+    int checkWhiteList_;
 };
 
 }

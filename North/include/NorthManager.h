@@ -33,6 +33,7 @@ public:
 
     void CheckNorthSleep();
 
+    void CheckIPWhiteList();
 private:
     bool allProtocolEnable_ = false;
 
