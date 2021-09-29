@@ -68,30 +68,17 @@ int NorthManager::StartNorth(string name) {
     if (name == N_MQTT) {
 
     } else if (name == N_Modbus_TCP) {
-        auto data = nConfig.GetModbusTcpInfo();
-        int port = std::get<0>(data);
-        int byteModel = std::get<1>(data);
-
+        auto[port, byteModel] = nConfig.GetModbusTcpInfo();
         auto north = make_shared<ModbusService>(port, byteModel);
         north->Start();
         mpNorth_[N_Modbus_TCP] = north;
     } else if (name == N_Modbus_RTU) {
-        auto data = nConfig.GetModbusRtuInfo();
-        int slave_addr = std::get<0>(data);
-        int baudrate = std::get<1>(data);
-        string data_format = std::get<2>(data);
-        string com = std::get<3>(data);
-        int byteModel = std::get<4>(data);
-
+        auto[slave_addr, baudrate, data_format, com, byteModel] = nConfig.GetModbusRtuInfo();
         auto north = make_shared<ModbusService>(slave_addr, com, baudrate, data_format, byteModel);
         north->Start();
         mpNorth_[N_Modbus_RTU] = north;
     } else if (name == N_SNMP) {
-        auto data = nConfig.GetSnmpInfo();
-        int port = std::get<0>(data);
-        string snmp_version = std::get<1>(data);
-        string snmp_write = std::get<2>(data);
-        string snmp_read = std::get<3>(data);
+        auto[port, snmp_version, snmp_write, snmp_read] = nConfig.GetSnmpInfo();
         auto north = make_shared<SnmpService>(port, snmp_version, snmp_write, snmp_read);
         north->Start();
         mpNorth_[N_SNMP] = north;

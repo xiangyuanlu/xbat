@@ -689,9 +689,7 @@ int Sensor::DO() {
         group_ = -1;
         return 0;
     }
-    auto col = group->GetCollectionParam();
-    int cTime = std::get<0>(col);
-    int tryCnt = std::get<1>(col);
+    auto[cTime, tryCnt] = group->GetCollectionParam();
     int cnt = 0;
     int protocol = GetXbus()->GetProtocol();
     if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {

@@ -488,10 +488,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         tScroll->ClearItems();
         tScroll->SetItemWidth(160/2+32);
         for (auto &alarm : alarmList) {
-            auto data = alarm->GetAlarmData();
-            string sName = std::get<0>(data);
-            string sValue = std::get<1>(data);
-
+            auto[sName, sValue] = alarm->GetAlarmData();
             if (sName != "" || sValue != "") {
                 //分生2行显示
                 char line1[80];
@@ -651,10 +648,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
                     }
                     std::this_thread::sleep_for(100ms);
                 }
-                auto sNum = xbus->GetSensorNum();
-                int R_cnt = std::get<0>(sNum);
-                int I_cnt = std::get<0>(sNum);
-                int V_cnt = std::get<0>(sNum);
+                auto[R_cnt, I_cnt, V_cnt] = xbus->GetSensorNum();
                 string tempStr = "";
                 if (xbus->GetAddressStatus() == ADDRESSED_OK) {
                     tempStr = "√,R:";

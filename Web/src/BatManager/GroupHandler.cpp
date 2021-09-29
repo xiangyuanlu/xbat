@@ -167,9 +167,7 @@ void handleAddGroup(request& req, response& res) {
     int iNum = configGroup.GetGroupISensorNum(groupId);
     for (int i = 0; i < iNum; i++) {
         bool isFind = false;
-        auto data = configGroup.GetGroupISensor(groupId, i);
-        int tp = std::get<0>(data);
-        int ta = std::get<1>(data);
+        auto[tp, ta] = configGroup.GetGroupISensor(groupId, i);
         for (auto iAddr : iSensorList) {
             if (i_port_index == tp && iAddr == ta) {
                 isFind = true;
@@ -192,9 +190,7 @@ void handleAddGroup(request& req, response& res) {
     iNum = configGroup.GetGroupVSensorNum(groupId);
     for (int i = 0; i < iNum; i++) {
         bool isFind = false;
-        auto data = configGroup.GetGroupVSensor(groupId, i);
-        int tp = std::get<0>(data);
-        int ta = std::get<1>(data);
+        auto[tp, ta] = configGroup.GetGroupVSensor(groupId, i);
         if (v_port_index == tp && v_index == ta) {
             isFind = true;
         }
@@ -218,9 +214,7 @@ void handleAddGroup(request& req, response& res) {
         int addr = std::get<1>(data);
         bool isFind = false;
         for (auto listItem : portBatList) {
-            int port = std::get<0>(listItem);
-            int start_addr = std::get<1>(listItem);
-            int size = std::get<2>(listItem);
+            auto[port, start_addr, size] = listItem;
             if (port == sPort && addr >= start_addr && addr < start_addr + size) {
                 isFind = true;
                 break;
@@ -238,10 +232,7 @@ void handleAddGroup(request& req, response& res) {
 
     //添加内阻模块
     for (auto listItem : portBatList) {
-        int port = std::get<0>(listItem);
-        int start_addr = std::get<1>(listItem);
-        int size = std::get<2>(listItem);
-
+        auto[port, start_addr, size] = listItem;
         for (int j = start_addr; j < start_addr + size; j++) {
             configGroup.AddGroupBattery(groupId, port, j);
         }
@@ -425,10 +416,8 @@ void handleGroupThreshold(request& req, response& res) {
         }
         jsData["list"] = jsList;
 
-        auto temp = G3000Manager::GetInstance().GetTempThreshold();
+        auto[t_max, t_min] = G3000Manager::GetInstance().GetTempThreshold();
         int relay = G3000Manager::GetInstance().GetRelayConfig();
-        float t_max = std::get<0>(temp);
-        float t_min = std::get<1>(temp);
         if (t_max > -100) {
             jsData["t_max"] = t_max;
             jsData["t_min"] = t_min;

@@ -523,6 +523,13 @@ void handleUpgrade(request& req, response& res) {
 
     //将波特率改回原值
     xbus->SetBaudrate(curBaudrate, addr);
+    iCount = 180;
+    while (iCount-- > 0) {
+        if (xbus->GetXbusStatus() == XBUS_FREE) {
+            break;
+        }
+        std::this_thread::sleep_for(1000ms);
+    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -545,9 +552,7 @@ void handleResult(request& req, response& res) {
 
     list<std::tuple<int, int, int>> reList;
     auto& fir = FirmwareManager::GetInstance();
-    auto data = fir.GetUpgradeSensor();
-    int port = std::get<0>(data);
-    int addr = std::get<1>(data);
+    auto[port, addr] = fir.GetUpgradeSensor();
     int version = fir.GetVsersion();
 
     auto xbus = XbusManager::GetInstance().GetXbus(port);
