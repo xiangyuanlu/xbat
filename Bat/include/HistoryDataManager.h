@@ -38,7 +38,7 @@ private:
     bool ScanDir(int startTime, int endTime, std::list<std::string>& files);
 public:
     bool InsertData(std::shared_ptr<InstDataUnit> data); //添加数据
-    bool SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList, nlohmann::json &dataJson);//获取数据
+    std::string SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList);//获取数据
     bool SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList, std::map<int, std::map<int, float>> &dataMap);//获取数据(组数据)
 
 private:

@@ -718,15 +718,9 @@ void handleHistroyData(request& req, response& res) {
                 spotList.push_back(make_pair(atoi(s.c_str()), 0));
             }
 
-            json jsData;
-            json groupList = json::array();
-            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, groupList);
-            jsData["group_list"] = groupList;
-
-            rJson["data"] = jsData;
-            rJson["error_code"] = "00";
-            rJson["error_msg"] = "Success";
-            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            res.set_status_and_content(status_type::ok,
+                                       HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList),
+                                       req_content_type::json);
             return;
         }
         case 2://电压
@@ -755,15 +749,9 @@ void handleHistroyData(request& req, response& res) {
                 spotList.push_back(make_pair(group, bat));
             }
 
-            json jsData;
-            json batList = json::array();
-            HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList, batList);
-            jsData["bat_list"] = batList;
-
-            rJson["data"] = jsData;
-            rJson["error_code"] = "00";
-            rJson["error_msg"] = "Success";
-            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            res.set_status_and_content(status_type::ok,
+                    HistoryDataManager::GetInstance().SearchRecData(time_start, time_end, type, spotList),
+                    req_content_type::json);
             return;
         }
         default:
@@ -854,7 +842,7 @@ void HandleExportHistory(request& req, response& res) {
                 }
                 context += "\n";
 
-                if (context.length() > 4194304) {//4k
+                if (context.size() > 4194304) {//4k
                     SaveFile();
                     context = "";
                 }

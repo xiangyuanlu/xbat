@@ -78,15 +78,12 @@ Group::Group(int index) : groupIndex_(index) {
     }
 
     InitTelemetry();
-    //start thread
-//    thread trdWork(&Group::workLoop, this);
-//    trdWork.detach();
 
     thread calThread(&Group::AverageCalLoop, this);
     calThread.detach();
 
-//    thread historyThread(&Group::HistoryLoop, this);
-//    historyThread.detach();
+    thread historyThread(&Group::HistoryLoop, this);
+    historyThread.detach();
 }
 
 Group::~Group() {
@@ -1055,11 +1052,6 @@ void Group::HistoryLoop() {
     RunThreadNum_++;
     defer _(nullptr, std::bind([&] { RunThreadNum_--; }));
 
-    if (batterys_.empty() && iSensors_.empty() && vSensors_.empty()) {
-        SPDLOG_ERROR("HistoryDataThreadProcess stop, group {0} no R and I", groupIndex_);
-        return;
-    }
-
     long curTime = 0;
     int timeCount = 0;
     int updateTime = 0;
@@ -1071,7 +1063,9 @@ void Group::HistoryLoop() {
     bool fist_discharge = false;
     auto [hisStatus, PeriodTime, DCPeriodTime] = ConfigSystem::GetInstance().GetHistoryInfo();
     int maxNum = 1;
+
     auto& hisMng = HistoryDataManager::GetInstance();
+
     while (groupRun_) {
         timeCount = PeriodTime;//默认15min存储一次数据
         curTime = UtilTime::GetSystemTimeCount();
@@ -1121,7 +1115,9 @@ void Group::HistoryLoop() {
             du->data_.push_back(get<1>(data));//温度
             du->data_.push_back(get<2>(data));//内阻
         }
+
         hisMng.InsertData(du);
+
         this_thread::sleep_for(1100ms);
     }
     SPDLOG_ERROR("HistoryDataThreadProcess threadStop, group {0}", groupIndex_);

@@ -7,6 +7,7 @@
 #include <UtilFile.h>
 #include <dirent.h>
 #include <UtilTime.h>
+#include <XbatDefine.h>
 
 using std::string;
 using Xbat::Util::UtilTime;
@@ -25,7 +26,7 @@ HistoryDataManager::HistoryDataManager() {
         mkdir(FilePath_.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }
 
-    BuffLen_ = 1024*1024*64;
+    BuffLen_ = 1024*64;
 
     NormalBuf_ = new char[BuffLen_];
 
@@ -129,17 +130,23 @@ void HistoryDataManager::CompressData() {
     SPDLOG_DEBUG("Save history data end");
 }
 
-
-bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList,
-                                       nlohmann::json &dataJson) {
+string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList) {
     SPDLOG_DEBUG("SearchRecData start");
+    string jsonStr = R"({"error_code":"00","error_msg":"Succeed","data":{")";
+    if (dataType <= 1) {
+        jsonStr += R"(group_list":[)";
+    } else {
+        jsonStr += R"(bat_list":[)";
+    }
     list<string> file_paths;
     ScanDir(startTime, endTime, file_paths);
     if (file_paths.empty()) {
         SPDLOG_DEBUG("cannot found any history file");
-        return true;
+        jsonStr += R"(]}})";
+        return jsonStr;
     }
 
+    bool addComma = false;
     for (string &filepath : file_paths) {
         OSFile osFile;
         if (!osFile.OpenNormal(filepath.c_str(), true)) {
@@ -186,15 +193,14 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
 
             for (auto &p : spotList) {
                 if (groupId == p.first) {
+                    string str;
                     switch (dataType) {
                         case 0://组电压
                         {
                             float value;
                             memcpy(&value, pFileBase + file_offset, sizeof(float));
-                            string str = groupStr + "|";
-                            str += fmt::format("{:.{}f}", value, 3);
-                            str += "|" + timeStr;
-                            dataJson.push_back(str);
+                            value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                            str = "\""  + groupStr + "|" + fmt::format("{:.{}f}", value, 3);
                             break;
                         }
                         case 1://组电流
@@ -202,10 +208,8 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
                             float value;
                             int offset = file_offset + sizeof(float);
                             memcpy(&value, pFileBase + offset, sizeof(float));
-                            string str = groupStr + "|";
-                            str += fmt::format("{:.{}f}", value, 2);
-                            str += "|" + timeStr;
-                            dataJson.push_back(str);
+                            value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                            str = "\"" + groupStr + "|" + fmt::format("{:.{}f}", value, 2);
                             break;
                         }
                         case 2://电压
@@ -214,10 +218,9 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
                                 float value;
                                 int offset = file_offset + sizeof(float) * (2 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 3);
-                                str += "|" + timeStr;
-                                dataJson.push_back(str);
                             }
                             break;
                         }
@@ -227,10 +230,9 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
                                 float value;
                                 int offset = file_offset + sizeof(float) * (4 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 2);
-                                str += "|" + timeStr;
-                                dataJson.push_back(str);
                             }
                             break;
                         }
@@ -240,10 +242,9 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
                                 float value;
                                 int offset = file_offset + sizeof(float) * (3 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                string str = groupStr + "|" + to_string(p.second) + "|";
+                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 1);
-                                str += "|" + timeStr;
-                                dataJson.push_back(str);
                             }
                             break;
                         }
@@ -251,18 +252,25 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
                             SPDLOG_ERROR("dataType error,{0}", dataType);
                             break;
                     }
+
+                    str += "|" + timeStr + "\"";
+                    if (addComma) {
+                        jsonStr += ",";
+                    } else {
+                        addComma = true;
+                    }
+
+                    jsonStr += str;
                 }
             }
             file_offset += dLen;
         }
         delete pFileBase;
     }
-
+    jsonStr += R"(]}})";
     SPDLOG_DEBUG("SearchRecData end");
-    return true;
+    return jsonStr;
 }
-
-
 
 bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList,
                                        map<int, map<int, float>> &dataMap) {
