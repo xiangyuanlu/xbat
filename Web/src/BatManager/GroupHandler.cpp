@@ -775,7 +775,7 @@ void HandleExportHistory(request& req, response& res) {
         return;
     }
 
-    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "/www/download/";
+    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
 
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
@@ -790,9 +790,9 @@ void HandleExportHistory(request& req, response& res) {
     auto SaveFile = [&] () {
         fstream out(fileDir, ios::out | ios::binary | ios::app);
         if (out.is_open()) {
-            out.write(fileDir.c_str(), fileDir.size());
+            out.write(context.c_str(), context.size());
             out.close();
-            fileDir = "";
+            context = "";
         }
     };
     switch (type) {
