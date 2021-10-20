@@ -686,11 +686,11 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
     file.OpenNormal(historyAlarmFile.c_str(), false);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
-        char buf[4096] = {0};
+        char buf[32768] = {0};//32k
         int offset = 0;
         int bufOff = 0;
         while (true) {
-            int len = 4096 - bufOff;
+            int len = 32768 - bufOff;
             if (dataLen - offset < len ) {
                 len = dataLen - offset;
             }
@@ -756,12 +756,13 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
         content += alarm->restoreTime_ > 0 ? "恢复正常" : "告警";
         content += "\n";
 
-        if (content.size() > 4096) {
+        if (content.size() > 65536) {//64k
             fstream out(filePath, ios::out | ios::binary | ios::app);
             if (out.is_open()) {
                 out.write(content.c_str(), content.size());
                 out.close();
-                content = "";
+                content.clear();
+                content.shrink_to_fit();
             }
         }
     }

@@ -51,6 +51,9 @@ WebAPI::WebAPI() {
         if (url.find("history_data.csv") != string::npos) {
             HandleExportHistory(req, res);
         }
+        if (url.find("group_param.xlsx") != string::npos) {
+            handleExportParam(req, res);
+        }
         return true;
     });
 

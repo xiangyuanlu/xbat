@@ -227,7 +227,10 @@ void handleOperation(request& req, response& res) {
             cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/AlarmData";
             system(cmd.c_str());
             
-            //TODO 删除历史数据
+            //删除历史数据
+            cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/HistoryData";
+            system(cmd.c_str());
+
             SPDLOG_ERROR("start restore");
             system("reboot");
         };
@@ -424,11 +427,9 @@ void handleRelay(request& req, response& res) {
 void handleEnvData(request& req, response& res) {
     json rJson;
     auto& gMng = G3000Manager::GetInstance();
-    auto data = gMng.GetEnvData();
+    auto[t1, t2, rs] = gMng.GetEnvData();
     json jsData;
     json nul;
-    float t1 = std::get<0>(data);
-    float t2 = std::get<1>(data);
     if (t1 > -99998) {
         jsData["t1"] = t1;
     } else {
@@ -439,7 +440,7 @@ void handleEnvData(request& req, response& res) {
     } else {
         jsData["t2"] = nul;
     }
-    jsData["relay_status"] = std::get<2>(data);
+    jsData["relay_status"] = rs;
     jsData["xbus_status"] = NorthManager::GetInstance().GetSleepStatus();
 
     rJson["data"] = jsData;

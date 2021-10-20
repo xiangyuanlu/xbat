@@ -12,6 +12,11 @@
 #include <ConfigNorth.h>
 #include <HistoryDataManager.h>
 #include "fmt/format.h"
+#include <cmrc/cmrc.hpp>
+#include <G3000Manager.h>
+#include <ConfigSOC.h>
+
+CMRC_DECLARE(csv);
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -152,10 +157,69 @@ void handleAddGroup(request& req, response& res) {
         return;
     }
 
-    auto test = js.find("i_load");
-    if (test != js.end()) {
+    auto i_load = js.find("i_load");
+    if (i_load != js.end()) {
         info.load_cur = js["i_load"].get<float>();
-        info.soc_file = js["soc_file"].get<string>();
+        if (info.load_cur > 0) {
+            info.soc_file = "";
+            //check file
+            string errMsg = "";
+            string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/group_param.xlsx";
+            do {
+                //0--解析出参数和参数文件
+                if (access(filePath.c_str(), F_OK) != 0) {
+                    errMsg = "缺少放电参数文件";
+                    break;
+                }
+
+                if (info.std_vol <= 0 || info.load_cur <= 0) {
+                    errMsg = "没有标准容量或负载电流";
+                    break;
+                }
+
+                //获取环境温度
+                auto data = G3000Manager::GetInstance().GetEnvData();
+                float fT = std::get<0>(data);
+                if (fT <= ERROR_DATA_VALUE) {
+                    fT = 25;
+                }
+
+                //校验soc文件
+                ConfigSOC soc(filePath);
+                if (!soc.GetParseResult(errMsg)) {
+                    break;
+                }
+
+                //计算放电容量
+                float fCe = soc.CountAllVol(info.std_vol, info.load_cur, fT);
+                if (fCe <= 0.000001) {
+                    errMsg = "校验失败，无法计算出放电容量";
+                    break;
+                }
+
+                if ((fabs(info.std_vol - fCe) / info.std_vol) > 0.3) {
+                    errMsg = "校验失败，放电容量与标准容量相差超出30%";
+                    break;
+                }
+            } while (false);
+
+            if (errMsg != "") {
+                json rJson;
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = errMsg;
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+
+            string paramFileDir = ConfigSystem::GetInstance().CurrentDir() + "GroupParamFile/";
+            paramFileDir += "Group" + to_string(groupId) + ".xlsx";
+
+            string cmd = "mv " + filePath + " " + paramFileDir;
+            system(cmd.c_str());
+            info.soc_file = paramFileDir;
+        } else {
+            info.soc_file = "";
+        }
     }
 
     auto& configGroup = ConfigGroup::GetInstance();
@@ -274,12 +338,110 @@ void handleGroup(request& req, response& res) {
 
 //参数导入
 void handleImportParam(request& req, response& res) {
-//
+    json rJson;
+    //0--解析出参数和参数文件
+    auto &files = req.get_upload_files();
+    string vol_std = req.get_multipart_value_by_key1("vol_std");
+    string i_load = req.get_multipart_value_by_key1("i_load");
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/group_param.xlsx";
+    if (access(filePath.c_str(), F_OK) == 0) {
+        remove(filePath.c_str());
+    }
+
+    for (auto &file : files) {
+        rename( file.get_file_path().c_str(), filePath.c_str());
+    }
+
+    if (vol_std == "" || i_load == "") {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "没有标准容量或负载电流";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+    float fV = atof(vol_std.c_str());//标称容量
+    float fI = atof(i_load.c_str());//负载电流
+
+    if (fV <= 0 || fI <= 0) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "没有标准容量或负载电流";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    //获取环境温度
+    auto data = G3000Manager::GetInstance().GetEnvData();
+    float fT = std::get<0>(data);
+    if (fT <= ERROR_DATA_VALUE) {
+        fT = 25;
+    }
+
+    //校验soc文件
+    ConfigSOC soc(filePath);
+    string eStr = "";
+    if (!soc.GetParseResult(eStr)) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = eStr;
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    //计算放电容量
+    float fCe = soc.CountAllVol(fV, fI, fT);
+    if (fCe <= 0.000001) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "校验失败，无法计算出放电容量";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    if ((fabs(fV - fCe) / fV) > 0.3) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "校验失败，放电容量与标准容量相差超出30%";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 //参数导出
 void handleExportParam(request& req, response& res) {
+    int32_t gId = req.get_query_value<int32_t>("group");
 
+    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
+
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "group_param.xlsx";
+    if (access(fileDir.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    if (gId < 0 || gId >= XBAT_MAX_GROUP_NUM) {
+        return;
+    }
+
+    string paramFileDir = ConfigSystem::GetInstance().CurrentDir() + "GroupParamFile/";
+    string paramFile =  paramFileDir + "Group" + to_string(gId) + ".xlsx";
+    if (access(paramFile.c_str(), F_OK) != 0) {
+        paramFile =  paramFileDir + "Group.xlsx";
+        if (access(paramFile.c_str(), F_OK) != 0) {
+            auto fs = cmrc::csv::get_filesystem();
+            auto cfgYaml = fs.open("csv/Group.xlsx");
+            int fd = open(paramFile.c_str(), O_RDWR | O_CREAT, 0660);
+            if (fd >= 0) {
+                write(fd, cfgYaml.cbegin(), cfgYaml.size());
+                ::close(fd);
+                system("sync");
+            }
+        }
+    }
+
+    string cmd = "cp " + paramFile + " " + fileDir;
+    system(cmd.c_str());
 }
 
 //获取端口下有哪些组ID
@@ -483,6 +645,10 @@ void handleImportThreshold(request& req, response& res) {
 
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/alarm_threshold.csv";
+    if (access(filePath.c_str(), F_OK) == 0) {
+        ::remove(filePath.c_str());
+    }
+
     for (auto &file : files) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
@@ -832,7 +998,7 @@ void HandleExportHistory(request& req, response& res) {
                 for (auto &p : spotList) {
                     context += ",";
                     auto r = m.second.find(p.first);
-                    if (r != m.second.end()) {
+                    if (r != m.second.end() && r->second > ERROR_DATA_VALUE+1) {
                         if (type == 0) {
                             context += fmt::format("{:.{}f}", r->second, 3);
                         } else {
@@ -898,7 +1064,7 @@ void HandleExportHistory(request& req, response& res) {
                     context += ",";
                     int id = p.first << 4 | p.second;
                     auto r = m.second.find(id);
-                    if (r != m.second.end()) {
+                    if (r != m.second.end() && r->second > ERROR_DATA_VALUE+1) {
                         switch (type) {
                             case 2://电压
                                 context += fmt::format("{:.{}f}", r->second, 3);
@@ -931,77 +1097,6 @@ void HandleExportHistory(request& req, response& res) {
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
     }
-}
-
-void handleHistroyData1(request& req, response& res) {
-    json rJson;
-    int32_t time_start = req.get_query_value<int32_t>("time_start");
-    int32_t time_end = req.get_query_value<int32_t>("time_end");
-    int32_t type = req.get_query_value<int32_t>("type");
-    if (time_start >= time_end || type < 0 || type > 4) {
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "Param error";
-        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        return;
-    }
-
-    int data_cnt = 0;
-    int total = 0;
-    string context = R"({"error_code":"00","error_msg":"Succeed","data":{"type":")" + to_string(type) + ",";
-    switch (type) {
-        case 0://组电压
-        case 1://组电流
-        {
-            auto s = req.get_query_value("group_list");
-            string groupStr = string(s.begin(), s.end());
-            if (groupStr.empty()) {
-                rJson["error_code"] = "99";
-                rJson["error_msg"] = "Param group_list error";
-                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                return;
-            }
-            context += "\"group_list\":[";
-            vector <string> vStr;
-            vStr = UtilString::splitString(groupStr, "-");
-            if (vStr.size() == 0) {
-                vStr.push_back(groupStr);
-            }
-            //TODO Get group history
-            break;
-        }
-        case 2://电压
-        case 3://内阻
-        case 4://温度
-        {
-            auto s = req.get_query_value("bat_list");
-            string batStr = string(s.begin(), s.end());
-            if (batStr.empty()) {
-                rJson["error_code"] = "99";
-                rJson["error_msg"] = "Param bat_list error";
-                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                return;
-            }
-            context += "\"bat_list\":[";
-
-            string patternGroup = "-";
-            vector <string> vStr;
-            vStr = UtilString::splitString(batStr, "-");
-            if (vStr.size() == 0) {
-                vStr.push_back(batStr);
-            }
-            //TODO Get group history
-            break;
-        }
-        default:
-            rJson["error_code"] = "99";
-            rJson["error_msg"] = "Param error";
-            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            return;
-    }
-
-    context += "], \"data_cnt\":" + to_string(data_cnt) + ", \"total\":" + to_string(total) + "}}";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-//    res.set_status_and_content(status_type::ok, &context, req_content_type::json);
 }
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {

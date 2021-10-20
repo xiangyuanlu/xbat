@@ -19,6 +19,7 @@ target_link_libraries(
         config
         bat
         north
+        resource_csv
         asio
         cinatra
         fmt

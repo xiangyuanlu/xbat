@@ -962,6 +962,10 @@ void handleCaliFileImport(request& req, response& res) {
     //保存文件
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
+    if (access(filePath.c_str(), F_OK) == 0) {
+        ::remove(filePath.c_str());
+    }
+
     for (auto &file : files) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }

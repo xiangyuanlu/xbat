@@ -42,5 +42,6 @@ cmrc_add_resource_library(
         csv
         "csv/modbus.csv"
         "csv/snmp.csv"
+        "csv/Group.xlsx"
 )
 
