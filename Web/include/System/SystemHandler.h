@@ -7,5 +7,7 @@ using namespace cinatra;
 
 void HandleSystemBackup();
 
+bool SystemUpdate();
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server);
 

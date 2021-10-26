@@ -61,5 +61,17 @@ string ConfigGlobal::GetDumpPath() {
     return tableToml_["breakpad"]["dump_path"].value_or("/xbrother/data/dump");
 }
 
+int ConfigGlobal::GetWtdMode() {
+    return tableToml_["watchdog"]["mode"].value_or(3);
+}
+
+int ConfigGlobal::GetWtdPeriod() {
+    return tableToml_["watchdog"]["period"].value_or(10);
+}
+
+string ConfigGlobal::GetWtdApp() {
+    return tableToml_["watchdog"]["app"].value_or("/xbrother/app/xbat/xbat");
+}
+
 }
 }

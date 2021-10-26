@@ -274,17 +274,10 @@ void handleUpdateFile(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
-void handleSystemUpdate(request &req, response &res) {
-    json rJs;
-    if (req.get_method() == "POST") {
-        handleUpdateFile(req, res);
-    }
+bool SystemUpdate() {
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
     if (access(filePath.c_str(), F_OK) != 0) {
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
-        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        return;
+        return false;
     }
 
     auto GetVersion = [&](string path, string& version) {
@@ -323,11 +316,8 @@ void handleSystemUpdate(request &req, response &res) {
 
     if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
         //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
         system(string("rm -rf " + upgradeDir).c_str());
-        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        return;
+        return false;
     }
 
     system(string("rm -rf " + curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
@@ -350,7 +340,21 @@ void handleSystemUpdate(request &req, response &res) {
 
     std::thread rebootThread(rebootHandler);
     rebootThread.detach();
+    return true;
+}
 
+void handleSystemUpdate(request &req, response &res) {
+    json rJs;
+    if (req.get_method() == "POST") {
+        handleUpdateFile(req, res);
+    }
+
+    if (!SystemUpdate()) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+    }
     rJs["error_code"] = "00";
     rJs["error_msg"] = "Okay";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
@@ -589,6 +593,4 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{}, log_user{});//睡眠设置
     server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});
     server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});
-
-
 }

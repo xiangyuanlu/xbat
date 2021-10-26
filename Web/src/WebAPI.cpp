@@ -3,7 +3,6 @@
 #include <Auth/AuthHandler.h>
 #include <BatManager/XbusHandler.h>
 #include <BatManager/GroupHandler.h>
-#include <System/SystemHandler.h>
 #include <AlarmManager/AlarmHandler.h>
 #include <ConfigSystem.h>
 #include <cinatra/nlohmann_json.hpp>

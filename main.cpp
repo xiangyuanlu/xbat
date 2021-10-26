@@ -17,6 +17,7 @@
 #include <cmdline.h>
 #include <iostream>
 #include <thread>
+#include <linux/watchdog.h>
 
 #include "Version/version.h"
 #include "spdlog/sinks/rotating_file_sink.h"
@@ -85,6 +86,147 @@ void recovery() {
   }
 }
 
+int watchdog() {
+    char line[1024 * 10];
+    // file lock
+    const char* lockName = "/var/lock/watchdog.lock";
+    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (-1 == lockfd) {
+        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        return EXIT_FAILURE;
+    }
+
+    if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
+        fprintf(stderr, "Error locking file %s\n", lockName);
+        ::close(lockfd);
+        return EXIT_FAILURE;
+    }
+
+    ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
+
+    auto max_size = confGbl.GetLogSize();
+    auto max_files = confGbl.GetLogFileNum();
+    auto log_level = confGbl.GetLogLevel();
+    auto logger = spdlog::rotating_logger_mt(
+            "watchdog", confGbl.GetLogDir() + "/watchdog.log", max_size, max_files);
+    spdlog::set_default_logger(logger);
+    logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
+    spdlog::set_level(static_cast<spdlog::level::level_enum>(1));
+    spdlog::flush_on(static_cast<spdlog::level::level_enum>(1));
+
+    SPDLOG_INFO("---watchdog start---");
+    std::ifstream fsUptime("/proc/uptime");
+
+    if (fsUptime.is_open()) {
+        if (fsUptime.getline(line, 1024 * 2)) {
+            SPDLOG_INFO("uptime:{0}", std::string(line, std::strlen(line)));
+        }
+        fsUptime.close();
+    }
+    int wtdMode = confGbl.GetWtdMode();
+
+    int hardMode = wtdMode & 0x01;
+    int fdWtd = -1;
+    if (hardMode) {
+        ::system("killall watchdog && sleep 1");
+        fdWtd = ::open("/dev/watchdog", O_WRONLY);
+        int timeout = confGbl.GetWtdPeriod();
+        ioctl(fdWtd, WDIOC_SETTIMEOUT, &timeout);
+    }
+
+    pid_t appPid = -1;
+    std::string appName = confGbl.GetWtdApp();
+    std::string procFile;
+
+    int secNum = 0;
+    const int StatPeriod = 300;
+
+    std::string fdSizeTxt;
+    std::string vmSizeTxt;
+    std::string vmRssSizeTxt;
+    std::string threadsTxt;
+
+    int prevUsage = -1;
+    for (;;) {
+        sleep(1);
+        secNum++;
+        if (fdWtd > 0) {
+            ioctl(fdWtd, WDIOC_KEEPALIVE, 0);
+        }
+        if (appPid <= 0) {
+            appPid = fork();
+            if (appPid == 0) {
+                prevUsage = -1;
+                execlp(appName.c_str(), "xbat", NULL);
+                break;
+            } else {
+                procFile = "/proc/" + std::to_string(appPid) + "/status";
+                SPDLOG_INFO("fork pid:{0}", appPid);
+            }
+        } else {
+            std::ifstream fs(procFile);
+            if (fs.is_open()) {
+                int state = 0;
+                while (fs.getline(line, 256)) {
+                    if (!memcmp(line, "State:", 6)) {
+                        if (line[7] == 'Z') {
+                            state = 1;
+                        }
+                        if (secNum < StatPeriod) {
+                            break;
+                        }
+                    } else if (!memcmp(line, "FDSize:", 7)) {
+                        fdSizeTxt = string(line, strlen(line));
+                    } else if (!memcmp(line, "VmSize:", 7)) {
+                        vmSizeTxt = string(line, strlen(line));
+                    } else if (!memcmp(line, "VmRSS:", 6)) {
+                        vmRssSizeTxt = string(line, strlen(line));
+                    } else if (!memcmp(line, "Threads:", 8)) {
+                        threadsTxt = string(line, strlen(line));
+                    }
+                }
+                if (state != 0) {
+                    appPid = -1;
+                }
+            } else {
+                appPid = -1;
+            }
+        }
+
+        if (secNum >= StatPeriod) {
+            SPDLOG_INFO("pid:{0} ,{1},{2},{3},{4}", appPid, fdSizeTxt, vmSizeTxt,
+                        vmRssSizeTxt, threadsTxt);
+
+            std::string procStat = "/proc/" + std::to_string(appPid) + "/stat";
+            std::ifstream fsStat(procStat);
+            if (fsStat.is_open()) {
+                if (fsStat.getline(line, 1024 * 2)) {
+                    std::istringstream iss(string(line, strlen(line)));
+                    std::vector<std::string> results(
+                            std::istream_iterator<std::string>{iss},
+                            std::istream_iterator<std::string>());
+
+                    auto usage =
+                            std::atoi(results[13].c_str()) + std::atoi(results[14].c_str());
+                    if (prevUsage > 0) {
+                        int diff = usage - prevUsage;
+                        auto sysTick = sysconf(_SC_CLK_TCK);
+
+                        SPDLOG_INFO("pid:{0} ,cpu:{1:.2f}%", appPid,
+                                    diff * 100.0f / sysTick / StatPeriod);
+                        prevUsage = usage;
+                    } else {
+                        prevUsage = usage;
+                    }
+                }
+            }
+
+            secNum = 0;
+        }
+    }
+
+    return -1;
+}
 
 int main(int argc, char** argv) {
     cmdline::parser p;
@@ -92,6 +234,9 @@ int main(int argc, char** argv) {
     p.add("version", 'v', "show version");
     p.add("script", 's', "replace script");
     p.add("git", 'g', "show git info");
+    p.add("wathdog", 'wd', "wathdog mode");
+    p.add("uninstall", 'u', "uninstall xbat");
+    p.add("upgreade", 'ug', "upgreade xbat");
 
     p.parse_check(argc, argv);
     if (p.exist("version")) {
@@ -100,30 +245,65 @@ int main(int argc, char** argv) {
     }
 
     if (p.exist("script")) {//替换脚本
-        auto checkFile = [&](const string &srcPath, const string &dstPath, bool del) {
-            if (del && access(dstPath.c_str(), F_OK) == 0) {
-                system(string("rm -rf " + dstPath).c_str());
-            }
+        string dstPath = "/etc/init.d/S45app";
+        string srcPath = "misc/S45app";
+        if (access(dstPath.c_str(), F_OK) == 0) {
+            system(string("rm -rf " + dstPath).c_str());
+        }
 
-            auto fs = cmrc::misc::get_filesystem();
-            auto cfgMisc = fs.open(srcPath.c_str());
-            int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
-            if (fd >= 0) {
-                int r = write(fd, cfgMisc.cbegin(), cfgMisc.size());
-                ::close(fd);
-            }
+        auto fs = cmrc::misc::get_filesystem();
+        auto cfgMisc = fs.open(srcPath.c_str());
+        int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
+        if (fd >= 0) {
+            write(fd, cfgMisc.cbegin(), cfgMisc.size());
+            ::close(fd);
             system(string("chmod +x " + dstPath).c_str());
-
-        };
-
-        checkFile("misc/S45app", "/etc/init.d/S45app", false);
-        checkFile("misc/xbm.sh", "/usr/bin/xbm.sh", true);
+            cout << "Set " << dstPath << " success." << endl;
+        } else {
+            cout << "Write " << dstPath << " fail." << endl;
+        }
         return 0;
     }
 
     if (p.exist("git")) {
         cout << branch_name << ":" << commit_hash << ":" << tag_name << endl;
         return 0;
+    }
+
+    if (p.exist("uninstall")) {
+        system("rm -rf /etc/init.d/S45app");
+        system("rm -rf /xbrother/data/log");
+        system("rm -rf /xbrother/app/xbat");
+        cout << "uninstall success, reboot!" << endl;
+        system("reboot");
+        return 0;
+    }
+
+    if (p.exist("upgreade")) {
+        if (!SystemUpdate()) {
+            cout << "upgrade failed." << endl;
+        } else {
+            cout << "upgrade success, reboot!" << endl;
+        }
+        return 0;
+    }
+
+    if (p.exist("wathdog")) {
+        return watchdog();
+    }
+
+    // file lock
+    const char* lockName = "/var/lock/xbat.lock";
+    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (-1 == lockfd) {
+        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        return EXIT_FAILURE;
+    }
+
+    if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
+        fprintf(stderr, "Error locking file %s\n", lockName);
+        ::close(lockfd);
+        return EXIT_FAILURE;
     }
 
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();

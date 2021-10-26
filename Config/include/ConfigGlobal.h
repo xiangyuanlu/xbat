@@ -27,6 +27,12 @@ public:
 
     string GetDumpPath();
 
+    int GetWtdMode();
+
+    int GetWtdPeriod();
+
+    string GetWtdApp();
+
 private:
     ConfigGlobal();
 

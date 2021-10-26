@@ -11,3 +11,8 @@ dump_path = "/xbrother/data/dump"
 port = 80
 upload_path = "/xbrother/data/upload"
 
+
+[watchdog]
+mode = 3 #3:hard&soft ,2:soft only, 1:hard only
+period = 10 #second
+app = "/xbrother/app/xbat/xbat"
