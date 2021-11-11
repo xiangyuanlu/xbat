@@ -211,7 +211,7 @@ void handleAddGroup(request& req, response& res) {
                 return;
             }
 
-            string paramFileDir = ConfigSystem::GetInstance().CurrentDir() + "GroupParamFile/";
+            string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
             paramFileDir += "Group" + to_string(groupId) + ".xlsx";
 
             string cmd = "mv " + filePath + " " + paramFileDir;
@@ -424,7 +424,7 @@ void handleExportParam(request& req, response& res) {
         return;
     }
 
-    string paramFileDir = ConfigSystem::GetInstance().CurrentDir() + "GroupParamFile/";
+    string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
     string paramFile =  paramFileDir + "Group" + to_string(gId) + ".xlsx";
     if (access(paramFile.c_str(), F_OK) != 0) {
         paramFile =  paramFileDir + "Group.xlsx";
@@ -553,7 +553,7 @@ void handleExportThreshold() {
         if (!group) {
             continue;
         }
-        content += group->GetThresholdString();
+        group->GetThreshold(content);
     }
 
     int fd = open(fileDir.c_str(), O_RDWR | O_CREAT, 0660);
@@ -573,7 +573,10 @@ void handleGroupThreshold(request& req, response& res) {
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
             auto group = groupMgr.GetGroup(i);
             if (group) {
-                jsList.push_back(group->GetThresholdJson());
+                json js;
+                string temp;
+                group->GetThreshold(temp, &js);
+                jsList.push_back(js);
             }
         }
         jsData["list"] = jsList;
@@ -832,7 +835,7 @@ void handleGroupBatList(request& req, response& res) {
             json gJs;
             json batList = json::array();
             gJs["group"] = i;
-            int batNum = group->GetBatNum();
+            int batNum = std::get<0>(group->GetGroupData());
             for (int j = 1; j <= batNum; j++) {
                 batList.push_back(j);
             }

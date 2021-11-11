@@ -33,6 +33,9 @@ public:
 
     string GetWtdApp();
 
+    string GetGroupParamFilePath();
+
+    int GetValuePushMax();
 private:
     ConfigGlobal();
 

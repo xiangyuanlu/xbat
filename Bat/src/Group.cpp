@@ -8,6 +8,8 @@
 #include <Monitor/MetricManager.h>
 #include <HistoryDataManager.h>
 #include <ConfigSystem.h>
+#include <ConfigSOC.h>
+#include <ConfigGlobal.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -38,6 +40,7 @@ Group::Group(int index) : groupIndex_(index) {
 
     sleepStatus_ = ConfigNorth::GetInstance().GetSleepStatus();
 
+    valuePushMax_ = ConfigGlobal::GetInstance().GetValuePushMax();
     int batNum = config.GetGroupBatNum(index);
 //    SPDLOG_ERROR("group {0} init batNum{1}", index, batNum);
     for (int i = 0; i < batNum; i++) {
@@ -47,7 +50,7 @@ Group::Group(int index) : groupIndex_(index) {
         if (port < 0 || port > XBAT_MAX_XBUS_NUM || addr <= 0 || addr > 255) {
             continue;
         }
-        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data), groupInfo_.ir_bm);
+        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data), groupInfo_.ir_bm, valuePushMax_);
         batterys_.push_back(bat);
     }
 
@@ -217,63 +220,59 @@ json Group::GetParam() {
     return js;
 }
 
-json Group::GetThresholdJson() {
-    json js;
-    js["group"] = groupIndex_;
-    if (groupThreshold_.max_vol >= 0) {
-        js["group_v_max"] = UtilString::FloatToString(groupThreshold_.max_vol, 3);
-        js["group_v_min"] = UtilString::FloatToString(groupThreshold_.min_vol, 3);
-        js["v_fc_max"] = UtilString::FloatToString(groupThreshold_.max_fc_vol, 3);
-        js["v_fc_min"] = UtilString::FloatToString(groupThreshold_.min_fc_vol, 3);
-        js["v_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_vol, 3);
-        js["v_discharge_min"] = UtilString::FloatToString(groupThreshold_.min_dc_vol, 3);
-        js["v_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_vol, 3);
-        js["t_max"] = UtilString::FloatToString(groupThreshold_.max_temp, 1);
-        js["t_min"] = UtilString::FloatToString(groupThreshold_.min_temp, 1);
-        js["i_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_cur, 1);
-        js["i_discharge_max"] = UtilString::FloatToString(groupThreshold_.max_dc_cur, 1);
-        js["r_change_max"] = UtilString::FloatToString(groupThreshold_.max_rc_ir, 1);
-        js["r_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_ir, 2);
+void Group::GetThreshold(string &threshold, json *js) {
+    if (js != nullptr) {
+        (*js)["group"] = groupIndex_;
+        if (groupThreshold_.max_vol >= 0) {
+            (*js)["group_v_max"] = UtilString::FloatToString(groupThreshold_.max_vol, 3);
+            (*js)["group_v_min"] = UtilString::FloatToString(groupThreshold_.min_vol, 3);
+            (*js)["v_fc_max"] = UtilString::FloatToString(groupThreshold_.max_fc_vol, 3);
+            (*js)["v_fc_min"] = UtilString::FloatToString(groupThreshold_.min_fc_vol, 3);
+            (*js)["v_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_vol, 3);
+            (*js)["v_discharge_min"] = UtilString::FloatToString(groupThreshold_.min_dc_vol, 3);
+            (*js)["v_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_vol, 3);
+            (*js)["t_max"] = UtilString::FloatToString(groupThreshold_.max_temp, 1);
+            (*js)["t_min"] = UtilString::FloatToString(groupThreshold_.min_temp, 1);
+            (*js)["i_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_cur, 1);
+            (*js)["i_discharge_max"] = UtilString::FloatToString(groupThreshold_.max_dc_cur, 1);
+            (*js)["r_change_max"] = UtilString::FloatToString(groupThreshold_.max_rc_ir, 1);
+            (*js)["r_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_ir, 2);
+        } else {
+            json nul;
+            (*js)["group_v_max"] = nul;
+            (*js)["group_v_min"] = nul;
+            (*js)["v_fc_max"] = nul;
+            (*js)["v_fc_min"] = nul;
+            (*js)["v_charge_max"] = nul;
+            (*js)["v_discharge_min"] = nul;
+            (*js)["v_equilibrium_max"] = nul;
+            (*js)["t_max"] = nul;
+            (*js)["t_min"] = nul;
+            (*js)["i_charge_max"] = nul;
+            (*js)["i_discharge_max"] = nul;
+            (*js)["r_change_max"] = nul;
+            (*js)["r_equilibrium_max"] = nul;
+        }
     } else {
-        json nul;
-        js["group_v_max"] = nul;
-        js["group_v_min"] = nul;
-        js["v_fc_max"] = nul;
-        js["v_fc_min"] = nul;
-        js["v_charge_max"] = nul;
-        js["v_discharge_min"] = nul;
-        js["v_equilibrium_max"] = nul;
-        js["t_max"] = nul;
-        js["t_min"] = nul;
-        js["i_charge_max"] = nul;
-        js["i_discharge_max"] = nul;
-        js["r_change_max"] = nul;
-        js["r_equilibrium_max"] = nul;
+        threshold += to_string(groupIndex_ + 1) + ",";
+        if (groupThreshold_.max_vol >= 0) {
+            threshold += UtilString::FloatToString(groupThreshold_.max_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.min_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_fc_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.min_fc_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_c_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.min_dc_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_equ_vol, 3) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_temp, 1) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.min_temp, 1) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
+            threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + "\n";
+        } else {
+            threshold += ",,,,,,,,,,,,\n";
+        }
     }
-    return js;
-
-}
-
-string Group::GetThresholdString() {
-    string content = to_string(groupIndex_ + 1) + ",";
-    if (groupThreshold_.max_vol >= 0) {
-        content += UtilString::FloatToString(groupThreshold_.max_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.min_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_fc_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.min_fc_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_c_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.min_dc_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_equ_vol, 3) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_temp, 1) + ",";
-        content += UtilString::FloatToString(groupThreshold_.min_temp, 1) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
-        content += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + "\n";
-    } else {
-        content += ",,,,,,,,,,,,\n";
-    }
-    return content;
 }
 
 json Group::GetData() {
@@ -301,6 +300,10 @@ json Group::GetData() {
     js["remain_volume"] = "--";
     js["remain_discharge_time"] = "--";
     return js;
+}
+
+tuple<int, float, float, int, int, int> Group::GetGroupData() {
+    return {batterys_.size(), groupIValue_, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
 }
 
 json Group::GetBatDataDetail(int num, int size, int addr) {
@@ -343,14 +346,6 @@ shared_ptr<Battery> Group::GetBattery(int addr) {
         }
     }
     return nullptr;
-}
-
-tuple<float, float, int, int, int> Group::GetGroupDataValue() {
-    return {groupIValue_, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
-}
-
-int Group::GetBatNum() {
-    return batterys_.size();
 }
 
 int Group::SetParam(int r_cycle, int r_time) {
@@ -415,7 +410,6 @@ shared_ptr<Sensor> Group::GetSensor(int port, int addr) {
                         port, addr, groupIndex_, rc);
             }
         }
-
     }
     return sensor;
 }
@@ -510,6 +504,10 @@ void Group::Stop() {
     for (auto bat : batterys_) {
         bat->Stop();
     }
+
+    for (auto tele : mpTelemetry_) {
+        MetricManager::GetInstance().DelTelemetry(tele.second);
+    }
 }
 
 bool Group::ContainPort(int port) {
@@ -530,70 +528,73 @@ bool Group::ContainPort(int port) {
 }
 
 int Group::Invalidate(int mod) {
-    if (mod == 0) {
-        timeInvalid_ = std::time(nullptr);
-    }
     for (auto tele : mpTelemetry_) {
-        auto m = tele.second->GetterMetric();
+        std::shared_ptr<Metric> m = nullptr;
+        if (mod == 0) {
+            m = tele.second->GetterMetric(valuePushMax_);
+        } else {
+            m = tele.second->GetterMetric();
+        }
         if (m != nullptr) {
             MetricManager::GetInstance().AddMetric(m);
+        }
+    }
+
+    if (mod == 1) {
+        for (auto bat : batterys_) {
+            bat->Invalidate(1);
         }
     }
     return 0;
 }
 
-int Group::Invalidate() {
-    return 0;
-}
-
-void Group::InvalidateAll() {
-    Invalidate(1);
-    for (auto bat : batterys_) {
-        bat->Invalidate();
-    }
-}
-
 void Group::InitTelemetry() {
-    AddTelemetry();
-
-    AddTelemetry(1, "内阻模块数量", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
-
-    AddTelemetry(2, "组电压", "float", "V", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupVValue_, 1); });
-    AddTelemetry(3, "组电流", "float", "A", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupIValue_, 1); });
-    AddTelemetry(4, "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
-    AddTelemetry(5, "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
-    AddTelemetry(6, "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
-    AddTelemetry(7, "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
-    AddTelemetry(8, "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
-    AddTelemetry(9, "内阻不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
-}
-
-void Group::AddTelemetry() {
-    string id = to_string(groupIndex_+1) + "_0_0";
-    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, 0, "Group" + to_string(groupIndex_+1));
+    string id = "0_" + to_string(groupIndex_+1);
+    string pid = "project_root";
+    auto telem = std::make_shared<Telemetry>(pid, id, "Bat-Group" + to_string(groupIndex_+1));
     mpTelemetry_[id] = telem;
-    MetricManager::GetInstance().AddTelemetry(telem);
+    MetricManager::GetInstance().AddTelemetry(telem);//跟节点
+
+    AddTelemetry(id, "1_0_1", "内阻模块数量", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
+    AddTelemetry(id, "1_0_2", "组电压", "float", "V",
+            [&]() -> shared_ptr<Metric> {
+                if (groupVValue_ > ERROR_DATA_VALUE+1) {
+                    return make_shared<Metric>(groupVValue_, 1);
+                }
+                return make_shared<Metric>(groupVValue_, 30);
+        });
+    AddTelemetry(id, "1_0_3", "组电流", "float", "A",
+            [&]() -> shared_ptr<Metric> {
+                if (groupIValue_ > ERROR_DATA_VALUE+1) {
+                    return make_shared<Metric>(groupIValue_, 1);
+                }
+                return make_shared<Metric>(groupIValue_, 30);
+    });
+    AddTelemetry(id, "1_0_4", "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
+    AddTelemetry(id, "1_0_5", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(id, "2_0_1", "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
+    AddTelemetry(id, "2_0_2", "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
+    AddTelemetry(id, "2_0_3", "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
+    AddTelemetry(id, "2_0_4", "内阻不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
 }
 
-void Group::AddTelemetry(int index, string name, string vtype, string unit,
+void Group::AddTelemetry(string pid, string id, string name, string vtype, string unit,
         function<shared_ptr<Metric>()> getter) {
-
-    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype, unit, getter);
-    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
+    auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter);
     mpTelemetry_[id] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
 }
 
-void Group::AddTelemetry(int index, string name, string vtype, string unit,
-        function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
-
-    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype,
-            unit, getter, setter);
-    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
-    mpTelemetry_[id] = telem;
-
-    MetricManager::GetInstance().AddTelemetry(telem);
-}
+//void Group::AddTelemetry(int index, string name, string vtype, string unit,
+//        function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
+//
+//    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype,
+//            unit, getter, setter);
+//    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
+//    mpTelemetry_[id] = telem;
+//
+//    MetricManager::GetInstance().AddTelemetry(telem);
+//}
 
 int Group::MeasureAllR(int isAuto) {
     if (collectRStatus_ != 0) {
@@ -756,12 +757,7 @@ void Group::CalAverage(bool allCal) {
     for (auto bat : batterys_) {
         if (!groupRun_) return;
 
-        auto data = bat->GetMeasureData();
-        float v = std::get<0>(data);
-        float r = std::get<2>(data);
-        int vTime = std::get<3>(data);
-        int rTime = std::get<4>(data);
-        bool rUpdate = std::get<5>(data);
+        auto[v, t, r, vTime, rTime, rUpdate] = bat->GetMeasureData();
 
         if (v > ERROR_DATA_VALUE+1) {
             if (allCal) {//计算全部模块
@@ -773,7 +769,7 @@ void Group::CalAverage(bool allCal) {
             }
         }
 
-        if (rTime >= GetRCollectionTime()) {
+        if (rTime >= groupParam_.r_last_time) {
             rCount++;//计算本轮采集周期内已采集的内阻数
         }
         if (r > ERROR_DATA_VALUE+1) {
@@ -1056,11 +1052,15 @@ void Group::HistoryLoop() {
     int timeCount = 0;
     int updateTime = 0;
     this_thread::sleep_for(5000ms);
-//    UpdateVandT(); 采集一次温湿度？ //计算所有蓄电池总放电容量及总放电时间 //更新剩余电量和剩余时间
-    int isGetAllCount = 0;
-//    string gv_res_id = getResourceId(Res_Group_V, 0);
-//    string gi_res_id = getResourceId(Res_Group_I, 0);
-    bool fist_discharge = false;
+
+    bool isCalSoc = false;
+    //校验soc文件
+    if (groupInfo_.soc_file != "" && access(groupInfo_.soc_file.c_str(), F_OK) == 0) {
+        ConfigSOC soc(groupInfo_.soc_file);
+        string errMsg = "";
+        isCalSoc = soc.GetParseResult(errMsg);
+    }
+
     auto [hisStatus, PeriodTime, DCPeriodTime] = ConfigSystem::GetInstance().GetHistoryInfo();
     int maxNum = 1;
 
@@ -1071,19 +1071,8 @@ void Group::HistoryLoop() {
         curTime = UtilTime::GetSystemTimeCount();
         if (chargeStatus_ == GROUP_DISCHARGE) {
             timeCount = DCPeriodTime;//充放电情况下10s存储一次
-//            if (maxNum == 1) {
-//                maxNum = 10;
-////                GetBatAllVolumeAndTime();
-//                hisMng.SetParam(maxNum);
-//            }
         } else {
-//            if (maxNum == 10) {
-//                maxNum = 1;
-//                hisMng.SetParam(maxNum);
-//            }
-
             if (curTime - updateTime > 10) {
-//                UpdateRemainVolume(); 为什么每10s计算一次？
                 updateTime = curTime;
             }
         }
@@ -1093,7 +1082,6 @@ void Group::HistoryLoop() {
             continue;
         }
 
-        //        UpdateRemainVolume();
         if (hisStatus == 0) {
             this_thread::sleep_for(100ms);
             continue;
@@ -1123,12 +1111,83 @@ void Group::HistoryLoop() {
     SPDLOG_ERROR("HistoryDataThreadProcess threadStop, group {0}", groupIndex_);
 }
 
-tuple<int, int> Group::GetCollectionParam() {
-    return {collectTime_, groupParam_.try_cnt};
+tuple<int, int, int> Group::GetCollectionParam() {
+    return {collectTime_, groupParam_.try_cnt, groupParam_.r_last_time};
 }
 
-int Group::GetRCollectionTime() {
-    return groupParam_.r_last_time;
+//计算所有蓄电池总放电容量及总放电时间
+void Group::GetBatAllVolumeAndTime() {
+    //获取负载电流，没有电流则用填写的负载电流
+    float load_i;
+    if (groupIValue_ > ERROR_DATA_VALUE && chargeStatus_ == GROUP_DISCHARGE) {
+        load_i = fabs(groupIValue_);
+    } else {
+        load_i = groupInfo_.load_cur;
+    }
+
+    int batIndex = 1;
+    int iRemainTime = 0;
+//    for (auto &bat : batterys_) {
+//        rStatus.iAllDischargeTime = ERROR_DATA_VALUE;
+//        m_pTableRModInfo->GetDischargeInfo(m_iGroupIndex, batIndex, rStatus.fAllVolume, rStatus.iAllDischargeTime);
+//        if (rStatus.iAllDischargeTime <= 0) {//没有完全放电记录，使用导入数据进行计算
+//            rStatus.iAllDischargeTime = m_socParam->GetDischargeTime();
+//        }
+//
+//        if (rStatus.fT <= ERROR_DATA_VALUE+1) {
+//            continue;
+//        }
+//        float fVol = m_socParam->CountAllVol(m_tGrp.tGroupInfo.fVolStd, load_i, rStatus.fT);
+//        if (rStatus.fAllVolume <= 0.00001) {
+//            rStatus.fAllVolume = fVol;
+//        }
+//        if (rStatus.iAllDischargeTime <= 0) {
+//            rStatus.iAllDischargeTime = (rStatus.fAllVolume / load_i) * 60 * 0.95f;
+//        }
+//
+//        if (iRemainTime <= 0 || (iRemainTime > rStatus.iAllDischargeTime && rStatus.iAllDischargeTime >= 0)) {
+//            iRemainTime = rStatus.iAllDischargeTime;
+//        }
+//
+//        if (fVol > 0) {
+//            rStatus.iSOH = 100 * rStatus.fAllVolume / fVol;
+//            if (rStatus.iSOH > 100) {
+//                rStatus.iSOH = 100;
+//            }
+//        } else {
+//            rStatus.iSOH = 100;
+//        }
+//        batIndex++;
+//    }
+//    m_tGrp.tGroupStatus.iRemainTime = iRemainTime > 0 ? iRemainTime : ERROR_DATA_VALUE;
+//
+//    do {
+//        string path = "/xbrother/data/group" + to_string(m_iGroupIndex) + ".tmp";
+//        string reStr = "";
+//
+//        if (!ReadFile(path, reStr)) {
+//            break;
+//        }
+//
+//        if (reStr == "") {
+//            break;
+//        }
+//
+//        size_t post = reStr.find("_");
+//        if (post == string::npos) {
+//            break;
+//        }
+//
+//        string vStr = reStr.substr(0, post);
+//        string tStr = reStr.substr(post+1, reStr.size() - post - 1);
+//        m_tGrp.tGroupStatus.iDischargeVolume = DecStringToInt(vStr);
+//        m_tGrp.tGroupStatus.iDischargeTime = DecStringToInt(tStr);
+//        return;
+//    } while (false);
+//
+//    m_tGrp.tGroupStatus.iDischargeVolume = 0;
+//    m_tGrp.tGroupStatus.iDischargeTime = 0;
+//    //上次放电为非完全放电，则计算放电容量并加上标准放电记录的剩余电压差部分放电容量（未实现）
 }
 
 }

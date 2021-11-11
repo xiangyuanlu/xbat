@@ -16,7 +16,7 @@ public:
 
     int SetCurProtocol(string protocol);
 
-    tuple<string, int, string, string> GetMqttInfo(int index = 0);
+    tuple<string, int, string> GetMqttInfo(int index = 0);
 
     int SetMqttInfo(string ip, int port, string name, int index = 0);
 

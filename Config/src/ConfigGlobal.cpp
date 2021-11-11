@@ -73,5 +73,17 @@ string ConfigGlobal::GetWtdApp() {
     return tableToml_["watchdog"]["app"].value_or("/xbrother/app/xbat/xbat");
 }
 
+string ConfigGlobal::GetGroupParamFilePath() {
+    string path = tableToml_["soc"]["path"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "/GroupParamFile/";
+    }
+    return path;
+}
+
+int ConfigGlobal::GetValuePushMax() {
+    return tableToml_["valuePush"]["maxTime"].value_or(300);
+}
+
 }
 }

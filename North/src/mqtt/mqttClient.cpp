@@ -1,0 +1,313 @@
+#include <mqtt/mqttClient.h>
+#include "Protobuf/XLink.pb.h"
+#include <spdlog/spdlog.h>
+#include <UtilString.h>
+#include <Network.h>
+#include <GroupManager.h>
+#include <G3000Manager.h>
+
+namespace Xbat {
+
+namespace XNorth {
+
+MqttClient::MqttClient(string cid, string host, int port, string name)
+        : mosqpp::mosquittopp(cid.c_str()), port_(port), name_(name) {
+    trdMonitor_ = std::thread(&MqttClient::Monitor, this);
+
+    auto hts = Util::UtilString::splitString(host, ",");
+
+    if (hts.size() <= 1) {
+        hts = Util::UtilString::splitString(host, ";");
+        if (hts.size() <= 1) {
+            hts = Util::UtilString::splitString(host, ":");
+        }
+    }
+
+    for (auto&& ip : hts) {
+        if (!ip.empty()) {
+            hosts_.push_back(ip);
+        }
+    }
+    if (hts.size() == 0) {
+        hosts_.push_back(host);
+    }
+
+    sendAllTele = true;
+    sn_ = cid;
+    topicReg_ = "mrpc/response/" + sn_ + "/xbt.v2.SouthCtrl/Register";
+    topicPush_ = "xlink/v1/" + sn_ + "/bizmod.UpSide/PushValue";
+    topicResource_ = "xlink/v1/" + sn_ + "/bizmod.UpSide/PushResource";
+    topicSetMetric_ = "mrpc/request/" + sn_ + "/bizmod.DownSide/SetValue/";
+    topSetMetricResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/SetValue/";
+    topicGetTele_ = "mrpc/request/" + sn_ + "/bizmod.DownSide/GetResource/";
+    topGetTeleResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/GetResource/";
+
+    xbat::RootAttributes ra;
+    ra.set_device_id(cid.c_str());
+    ra.set_name(name.c_str());
+    auto net = Util::Network::GetNetWork();
+    string ip = std::get<0>(net);
+    ra.set_addr(ip);
+
+    password_ = ra.SerializeAsString();
+    mosqpp::lib_init();  // Mandatory initialization for mosquitto library
+
+    // client_id
+    username_pw_set("register", password_.c_str());
+    loop_start();
+
+    connect_async(hosts_[hostIndex_].c_str(), port, 10);
+
+    tHandle_ = 0;
+}
+
+MqttClient::~MqttClient() {
+    running_ = false;
+    trdMonitor_.join();
+    if (tHandle_ != 0) {
+        pthread_cancel(tHandle_);
+    }
+    loop_stop(true);        // Kill the thread
+    mosqpp::lib_cleanup();  // Mosquitto library cleanup
+}
+
+void MqttClient::Monitor() {
+    int errNum = 0;
+    while (running_) {
+        std::this_thread::sleep_for(500ms);
+        if (connectStatus_) {
+            errNum = 0;
+        } else {
+            errNum++;
+        }
+        if (errNum > 2 * 30) {  // 30 seconds
+
+            if (hostIndex_ >= (hosts_.size() - 1)) {
+                hostIndex_ = 0;
+            } else {
+                hostIndex_++;
+            }
+
+            SPDLOG_ERROR("mqtt reinitialise");
+            reinitialise(sn_.c_str(), true);
+            username_pw_set("register", password_.c_str());
+            loop_start();
+
+            regOK_ = false;
+            connect_async(hosts_[hostIndex_].c_str(), port_, 10);
+            errNum = 0;
+        }
+    }
+}
+
+void MqttClient::MetricPublish() {
+    int teleCount = 0;
+    auto sendTeles = [&](std::vector<shared_ptr<Telemetry>>& teles) {
+        if (teles.empty()) {
+            return;
+        }
+        xbat::ResourceBundle rb;
+        int num = 0;
+        for (auto t : teles) {
+            auto r = rb.add_resources();
+            r->set_resource_id(t->ID());
+            r->set_parent_id(t->PID());
+            r->set_attributes(t->Attribute());
+            if (t->IsDel() == 1) {
+                teleCount--;
+                cout<<"del:"<<t->ID()<<endl;
+                r->set_deleted(1);
+            } else {
+                cout<<t->ID()<<endl;
+                teleCount++;
+            }
+            num++;
+            if (num > 1000) {
+                auto size = rb.ByteSize();
+                if (size >= sizeof(buffer)) {
+                    SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
+                } else {
+                    rb.SerializeToArray(buffer, size);
+                    int rc = publish(NULL, topicResource_.c_str(), size, buffer, 1);
+                    SPDLOG_DEBUG("mqtt publish rc:{0} message :{1} bytes", rc, size);
+                }
+                rb.clear_resources();
+                num = 0;
+            }
+        }
+        auto size = rb.ByteSize();
+        if (size >= sizeof(buffer)) {
+            SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
+        } else {
+            rb.SerializeToArray(buffer, size);
+            int rc = publish(NULL, topicResource_.c_str(), size, buffer, 1);
+            SPDLOG_DEBUG("mqtt publish rc:{0} message :{1} bytes", rc, size);
+        }
+        SPDLOG_DEBUG("mqtt publish tele count:{0}", teleCount);
+    };
+
+    for (;;) {
+        if (!running_) break;
+        std::this_thread::sleep_for(5ms);
+        if (sendAllTele) {
+            sendAllTele = false;
+            teleCount = 0;
+            publish(NULL, (topicResource_ + "/Xdr-Resource-Full-Dose").c_str(), 0,
+                    nullptr, 0);
+            auto teleAll = MetricManager::GetInstance().GetAllTelemetry();
+            sendTeles(teleAll);
+
+            publish(NULL, (topicResource_ + "/EOF").c_str(), 0, nullptr, 0);
+            Xbat::GroupManager::GetInstance().Invalidate(1);
+            Xbat::G3000Manager::GetInstance().Invalidate(1);
+            SPDLOG_DEBUG("send all tele, tele num:{0}", teleCount);
+        } else {
+            auto teles = mq_->GetTelemetry();
+            sendTeles(teles);
+        }
+
+        auto metrics = mq_->GetMetrics();
+        if (regOK_ == false) {
+            continue;
+        }
+        if (metrics.empty()) continue;
+
+        xbat::ValpkgBundle vb;
+
+        int num = 0;
+        for (auto m : metrics) {
+            auto vp = vb.add_valpkgs();
+            vp->set_resource_id(m->ID());
+            vp->set_timestamp(m->Time());
+            vp->set_status(m->State());
+            vp->set_value(m->ValueTxt());
+            num++;
+            if (num > 1000) {
+                auto size = vb.ByteSize();
+                if (size >= sizeof(buffer)) {
+                    SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
+                } else {
+                    vb.SerializeToArray(buffer, size);
+                    publish(NULL, topicPush_.c_str(), size, buffer, 1);
+                    SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
+                }
+                vb.clear_valpkgs();
+                num = 0;
+            }
+        }
+
+        auto size = vb.ByteSize();
+        if (size >= sizeof(buffer)) {
+            SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
+        } else {
+            vb.SerializeToArray(buffer, size);
+            publish(NULL, topicPush_.c_str(), size, buffer, 1);
+            SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
+        }
+    }
+}
+
+void MqttClient::on_connect(int rc) {
+    if (rc == 0) {
+        connectStatus_ = true;
+        SPDLOG_INFO("mqtt connected:{0}:{1} registed:{2}", hosts_[hostIndex_], port_, regOK_);
+        if (!regOK_) {
+            subscribe(&midReg_, topicReg_.c_str(), 1);
+        } else {
+            subscribe(&midSetMetric_, (topicSetMetric_ + "#").c_str(), 0);
+            int ts;
+            subscribe(&ts, (topicGetTele_ + "#").c_str(), 0);
+            sendAllTele = true;
+            if (tHandle_ == 0) {
+                mq_ = MetricManager::GetInstance().AddMetricQueue();
+                if (mq_ != nullptr) {
+                    thread trdPublish(&MqttClient::MetricPublish, this);
+
+                    tHandle_ = trdPublish.native_handle();
+                    trdPublish.detach();
+                }
+            }
+        }
+    } else {
+        SPDLOG_ERROR("mqtt can not connect to:{0}:{1} error:{2}", hosts_[hostIndex_], port_, rc);
+        connectStatus_ = false;
+        if (rc == 4) {  // usr password wrong
+            regOK_ = false;
+            username_pw_set("register", password_.c_str());
+        }
+    }
+}
+void MqttClient::on_disconnect(int rc) {
+    SPDLOG_ERROR("mqtt disconnected:{0}:{1} error:{2}", hosts_[hostIndex_], port_, rc);
+    connectStatus_ = false;
+}
+void MqttClient::on_publish(int mid) {
+    // std::cout << ">> myMosq - Message (" << mid << ") succeed to be published "
+    //           << std::endl;
+}
+
+void MqttClient::on_subscribe(int, int /*qos_count*/, const int* /*granted_qos*/) {}
+void MqttClient::on_message(const struct mosquitto_message* msg) {
+    SPDLOG_INFO("onmessage mid:{0} topic:{1}", msg->mid, msg->topic);
+
+    if (strncmp(msg->topic, topicReg_.c_str(), topicReg_.size()) == 0) {
+        xbat::RegisterResponse reg;
+        reg.ParseFromArray(msg->payload, msg->payloadlen);
+        token_ = reg.token();
+        username_pw_set(token_.c_str(), password_.c_str());
+        SPDLOG_INFO("token : {0}", token_);
+        regOK_ = true;
+
+        reconnect_async();
+    } else if (strncmp(msg->topic, topicSetMetric_.c_str(),
+                       topicSetMetric_.size()) == 0) {
+        xbat::Valpkg vp;
+        vp.ParseFromArray(msg->payload, msg->payloadlen);
+        auto rid = vp.resource_id();
+        auto sv = vp.value();
+        auto msgID = string(msg->topic + topicSetMetric_.size());
+        SPDLOG_INFO("onmessage rid:{0} value:{1} msgid:{2}", rid, sv, msgID);
+
+//        auto& mm = xassets::biz::MetricManager::GetInstance();
+
+//        auto rc = mm.SetMetric(rid, sv);
+        char rc = 0;
+        char payload[] = {rc};
+        if (rc == 0) {
+            publish(NULL, (topSetMetricResp_ + msgID + "/OK").c_str(), 1, payload, 0);
+        } else {
+            publish(NULL, (topSetMetricResp_ + msgID + "/FAIL").c_str(), 1, payload,
+                    0);
+        }
+        SPDLOG_INFO("onmessage rc:{0} ", rc);
+    } else if (strncmp(msg->topic, topicGetTele_.c_str(), topicGetTele_.size()) ==
+               0) {
+        string topGetResource = msg->topic;
+        string req = "request";
+        topGetResource = topGetResource.replace(topGetResource.find("request"),
+                                                req.size(), "response");
+        topGetResource += "/OK";
+        publish(NULL, topGetResource.c_str(), 0, NULL, 0);
+        SPDLOG_INFO("onmessage topic:{0}", topGetResource);
+        sendAllTele = true;
+    }
+}
+
+int MqttClient::Start() {
+    return 0;
+}
+
+int MqttClient::Stop() {
+    return 0;
+}
+
+void MqttClient::CheckIPWhiteList() {
+    return;
+}
+
+int MqttClient::GetLastNorthTime() {
+    return 0;
+}
+
+}
+}

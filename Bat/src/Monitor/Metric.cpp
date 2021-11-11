@@ -42,6 +42,6 @@ int Metric::State() { return state_; }
 uint Metric::Time() { return time_; }
 
 string Metric::ID() {
-    return to_string(group_) + "_" + to_string(addr_) + "_" + to_string(index_);
+    return id_;
 }
 }

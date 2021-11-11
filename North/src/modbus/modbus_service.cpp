@@ -33,7 +33,6 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate,
     com_ = com;
     m_addr = addr;
     baudrate_ = baudrate;
-//    m_dataFormat = dataFormat;
     lastNorthTime_ = 0;
     checkWhiteList_ = 0;
     port_ = -1;
@@ -94,12 +93,6 @@ int ModbusService::Stop() {
         if (socket_ != -1) {
             close(socket_);
         }
-//        for (auto s : socketList_) {
-//            if (s != -1) {
-//                shutdown(s, SHUT_RDWR);
-//                close(s);
-//            }
-//        }
     }
 
     //释放
@@ -116,14 +109,10 @@ int ModbusService::Stop() {
 }
 
 void ModbusService::InitMobusRegister() {
-    auto addMetric = [&](string id, int addr, string value_type, string value) {
+    auto addMetric = [&](string id, int addr, E_POIT_TYPE value_type, string value) {
         ModbusPoit mp;
         mp.resource_id = id;
-        if (value_type == "float") {
-            mp.type = E_FLOAT;
-        } else {
-            mp.type = E_INT16;
-        }
+        mp.type = value_type;
         mp.staticValue = value;
 
         metricMap_[addr] = mp;
@@ -131,45 +120,35 @@ void ModbusService::InitMobusRegister() {
 
     int addr = 1;
     //添加网关测点
-    addMetric("0_0_1", addr, "float", "");//电池容量
-    addr+=2;
-    addMetric("0_0_2", addr++, "int16", "");//剩余时间
-    addMetric("0_0_3", addr++, "int16", "");//电池巡检仪故障 0:正常 1:故障
-    addMetric("0_0_4", addr++, "int16", "");//继电器状态 0:断开 1:闭合
-    addMetric("0_0_5", addr, "float", "");//环境温度1
-    addr+=2;
-    addMetric("0_0_6", addr, "float", "");//环境温度1
-    addr+=2;
+    string gStr = to_string(XBAT_MAX_GROUP_NUM+1);
+    addMetric("0_" + gStr + "_1_1_0", addr, E_FLOAT, ""); addr += 2;//电池容量
+    addMetric("0_" + gStr + "_1_2_0", addr++, E_INT16, "");//剩余时间
+    addMetric("0_" + gStr + "_2_1_0", addr++, E_INT16, "");//电池巡检仪故障 0:正常 1:故障
+    addMetric("0_" + gStr + "_2_2_0", addr++, E_INT16, "");//继电器状态 0:断开 1:闭合
+    addMetric("0_" + gStr + "_1_3_0", addr, E_FLOAT, ""); addr += 2;//环境温度1
+    addMetric("0_" + gStr + "_1_4_0", addr, E_FLOAT, ""); addr += 2;//环境温度1
 
     //添加组测点
     for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
-        string id = to_string(i) + "_0_";
-        addMetric(id + "0", addr++, "int16", to_string(i));//组号
-        addMetric(id + "1", addr++, "int16", "");//内阻模块数量
-        addMetric(id + "2", addr, "float", "");//组电压
-        addr+=2;
-        addMetric(id + "3", addr, "float", "");//组电流
-        addr+=2;
-        addMetric(id + "4", addr, "float", "");//剩余容量
-        addr+=2;
-        addMetric(id + "5", addr++, "int16", "");//剩余时间
-        addMetric(id + "6", addr++, "int16", "");//充电电流过高 0:正常 1:报警
-        addMetric(id + "7", addr++, "int16", "");//放电电流过高 0:正常 1:报警
-        addMetric(id + "8", addr++, "int16", "");//电压不均 0:正常 1:报警
-        addMetric(id + "9", addr++, "int16", "");//内阻不均 0:正常 1:报警
+        gStr = "0_" + to_string(i);
+        addMetric(gStr, addr++, E_INT16, to_string(i));//组号
+        addMetric(gStr + "_1_0_1", addr++, E_INT16, "");//内阻模块数量
+        addMetric(gStr + "_1_0_2", addr, E_FLOAT, ""); addr += 2;//组电压
+        addMetric(gStr + "_1_0_3", addr, E_FLOAT, ""); addr += 2;//组电流
+        addMetric(gStr + "_1_0_4", addr, E_FLOAT, ""); addr += 2;//剩余容量
+        addMetric(gStr + "_1_0_5", addr++, E_INT16, "");//剩余时间
+        addMetric(gStr + "_2_0_1", addr++, E_INT16, "");//充电电流过高 0:正常 1:报警
+        addMetric(gStr + "_2_0_2", addr++, E_INT16, "");//放电电流过高 0:正常 1:报警
+        addMetric(gStr + "_2_0_3", addr++, E_INT16, "");//电压不均 0:正常 1:报警
+        addMetric(gStr + "_2_0_4", addr++, E_INT16, "");//内阻不均 0:正常 1:报警
 
         //添加电池模块测点
         for (int j = 1; j < 255; j++) {
-            id = to_string(i) + "_" + to_string(j) + "_";
-            addMetric(id + "1", addr, "float", "");//电压
-            addr+=2;
-            addMetric(id + "2", addr, "float", "");//内阻
-            addr+=2;
-            addMetric(id + "3", addr, "float", "");//温度
-            addr+=2;
+            addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, ""); addr += 2;//电压
+            addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, ""); addr += 2;//内阻
+            addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, ""); addr += 2;//温度
         }
     }
-
 }
 
 void ModbusService::TcpAccept() {
@@ -199,7 +178,6 @@ void ModbusService::TcpAccept() {
             }
 
             if (ip != "" && Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) == 0) {
-//                socketList_.push_back(s);
                 auto recHandler = [&](modbus_t *ctx, string sip) {
                     this->ReceiveData(ctx, sip);
                 };
@@ -247,8 +225,6 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
             }
         }
         //处理接收到的数据并返回
-//        lastReqTime = std::time(nullptr);
-
         int rLen = ModbusReply(buff, rsp, rc);
         if (rLen) {
             if (protocol_ == N_Modbus_RTU) {
@@ -260,15 +236,6 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         //发送完毕后等5ms
         this_thread::sleep_for(5ms);
     }
-//    if (m_bIsThreadRunning && m_protocol == N_Modbus_TCP) {
-//        list<int>::iterator iter = socketList_.begin();
-//        for (; iter != socketList_.end(); iter++) {
-//            if (*iter == mCtx.s) {
-//                socketList_.erase(iter);
-//                break;
-//            }
-//        }
-//    }
     close(mCtx.s);//TODO 检查多次连接断开，句柄是否释放
     SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }

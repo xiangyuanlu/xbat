@@ -7,9 +7,7 @@ class Metric {
     friend class Telemetry;
 
 private:
-    int group_;//组号
-    int addr_;//电池号
-    int index_;//测点序号
+    std::string id_;
     char valType_; //0:int 1:float
     union val {
         int intVal;
@@ -17,7 +15,7 @@ private:
     } val_;
 
     int state_ = 1;  //测点（0-通讯中断，1-正常，2-过高报警，3-不正常值，4-过低报警，5-错误数据，6-确认事件，7-未知，8-cep故障，30-停止采集）
-    uint time_;
+    long time_;
 
 public:
     Metric(float val, int state);

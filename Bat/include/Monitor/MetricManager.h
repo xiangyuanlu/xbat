@@ -26,7 +26,7 @@ private:
     std::mutex mtxMq_;
     weak_ptr<MetricQueue> mqArray_[16];
 
-    std::map<string, shared_ptr<Telemetry>> mpTelemetry_;
+    std::unordered_map<string, shared_ptr<Telemetry>> mpTelemetry_;
     int AddMetric(shared_ptr<Metric> m);
     int AddTelemetry(shared_ptr<Telemetry> m);
     int DelTelemetry(shared_ptr<Telemetry> m);

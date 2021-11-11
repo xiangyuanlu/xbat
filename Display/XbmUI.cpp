@@ -362,10 +362,10 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         groupCnt++;
                         //组1:1节 12.0V 5.1A 充电 容量60%
                         tScroll->AddItem("组号",to_string(i + 1).c_str());
-                        tScroll->AddItem("节数",to_string(group->GetBatNum()).c_str());
+                        tScroll->AddItem("节数",to_string(std::get<0>(group->GetGroupData())).c_str());
 
 
-                        auto[fI, fV, status, remainVolume, remainTime] = group->GetGroupDataValue();
+                        auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
                         tScroll->AddItem("电压V", UtilString::FloatToString(fV, 1).c_str());
 
                         if (fI <= ERROR_DATA_VALUE) {

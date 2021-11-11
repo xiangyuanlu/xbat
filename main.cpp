@@ -234,9 +234,9 @@ int main(int argc, char** argv) {
     p.add("version", 'v', "show version");
     p.add("script", 's', "replace script");
     p.add("git", 'g', "show git info");
-    p.add("wathdog", 'wd', "wathdog mode");
+    p.add("wathdog", 'w', "wathdog mode");
     p.add("uninstall", 'u', "uninstall xbat");
-    p.add("upgreade", 'ug', "upgreade xbat");
+    p.add("upgrade", 'p', "upgrade xbat");
 
     p.parse_check(argc, argv);
     if (p.exist("version")) {
@@ -279,7 +279,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    if (p.exist("upgreade")) {
+    if (p.exist("upgrade")) {
         if (!SystemUpdate()) {
             cout << "upgrade failed." << endl;
         } else {

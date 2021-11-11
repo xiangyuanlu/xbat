@@ -145,7 +145,6 @@ void handleNorth(request& req, response& res) {
             jsData["ip"] = std::get<0>(data);
             jsData["port"] = std::get<1>(data);
             jsData["name"] = std::get<2>(data);
-            jsData["id"] = std::get<3>(data);
         } else if (protocol == N_Modbus_TCP) {
             jsData["type"] = 0;
             auto data = nConfig.GetModbusTcpInfo();

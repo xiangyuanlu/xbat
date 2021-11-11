@@ -48,6 +48,7 @@ std::vector<shared_ptr<Telemetry>> MetricManager::GetAllTelemetry() {
     }
     return vec;
 }
+
 shared_ptr<MetricQueue> MetricManager::AddMetricQueue() {
     std::unique_lock<std::mutex> lk(mtxMq_);
     for (int i = 0; i < 16; i++) {
@@ -61,8 +62,10 @@ shared_ptr<MetricQueue> MetricManager::AddMetricQueue() {
 }
 
 std::shared_ptr<Metric> MetricManager::GetMetric(const std::string& tid) {
-    if (mpTelemetry_.count(tid) > 0) {
-        return mpTelemetry_[tid]->GetterMetric();
+    try {
+        return mpTelemetry_.at(tid)->GetterMetric();
+    } catch (out_of_range &e) {
+    } catch (exception &e) {
     }
     return nullptr;
 }

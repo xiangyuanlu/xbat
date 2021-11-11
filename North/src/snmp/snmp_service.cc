@@ -9,7 +9,8 @@
 #include <iostream>
 #include <csvparser.h>
 #include <cmrc/cmrc.hpp>
-
+#include <GroupManager.h>
+#include <G3000Manager.h>
 
 CMRC_DECLARE(csv);
 using namespace std;
@@ -45,6 +46,9 @@ int SnmpService::Start() {
         return false;
     }
     mq = MetricManager::GetInstance().AddMetricQueue();
+
+    Xbat::GroupManager::GetInstance().Invalidate(1);
+    Xbat::G3000Manager::GetInstance().Invalidate(1);
 
     thread tm(&SnmpService::CheckAndProcess, this);
     m_threadRun.swap(tm);

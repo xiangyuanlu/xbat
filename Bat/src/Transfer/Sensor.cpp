@@ -484,12 +484,10 @@ int Sensor::Upgrade() {
                 count--;
             }
             if (count == 0) {
-                SPDLOG_INFO("111111111111");
                 return -1;
             }
             return 0;
         } else {
-            SPDLOG_INFO("222222222222");
             return -2;
         }
     };
@@ -648,7 +646,7 @@ int Sensor::Invalidate() {
     for (auto iter : lstTrans_) {
         auto stran = iter.second.lock();
         if (stran) {
-            stran->Invalidate();
+            stran->Invalidate(0);
         } else {
             del.push_back(iter.first);
         }
@@ -689,7 +687,7 @@ int Sensor::DO() {
         group_ = -1;
         return 0;
     }
-    auto[cTime, tryCnt] = group->GetCollectionParam();
+    auto[cTime, tryCnt, rTime] = group->GetCollectionParam();//采集时间、重试次数、内阻测试时间
     int cnt = 0;
     int protocol = GetXbus()->GetProtocol();
     if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
@@ -722,13 +720,12 @@ int Sensor::DO() {
     }
 
     if (addr_ > 0 && addr_ < 255) {
-        int rt = group->GetRCollectionTime();
         int ct = UtilTime::GetSystemTimeCount();
         if (lastMeasureRTime_ == 0 || lastMeasureRTime_ > ct) {//时间被修改，重置上次内阻采集时间
-            lastMeasureRTime_ = rt > 0 ? rt : (ct - 120);
+            lastMeasureRTime_ = rTime > 0 ? rTime : (ct - 120);
         }
 
-        if (lastMeasureRTime_ < rt && rt <= ct) {
+        if (lastMeasureRTime_ < rTime && rTime <= ct) {
             SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
             MeasureR();
             lastMeasureRTime_ = UtilTime::GetSystemTimeCount();

@@ -18,7 +18,6 @@ FirmwareManager &FirmwareManager::GetInstance() {
 }
 
 int FirmwareManager::Reload(string filePath) {
-    std::cout<<"filep:"<<filePath<<std::endl;
     port_ = -1;
     addr_ = -1;
     std::lock_guard<std::mutex> guard(mutex_);//加锁进行保护，防止多线程干扰
@@ -38,7 +37,6 @@ int FirmwareManager::Reload(string filePath) {
     //读取文件头并解析参数
     memset(tmpBuffer_, 0, 128);
     auto size_r = file.read(tmpBuffer_, 10).gcount();
-    std::cout<<"0::"<<(unsigned char)(tmpBuffer_[0])<<"  1::"<<0xAB<<std::endl;
 
     if ((unsigned char)(tmpBuffer_[0]) != 0xAB) {
         return 3;
@@ -60,7 +58,6 @@ int FirmwareManager::Reload(string filePath) {
     }
 
     unsigned short cCrc = CRC::CheckCRC((unsigned char *) buffer_, fileSize_);
-    cout<<"crc:"<<crc<<" fc:"<<cCrc<<endl;
     if (crc != cCrc) {
         SPDLOG_ERROR("file crc:{0} Compute crc:{1}", crc, cCrc);
         fileSize_ = 0;

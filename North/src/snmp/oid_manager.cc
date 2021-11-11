@@ -254,7 +254,7 @@ int OidManager::GetOidValue(int index, std::vector<cbyte> &buf) {
     }
     string tStr = tempTime;
     tStr += tempZ;
-    Update("0_10", tStr);
+    Update("S_10", tStr);
 
     int var_bind_len;
     VarBind *var_bind_ptr = nullptr;

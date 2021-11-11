@@ -4,6 +4,6 @@
 namespace Xbat {
 namespace Transfer {
 
-int Transaction::Invalidate() { return 0; }
+int Transaction::Invalidate(int mod) { return 0; }
 }
 }

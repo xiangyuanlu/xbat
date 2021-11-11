@@ -5,7 +5,9 @@
 #include <ConfigNorth.h>
 #include <modbus/modbus_service.h>
 #include <snmp/snmp_service.h>
+#include <mqtt/mqttClient.h>
 #include <GroupManager.h>
+#include <HwAgent.h>
 
 using namespace Xbat;
 using namespace Xbat::Config;
@@ -15,10 +17,10 @@ namespace XNorth {
 NorthManager::NorthManager() {
     auto &nConfig = ConfigNorth::GetInstance();
     allProtocolEnable_ = nConfig.GetAllProtocolEnable();
-    if (!allProtocolEnable_) {
+    if (!allProtocolEnable_) {//只启用一种协议
         string protocol = nConfig.GetCurProtocol();
         StartNorth(protocol);
-    } else {
+    } else {//多种北向协议同时启用
         StartNorth(N_MQTT);
         StartNorth(N_Modbus_TCP);
         StartNorth(N_Modbus_RTU);
@@ -66,7 +68,18 @@ int NorthManager::StartNorth(string name) {
     std::unique_lock<mutex> lk(mtxNorth_);
     auto &nConfig = ConfigNorth::GetInstance();
     if (name == N_MQTT) {
-
+        auto[ip, port, name] = nConfig.GetMqttInfo();
+        //获取sn
+        string sn = "";
+        auto& hw = Util::HwAgent::GetInstance();
+        int err = hw.GetSN(sn);
+        if (sn == "") {
+            SPDLOG_ERROR("Get sn error, code:{0}", err);
+            sn = "888888";
+        }
+        auto north = make_shared<MqttClient>(sn, ip, port, name);
+        north->Start();
+        mpNorth_[N_MQTT] = north;
     } else if (name == N_Modbus_TCP) {
         auto[port, byteModel] = nConfig.GetModbusTcpInfo();
         auto north = make_shared<ModbusService>(port, byteModel);

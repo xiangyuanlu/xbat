@@ -16,7 +16,8 @@ enum E_POIT_TYPE {
     E_FLOAT = 1,
 };
 
-struct ModbusPoit {
+class ModbusPoit {
+public:
     std::string resource_id;
     E_POIT_TYPE type;  //数据类型
     std::string staticValue = "";
@@ -24,7 +25,7 @@ struct ModbusPoit {
 
 class ModbusService : public North {
 public:
-    ModbusService(int port, int byteModel);
+    ModbusService(int port, int byteModel);//port 监听端口号， byteModel：浮点数字节顺序 0:CDAB 1:DCBA 2:ABCD 3:BADC
 
     ModbusService(int addr, std::string com, int baudrate,
             std::string dataFormat, int byteModel);

@@ -40,13 +40,15 @@ public:
 
     tuple<float, float, int> GetEnvData();
 
+    void Invalidate(int mod);
 private:
     void OpenDevFile();
     void MeasureT();
     void SyncTime(bool sync = false);
 
     void InitTelemetry();
-    void AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter);
+    void AddTelemetry(string pid, string id, string name, string vtype, string unit,
+            function<shared_ptr<Metric>()> getter);
 
 private:
     float tempMax_;//环境温度阀值上限
@@ -64,7 +66,7 @@ private:
 
     std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
 
-
+    int valuePushMax_;//周期推送时间
 };
 
 }

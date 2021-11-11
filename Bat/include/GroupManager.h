@@ -31,7 +31,7 @@ public:
 
     shared_ptr<Group> GetGroup(int id);
 
-    void InvalidateAll();
+    void Invalidate(int mod);
 
     shared_ptr<Group> groups_[XBAT_MAX_GROUP_NUM];
 };

@@ -6,6 +6,7 @@
 #include <ConfigTime.h>
 #include <UtilTime.h>
 #include <ConfigGpio.h>
+#include <ConfigGlobal.h>
 #include <AlarmManager.h>
 #include <Monitor/MetricManager.h>
 
@@ -29,6 +30,8 @@ G3000Manager::G3000Manager() {
     valueT1_ = -99999;
     valueT2_ = -99999;
     lastSyncTime_ = 0;
+
+    valuePushMax_ = ConfigGlobal::GetInstance().GetValuePushMax();
 
     OpenDevFile();
 
@@ -162,6 +165,7 @@ void G3000Manager::workLoop() {
                 SetRelayStatus(0);
             }
         }
+        Invalidate(0);
         std::this_thread::sleep_for(20ms);
     }
 
@@ -275,24 +279,42 @@ void G3000Manager::SyncTime(bool sync) {
 }
 
 void G3000Manager::InitTelemetry() {
-    AddTelemetry(1, "电池容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
-    AddTelemetry(2, "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
-    AddTelemetry(3, "电池巡检仪故障", "int", "", [&]() -> shared_ptr<Metric> {
+    string pid = "0_" + to_string(XBAT_MAX_GROUP_NUM+1);
+    auto telem = std::make_shared<Telemetry>("project_root", pid, "XBM-G3000");
+    mpTelemetry_[pid] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
+
+    AddTelemetry(pid, "1_1_0", "电池容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
+    AddTelemetry(pid, "1_2_0", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(pid, "1_3_0", "环境温度1", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT1_, 1); });
+    AddTelemetry(pid, "1_4_0", "环境温度2", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT2_, 1); });
+    AddTelemetry(pid, "2_1_0", "电池巡检仪故障", "int", "", [&]() -> shared_ptr<Metric> {
         int rc = AlarmManager::GetInstance().GetAlarmSize() > 0 ? 1 : 0;
         return make_shared<Metric>(rc, 1); });
-    AddTelemetry(4, "继电器状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetRelayStatus(), 1); });
-    AddTelemetry(5, "环境温度1", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT1_, 1); });
-    AddTelemetry(6, "环境温度2", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT2_, 1); });
-    AddTelemetry(7, "通讯状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });
-    AddTelemetry(8, "报警状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });
+    AddTelemetry(pid, "2_2_0", "继电器状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetRelayStatus(), 1); });// modbus测点
+    AddTelemetry(pid, "2_3_0", "通讯状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });//snmp 测点
+    AddTelemetry(pid, "2_4_0", "报警状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });//snmp 测点
 }
 
-void G3000Manager::AddTelemetry(int index, string name, string vtype, string unit, function<shared_ptr<Metric>()> getter) {
-
-    auto telem = std::make_shared<Telemetry>(0, 0, index, name, vtype, unit, getter);
-    string id = to_string(0) + "_0_" + to_string(index);
+void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                                function<shared_ptr<Metric>()> getter) {
+    auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter);
     mpTelemetry_[id] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+void G3000Manager::Invalidate(int mod) {
+    for (auto tele : mpTelemetry_) {
+        std::shared_ptr<Metric> m = nullptr;
+        if (mod == 0) {
+            m = tele.second->GetterMetric(valuePushMax_);
+        } else {
+            m = tele.second->GetterMetric();
+        }
+        if (m != nullptr) {
+            MetricManager::GetInstance().AddMetric(m);
+        }
+    }
 }
 
 }

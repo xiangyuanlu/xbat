@@ -30,12 +30,11 @@ int ConfigNorth::SetCurProtocol(string protocol) {
     return 0;
 }
 
-tuple<string, int, string, string> ConfigNorth::GetMqttInfo(int index) {
+tuple<string, int, string> ConfigNorth::GetMqttInfo(int index) {
     string ip = tableToml_[N_MQTT][index]["ip"].value_or("");
     int port = tableToml_[N_MQTT][index]["port"].value_or(0);
     string name = tableToml_[N_MQTT][index]["name"].value_or("");
-    string id = tableToml_[N_MQTT][index]["id"].value_or("");
-    return {ip, port, name, id};
+    return {ip, port, name};
 }
 
 int ConfigNorth::SetMqttInfo(string ip, int port, string name, int index) {

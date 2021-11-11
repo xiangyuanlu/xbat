@@ -34,6 +34,7 @@ int GroupManager::AddGroup(int groupId) {
     if ( groups_[groupId] != nullptr) {
         groups_[groupId]->Stop();
         groups_[groupId] = nullptr;
+        this_thread::sleep_for(100ms);
     }
     groups_[groupId] = make_shared<Group>(groupId);
     groups_[groupId]->Start();
@@ -60,10 +61,10 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
     return nullptr;
 }
 
-void GroupManager::InvalidateAll() {
+void GroupManager::Invalidate(int mod) {
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (groups_[i] != nullptr) {
-            groups_[i]->InvalidateAll();
+            groups_[i]->Invalidate(mod);
         }
     }
 }
