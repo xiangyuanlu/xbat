@@ -67,10 +67,10 @@ private:
     bool connectStatus_ = false;
     std::string token_;
 
-    char buffer[512 * 1024];
+    char buffer_[512 * 1024];
 
-    bool sendAllTele;
-
+    bool sendAllTele_;
+    int lastNorthTime_;
 };
 
 }

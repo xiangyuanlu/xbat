@@ -4,6 +4,7 @@
 #include <ConfigGroup.h>
 #include <list>
 #include <tuple>
+#include <ConfigSOC.h>
 
 namespace Xbat {
 
@@ -73,7 +74,8 @@ private:
 
     shared_ptr<Sensor> GetSensor(int port, int addr);//获取传感器对象
 
-    void GetBatAllVolumeAndTime();
+    void GetBatAllVolumeAndTime();//计算所有蓄电池总放电容量及总放电时间
+    void UpdateRemainVolume();//更新剩余电量和剩余时间
 
     bool groupRun_;//组运行状态
     int RunThreadNum_;//运行线程数
@@ -85,6 +87,8 @@ private:
 
     int remainVolume_;//剩余放电容量
     int remainTime_;//剩余放电时间
+    uint32_t dischargeVolume_;//已放电容量
+    uint32_t dischargeTime_;//已放电时间
 
     float groupIValue_;//组电流
     float groupVValue_;//组电压
@@ -105,6 +109,8 @@ private:
     int alarmStatus_[4] = {0}; //告警状态：充电电流过高、放电电流过高、电压不均、内阻不均
 
     int valuePushMax_;
+
+    shared_ptr<Config::ConfigSOC> soc_;
 
 };
 //初始化全部内阻、电流、电压模块，

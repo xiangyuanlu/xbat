@@ -8,7 +8,6 @@
 #include <Monitor/MetricManager.h>
 #include <HistoryDataManager.h>
 #include <ConfigSystem.h>
-#include <ConfigSOC.h>
 #include <ConfigGlobal.h>
 
 using namespace Xbat::Config;
@@ -32,32 +31,31 @@ Group::Group(int index) : groupIndex_(index) {
     RunThreadNum_ = 0;
 
     auto &config = ConfigGroup::GetInstance();
-    groupInfo_ = config.GetGroupInfo(index);
-    groupParam_ = config.GetGroupParam(index);
-    groupThreshold_ = config.GetGroupThreshold(index);
+    groupInfo_ = config.GetGroupInfo(groupIndex_);
+    groupParam_ = config.GetGroupParam(groupIndex_);
+    groupThreshold_ = config.GetGroupThreshold(groupIndex_);
 
     collectTime_ = UtilTime::GetSystemTimeCount();
 
     sleepStatus_ = ConfigNorth::GetInstance().GetSleepStatus();
 
     valuePushMax_ = ConfigGlobal::GetInstance().GetValuePushMax();
-    int batNum = config.GetGroupBatNum(index);
+    int batNum = config.GetGroupBatNum(groupIndex_);
 //    SPDLOG_ERROR("group {0} init batNum{1}", index, batNum);
     for (int i = 0; i < batNum; i++) {
-        auto data = config.GetGroupBattery(index, i);
-        int port = std::get<0>(data);
-        int addr = std::get<1>(data);
+        auto[port, addr, rValue, allVolume, allTime] = config.GetGroupBattery(groupIndex_, i);
         if (port < 0 || port > XBAT_MAX_XBUS_NUM || addr <= 0 || addr > 255) {
             continue;
         }
-        shared_ptr<Battery> bat = make_shared<Battery>(port, index, addr, i+1, std::get<2>(data), groupInfo_.ir_bm, valuePushMax_);
+        shared_ptr<Battery> bat = make_shared<Battery>(port, groupIndex_, addr, i+1,
+                rValue, groupInfo_.ir_bm, valuePushMax_, allVolume, allTime);
         batterys_.push_back(bat);
     }
 
     //readd and init group i (i sensor)
-    int iNum = config.GetGroupISensorNum(index);
+    int iNum = config.GetGroupISensorNum(groupIndex_);
     for (int i = 0; i < iNum; i++) {
-        auto data = config.GetGroupISensor(index, i);
+        auto data = config.GetGroupISensor(groupIndex_, i);
         int port = std::get<0>(data);
         int addr = std::get<1>(data) + 0x8000;
         if (port < 0 || port > XBAT_MAX_XBUS_NUM) {
@@ -68,9 +66,9 @@ Group::Group(int index) : groupIndex_(index) {
     }
 
     //readd and init group v (v sensor)
-    int vNum = config.GetGroupVSensorNum(index);
+    int vNum = config.GetGroupVSensorNum(groupIndex_);
     for (int i = 0; i < vNum; i++) {
-        auto data = config.GetGroupVSensor(index, i);
+        auto data = config.GetGroupVSensor(groupIndex_, i);
         int port = std::get<0>(data);
         int addr = std::get<1>(data) + 0x9000;
         if (port < 0 || port > XBAT_MAX_XBUS_NUM) {
@@ -78,6 +76,17 @@ Group::Group(int index) : groupIndex_(index) {
         }
         weak_ptr<Sensor> s;
         vSensors_.push_back({port, addr, s});
+    }
+
+    //校验soc文件
+    if (groupInfo_.soc_file != "" && access(groupInfo_.soc_file.c_str(), F_OK) == 0) {
+        soc_ = make_shared<ConfigSOC>(groupInfo_.soc_file);
+        string errMsg = "";
+        if (!soc_->GetParseResult(errMsg)) {
+            soc_ = nullptr;
+        }
+    } else {
+        soc_ = nullptr;
     }
 
     InitTelemetry();
@@ -155,8 +164,8 @@ json Group::GetInfo(bool detail) {
     int rNum[XBAT_MAX_XBUS_NUM] = {0, 0, 0, 0};
     int rStartIndex[XBAT_MAX_XBUS_NUM] = {255, 255, 255, 255};
     for (auto bat : batterys_) {
-        int port = bat->GetPort();
-        int addr = bat->GetAddr();
+        int port = bat->port_;
+        int addr = bat->addr_;
         if (port >= 0 && port < XBAT_MAX_XBUS_NUM) {
             xbus[port] = "XBUS" + to_string(port+1);
             rNum[port]++;
@@ -419,9 +428,7 @@ void Group::SaveAllBatRValue() {
     int index = 0;
     for (auto bat : batterys_) {
         if (!groupRun_) return;
-        auto data = bat->GetMeasureData();
-        float r = std::get<2>(data);
-        config.SetRSensorRValue(groupIndex_, index, r);
+        config.SetRSensorRValue(groupIndex_, index, bat->rValue_);
         index++;
     }
     config.FileChange();
@@ -439,8 +446,8 @@ int Group::SetSleepStatus(int status, bool interrupt) {
     int index = 0;
     for (auto bat : batterys_) {
         index++;
-        int port = bat->GetPort();
-        int addr = bat->GetAddr();
+        int port = bat->port_;
+        int addr = bat->addr_;
         auto sensor = bat->GetSensor();
         if (sensor) {
             //查询模块休眠状态
@@ -522,7 +529,7 @@ bool Group::ContainPort(int port) {
     }
 
     for (auto bat : batterys_) {
-        if (bat->GetPort() == port) return true;
+        if (bat->port_ == port) return true;
     }
     return false;
 }
@@ -570,8 +577,8 @@ void Group::InitTelemetry() {
                 }
                 return make_shared<Metric>(groupIValue_, 30);
     });
-    AddTelemetry(id, "1_0_4", "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
-    AddTelemetry(id, "1_0_5", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(id, "1_0_4", "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
+    AddTelemetry(id, "1_0_5", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
     AddTelemetry(id, "2_0_1", "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
     AddTelemetry(id, "2_0_2", "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
     AddTelemetry(id, "2_0_3", "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
@@ -612,9 +619,7 @@ int Group::MeasureAllR(int isAuto) {
     for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试
         if (!groupRun_) return -4;
 
-        auto data = bat->GetMeasureData();
-        float v = std::get<1>(data);
-        if (v > 40) {
+        if (bat->tValue_ > 40) {
             return -5;
         }
     }
@@ -727,16 +732,13 @@ void Group::CalGroupV() {
         if (bat == nullptr) {
             continue;
         }
-        auto data = bat->GetMeasureData();
-        float v = std::get<0>(data);
-        int mt = std::get<3>(data);
 
-        if (mt == 0) {
+        if ( bat->lastMeasureTime_ == 0) {
             return;//存在模块未采集，不计算电压
         }
 
-        if (v > ERROR_DATA_VALUE+1) {
-            vSumValue += v;
+        if (bat->vValue_ > ERROR_DATA_VALUE+1) {
+            vSumValue += bat->vValue_;
         }
     }
     groupVValue_ = vSumValue;
@@ -797,7 +799,7 @@ void Group::CalAverage(bool allCal) {
     if (!vList.empty()) {
         float vAvg = vSumValue / vList.size();
         for (auto bat : vList) {
-            bat->UpdateVAvg(vAvg);
+            bat->vEquilibrium_ = bat->vValue_ - vAvg;
         }
     }
 
@@ -805,7 +807,7 @@ void Group::CalAverage(bool allCal) {
     if (!rList.empty()) {
         float rAvg = rSumValue / rList.size();
         for (auto bat : rList) {
-            bat->UpdateRAvg(rAvg);
+            bat->rEquilibrium_ = bat->rValue_ - rAvg;
         }
     }
 }
@@ -920,13 +922,12 @@ void Group::CheckAlarmByThreshold() {
     int iCount = 0;
     for (auto bat : batterys_) {
         iCount++;
-        auto md = bat->GetMeasureData();
-        float fv = std::get<0>(md);
-        float ft = std::get<1>(md);
-        float fr = std::get<2>(md);
+        float fv = bat->vValue_;
+        float ft = bat->tValue_;
+        float fr = bat->rValue_;
 
-        int port = bat->GetPort();
-        int addr = bat->GetAddr();
+        int port = bat->port_;
+        int addr = bat->addr_;
         if (fv <= INIT_DATA_VALUE+0.1 && ft <+ INIT_DATA_VALUE+0.1) {
             continue;//未采集，不计算
         }
@@ -983,10 +984,9 @@ void Group::CheckAlarmByThreshold() {
             aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
         }
 
-        auto cd = bat->GetCalData();
-        float vEquilibrium = std::get<0>(cd);
-        float rEquilibrium = std::get<1>(cd);
-        float rRate = std::get<2>(cd);
+        float vEquilibrium = bat->vEquilibrium_;
+        float rEquilibrium = bat->rEquilibrium_;
+        float rRate = bat->rRate_;
         if (fr > ERROR_DATA_VALUE+0.1) {//内阻小于0的时候意味着采集内阻值失败，不做检查
             //检查电阻变化率告警
             if (rRate > groupThreshold_.max_rc_ir) {
@@ -1051,28 +1051,34 @@ void Group::HistoryLoop() {
     long curTime = 0;
     int timeCount = 0;
     int updateTime = 0;
-    this_thread::sleep_for(5000ms);
 
-    bool isCalSoc = false;
-    //校验soc文件
-    if (groupInfo_.soc_file != "" && access(groupInfo_.soc_file.c_str(), F_OK) == 0) {
-        ConfigSOC soc(groupInfo_.soc_file);
-        string errMsg = "";
-        isCalSoc = soc.GetParseResult(errMsg);
+    int tCount = 10;
+    while (tCount-- > 0) {//等待5s,尽量模块采集完一轮数据，然后再做数据存储和相关计算
+        if (!groupRun_) break;
+        this_thread::sleep_for(500ms);
     }
 
     auto [hisStatus, PeriodTime, DCPeriodTime] = ConfigSystem::GetInstance().GetHistoryInfo();
-    int maxNum = 1;
-
     auto& hisMng = HistoryDataManager::GetInstance();
 
+    GetBatAllVolumeAndTime();
+    UpdateRemainVolume();
+
+    ChargeStatus lastStatus = GROUP_FULLCHARGE;
     while (groupRun_) {
         timeCount = PeriodTime;//默认15min存储一次数据
         curTime = UtilTime::GetSystemTimeCount();
         if (chargeStatus_ == GROUP_DISCHARGE) {
             timeCount = DCPeriodTime;//充放电情况下10s存储一次
+
+            if (lastStatus != GROUP_DISCHARGE) {//非放电转放电状态，计算一次容量和时间
+                lastStatus = GROUP_DISCHARGE;
+                GetBatAllVolumeAndTime();
+            }
+
         } else {
-            if (curTime - updateTime > 10) {
+            if (curTime - updateTime > 20) {//非放电状态更新
+                UpdateRemainVolume();
                 updateTime = curTime;
             }
         }
@@ -1081,6 +1087,8 @@ void Group::HistoryLoop() {
             this_thread::sleep_for(500ms);
             continue;
         }
+
+        UpdateRemainVolume();
 
         if (hisStatus == 0) {
             this_thread::sleep_for(100ms);
@@ -1098,10 +1106,9 @@ void Group::HistoryLoop() {
                 SPDLOG_ERROR("HistoryDataThreadProcess threadStop. group {0}", groupIndex_);
                 return;
             }
-            auto data = bat->GetMeasureData();
-            du->data_.push_back(get<0>(data));//电压
-            du->data_.push_back(get<1>(data));//温度
-            du->data_.push_back(get<2>(data));//内阻
+            du->data_.push_back(bat->vValue_);//电压
+            du->data_.push_back(bat->tValue_);//温度
+            du->data_.push_back(bat->rValue_);//内阻
         }
 
         hisMng.InsertData(du);
@@ -1117,7 +1124,10 @@ tuple<int, int, int> Group::GetCollectionParam() {
 
 //计算所有蓄电池总放电容量及总放电时间
 void Group::GetBatAllVolumeAndTime() {
-    //获取负载电流，没有电流则用填写的负载电流
+    if (soc_ == nullptr) {
+        return;
+    }
+    //放电时获取负载电流，没有电流或非放电状态则用填写的负载电流
     float load_i;
     if (groupIValue_ > ERROR_DATA_VALUE && chargeStatus_ == GROUP_DISCHARGE) {
         load_i = fabs(groupIValue_);
@@ -1125,69 +1135,145 @@ void Group::GetBatAllVolumeAndTime() {
         load_i = groupInfo_.load_cur;
     }
 
-    int batIndex = 1;
+    if (load_i < 0) {
+        return;
+    }
+
     int iRemainTime = 0;
-//    for (auto &bat : batterys_) {
-//        rStatus.iAllDischargeTime = ERROR_DATA_VALUE;
-//        m_pTableRModInfo->GetDischargeInfo(m_iGroupIndex, batIndex, rStatus.fAllVolume, rStatus.iAllDischargeTime);
-//        if (rStatus.iAllDischargeTime <= 0) {//没有完全放电记录，使用导入数据进行计算
-//            rStatus.iAllDischargeTime = m_socParam->GetDischargeTime();
-//        }
-//
-//        if (rStatus.fT <= ERROR_DATA_VALUE+1) {
-//            continue;
-//        }
-//        float fVol = m_socParam->CountAllVol(m_tGrp.tGroupInfo.fVolStd, load_i, rStatus.fT);
-//        if (rStatus.fAllVolume <= 0.00001) {
-//            rStatus.fAllVolume = fVol;
-//        }
-//        if (rStatus.iAllDischargeTime <= 0) {
-//            rStatus.iAllDischargeTime = (rStatus.fAllVolume / load_i) * 60 * 0.95f;
-//        }
-//
-//        if (iRemainTime <= 0 || (iRemainTime > rStatus.iAllDischargeTime && rStatus.iAllDischargeTime >= 0)) {
-//            iRemainTime = rStatus.iAllDischargeTime;
-//        }
-//
-//        if (fVol > 0) {
-//            rStatus.iSOH = 100 * rStatus.fAllVolume / fVol;
-//            if (rStatus.iSOH > 100) {
-//                rStatus.iSOH = 100;
-//            }
-//        } else {
-//            rStatus.iSOH = 100;
-//        }
-//        batIndex++;
-//    }
-//    m_tGrp.tGroupStatus.iRemainTime = iRemainTime > 0 ? iRemainTime : ERROR_DATA_VALUE;
-//
-//    do {
-//        string path = "/xbrother/data/group" + to_string(m_iGroupIndex) + ".tmp";
-//        string reStr = "";
-//
-//        if (!ReadFile(path, reStr)) {
-//            break;
-//        }
-//
-//        if (reStr == "") {
-//            break;
-//        }
-//
-//        size_t post = reStr.find("_");
-//        if (post == string::npos) {
-//            break;
-//        }
-//
-//        string vStr = reStr.substr(0, post);
-//        string tStr = reStr.substr(post+1, reStr.size() - post - 1);
-//        m_tGrp.tGroupStatus.iDischargeVolume = DecStringToInt(vStr);
-//        m_tGrp.tGroupStatus.iDischargeTime = DecStringToInt(tStr);
-//        return;
-//    } while (false);
-//
-//    m_tGrp.tGroupStatus.iDischargeVolume = 0;
-//    m_tGrp.tGroupStatus.iDischargeTime = 0;
-//    //上次放电为非完全放电，则计算放电容量并加上标准放电记录的剩余电压差部分放电容量（未实现）
+    for (auto bat : batterys_) {
+        if (bat->allDischargeTime_ <= 0) {//没有完全放电记录，使用导入数据进行计算
+            bat->allDischargeTime_ = soc_->GetDischargeTime();
+        }
+
+        float fT = bat->tValue_;
+        if (fT <= ERROR_DATA_VALUE+1) {
+            bat->GetSensor()->MeasureT(true);//手动采集温度
+            fT = bat->GetSensor()->GetValueT();
+            if (fT <= ERROR_DATA_VALUE+1) continue;
+        }
+
+        float fVol = soc_->CountAllVol(groupInfo_.std_cap, load_i, fT);
+        if (bat->allDischargeVolume_ <= 0.00001) {
+            bat->allDischargeVolume_ = fVol;
+        }
+        if (bat->allDischargeTime_ <= 0) {//即没放电记录，也没输入放电时间
+            bat->allDischargeTime_ = (bat->allDischargeVolume_ / load_i) * 60 * 0.95f;
+        }
+
+        if (iRemainTime <= 0 || (iRemainTime > bat->allDischargeTime_ && bat->allDischargeTime_ >= 0)) {
+            iRemainTime = bat->allDischargeTime_;
+        }
+
+        if (fVol > 0) {
+            bat->soh_ = 100 * bat->allDischargeVolume_ / fVol;
+            if (bat->soh_ > 100) {
+                bat->soh_ = 100;
+            }
+        } else {
+            bat->soh_ = 100;
+        }
+    }
+
+    remainTime_ = iRemainTime > 0 ? iRemainTime : ERROR_DATA_VALUE;
+
+    dischargeVolume_ = 0;
+    dischargeTime_ = 0;
+    //上次放电为非完全放电，则计算放电容量并加上标准放电记录的剩余电压差部分放电容量（未实现）
+}
+
+//更新剩余电量和剩余时间
+void Group::UpdateRemainVolume() {
+    if (soc_ == nullptr) {
+        remainVolume_ = -9999;
+        remainTime_ = -9999;
+        return;
+    }
+    auto &config = ConfigGroup::GetInstance();
+
+    //计算截止电压系数，每节电池由多节2V小电池组成
+    int vParam = groupInfo_.std_vol / 2;
+    //获取负载电流，没有电流则用填写的负载电流
+    float load_i;
+    if (groupIValue_ != ERROR_DATA_VALUE && chargeStatus_ == GROUP_DISCHARGE) {
+        load_i = fabs(groupIValue_);
+    } else {
+        load_i = groupInfo_.load_cur;
+    }
+    float stopV = soc_->GetStopV(load_i) * vParam;
+
+    int iRemainTime = -1;
+    int iRemainVolume = -1;
+    for (auto bat : batterys_) {
+        switch (chargeStatus_) {
+            case GROUP_DISCHARGE: {
+                //计算电池剩余放电时间（总可放电时间-当前已放电时间）min
+                bat->remainTime_ = (bat->allDischargeTime_*60 - dischargeTime_)/60;
+                if (bat->remainTime_ < 0) bat->remainTime_ = 0;
+
+                //电池模块已经放电达到截止电压，将放电时间和放电容量保存到数据库，存为下一次的总放电时间和总放电容量
+                if (bat->vValue_ > 0 && bat->vValue_ <= stopV) {
+                    config.SetRSensorDischargeInfo(groupIndex_, bat->batIndex_-1, dischargeVolume_/3600, dischargeTime_/60);
+                }
+
+                //更新当前剩余放电容量
+                if (bat->allDischargeVolume_ == 0) {//总容量为0，则剩余容量为100
+                    bat->remainVolume_ = 100;
+                } else if (dischargeVolume_ >= bat->allDischargeVolume_*3600 || (bat->vValue_ > 0 && bat->vValue_ <= stopV)) {
+                    bat->remainVolume_ = 0;
+                } else {
+                    int batRV = 100 * (bat->allDischargeVolume_*3600 - dischargeVolume_) / (bat->allDischargeVolume_ * 3600);
+                    bat->remainVolume_ = batRV >= 100 ? 99 : batRV;
+                }
+
+                if (iRemainVolume < 0 || iRemainVolume > bat->remainVolume_) {
+                    iRemainVolume = bat->remainVolume_;
+                }
+
+                if (bat->remainTime_ == 0) {
+                    if (bat->remainVolume_ == 0) {//剩余容量和剩余时间同时为0，才将组剩余时间置为0
+                        iRemainTime = 0;
+                    }
+                } else if (iRemainTime < 0 || iRemainTime > bat->remainTime_) {
+                    iRemainTime = bat->remainTime_;
+                }
+
+                break;
+            }
+            case GROUP_CHARGE:
+                if (groupIValue_ > ERROR_DATA_VALUE+1) {
+                    bat->remainVolume_ = 99;
+                    remainVolume_ = 99;
+                } else {
+                    bat->remainVolume_ = ERROR_DATA_VALUE;
+                    remainVolume_ = ERROR_DATA_VALUE;
+                }
+                break;
+            case GROUP_FULLCHARGE:
+                if (groupIValue_ > ERROR_DATA_VALUE+1) {
+                    bat->remainVolume_ = 99;
+                    remainVolume_ = 99;
+                } else {
+                    bat->remainVolume_ = ERROR_DATA_VALUE;
+                    remainVolume_ = ERROR_DATA_VALUE;
+                }
+                break;
+        }
+    }
+
+    if (iRemainVolume >= 0) {
+        remainVolume_ = iRemainVolume;
+    }
+    if (iRemainTime >= 0 ) {
+        remainTime_ = iRemainTime;
+    }
+
+    if (chargeStatus_ == GROUP_DISCHARGE) {
+        if (remainTime_ < 0) {
+            remainTime_ = -9999;
+        }
+    } else {
+        remainTime_ = -9999;
+    }
 }
 
 }

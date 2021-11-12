@@ -12,8 +12,8 @@ namespace XNorth {
 
 MqttClient::MqttClient(string cid, string host, int port, string name)
         : mosqpp::mosquittopp(cid.c_str()), port_(port), name_(name) {
-    trdMonitor_ = std::thread(&MqttClient::Monitor, this);
-
+//    trdMonitor_ = std::thread(&MqttClient::Monitor, this);
+    lastNorthTime_ = std::time(nullptr);
     auto hts = Util::UtilString::splitString(host, ",");
 
     if (hts.size() <= 1) {
@@ -32,7 +32,7 @@ MqttClient::MqttClient(string cid, string host, int port, string name)
         hosts_.push_back(host);
     }
 
-    sendAllTele = true;
+    sendAllTele_ = true;
     sn_ = cid;
     topicReg_ = "mrpc/response/" + sn_ + "/xbt.v2.SouthCtrl/Register";
     topicPush_ = "xlink/v1/" + sn_ + "/bizmod.UpSide/PushValue";
@@ -80,7 +80,7 @@ void MqttClient::Monitor() {
         } else {
             errNum++;
         }
-        if (errNum > 2 * 30) {  // 30 seconds
+        if (errNum > 2 * 10) {  // 30 seconds
 
             if (hostIndex_ >= (hosts_.size() - 1)) {
                 hostIndex_ = 0;
@@ -124,11 +124,11 @@ void MqttClient::MetricPublish() {
             num++;
             if (num > 1000) {
                 auto size = rb.ByteSize();
-                if (size >= sizeof(buffer)) {
+                if (size >= sizeof(buffer_)) {
                     SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
                 } else {
-                    rb.SerializeToArray(buffer, size);
-                    int rc = publish(NULL, topicResource_.c_str(), size, buffer, 1);
+                    rb.SerializeToArray(buffer_, size);
+                    int rc = publish(NULL, topicResource_.c_str(), size, buffer_, 1);
                     SPDLOG_DEBUG("mqtt publish rc:{0} message :{1} bytes", rc, size);
                 }
                 rb.clear_resources();
@@ -136,11 +136,11 @@ void MqttClient::MetricPublish() {
             }
         }
         auto size = rb.ByteSize();
-        if (size >= sizeof(buffer)) {
+        if (size >= sizeof(buffer_)) {
             SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
         } else {
-            rb.SerializeToArray(buffer, size);
-            int rc = publish(NULL, topicResource_.c_str(), size, buffer, 1);
+            rb.SerializeToArray(buffer_, size);
+            int rc = publish(NULL, topicResource_.c_str(), size, buffer_, 1);
             SPDLOG_DEBUG("mqtt publish rc:{0} message :{1} bytes", rc, size);
         }
         SPDLOG_DEBUG("mqtt publish tele count:{0}", teleCount);
@@ -149,8 +149,8 @@ void MqttClient::MetricPublish() {
     for (;;) {
         if (!running_) break;
         std::this_thread::sleep_for(5ms);
-        if (sendAllTele) {
-            sendAllTele = false;
+        if (sendAllTele_) {
+            sendAllTele_ = false;
             teleCount = 0;
             publish(NULL, (topicResource_ + "/Xdr-Resource-Full-Dose").c_str(), 0,
                     nullptr, 0);
@@ -158,8 +158,8 @@ void MqttClient::MetricPublish() {
             sendTeles(teleAll);
 
             publish(NULL, (topicResource_ + "/EOF").c_str(), 0, nullptr, 0);
-            Xbat::GroupManager::GetInstance().Invalidate(1);
-            Xbat::G3000Manager::GetInstance().Invalidate(1);
+            Xbat::GroupManager::GetInstance().UpdateMetric(1);
+            Xbat::G3000Manager::GetInstance().UpdateMetric(1);
             SPDLOG_DEBUG("send all tele, tele num:{0}", teleCount);
         } else {
             auto teles = mq_->GetTelemetry();
@@ -170,6 +170,8 @@ void MqttClient::MetricPublish() {
         if (regOK_ == false) {
             continue;
         }
+        lastNorthTime_ = std::time(nullptr);
+
         if (metrics.empty()) continue;
 
         xbat::ValpkgBundle vb;
@@ -184,11 +186,11 @@ void MqttClient::MetricPublish() {
             num++;
             if (num > 1000) {
                 auto size = vb.ByteSize();
-                if (size >= sizeof(buffer)) {
+                if (size >= sizeof(buffer_)) {
                     SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
                 } else {
-                    vb.SerializeToArray(buffer, size);
-                    publish(NULL, topicPush_.c_str(), size, buffer, 1);
+                    vb.SerializeToArray(buffer_, size);
+                    publish(NULL, topicPush_.c_str(), size, buffer_, 1);
                     SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
                 }
                 vb.clear_valpkgs();
@@ -197,11 +199,11 @@ void MqttClient::MetricPublish() {
         }
 
         auto size = vb.ByteSize();
-        if (size >= sizeof(buffer)) {
+        if (size >= sizeof(buffer_)) {
             SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
         } else {
-            vb.SerializeToArray(buffer, size);
-            publish(NULL, topicPush_.c_str(), size, buffer, 1);
+            vb.SerializeToArray(buffer_, size);
+            publish(NULL, topicPush_.c_str(), size, buffer_, 1);
             SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
         }
     }
@@ -217,7 +219,7 @@ void MqttClient::on_connect(int rc) {
             subscribe(&midSetMetric_, (topicSetMetric_ + "#").c_str(), 0);
             int ts;
             subscribe(&ts, (topicGetTele_ + "#").c_str(), 0);
-            sendAllTele = true;
+            sendAllTele_ = true;
             if (tHandle_ == 0) {
                 mq_ = MetricManager::GetInstance().AddMetricQueue();
                 if (mq_ != nullptr) {
@@ -289,7 +291,7 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         topGetResource += "/OK";
         publish(NULL, topGetResource.c_str(), 0, NULL, 0);
         SPDLOG_INFO("onmessage topic:{0}", topGetResource);
-        sendAllTele = true;
+        sendAllTele_ = true;
     }
 }
 
@@ -306,7 +308,7 @@ void MqttClient::CheckIPWhiteList() {
 }
 
 int MqttClient::GetLastNorthTime() {
-    return 0;
+    return lastNorthTime_;
 }
 
 }

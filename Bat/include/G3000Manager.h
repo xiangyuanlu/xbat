@@ -40,7 +40,7 @@ public:
 
     tuple<float, float, int> GetEnvData();
 
-    void Invalidate(int mod);
+    void UpdateMetric(int mod);
 private:
     void OpenDevFile();
     void MeasureT();

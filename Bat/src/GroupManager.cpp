@@ -61,7 +61,7 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
     return nullptr;
 }
 
-void GroupManager::Invalidate(int mod) {
+void GroupManager::UpdateMetric(int mod) {
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (groups_[i] != nullptr) {
             groups_[i]->Invalidate(mod);

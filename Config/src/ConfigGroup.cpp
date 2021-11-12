@@ -444,16 +444,18 @@ int ConfigGroup::GetGroupBatNum(int groupId) {
     return 0;
 }
 
-tuple<int, int, float > ConfigGroup::GetGroupBattery(int groupId, int index) {
+tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId, int index) {
     auto group = GetGroupTable(groupId);
     if (!group) {
-        return {-1, -1, 0};
+        return {-1, -1, 0, -1, 0};
     }
 
     int port = (*group)["battery"][index]["port"].value_or(-1);
     int addr = (*group)["battery"][index]["addr"].value_or(-1);
     float r_value = (*group)["battery"][index]["r_value"].value_or(0.0f);
-    return {port , addr, r_value};
+    float allVolume = (*group)["battery"][index]["all_volume"].value_or(-1.0f);
+    int allTime = (*group)["battery"][index]["all_time"].value_or(0);
+    return {port , addr, r_value, allVolume, allTime};
 }
 
 int ConfigGroup::GetGroupISensorNum(int groupId) {
@@ -512,6 +514,8 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
     }
     return 0;
 }
-
+int ConfigGroup::SetRSensorDischargeInfo(int group, int index, float fVolume, int dTime) {
+    return 0;//TODO --------
+}
 }
 }

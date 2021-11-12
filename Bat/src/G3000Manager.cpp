@@ -165,7 +165,7 @@ void G3000Manager::workLoop() {
                 SetRelayStatus(0);
             }
         }
-        Invalidate(0);
+        UpdateMetric(0);
         std::this_thread::sleep_for(20ms);
     }
 
@@ -303,7 +303,7 @@ void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype
     MetricManager::GetInstance().AddTelemetry(telem);
 }
 
-void G3000Manager::Invalidate(int mod) {
+void G3000Manager::UpdateMetric(int mod) {
     for (auto tele : mpTelemetry_) {
         std::shared_ptr<Metric> m = nullptr;
         if (mod == 0) {

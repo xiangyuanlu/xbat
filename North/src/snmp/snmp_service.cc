@@ -47,8 +47,8 @@ int SnmpService::Start() {
     }
     mq = MetricManager::GetInstance().AddMetricQueue();
 
-    Xbat::GroupManager::GetInstance().Invalidate(1);
-    Xbat::G3000Manager::GetInstance().Invalidate(1);
+    Xbat::GroupManager::GetInstance().UpdateMetric(1);
+    Xbat::G3000Manager::GetInstance().UpdateMetric(1);
 
     thread tm(&SnmpService::CheckAndProcess, this);
     m_threadRun.swap(tm);

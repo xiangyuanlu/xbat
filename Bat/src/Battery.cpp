@@ -6,8 +6,11 @@
 using namespace Xbat::Transfer;
 namespace Xbat {
 
-Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR_base, int pushTime):
-        port_(port), group_(group), addr_(addr), batIndex_(batIndex), fRBase_(fR_base), valuePushMax_(pushTime) {
+Battery::Battery(int port, int group, int addr, int batIndex,
+        float fR, float fR_base, int pushTime, float allVolume, int allTime):
+        port_(port), group_(group), addr_(addr), batIndex_(batIndex),
+        fRBase_(fR_base), valuePushMax_(pushTime), allDischargeVolume_(allVolume),
+        allDischargeTime_(allTime) {
     vValue_ = INIT_DATA_VALUE;
     tValue_ = INIT_DATA_VALUE;
     rValue_ = fR > 0.1 ? fR : INIT_DATA_VALUE;
@@ -122,23 +125,23 @@ tuple<float, float, float, int, int, bool> Battery::GetMeasureData() {
     return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate};
 }
 
-tuple<float , float , float > Battery::GetCalData() {
-    return {vEquilibrium_, rEquilibrium_, rRate_};
-}
+//tuple<float , float , float > Battery::GetCalData() {
+//    return {vEquilibrium_, rEquilibrium_, rRate_};
+//}
 
 tuple<float , int , int > Battery::GetRemainData() {
     return {remainVolume_, remainTime_, soh_};
 
 }
 
-int Battery::UpdateVAvg(float v) {
-    vEquilibrium_ = vValue_ - v;
-    return 0;
-}
-int Battery::UpdateRAvg(float r) {
-    rEquilibrium_ = rValue_ - r;
-    return 0;
-}
+//int Battery::UpdateVAvg(float v) {
+//    vEquilibrium_ = vValue_ - v;
+//    return 0;
+//}
+//int Battery::UpdateRAvg(float r) {
+//    rEquilibrium_ = rValue_ - r;
+//    return 0;
+//}
 
 shared_ptr<Sensor> Battery::GetSensor() {
     auto sensor = sensor_.lock();
@@ -153,14 +156,18 @@ shared_ptr<Sensor> Battery::GetSensor() {
     }
     return sensor;
 }
-
-int Battery::GetPort() {
-    return port_;
-}
-
-int Battery::GetAddr() {
-    return addr_;
-}
+//
+//int Battery::GetPort() {
+//    return port_;
+//}
+//
+//int Battery::GetAddr() {
+//    return addr_;
+//}
+//
+//tuple<float, int> Battery::GetDischargeInfo() {
+//    return {allDischargeVolume_, allDischargeTime_};
+//}
 
 void Battery::InitTelemetry() {
     string pid = "0_" + to_string(group_+1);

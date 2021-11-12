@@ -77,7 +77,7 @@ public:
     int DelGroupVSensor(int groupId, int port, int addr);
 
     int GetGroupBatNum(int groupId);
-    tuple<int, int, float > GetGroupBattery(int groupId, int index);
+    tuple<int, int, float, float, int> GetGroupBattery(int groupId, int index);
 
     int GetGroupISensorNum(int groupId);
     tuple<int, int> GetGroupISensor(int groupId, int index);
@@ -87,6 +87,7 @@ public:
 
     int SetRSensorRValue(int group, int index, float value);
 
+    int SetRSensorDischargeInfo(int group, int index, float fVolume, int dTime);
 private:
     ConfigGroup();
 
