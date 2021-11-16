@@ -288,7 +288,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    if (p.exist("wathdog")) {
+    if (p.exist("watchdog")) {
         return watchdog();
     }
 
