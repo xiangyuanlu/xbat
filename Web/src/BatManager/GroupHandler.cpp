@@ -319,7 +319,7 @@ void handleGroup(request& req, response& res) {
         GroupManager& groupMgr = GroupManager::GetInstance();
         auto group = groupMgr.GetGroup(groupId);
         if (group) {
-            jsData = group->GetInfo(true);//TODO 放电参数文件
+            jsData = group->GetInfo(true);
         }
         rJson["data"] = jsData;
     } else if (req.get_method() == "POST") {

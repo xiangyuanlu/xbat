@@ -236,7 +236,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         //发送完毕后等5ms
         this_thread::sleep_for(5ms);
     }
-    close(mCtx.s);//TODO 检查多次连接断开，句柄是否释放
+    close(mCtx.s);
     SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }
 

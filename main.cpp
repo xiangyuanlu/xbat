@@ -234,7 +234,7 @@ int main(int argc, char** argv) {
     p.add("version", 'v', "show version");
     p.add("script", 's', "replace script");
     p.add("git", 'g', "show git info");
-    p.add("wathdog", 'w', "wathdog mode");
+    p.add("watchdog", 'w', "wathdog mode");
     p.add("uninstall", 'u', "uninstall xbat");
     p.add("upgrade", 'p', "upgrade xbat");
 
