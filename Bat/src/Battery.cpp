@@ -55,11 +55,12 @@ json Battery::GetInfo() {
     checkFloatData("r_rate", rRate_, 1);
     checkFloatData("v_equilibrium", vEquilibrium_, 2);
 
-    if (true) {
+    if (remainVolume_ >= 0) {
+        js["remain_volume"] = remainVolume_;
+        js["soh"] = soh_;
+    } else {
         js["remain_volume"] = "-";
         js["soh"] = "-";
-    } else {
-
     }
     js["time"] = lastMeasureTime_;
     return js;

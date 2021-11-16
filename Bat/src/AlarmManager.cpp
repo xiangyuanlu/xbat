@@ -775,6 +775,16 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
         }
     }
 }
+int AlarmManager::GetAlarmSizeByType(Xbat::AlarmType type) {
+    int iCount = 0;
+    std::unique_lock<mutex> lk(mtxRealAlarm_);
+    for (auto alarm : realAlarmList_) {
+        if (alarm->alarmType_ == type) {
+            iCount++;
+        }
+    }
+    return iCount;
+}
 
 void AlarmManager::workLoop() {
     while (true) {

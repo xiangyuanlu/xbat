@@ -87,7 +87,7 @@ public:
 
     int SetRSensorRValue(int group, int index, float value);
 
-    int SetRSensorDischargeInfo(int group, int index, float fVolume, int dTime);
+    int SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime);
 private:
     ConfigGroup();
 

@@ -50,6 +50,7 @@ GroupInfo ConfigGroup::GetGroupInfo(int groupId) {
     groupInfo.vol_range = (*group)["info"]["vol_range"].value_or(0.0f);
     groupInfo.ir_bm = (*group)["info"]["ir_bm"].value_or(0.0f);
     groupInfo.load_cur = (*group)["info"]["load_cur"].value_or(0.0f);
+    groupInfo.soc_file = (*group)["info"]["soc_file"].value_or("");
 
     return groupInfo;
 }
@@ -112,6 +113,7 @@ int ConfigGroup::SetGroupInfo(int groupId, const GroupInfo& data) {
     info.insert_or_assign("vol_range", data.vol_range);
     info.insert_or_assign("ir_bm", data.ir_bm);
     info.insert_or_assign("load_cur", data.load_cur);
+    info.insert_or_assign("soc_file", data.soc_file);
     info.is_inline(true);
 
     group->insert_or_assign("info", info);
@@ -453,8 +455,8 @@ tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId, int
     int port = (*group)["battery"][index]["port"].value_or(-1);
     int addr = (*group)["battery"][index]["addr"].value_or(-1);
     float r_value = (*group)["battery"][index]["r_value"].value_or(0.0f);
-    float allVolume = (*group)["battery"][index]["all_volume"].value_or(-1.0f);
-    int allTime = (*group)["battery"][index]["all_time"].value_or(0);
+    float allVolume = (*group)["battery"][index]["discharge_volume"].value_or(-1.0f);
+    int allTime = (*group)["battery"][index]["discharge_time"].value_or(0);
     return {port , addr, r_value, allVolume, allTime};
 }
 
@@ -514,8 +516,18 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
     }
     return 0;
 }
-int ConfigGroup::SetRSensorDischargeInfo(int group, int index, float fVolume, int dTime) {
-    return 0;//TODO --------
+
+int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
+    auto group = GetGroupTable(groupId);
+    if (!group) {
+        return -1;
+    }
+    auto bat = (*group)["battery"][index].as_table();
+    if (bat) {
+        bat->insert_or_assign("discharge_volume", fVolume);
+        bat->insert_or_assign("discharge_time", dTime);
+    }
+    return 0;
 }
 }
 }

@@ -15,6 +15,7 @@ public:
     float k;//温度系数
     SocParam() {
         V = I = k = 0;
+        T = "";
     }
 
     bool getTimeInfo(float &fT, int &tUnit) {

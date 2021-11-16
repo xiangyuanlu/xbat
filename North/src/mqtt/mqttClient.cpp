@@ -12,7 +12,7 @@ namespace XNorth {
 
 MqttClient::MqttClient(string cid, string host, int port, string name)
         : mosqpp::mosquittopp(cid.c_str()), port_(port), name_(name) {
-//    trdMonitor_ = std::thread(&MqttClient::Monitor, this);
+    trdMonitor_ = std::thread(&MqttClient::Monitor, this);
     lastNorthTime_ = std::time(nullptr);
     auto hts = Util::UtilString::splitString(host, ",");
 
@@ -74,13 +74,16 @@ MqttClient::~MqttClient() {
 void MqttClient::Monitor() {
     int errNum = 0;
     while (running_) {
+        if (hosts_.size() <= 1) {
+            return;
+        }
         std::this_thread::sleep_for(500ms);
         if (connectStatus_) {
             errNum = 0;
         } else {
             errNum++;
         }
-        if (errNum > 2 * 10) {  // 30 seconds
+        if (errNum > 60) {  // 30 seconds
 
             if (hostIndex_ >= (hosts_.size() - 1)) {
                 hostIndex_ = 0;

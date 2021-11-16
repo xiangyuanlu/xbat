@@ -197,7 +197,7 @@ void handleAddGroup(request& req, response& res) {
                     break;
                 }
 
-                if ((fabs(info.std_vol - fCe) / info.std_vol) > 0.3) {
+                if ((fabs(info.std_cap - fCe) / info.std_cap) > 0.3) {
                     errMsg = "校验失败，放电容量与标准容量相差超出30%";
                     break;
                 }
@@ -425,6 +425,10 @@ void handleExportParam(request& req, response& res) {
     }
 
     string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+    if (access(paramFileDir.c_str(), F_OK) != 0) {
+        mkdir(paramFileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+
     string paramFile =  paramFileDir + "Group" + to_string(gId) + ".xlsx";
     if (access(paramFile.c_str(), F_OK) != 0) {
         paramFile =  paramFileDir + "Group.xlsx";

@@ -306,8 +306,17 @@ json Group::GetData() {
         js["v_group"] = nl;
     }
     js["charge_status"] = chargeStatus_;
-    js["remain_volume"] = "--";
-    js["remain_discharge_time"] = "--";
+    if (soc_ != nullptr) {
+        js["remain_volume"] = remainVolume_;
+        if (remainTime_ >= 0) {
+            js["remain_discharge_time"] = remainTime_;
+        } else {
+            js["remain_discharge_time"] = "--";
+        }
+    } else {
+        js["remain_volume"] = "--";
+        js["remain_discharge_time"] = "--";
+    }
     return js;
 }
 
@@ -1088,6 +1097,11 @@ void Group::HistoryLoop() {
             continue;
         }
 
+        if (chargeStatus_ == GROUP_DISCHARGE) {
+            dischargeTime_ += timeCount;
+            dischargeVolume_ += timeCount * fabs(groupIValue_);
+        }
+
         UpdateRemainVolume();
 
         if (hisStatus == 0) {
@@ -1207,12 +1221,13 @@ void Group::UpdateRemainVolume() {
         switch (chargeStatus_) {
             case GROUP_DISCHARGE: {
                 //计算电池剩余放电时间（总可放电时间-当前已放电时间）min
-                bat->remainTime_ = (bat->allDischargeTime_*60 - dischargeTime_)/60;
-                if (bat->remainTime_ < 0) bat->remainTime_ = 0;
+                int remainTime = (bat->allDischargeTime_*60 - dischargeTime_)/60;
+                bat->remainTime_ = remainTime > 0 ? remainTime : 0;
 
                 //电池模块已经放电达到截止电压，将放电时间和放电容量保存到数据库，存为下一次的总放电时间和总放电容量
-                if (bat->vValue_ > 0 && bat->vValue_ <= stopV) {
+                if (bat->vValue_ > 0 && bat->vValue_ <= stopV && fabs(stopV-bat->vValue_) < 0.2) {
                     config.SetRSensorDischargeInfo(groupIndex_, bat->batIndex_-1, dischargeVolume_/3600, dischargeTime_/60);
+                    config.FileChange();
                 }
 
                 //更新当前剩余放电容量
@@ -1260,6 +1275,7 @@ void Group::UpdateRemainVolume() {
         }
     }
 
+    config.Save();
     if (iRemainVolume >= 0) {
         remainVolume_ = iRemainVolume;
     }
@@ -1268,7 +1284,7 @@ void Group::UpdateRemainVolume() {
     }
 
     if (chargeStatus_ == GROUP_DISCHARGE) {
-        if (remainTime_ < 0) {
+        if (remainVolume_ <= 0) {
             remainTime_ = -9999;
         }
     } else {

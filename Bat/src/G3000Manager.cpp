@@ -9,6 +9,7 @@
 #include <ConfigGlobal.h>
 #include <AlarmManager.h>
 #include <Monitor/MetricManager.h>
+#include <GroupManager.h>
 
 #include "../../Version/version.h"
 
@@ -284,16 +285,51 @@ void G3000Manager::InitTelemetry() {
     mpTelemetry_[pid] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
 
-    AddTelemetry(pid, "1_1_0", "电池容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-99999.0f, 1); });
-    AddTelemetry(pid, "1_2_0", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(-9999, 1); });
+    AddTelemetry(pid, "1_1_0", "电池容量", "float", "%", [&]() -> shared_ptr<Metric> {
+        float capacity = -99999.0f;
+        for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
+            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
+            if (group != nullptr) {
+                auto data = group->GetGroupData();
+                int remainVolume = std::get<4>(data);
+                if (remainVolume >= 0) {
+                    if (capacity < 0 || capacity > remainVolume ) {
+                        capacity = remainVolume;
+                    }
+                }
+            }
+        }
+        return make_shared<Metric>(capacity, 1); });
+    AddTelemetry(pid, "1_2_0", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> {
+        int iTime = -9999;
+        for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
+            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
+            if (group != nullptr) {
+                auto data = group->GetGroupData();
+                auto status = std::get<3>(data);
+                int remainTime = std::get<5>(data);
+
+                if (status == GROUP_DISCHARGE && remainTime >= 0
+                    && (iTime < 0 || iTime > remainTime)) {
+                    iTime = remainTime;
+                }
+            }
+        }
+        return make_shared<Metric>(iTime, 1); });
     AddTelemetry(pid, "1_3_0", "环境温度1", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT1_, 1); });
     AddTelemetry(pid, "1_4_0", "环境温度2", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT2_, 1); });
     AddTelemetry(pid, "2_1_0", "电池巡检仪故障", "int", "", [&]() -> shared_ptr<Metric> {
         int rc = AlarmManager::GetInstance().GetAlarmSize() > 0 ? 1 : 0;
         return make_shared<Metric>(rc, 1); });
     AddTelemetry(pid, "2_2_0", "继电器状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetRelayStatus(), 1); });// modbus测点
-    AddTelemetry(pid, "2_3_0", "通讯状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });//snmp 测点
-    AddTelemetry(pid, "2_4_0", "报警状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); });//snmp 测点
+    AddTelemetry(pid, "2_3_0", "通讯状态", "int", "", [&]() -> shared_ptr<Metric> {
+        int alarm = AlarmManager::GetInstance().GetAlarmSizeByType(AlarmType::ALARM_BAT_COMMUNICATION_EXCEPTION);
+        alarm = alarm > 0 ? 1 : 0;
+        return make_shared<Metric>(alarm, 1); });//snmp 测点
+    AddTelemetry(pid, "2_4_0", "报警状态", "int", "", [&]() -> shared_ptr<Metric> {
+        int alarm = AlarmManager::GetInstance().GetAlarmSize();
+        alarm = alarm > 0 ? 1 : 0;
+        return make_shared<Metric>(alarm, 1); });//snmp 测点
 }
 
 void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype, string unit,

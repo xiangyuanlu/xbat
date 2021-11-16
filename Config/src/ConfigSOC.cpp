@@ -83,7 +83,6 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
     auto i_sheet = doc.workbook().worksheet("电流数据表");
 
     int row_count = i_sheet.rowCount();
-    int col_count = i_sheet.columnCount();
     int title_row = 0;
     vector<float> vVct;
     for (int r = 2; r < row_count; r++) {
@@ -99,6 +98,7 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
         string valueStr = cell_title.value().asString();
         if (valueStr.compare("F.V/Time") == 0) {
             title_row = r;
+            continue;
         }
 
         if (title_row > 0) {
@@ -115,8 +115,9 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
         return;
     }
 
+    int col_count = i_sheet.row(title_row).cellCount();
     vector<string> timeVct;
-    for (int l = 1; l < col_count; l++) {
+    for (int l = 2; l < col_count; l++) {
         auto cell_time = i_sheet.cell(title_row, l);
         if (cell_time.valueType() == OpenXLSX::XLValueType::Empty) {
             continue;
@@ -261,7 +262,7 @@ bool ConfigSOC::GetParseResult(string &error) {
 
 //计算总放电容量
 float ConfigSOC::CountAllVol(float vol_std, float i_load, float env_t) {
-    if (env_t <= 0.000001 || env_t > 100 || i_load <= 0.000001 || i_load > 10000) {
+    if (env_t < -100 || env_t > 100 || i_load <= 0.000001 || i_load > 10000) {
         return 0;
     }
 
