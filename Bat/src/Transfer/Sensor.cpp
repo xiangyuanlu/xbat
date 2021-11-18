@@ -221,11 +221,12 @@ int Sensor::CaliV(float caliValue) {
     rc = MeasureV(true);
     if (rc != 0) return -2;
 
-    if (vValue_ < ERROR_DATA_VALUE+1) {
+    float v = GetValueV();
+    if (v < ERROR_DATA_VALUE+1) {
         return -3;
     }
 
-    float factor = caliValue / (vValue_ * 0.001);
+    float factor = caliValue / v;
     rc = Cali(0x20, caliValue, factor);
     if (rc != 0) return -4;
     return 0;

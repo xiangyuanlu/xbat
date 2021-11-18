@@ -193,7 +193,7 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
 
             for (auto &p : spotList) {
                 if (groupId == p.first) {
-                    string str;
+                    string str = "";
                     switch (dataType) {
                         case 0://组电压
                         {
@@ -253,14 +253,16 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                             break;
                     }
 
-                    str += "|" + timeStr + "\"";
-                    if (addComma) {
-                        jsonStr += ",";
-                    } else {
-                        addComma = true;
-                    }
+                    if (str.size() > 0) {
+                        str += "|" + timeStr + "\"";
+                        if (addComma) {
+                            jsonStr += ",";
+                        } else {
+                            addComma = true;
+                        }
 
-                    jsonStr += str;
+                        jsonStr += str;
+                    }
                 }
             }
             file_offset += dLen;

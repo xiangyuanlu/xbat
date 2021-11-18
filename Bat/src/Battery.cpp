@@ -172,7 +172,7 @@ shared_ptr<Sensor> Battery::GetSensor() {
 
 void Battery::InitTelemetry() {
     string pid = "0_" + to_string(group_+1);
-    AddTelemetry(pid, "1_" + to_string(addr_) + "_1", "第" + to_string(addr_) + "节电压", "float", "V",
+    AddTelemetry(pid, "1_" + to_string(batIndex_) + "_1", "第" + to_string(batIndex_) + "节电压", "float", "V",
                 [&]() -> shared_ptr<Metric> {
                     if (vValue_ > ERROR_DATA_VALUE+1) {
                         return make_shared<Metric>(vValue_, 1);
@@ -180,7 +180,7 @@ void Battery::InitTelemetry() {
                     return make_shared<Metric>(vValue_, 30);
                 });
 
-    AddTelemetry(pid, "1_" + to_string(addr_) + "_2", "第" + to_string(addr_) + "节内阻", "float", "mhm",
+    AddTelemetry(pid, "1_" + to_string(batIndex_) + "_2", "第" + to_string(batIndex_) + "节内阻", "float", "mhm",
                 [&]() -> shared_ptr<Metric> {
                     if (rValue_ > ERROR_DATA_VALUE+1) {
                         return make_shared<Metric>(rValue_, 1);
@@ -188,7 +188,7 @@ void Battery::InitTelemetry() {
                     return make_shared<Metric>(rValue_, 30);
                 });
 
-    AddTelemetry(pid, "1_" + to_string(addr_) + "_3", "第" + to_string(addr_) + "节温度", "float", "℃",
+    AddTelemetry(pid, "1_" + to_string(batIndex_) + "_3", "第" + to_string(batIndex_) + "节温度", "float", "℃",
                 [&]() -> shared_ptr<Metric> {
                     if (tValue_ > ERROR_DATA_VALUE+1) {
                         return make_shared<Metric>(tValue_, 1);

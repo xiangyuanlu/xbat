@@ -734,7 +734,7 @@ void handleSensorCali(request& req, response& res) {
     int rc = 0;
     int caliNum = 0;
     int unCaliNum = 0;
-    if (sensor_type == 0) {
+    if (sensor_type == 0) {//校准全部模块
         if (addr == 0) {
             auto sensorNum = xbus->GetSensorNum();
             int rNum = std::get<0>(sensorNum);
@@ -759,7 +759,7 @@ void handleSensorCali(request& req, response& res) {
                     }
                 }
             }
-        } else {
+        } else {//校准单个模块
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
                 switch (cmd_type) {
@@ -904,14 +904,15 @@ void handleCaliFile() {
     }
 
     auto stamp2time = [=] (int ts) {
-        int ms = ts % 1000;
-        time_t tick = (time_t) (ts/1000);
+//        int ms = ts % 1000;
+//        time_t tick = (time_t) (ts/1000);
+        time_t tick = (time_t) (ts);
         struct tm tm;
         char s[40] = {0};
         tm = *localtime(&tick);
         strftime(s, sizeof(s), "%Y-%m-%d %H:%M:%S", &tm);
         string str(s);
-        str = str + "." + to_string(ms);
+//        str = str + "." + to_string(ms);
         return str;
     };
     string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n";
@@ -1120,6 +1121,36 @@ void handleSensorSleep(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleTestOrder(request& req, response& res) {
+    json rJson;
+    auto& mng = XbusManager::GetInstance();
+
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int32_t port = js["port"].get<int32_t>();
+    int32_t addr = js["addr"].get<int32_t>();
+    string action = js["action"].get<string>();
+
+    auto xbus = mng.GetXbus(port);
+    if (xbus) {
+        json jsData;
+        auto sensor = xbus->GetSensor(addr);
+        if (sensor) {
+            if (action == "SetSleepStatus") {
+                int32_t status = js["status"].get<int32_t>();
+                sensor->SetSleepStatus(status);
+            } else if (action == "GetSleepStatus") {
+                sensor->GetSleepStatus();
+            }
+        }
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
@@ -1138,6 +1169,7 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询
-    server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali);//校准
+    server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_host{}, log_user{});//校准
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//批量校准
+    server->set_http_handler<POST>("/api/v3/bat/test/order", handleTestOrder);//给模块发送测试命令
 }
