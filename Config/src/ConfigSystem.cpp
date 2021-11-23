@@ -83,6 +83,15 @@ int ConfigSystem::AddWhiteList(string start_ip, string end_ip) {
         }
     }
 
+    auto w = arr->begin();
+    for (w; w != arr->end(); w++) {
+        string s_ip = (*(w->as_table()))["start_ip"].value_or("");
+        string e_ip = (*(w->as_table()))["end_ip"].value_or("");
+        if (s_ip == start_ip && e_ip == end_ip) {
+            return 0;
+        }
+    }
+
     toml::table wIp;
     wIp.insert_or_assign("start_ip", start_ip);
     wIp.insert_or_assign("end_ip", end_ip);

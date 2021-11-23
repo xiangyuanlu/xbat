@@ -612,27 +612,32 @@ void Group::AddTelemetry(string pid, string id, string name, string vtype, strin
 //    MetricManager::GetInstance().AddTelemetry(telem);
 //}
 
-int Group::MeasureAllR(int isAuto) {
+int Group::MeasureAllR(int isAuto, string &errMsg) {
     if (collectRStatus_ != 0) {
+        errMsg = "正在内阻测试中，采集失败";
         return -1;
     }
     if (sleepStatus_ == 1) {
+        errMsg = "休眠状态中，采集失败";
         return -2;
     }
     int curTime = UtilTime::GetSystemTimeCount();
     if (curTime - groupParam_.r_last_time < 120) {
         SPDLOG_ERROR("MeasureAllR error CurTime:{0} lastTime:{1} count:{2}",
                 curTime, groupParam_.r_last_time, curTime - groupParam_.r_last_time);
+        errMsg = "距离上一次采集时间小于120s，采集失败";
         return -3;
     }
     for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试
         if (!groupRun_) return -4;
 
         if (bat->tValue_ > 40) {
+            errMsg = "模块温度大于40℃，采集失败";
             return -5;
         }
     }
-    if (chargeStatus_ != GROUP_FULLCHARGE) {//
+    if (chargeStatus_ != GROUP_FULLCHARGE) {//非放电状态
+        errMsg = "非浮充状态，采集失败";
         return -6;
     }
 
@@ -874,13 +879,15 @@ bool Group::CalNextMesTime() {//计算下次采集时间
         if (groupParam_.r_last_time > 0 && groupParam_.r_next_time - groupParam_.r_last_time > (groupParam_.r_cycle * 24 * 60 * 60)) {
             if (groupParam_.r_next_time - UtilTime::GetSystemTimeCount() < (groupParam_.r_cycle * 24 * 60 * 60)) {
                 SPDLOG_DEBUG("MeasureAllR 1");
-                MeasureAllR(2);
+                string errMsg;
+                MeasureAllR(2, errMsg);
             }
         }
 
         if (groupParam_.r_last_time < 0) {//没有上一次采集时间，但已经过了周期。满足条件启动内阻自动测试
             SPDLOG_DEBUG("MeasureAllR 2");
-            MeasureAllR(2);
+            string errMsg;
+            MeasureAllR(2, errMsg);
         }
     }
 

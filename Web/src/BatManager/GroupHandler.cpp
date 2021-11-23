@@ -815,11 +815,12 @@ void handleGroupRTest(request& req, response& res) {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto groupPtr = groupMgr.GetGroup(groupId);
     if (groupPtr) {
-        int rc = groupPtr->MeasureAllR();
+        string errMsg = "";
+        int rc = groupPtr->MeasureAllR(1, errMsg);
         if (rc != 0) {
             json rJson;
             rJson["error_code"] = to_string(rc);
-            rJson["error_msg"] = "Failed";
+            rJson["error_msg"] = errMsg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         }
     }
