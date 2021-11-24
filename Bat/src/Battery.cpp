@@ -91,6 +91,11 @@ int Battery::Invalidate(int mod) {
             rRate_ = fabs((rValue_ - fRBase_) * 100 / fRBase_);
         } else {
             rRate_ = ERROR_DATA_VALUE;
+            rEquilibrium_ = ERROR_DATA_VALUE;
+        }
+
+        if (vValue_ <= INIT_DATA_VALUE + 0.1) {
+            vEquilibrium_ = ERROR_DATA_VALUE;
         }
 
         if (lastMeasureRTime_ > 0 && lastMeasureRTime_ < sensor->GetLastMsRTime()) {

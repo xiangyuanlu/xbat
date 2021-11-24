@@ -1121,31 +1121,52 @@ void handleSensorSleep(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleTestOrder(request& req, response& res) {
-    json rJson;
-    auto& mng = XbusManager::GetInstance();
 
+void handleSetSleep(request& req, response& res) {
+    int32_t port = -1;
     auto body = req.body();
-    string bodyStr = string(body.begin(), body.end());
-    json js = json::parse(bodyStr.c_str());
-    int32_t port = js["port"].get<int32_t>();
-    int32_t addr = js["addr"].get<int32_t>();
-    string action = js["action"].get<string>();
+    if (!body.empty()) {
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        auto tempJ = js.find("xbus");
+        if (tempJ != js.end()) {
+            port = js["xbus"].get<int32_t>();
+        }
+    }
 
-    auto xbus = mng.GetXbus(port);
-    if (xbus) {
+
+    auto& mng = XbusManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        if (port >= 0 && i != port) {
+            continue;
+        }
+
+        auto xbus = mng.GetXbus(i);
+        if (xbus == nullptr) {
+            continue;
+        }
+
         json jsData;
-        auto sensor = xbus->GetSensor(addr);
+        auto sensor = xbus->GetSensor(0);
         if (sensor) {
-            if (action == "SetSleepStatus") {
-                int32_t status = js["status"].get<int32_t>();
-                sensor->SetSleepStatus(status);
-            } else if (action == "GetSleepStatus") {
-                sensor->GetSleepStatus();
+            sensor->SetSleepStatus(0);//广播唤醒
+        }
+
+        for (int addr = 1; addr < 255; addr++) {
+            sensor = xbus->GetSensor(addr);
+            if (sensor == nullptr) {
+                break;//地址必然是从1开始连续的
+            }
+
+            //查询模块休眠状态
+            int rc = sensor->GetSleepStatus();
+            if (rc != 0) {//如果与需设置状态不同，则下发指令进行设置
+                sensor->SetSleepStatus(0);
             }
         }
     }
 
+    json rJson;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -1168,8 +1189,9 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList);//获取端口下模块模块列表
     server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
-    server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询
+    server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询(自检用)
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_host{}, log_user{});//校准
-    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport);//批量校准
-    server->set_http_handler<POST>("/api/v3/bat/test/order", handleTestOrder);//给模块发送测试命令
+    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
+    server->set_http_handler<POST>("/api/v3/bat/test/setsleep", handleSetSleep, check_host{}, log_user{});//设置模块唤醒、休眠
+
 }
