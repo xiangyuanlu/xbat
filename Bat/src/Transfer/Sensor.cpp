@@ -207,6 +207,11 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
         return -3;
     }
 
+    if (!resp->OK()) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is error", port_, addr_, cmd);
+        return -4;
+    }
+
     return 0;
 }
 
@@ -278,7 +283,7 @@ int Sensor::CaliR(float caliValue) {
     rc = Cali(0x21, caliValue, factor);
     if (rc != 0) return -6;
 
-//    MeasureR(true);
+    rValue_ = caliValue*100;
     return 0;
 }
 
