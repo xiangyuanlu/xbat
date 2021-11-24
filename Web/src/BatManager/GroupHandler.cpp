@@ -15,6 +15,7 @@
 #include <cmrc/cmrc.hpp>
 #include <G3000Manager.h>
 #include <ConfigSOC.h>
+#include <NorthManager.h>
 
 CMRC_DECLARE(csv);
 
@@ -313,6 +314,17 @@ void handleAddGroup(request& req, response& res) {
 
 void handleGroup(request& req, response& res) {
     json rJson;
+
+    if (req.get_method() != "GET") {
+        if (XNorth::NorthManager::GetInstance().GetSleepStatus() != 0) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "休眠状态下，编辑组失败";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+    }
+
     if (req.get_method() == "GET") {
         json jsData;
         int32_t groupId = req.get_query_value<int32_t>("group");
@@ -808,6 +820,14 @@ void handleGroupDelByPort(request& req, response& res) {
 
 
 void handleGroupRTest(request& req, response& res) {
+//    if (XNorth::NorthManager::GetInstance().GetSleepStatus() != 0) {
+//        json rJson;
+//        rJson["error_code"] = "99";
+//        rJson["error_msg"] = "休眠状态下，手动测试内阻失败";
+//        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+//        return;
+//    }
+
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());

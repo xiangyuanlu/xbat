@@ -210,6 +210,13 @@ void handleXbusConfig(request& req, response& res) {
         jsData["status"] = status;
         rJson["data"] = jsData;
     } else {
+        if (NorthManager::GetInstance().GetSleepStatus() != 0) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "休眠状态下，南向设置失败";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
         for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
             auto xbus = mng.GetXbus(i);
             if (xbus) {
@@ -1007,7 +1014,7 @@ void handleCaliFileImport(request& req, response& res) {
 
             int addr = atoi(rowFields[3]);
             string tStr = rowFields[4];
-            int cmd_type = -1;
+            int cmd_type;
             if (tStr.find("0") != string::npos) {
                 cmd_type = 0;
             } else if (tStr.find("1") != string::npos) {
@@ -1021,6 +1028,9 @@ void handleCaliFileImport(request& req, response& res) {
             }
 
             tStr = rowFields[6];
+            if(tStr.empty()) {
+                continue;
+            }
             float caliValue = Util::UtilString::StringToFloat(tStr);
 
             auto xbus = mng.GetXbus(port);
@@ -1033,10 +1043,10 @@ void handleCaliFileImport(request& req, response& res) {
                         case 1:
                         {
                             int rc = sensor->CaliR(caliValue);
-                            if (rc == 0) {
-                                std::this_thread::sleep_for(3000ms);
-                                sensor->MeasureR(true);
-                            }
+//                            if (rc == 0) {
+//                                std::this_thread::sleep_for(3000ms);
+//                                sensor->MeasureR(true);
+//                            }
                             string gStr = rowFields[1];
                             if (gStr != "-") {
                                 int g = atoi(gStr.c_str());
@@ -1124,6 +1134,8 @@ void handleSensorSleep(request& req, response& res) {
 
 void handleSetSleep(request& req, response& res) {
     int32_t port = -1;
+    int32_t status = 0;
+
     auto body = req.body();
     if (!body.empty()) {
         string bodyStr = string(body.begin(), body.end());
@@ -1132,8 +1144,12 @@ void handleSetSleep(request& req, response& res) {
         if (tempJ != js.end()) {
             port = js["xbus"].get<int32_t>();
         }
-    }
 
+        tempJ = js.find("status");
+        if (tempJ != js.end()) {
+            status = js["status"].get<int32_t>();
+        }
+    }
 
     auto& mng = XbusManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
@@ -1149,7 +1165,7 @@ void handleSetSleep(request& req, response& res) {
         json jsData;
         auto sensor = xbus->GetSensor(0);
         if (sensor) {
-            sensor->SetSleepStatus(0);//广播唤醒
+            sensor->SetSleepStatus(status);//广播设置休眠状态
         }
 
         for (int addr = 1; addr < 255; addr++) {
@@ -1160,12 +1176,13 @@ void handleSetSleep(request& req, response& res) {
 
             //查询模块休眠状态
             int rc = sensor->GetSleepStatus();
-            if (rc != 0) {//如果与需设置状态不同，则下发指令进行设置
-                sensor->SetSleepStatus(0);
+            if (rc != status) {//如果与需设置状态不同，则下发指令进行设置
+                sensor->SetSleepStatus(status);
             }
         }
     }
 
+    NorthManager::GetInstance().SetSleepStatus(status);
     json rJson;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";

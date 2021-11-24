@@ -284,6 +284,7 @@ int Sensor::CaliR(float caliValue) {
     if (rc != 0) return -6;
 
     rValue_ = caliValue*100;
+    Invalidate();
     return 0;
 }
 

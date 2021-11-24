@@ -27,15 +27,14 @@ NorthManager::NorthManager() {
         StartNorth(N_SNMP);
     }
 
-    setSleepErrorCnt_ = 0;
     lastSetSleepTime_ = 0;
-    sleepConfigStatus_ = 0;
-    sleepCheckTime_ = 0;
+    sleepConfig_ = 0;
+    checkIntervalTime_ = 0;
     auto sleepConfig = nConfig.GetSleepConfig();
-    sleepConfigStatus_ = std::get<0>(sleepConfig);
-    sleepCheckTime_ = std::get<1>(sleepConfig);
+    sleepConfig_ = std::get<0>(sleepConfig);
+    checkIntervalTime_ = std::get<1>(sleepConfig);
 
-    curSleepStatus_ = nConfig.GetSleepStatus();
+    sleepStatus_ = nConfig.GetSleepStatus();
     //启动线程检查北向，确定是否需要休眠
     thread tm(&NorthManager::CheckNorthSleep, this);
     tm.detach();
@@ -50,15 +49,22 @@ NorthManager &NorthManager::GetInstance() {
 
 int NorthManager::SetSleepConfig(int status, int time) {
     std::unique_lock<mutex> lk(mtxNorth_);
-    sleepCheckTime_ = time;
-    sleepConfigStatus_ = status;
-    setSleepErrorCnt_ = 0;
+    checkIntervalTime_ = time;
+    sleepConfig_ = status;
     lastSetSleepTime_ = 0;
     return 0;
 }
 
 int NorthManager::GetSleepStatus() {
-    return curSleepStatus_;
+    return sleepStatus_;
+}
+
+int NorthManager::SetSleepStatus(int status) {
+    std::unique_lock<mutex> lk(mtxNorth_);
+    lastSetSleepTime_ = std::time(nullptr);
+    sleepStatus_ = status;
+    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
+    return 0;
 }
 
 int NorthManager::StartNorth(string name) {
@@ -130,26 +136,22 @@ void NorthManager::CheckNorthSleep() {
     while (true) {
         this_thread::sleep_for(100ms);
         std::unique_lock<mutex> lk(mtxNorth_);
-        if (sleepConfigStatus_ == 0) {//关闭休眠功能
-            if (curSleepStatus_ == 1) {//当前属于休眠状态，执行唤醒
+        if (sleepConfig_ == 0) {//关闭休眠功能
+            if (sleepStatus_ == 1) {//当前属于休眠状态，执行唤醒
                 int curTime = std::time(nullptr);
-                int checkTime = sleepCheckTime_*60*(setSleepErrorCnt_+1);
-                if (checkTime > 480*60) checkTime = 480*60;
-                if ( curTime - lastSetSleepTime_ < checkTime) {
+                if ( curTime - lastSetSleepTime_ < checkIntervalTime_*60) {
                     continue;
                 }
                 SPDLOG_INFO("Set Xbus Awaken.");
                 //当处于休眠状态，且收到采集。执行唤醒
                 int rc = groupMgr.SetSleepStatus(0, true);
                 if (rc != 0) {
-                    setSleepErrorCnt_++;
                     lastSetSleepTime_ = std::time(nullptr);
                     groupMgr.SetSleepStatus(1, false);
                 } else {
                     lastSetSleepTime_ = 0;
-                    setSleepErrorCnt_ = 0;
-                    ConfigNorth::GetInstance().SetSleepStatus(0);
-                    curSleepStatus_ = 0;
+                    sleepStatus_ = 0;
+                    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
                 }
             }
 
@@ -162,42 +164,39 @@ void NorthManager::CheckNorthSleep() {
             }
         }
 
-        if (lastTime == 0 && curSleepStatus_ == 0) lastTime = std::time(nullptr);
-
         int curTime = std::time(nullptr);
-        if (curTime - lastTime > sleepCheckTime_*60 && curSleepStatus_ == 0 &&
-        curTime - lastSetSleepTime_ > sleepCheckTime_*60) {
-            SPDLOG_INFO("Set Xbus Sleep.");
+        if (lastTime == 0 && sleepStatus_ == 0) lastTime = curTime;
+        lastTime = lastTime > curTime ? curTime : lastTime;//当系统时间被修改时重置
+
+        if (sleepStatus_ == 0 && curTime - lastTime > checkIntervalTime_*60 &&
+        curTime - lastSetSleepTime_ > checkIntervalTime_*60) {//当前状态为唤醒状态，且长时间没采集数据，设置全部模块休眠
+            SPDLOG_ERROR("Set Xbus Sleep.");
             //当前状态处于唤醒状态，执行休眠
             int rc = groupMgr.SetSleepStatus(1, true);
-            if (rc != 0) {
+            if (rc != 0) {//执行失败，将全部模块唤醒
                 lastSetSleepTime_ = std::time(nullptr);
                 groupMgr.SetSleepStatus(0, false);
             } else {
                 lastSetSleepTime_ = 0;
-                ConfigNorth::GetInstance().SetSleepStatus(1);
-                curSleepStatus_ = 1;
+                sleepStatus_ = 1;
+                ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
             }
         }
 
-        if (curTime - lastTime < sleepCheckTime_*60 && curSleepStatus_ == 1) {
-            int checkTime = sleepCheckTime_*60*(setSleepErrorCnt_+1);
-            if (checkTime > 480*60) checkTime = 480*60;
-            if ( curTime - lastSetSleepTime_ < checkTime) {
-                continue;
-            }
-            SPDLOG_INFO("Set Xbus Awaken.");
+        //当前状态为休眠状态，收到北向采集数据，设置全部模块唤醒
+        if (sleepStatus_ == 1 && curTime - lastTime < checkIntervalTime_*60 &&
+                curTime - lastSetSleepTime_ > checkIntervalTime_*60) {
+
+            SPDLOG_ERROR("Set Xbus Awaken.");
             //当处于休眠状态，且收到采集。执行唤醒
             int rc = groupMgr.SetSleepStatus(0, true);
             if (rc != 0) {
-                setSleepErrorCnt_++;
                 lastSetSleepTime_ = std::time(nullptr);
                 groupMgr.SetSleepStatus(1, false);
             } else {
                 lastSetSleepTime_ = 0;
-                setSleepErrorCnt_ = 0;
-                ConfigNorth::GetInstance().SetSleepStatus(0);
-                curSleepStatus_ = 0;
+                sleepStatus_ = 0;
+                ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
             }
         }
 
