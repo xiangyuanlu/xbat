@@ -1034,7 +1034,7 @@ void handleCaliFileImport(request& req, response& res) {
                 continue;
             }
             tStr = tStr.substr(tStr.size()-1);
-            int cmd_type = atoi(tStr.c_str()) -1;
+            int cmd_type = atoi(tStr.c_str());
 
             tStr = rowFields[7];
             if(tStr.empty()) {
@@ -1081,7 +1081,7 @@ void handleCaliFileImport(request& req, response& res) {
                     if (gStr != "-") {
                         int g = atoi(gStr.c_str());
                         if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
-                            groupArr[g] = 1;
+                            groupArr[g-1] = 1;
                         }
                     }
                     break;
