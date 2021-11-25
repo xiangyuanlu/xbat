@@ -33,7 +33,7 @@ public:
 
     int GetRCollectStatus() { return collectRStatus_; };//获取内阻测试状态
 
-    shared_ptr<Battery> GetBattery(int addr);//获取指定内阻模块对象
+    shared_ptr<Battery> GetBattery(int index);//获取指定内阻模块对象
 
     int SetParam(int r_cycle, int r_time);//设置内阻采集周期和时间
     int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle,

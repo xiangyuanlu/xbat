@@ -1127,6 +1127,223 @@ void HandleExportHistory(request& req, response& res) {
     }
 }
 
+void handleCaliFile() {
+    string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    fileDir += "sensor_cali.csv";
+
+    if (access(fileDir.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    auto stamp2time = [=] (int ts) {
+        time_t tick = (time_t) (ts);
+        struct tm tm;
+        char s[40] = {0};
+        tm = *localtime(&tick);
+        strftime(s, sizeof(s), "%Y-%m-%d %H:%M:%S", &tm);
+        string str(s);
+        return str;
+    };
+    string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n";
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        auto group = groupMgr.GetGroup(i);
+        if (group) {
+            auto data = group->GetGroupData();
+            auto batNum = std::get<0>(data);
+            for (int j = 1; j <= batNum; j++) {
+                auto bat = group->GetBattery(j);
+                if (bat) {
+                    auto[v, t, r, vTime, rTime, rUpdate] = bat->GetMeasureData();
+                    string gStr = to_string(i+1);
+                    string vStr = v < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", v, 3);
+                    string tStr = t < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", t, 1);
+                    string rStr = r < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", r, 3);
+
+                    string msTime = stamp2time(vTime);
+                    string msRTime = stamp2time(rTime);
+
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
+                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
+                }
+            }
+
+        }
+    }
+
+    int fd = open(fileDir.c_str(), O_RDWR | O_CREAT, 0660);
+    if (fd >= 0) {
+        write(fd, content.c_str(), content.size());
+        ::close(fd);
+        system("sync");
+    }
+}
+
+void handleCaliFileImport(request& req, response& res) {
+    json rJson;
+
+    //保存文件
+    auto &files = req.get_upload_files();
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
+    if (access(filePath.c_str(), F_OK) == 0) {
+        ::remove(filePath.c_str());
+    }
+
+    for (auto &file : files) {
+        rename( file.get_file_path().c_str(), filePath.c_str());
+    }
+    int successNum = 0;//校准成功数量
+    int rowIndex = 0;//行号
+    list<int> fIndexList;//校准失败行数
+    GroupManager& groupMgr = GroupManager::GetInstance();
+
+    int groupArr[XBAT_MAX_GROUP_NUM] = {0};//记录内阻校准的组，将校准后的值写入文件
+    do {
+        //解析csv
+        CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
+        if (csvparser == nullptr) {
+            break;
+        }
+        //解析字段名称
+        const CsvRow *header = CsvParser_getHeader(csvparser);
+        if (header == NULL) {
+            CsvParser_destroy(csvparser);
+            break;
+        }
+        CsvParser_getFields(header);
+        CsvRow *row = nullptr;
+        while (row = CsvParser_getRow(csvparser)) {
+            rowIndex++;
+            const char **rowFields = CsvParser_getFields(row);
+            if (rowFields == nullptr) {
+                CsvParser_destroy_row(row);
+                break;
+            }
+            if (rowFields[1] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
+                || rowFields[7] == nullptr) {//字段名称参考上面导出时格式内容
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+
+            int groupId = atoi(rowFields[1]) -1; //导入时组号要减1 导出时端口号要加1
+
+            int index = atoi(rowFields[3]);
+            if (index > 255 || index <= 0) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+
+            string tStr = rowFields[4];
+            if(tStr.empty()) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+            tStr = tStr.substr(tStr.size()-1);
+            int cmd_type = atoi(tStr.c_str());
+
+            tStr = rowFields[7];
+            if(tStr.empty()) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+            float caliValue = Util::UtilString::StringToFloat(tStr);
+
+            shared_ptr<Sensor> sensor = nullptr;
+            auto group = groupMgr.GetGroup(groupId);
+            if (group) {
+                auto bat = group->GetBattery(index);
+                if (bat) {
+                    sensor = bat->GetSensor();
+                }
+            }
+            if (!sensor) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+            switch (cmd_type) {
+                case 0:
+                {
+                    if (caliValue < 0 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliV(caliValue);
+                    break;
+                }
+                case 1:
+                {
+                    if (caliValue < 0 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliR(caliValue);
+                    string gStr = rowFields[1];
+                    if (gStr != "-") {
+                        int g = atoi(gStr.c_str());
+                        if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
+                            groupArr[g-1] = 1;
+                        }
+                    }
+                    break;
+                }
+                case 2:
+                {
+                    if (caliValue < -100 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliT(caliValue);
+                    break;
+                }
+                default:
+                    fIndexList.push_back(rowIndex);
+                    break;
+            }
+            CsvParser_destroy_row(row);
+        }
+        CsvParser_destroy(csvparser);
+    } while (false);
+
+    for (int i=0; i<XBAT_MAX_GROUP_NUM; i++) {
+        auto gPtr = groupMgr.GetGroup(i);
+        if (gPtr && groupArr[i] == 1) {
+            gPtr->SaveAllBatRValue();
+        }
+    }
+
+    if (successNum > 0) {
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    } else {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+    }
+
+
+    json data;
+    data["successNum"] = successNum;
+    json jList = json::array();
+    for (auto i : fIndexList) {
+        jList.push_back(i);
+    }
+    data["fail_list"] = jList;
+
+    rJson["data"] = data;
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
@@ -1144,5 +1361,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
     server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
     server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData);//set all sleep status
+    server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
+
 
 }

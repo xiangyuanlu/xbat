@@ -357,11 +357,9 @@ json Group::GetBatDataDetail(int num, int size, int addr) {
     return jsData;
 }
 
-shared_ptr<Battery> Group::GetBattery(int addr) {
-    if (addr != 0) {
-        if (addr > 0 && addr <= batterys_.size()) {
-            return batterys_[addr-1];
-        }
+shared_ptr<Battery> Group::GetBattery(int index) {
+    if (index > 0 && index <= batterys_.size()) {
+        return batterys_[index-1];
     }
     return nullptr;
 }
