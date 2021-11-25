@@ -1017,6 +1017,6 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询(自检用)
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_host{}, log_user{});//校准
-    server->set_http_handler<POST>("/api/v3/bat/test/setsleep", handleSetSleep, check_host{}, log_user{});//设置模块唤醒、休眠
+    server->set_http_handler<POST>("/api/v3/test/setsleep", handleSetSleep, check_host{}, log_user{});//设置模块唤醒、休眠
 
 }
