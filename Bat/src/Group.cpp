@@ -745,7 +745,7 @@ void Group::CalGroupV() {
             continue;
         }
 
-        if ( bat->lastMeasureTime_ == 0) {
+        if ( bat->lastMeasureTime_ == 0 && bat->GetSensor() != nullptr) {
             return;//存在模块未采集，不计算电压
         }
 
