@@ -488,7 +488,7 @@ void Xbus::workLoop() {
             }
 
             int tWait = 500;//根据不同命令等待不同时间
-            if (reqRealtime_->frm_[3] == 0x11) {//内阻采集
+            if (reqRealtime_->frm_[3] == 0x11 || reqRealtime_->frm_[3] == 0x14) {//内阻采集
                 tWait = 5000;
             }
             if (reqRealtime_->frm_[1] == 0xFE) {//升级
