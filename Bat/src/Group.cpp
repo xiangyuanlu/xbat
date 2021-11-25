@@ -785,7 +785,7 @@ void Group::CalAverage(bool allCal) {
             }
         }
 
-        if (rTime >= groupParam_.r_last_time) {
+        if (rTime >= groupParam_.r_last_time || bat->GetSensor() == nullptr) {//电池没有对应的内阻模块（重新编址后模块数量发生变化）
             rCount++;//计算本轮采集周期内已采集的内阻数
         }
         if (r > ERROR_DATA_VALUE+1) {
