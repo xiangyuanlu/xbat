@@ -1112,8 +1112,14 @@ void handleCaliFileImport(request& req, response& res) {
         }
     }
 
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
+    if (successNum > 0) {
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    } else {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+    }
+
 
     json data;
     data["successNum"] = successNum;
