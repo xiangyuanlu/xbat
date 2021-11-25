@@ -1010,58 +1010,96 @@ void handleCaliFileImport(request& req, response& res) {
                 fIndexList.push_back(rowIndex);
                 continue;
             }
-            int port = atoi(rowFields[0]) -1; //导入时端口号要减1 导出时端口号要加1
+
+            string tStr = rowFields[0];
+            if(tStr.empty()) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+            tStr = tStr.substr(tStr.size()-1);
+            int port = atoi(tStr.c_str()) -1; //导入时端口号要减1 导出时端口号要加1
 
             int addr = atoi(rowFields[3]);
-            string tStr = rowFields[4];
-            int cmd_type;
-            if (tStr.find("0") != string::npos) {
-                cmd_type = 0;
-            } else if (tStr.find("1") != string::npos) {
-                cmd_type = 1;
-            } else if (tStr.find("2") != string::npos) {
-                cmd_type = 2;
-            } else {
+            if (addr > 255 || addr <= 0) {
                 CsvParser_destroy_row(row);
                 fIndexList.push_back(rowIndex);
                 continue;
             }
 
-            tStr = rowFields[6];
+            tStr = rowFields[4];
             if(tStr.empty()) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+            tStr = tStr.substr(tStr.size()-1);
+            int cmd_type = atoi(tStr.c_str()) -1;
+
+            tStr = rowFields[7];
+            if(tStr.empty()) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
                 continue;
             }
             float caliValue = Util::UtilString::StringToFloat(tStr);
 
             auto xbus = mng.GetXbus(port);
-            if (xbus) {
-                auto sensor = xbus->GetSensor(addr);
-                if (sensor) {
-                    switch (cmd_type) {
-                        case 0:
-                            sensor->CaliV(caliValue); break;
-                        case 1:
-                        {
-                            int rc = sensor->CaliR(caliValue);
-//                            if (rc == 0) {
-//                                std::this_thread::sleep_for(3000ms);
-//                                sensor->MeasureR(true);
-//                            }
-                            string gStr = rowFields[1];
-                            if (gStr != "-") {
-                                int g = atoi(gStr.c_str());
-                                if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
-                                    groupArr[g] = 1;
-                                }
-                            }
-                            break;
-                        }
-                        case 2:
-                            sensor->CaliT(caliValue); break;
-                    }
-                }
+            if (!xbus) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
             }
-            successNum++;
+
+            auto sensor = xbus->GetSensor(addr);
+            if (!sensor) {
+                CsvParser_destroy_row(row);
+                fIndexList.push_back(rowIndex);
+                continue;
+            }
+
+            switch (cmd_type) {
+                case 0:
+                {
+                    if (caliValue < 0 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliV(caliValue);
+                    break;
+                }
+                case 1:
+                {
+                    if (caliValue < 0 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliR(caliValue);
+                    string gStr = rowFields[1];
+                    if (gStr != "-") {
+                        int g = atoi(gStr.c_str());
+                        if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
+                            groupArr[g] = 1;
+                        }
+                    }
+                    break;
+                }
+                case 2:
+                {
+                    if (caliValue < -100 || caliValue > 100) {
+                        fIndexList.push_back(rowIndex);
+                        break;
+                    }
+                    successNum++;
+                    sensor->CaliT(caliValue);
+                    break;
+                }
+                default:
+                    fIndexList.push_back(rowIndex);
+                    break;
+            }
             CsvParser_destroy_row(row);
         }
         CsvParser_destroy(csvparser);
