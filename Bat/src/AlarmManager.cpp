@@ -775,11 +775,22 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
         }
     }
 }
-int AlarmManager::GetAlarmSizeByType(Xbat::AlarmType type) {
+int AlarmManager::GetAlarmSize(Xbat::AlarmType type) {
     int iCount = 0;
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     for (auto alarm : realAlarmList_) {
         if (alarm->alarmType_ == type) {
+            iCount++;
+        }
+    }
+    return iCount;
+}
+
+int AlarmManager::GetAlarmSize(int port, int addr, Xbat::AlarmType type) {
+    int iCount = 0;
+    std::unique_lock<mutex> lk(mtxRealAlarm_);
+    for (auto alarm : realAlarmList_) {
+        if (alarm->alarmType_ == type && alarm->port_ == port && alarm->addr_ == addr) {
             iCount++;
         }
     }

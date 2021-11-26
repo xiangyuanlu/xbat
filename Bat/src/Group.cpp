@@ -635,12 +635,19 @@ int Group::MeasureAllR(int isAuto, string &errMsg) {
         errMsg = "距离上一次采集时间小于120s，采集失败";
         return -3;
     }
+    auto& aMng = AlarmManager::GetInstance();
     for (auto bat : batterys_) {//当存在蓄电池温度超30时，不进行内阻测试
         if (!groupRun_) return -4;
 
         if (bat->tValue_ > 40) {
             errMsg = "模块温度大于40℃，采集失败";
             return -5;
+        }
+
+        if (aMng.GetAlarmSize(bat->port_, bat->addr_, ALARM_T_BATTERY_TOO_LARGE) > 0
+        || aMng.GetAlarmSize(bat->port_, bat->addr_, ALARM_T_BATTERY_TOO_SMALL) > 0) {
+            errMsg = "模块温度告警，采集失败";
+            return -6;
         }
     }
     if (chargeStatus_ != GROUP_FULLCHARGE) {//非放电状态

@@ -83,7 +83,8 @@ public:
     json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num);
     void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath);
     int GetAlarmSize() { return realAlarmList_.size(); };
-    int GetAlarmSizeByType(AlarmType type);
+    int GetAlarmSize(AlarmType type);
+    int GetAlarmSize(int port, int addr, AlarmType type);
 
     void AddAlarm(std::shared_ptr<AlarmInfo> alarm);//添加告警
     void DelAlarm(int port, int addr);//删除告警（删除组或编辑组时，已不存在的电池告警直接删除）
