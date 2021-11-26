@@ -773,12 +773,12 @@ void handleSensorCali(request& req, response& res) {
                     case 0:
                         rc = sensor->CaliV(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3000ms);
+                            std::this_thread::sleep_for(3100ms);
                             sensor->MeasureV(true);
                             rtValue = sensor->GetValueV();
                             bit = 3;
                             if (fabs(caliValue - rtValue) > 0.1) {
-                                std::this_thread::sleep_for(1000ms);
+                                std::this_thread::sleep_for(3100ms);
                                 sensor->MeasureV(true);
                                 rtValue = sensor->GetValueV();
                             }
@@ -787,7 +787,7 @@ void handleSensorCali(request& req, response& res) {
                     case 1:
                         rc = sensor->CaliR(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3000ms);
+                            std::this_thread::sleep_for(3100ms);
                             //sensor->MeasureR(true);
                             bit = 2;
                             rtValue = sensor->GetValueR();
@@ -796,12 +796,12 @@ void handleSensorCali(request& req, response& res) {
                     case 2:
                         rc = sensor->CaliT(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3000ms);
+                            std::this_thread::sleep_for(3100ms);
                             sensor->MeasureT(true);
                             rtValue = sensor->GetValueT();
                             bit = 1;
                             if (fabs(caliValue - rtValue) > 0.1) {
-                                std::this_thread::sleep_for(1000ms);
+                                std::this_thread::sleep_for(3100ms);
                                 sensor->MeasureT(true);
                                 rtValue = sensor->GetValueT();
                             }

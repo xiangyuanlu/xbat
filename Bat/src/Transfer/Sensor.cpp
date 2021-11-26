@@ -221,7 +221,7 @@ int Sensor::CaliV(float caliValue) {
     rc = Restore(0x20);
     if (rc != 0) return -1;
 
-    std::this_thread::sleep_for(2000ms);
+    std::this_thread::sleep_for(3100ms);
 
     rc = MeasureV(true);
     if (rc != 0) return -2;
@@ -242,7 +242,7 @@ int Sensor::CaliT(float caliValue) {
     rc = Restore(0x22);
     if (rc != 0) return -1;
 
-    std::this_thread::sleep_for(2000ms);
+    std::this_thread::sleep_for(3100ms);
 
     rc = MeasureT(true);
     if (rc != 0) return -2;
@@ -270,7 +270,7 @@ int Sensor::CaliR(float caliValue) {
     rc = Restore(0x21);
     if (rc != 0) return -3;
 
-    std::this_thread::sleep_for(2000ms);
+    std::this_thread::sleep_for(3100ms);
 
     rc = MeasureRCal(true);
     if (rc != 0) return -4;
@@ -307,7 +307,7 @@ int Sensor::CaliI(int type, float caliValue) {
     rc = Cali(cmd, iValue_, newValue);
     if (rc != 0) return -3;
 
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(3100ms);
     MeasureI(true);
     return 0;
 }
@@ -331,7 +331,7 @@ int Sensor::CaliGV(int type, float caliValue) {
     rc = Cali(cmd, gvValue_, newValue);
     if (rc != 0) return -3;
 
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(3100ms);
     MeasureGV(true);
     return 0;
 }
@@ -364,14 +364,14 @@ int Sensor::RestoreR() {
 int Sensor::RestoreI() {
     Restore(0x23);
     Restore(0x24);
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(3100ms);
     return 0;
 }
 
 int Sensor::RestoreGV() {
     Restore(0x25);
     Restore(0x26);
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(3100ms);
     return 0;
 }
 

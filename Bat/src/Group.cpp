@@ -220,7 +220,16 @@ json Group::GetParam() {
     js["next_day"] = groupParam_.r_next_time;
     js["status"] = collectRStatus_;//内阻采集状态
 
-    js["condition_for_charge"] = groupParam_.c_cur;
+    string surStr = fmt::format("{:.{}f}", groupParam_.c_cur, 2);//两位精度
+    while (true) {
+        if (surStr[surStr.size()-1] == '0' || surStr[surStr.size()-1] == '.') {
+            surStr = surStr.substr(0, surStr.size()-1);
+        } else {
+            break;
+        }
+    }
+
+    js["condition_for_charge"] = surStr;
 //    js["condition_for_disCharge"] = groupParam_.dc_cur;
     js["period_dc"] = groupParam_.c_cycle;
 //    js["period_on_disCharge"] = groupParam_.dc_cycle;
