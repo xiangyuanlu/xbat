@@ -399,7 +399,14 @@ void handleTimeSync(request& req, response& res) {
     string time_server = js["time_server"].get<string>();
     bool auto_update = js["auto_update"].get<bool>();
     bool now_update = js["now_update"].get<bool>();
-    G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+    int ret = G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+    if (ret == 0) {
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    } else {
+        rJson["error_code"] = "1";
+        rJson["error_msg"] = "Failed";
+    }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -492,6 +499,12 @@ void handleLog(request& req, response& res) {
                 spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
                 spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
                 res.set_status_and_content(status_type::ok, "OK");
+
+                auto ulog = spdlog::get("user_op");
+                if (ulog != nullptr) {//上述操作会将 user_op 等级也修改掉，此处恢复
+                    ulog->set_level(static_cast<spdlog::level::level_enum>(2));
+                    ulog->flush_on(static_cast<spdlog::level::level_enum>(2));
+                }
                 return;
             }
         } catch (const std::exception& e) {

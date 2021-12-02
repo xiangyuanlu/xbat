@@ -48,7 +48,6 @@ NorthManager &NorthManager::GetInstance() {
 }
 
 int NorthManager::SetSleepConfig(int status, int time) {
-    std::unique_lock<mutex> lk(mtxNorth_);
     checkIntervalTime_ = time;
     sleepConfig_ = status;
     lastSetSleepTime_ = 0;
@@ -59,19 +58,18 @@ int NorthManager::GetSleepStatus() {
     return sleepStatus_;
 }
 
-int NorthManager::SetSleepStatus(int status) {
-    std::unique_lock<mutex> lk(mtxNorth_);
-    lastSetSleepTime_ = std::time(nullptr);
-    sleepStatus_ = status;
-    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
-    return 0;
-}
+//int NorthManager::SetSleepStatus(int status) {
+//    std::unique_lock<mutex> lk(mtxConfig_);
+//    lastSetSleepTime_ = std::time(nullptr);
+//    sleepStatus_ = status;
+//    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
+//    return 0;
+//}
 
 int NorthManager::StartNorth(string name) {
     StopNorth(name);
-    std::this_thread::sleep_for(1000ms);
+    std::this_thread::sleep_for(200ms);
 
-    std::unique_lock<mutex> lk(mtxNorth_);
     auto &nConfig = ConfigNorth::GetInstance();
     if (name == N_MQTT) {
         auto[ip, port, name] = nConfig.GetMqttInfo();
@@ -85,21 +83,25 @@ int NorthManager::StartNorth(string name) {
         }
         auto north = make_shared<MqttClient>(sn, ip, port, name);
         north->Start();
+        std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_MQTT] = north;
     } else if (name == N_Modbus_TCP) {
         auto[port, byteModel] = nConfig.GetModbusTcpInfo();
         auto north = make_shared<ModbusService>(port, byteModel);
         north->Start();
+        std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_Modbus_TCP] = north;
     } else if (name == N_Modbus_RTU) {
         auto[slave_addr, baudrate, data_format, com, byteModel] = nConfig.GetModbusRtuInfo();
         auto north = make_shared<ModbusService>(slave_addr, com, baudrate, data_format, byteModel);
         north->Start();
+        std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_Modbus_RTU] = north;
     } else if (name == N_SNMP) {
         auto[port, snmp_version, snmp_write, snmp_read] = nConfig.GetSnmpInfo();
         auto north = make_shared<SnmpService>(port, snmp_version, snmp_write, snmp_read);
         north->Start();
+        std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_SNMP] = north;
     } else {
         SPDLOG_ERROR("Can not start north {0}", name.c_str());
@@ -131,11 +133,10 @@ int NorthManager::StopNorth(string name) {
 }
 
 void NorthManager::CheckNorthSleep() {
-    int lastTime = 0;
     GroupManager& groupMgr = GroupManager::GetInstance();
     while (true) {
         this_thread::sleep_for(100ms);
-        std::unique_lock<mutex> lk(mtxNorth_);
+
         if (sleepConfig_ == 0) {//关闭休眠功能
             if (sleepStatus_ == 1) {//当前属于休眠状态，执行唤醒
                 int curTime = std::time(nullptr);
@@ -157,18 +158,23 @@ void NorthManager::CheckNorthSleep() {
 
             continue;
         }
-        for (auto north : mpNorth_) {
-            if (north.second != nullptr) {
-                int t = north.second->GetLastNorthTime();
-                lastTime = lastTime > t ? lastTime : t;
+
+        {
+            std::unique_lock<mutex> lk(mtxNorth_);
+            for (auto north : mpNorth_) {
+                if (north.second != nullptr) {
+                    int t = north.second->GetLastNorthTime();
+                    lastNorthTime_ = lastNorthTime_ > t ? lastNorthTime_ : t;
+                }
             }
         }
 
-        int curTime = std::time(nullptr);
-        if (lastTime == 0 && sleepStatus_ == 0) lastTime = curTime;
-        lastTime = lastTime > curTime ? curTime : lastTime;//当系统时间被修改时重置
 
-        if (sleepStatus_ == 0 && curTime - lastTime > checkIntervalTime_*60 &&
+        int curTime = std::time(nullptr);
+        if (lastNorthTime_ == 0 && sleepStatus_ == 0) lastNorthTime_ = curTime;
+        lastNorthTime_ = lastNorthTime_ > curTime ? curTime : lastNorthTime_;//当系统时间被修改时重置
+
+        if (sleepStatus_ == 0 && curTime - lastNorthTime_ > checkIntervalTime_*60 &&
         curTime - lastSetSleepTime_ > checkIntervalTime_*60) {//当前状态为唤醒状态，且长时间没采集数据，设置全部模块休眠
             SPDLOG_ERROR("Set Xbus Sleep.");
             //当前状态处于唤醒状态，执行休眠
@@ -184,7 +190,7 @@ void NorthManager::CheckNorthSleep() {
         }
 
         //当前状态为休眠状态，收到北向采集数据，设置全部模块唤醒
-        if (sleepStatus_ == 1 && curTime - lastTime < checkIntervalTime_*60 &&
+        if (sleepStatus_ == 1 && curTime - lastNorthTime_ < checkIntervalTime_*60 &&
                 curTime - lastSetSleepTime_ > checkIntervalTime_*60) {
 
             SPDLOG_ERROR("Set Xbus Awaken.");
@@ -204,12 +210,17 @@ void NorthManager::CheckNorthSleep() {
 }
 
 void NorthManager::CheckIPWhiteList() {
-//    std::unique_lock<mutex> lk(mtxNorth_);
+    std::unique_lock<mutex> lk(mtxNorth_);
     for (auto north : mpNorth_) {
         if (north.second != nullptr) {
             north.second->CheckIPWhiteList();
         }
     }
+}
+
+void NorthManager::SetLastNorthTime() {
+    lastSetSleepTime_ = 0;
+    lastNorthTime_ = std::time(nullptr);
 }
 }
 }

@@ -1,7 +1,6 @@
 #pragma once
 #include <ConfigSystem.h>
 #include <spdlog/spdlog.h>
-
 #include <cinatra.hpp>
 
 using namespace cinatra;
@@ -25,15 +24,15 @@ struct log_user {
 
     bool after(request &req, response &res) {
         if (req.get_method() != "GET") {
+            string host = req.get_conn<cinatra::SSL>()->remote_address();
+            host = host.substr(0, host.find(":"));
             auto body = req.body();
             if (body.size() > 256) {
                 SPDLOG_LOGGER_INFO(spdlog::get("user_op"), "host:{0} method:{1} url:{2} status:{3}",
-                                   req.get_header_value("host"), req.get_method(),
-                                   req.get_url(), res.get_status());
+                                   host, req.get_method(), req.get_url(), res.get_status());
             } else {
                 SPDLOG_LOGGER_INFO(spdlog::get("user_op"), "host:{0} method:{1} url:{2} body:{3} status:{4}",
-                                   req.get_header_value("host"), req.get_method(), req.get_url(),
-                                   req.body(), res.get_status());
+                                   host, req.get_method(), req.get_url(), req.body(), res.get_status());
             }
 
         }

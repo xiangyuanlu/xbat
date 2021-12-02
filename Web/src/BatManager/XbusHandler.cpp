@@ -941,7 +941,7 @@ void handleSensorSleep(request& req, response& res) {
 }
 
 
-void handleSetSleep(request& req, response& res) {
+void handleSetXbusSleep(request& req, response& res) {
     int32_t port = -1;
     int32_t status = 0;
 
@@ -991,7 +991,15 @@ void handleSetSleep(request& req, response& res) {
         }
     }
 
-    NorthManager::GetInstance().SetSleepStatus(status);
+    json rJson;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSetSleep(request& req, response& res) {
+    NorthManager::GetInstance().SetLastNorthTime();
+    std::this_thread::sleep_for(2000ms);
     json rJson;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -1017,6 +1025,7 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询(自检用)
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_host{}, log_user{});//校准
-    server->set_http_handler<POST>("/api/v3/test/setsleep", handleSetSleep, check_host{}, log_user{});//设置模块唤醒、休眠
+    server->set_http_handler<POST>("/api/v3/test/setxbussleep", handleSetXbusSleep, check_host{}, log_user{});//设置模块唤醒、休眠(自检用)
+    server->set_http_handler<POST>("/api/v3/test/setsleep", handleSetSleep, check_host{}, log_user{});//一键唤醒
 
 }

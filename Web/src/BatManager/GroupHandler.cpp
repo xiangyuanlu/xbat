@@ -1312,6 +1312,7 @@ void handleCaliFileImport(request& req, response& res) {
                     break;
             }
             CsvParser_destroy_row(row);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         CsvParser_destroy(csvparser);
     } while (false);
