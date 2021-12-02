@@ -10,6 +10,7 @@
 #include <AlarmManager.h>
 #include <Monitor/MetricManager.h>
 #include <GroupManager.h>
+#include <Exec.h>
 
 #include "../../Version/version.h"
 
@@ -130,7 +131,11 @@ json G3000Manager::GetSystemTimeInfo() {
         js["last_update_time"] = jnl;
         js["update_status"] = jnl;
     }
-    js["auto_update"] = std::get<3>(data);
+    if (std::get<3>(data) == 1) {
+        js["auto_update"] = true;
+    } else {
+        js["auto_update"] = false;
+    }
     return js;
 }
 
@@ -146,7 +151,7 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     if(nowUpdate) {
         tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
         lastSyncTime_ = 0;
-        SyncTime(true);
+        return SyncTime(true);
     }
     return 0;
 }
@@ -258,25 +263,31 @@ void G3000Manager::MeasureT() {
 
 }
 
-void G3000Manager::SyncTime(bool sync) {
+int G3000Manager::SyncTime(bool sync) {
     //获取时间配置，查看是否需要在线程中执行时间同步任务
     auto& config = ConfigTime::GetInstance();
     auto data = config.GetTimeSyncInfo();
     int auto_status = std::get<3>(data);
     if (auto_status == 0 && !sync) {
-        return;
+        return 0;
     }
     string timeServer = std::get<0>(data);
     if (timeServer.size() == 0) {
-        return;
+        return 0;
     }
     int timeSync = std::get<4>(data);
     if (UtilTime::GetSystemTimeCount() - lastSyncTime_ > timeSync) {
         string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
-        system(strCmd.c_str());
+        string result = Xbat::Util::Exec::Run(strCmd);
         lastSyncTime_ = UtilTime::GetSystemTimeCount();
-        config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
+        if (result.find("offset") != string::npos) {
+            config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
+        } else {
+            config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
+            return 1;
+        }
     }
+    return 0;
 }
 
 void G3000Manager::InitTelemetry() {
@@ -323,7 +334,7 @@ void G3000Manager::InitTelemetry() {
         return make_shared<Metric>(rc, 1); });
     AddTelemetry(pid, "2_2_0", "继电器状态", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetRelayStatus(), 1); });// modbus测点
     AddTelemetry(pid, "2_3_0", "通讯状态", "int", "", [&]() -> shared_ptr<Metric> {
-        int alarm = AlarmManager::GetInstance().GetAlarmSizeByType(AlarmType::ALARM_BAT_COMMUNICATION_EXCEPTION);
+        int alarm = AlarmManager::GetInstance().GetAlarmSize(AlarmType::ALARM_BAT_COMMUNICATION_EXCEPTION);
         alarm = alarm > 0 ? 1 : 0;
         return make_shared<Metric>(alarm, 1); });//snmp 测点
     AddTelemetry(pid, "2_4_0", "报警状态", "int", "", [&]() -> shared_ptr<Metric> {

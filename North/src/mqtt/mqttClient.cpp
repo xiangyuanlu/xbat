@@ -273,11 +273,11 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         auto msgID = string(msg->topic + topicSetMetric_.size());
         SPDLOG_INFO("onmessage rid:{0} value:{1} msgid:{2}", rid, sv, msgID);
 
-//        auto& mm = xassets::biz::MetricManager::GetInstance();
+        auto& mm = MetricManager::GetInstance();
 
-//        auto rc = mm.SetMetric(rid, sv);
-        char rc = 0;
-        char payload[] = {rc};
+        int rc = mm.SetMetric(rid, sv);
+        char payload[1];
+        payload[0] = rc;
         if (rc == 0) {
             publish(NULL, (topSetMetricResp_ + msgID + "/OK").c_str(), 1, payload, 0);
         } else {

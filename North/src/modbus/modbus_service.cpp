@@ -7,6 +7,7 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <ConfigSystem.h>
+#include <csvparser.h>
 
 using namespace std;
 using defer = std::shared_ptr<void>;
@@ -118,6 +119,13 @@ void ModbusService::InitMobusRegister() {
         metricMap_[addr] = mp;
     };
 
+
+    string fPath = "/xbrother/app/xbat/Config/modbus.csv";
+    if (access(fPath.c_str(), F_OK) == 0 && LoadCsv(fPath)) {
+        SPDLOG_INFO("Load modbus.csv success.");
+        return;
+    }
+
     int addr = 1;
     //添加网关测点
     string gStr = to_string(XBAT_MAX_GROUP_NUM+1);
@@ -149,6 +157,66 @@ void ModbusService::InitMobusRegister() {
             addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, ""); addr += 2;//温度
         }
     }
+}
+
+bool ModbusService::LoadCsv(string fpath) {
+    std::vector<string> vctResult;
+    CsvParser *csvparser = CsvParser_new(fpath.c_str(), ",", 1);
+    if (csvparser == nullptr) {
+        return false;
+    }
+    const CsvRow *header = CsvParser_getHeader(csvparser);
+    if (header == NULL) {
+        SPDLOG_ERROR("LoadCsv error:{0}", CsvParser_getErrorMessage(csvparser));
+        CsvParser_destroy(csvparser);
+        return false;
+    }
+
+    CsvParser_getFields(header);
+    CsvRow *row;
+    while ((row = CsvParser_getRow(csvparser)) ) {
+        const char **rowFields = CsvParser_getFields(row);//测点ID,寄存器号,数据类型,默认值
+        if (rowFields == nullptr) {
+            CsvParser_destroy_row(row);
+            break;
+        }
+        auto checkData = [&](const char *c, string &s) {
+            if (c == nullptr) {
+                return false;
+            }
+            s = c;
+            return true;
+        };
+
+        //添加单节电池状态表
+        string resource_id = "";
+        if (!checkData(rowFields[0], resource_id)) break;
+        if (resource_id.size() == 0) {
+            CsvParser_destroy_row(row);
+            continue;
+        }
+
+        string addr = "";
+        if (!checkData(rowFields[1], addr)) break;
+        string value_type = "";
+        if (!checkData(rowFields[2], value_type)) break;
+        string poit_value = "";
+        if (!checkData(rowFields[3], poit_value)) break;
+
+        ModbusPoit mp;
+        mp.resource_id = resource_id;
+        if (value_type == "float") {
+            mp.type = E_FLOAT;
+        } else {
+            mp.type = E_INT16;
+        }
+        mp.staticValue = poit_value;
+        metricMap_[atoi(addr.c_str())] = mp;
+
+        CsvParser_destroy_row(row);
+    }
+    CsvParser_destroy(csvparser);
+    return true;
 }
 
 void ModbusService::TcpAccept() {
@@ -187,7 +255,7 @@ void ModbusService::TcpAccept() {
                 close(s);//注意查看句柄释放
             }
         }
-        this_thread::sleep_for(100ms);
+        this_thread::sleep_for(50ms);
     }
 }
 
@@ -203,7 +271,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     uint8_t rsp[260];
 
     while (bThreadRunning_) {
-        if (port_ > 0 && checkWhiteList_ < threadRunning_-1 && ip != "") {
+        if (port_ > 0 && checkWhiteList_ < threadRunning_-1 && ip != "") {//TODO
            if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) != 0) {
                break;
            }

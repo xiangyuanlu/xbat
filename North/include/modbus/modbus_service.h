@@ -52,6 +52,8 @@ private:
 
     void InitMobusRegister();
 
+    bool LoadCsv(std::string fpath);
+
     std::string protocol_;//协议名称
     int byteModel_;//字节顺序，0:CDAB 1:DCBA 2:ABCD 3:BADC
 

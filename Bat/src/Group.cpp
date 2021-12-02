@@ -572,33 +572,43 @@ int Group::Invalidate(int mod) {
 }
 
 void Group::InitTelemetry() {
-    string id = "0_" + to_string(groupIndex_+1);
     string pid = "project_root";
-    auto telem = std::make_shared<Telemetry>(pid, id, "Bat-Group" + to_string(groupIndex_+1));
-    mpTelemetry_[id] = telem;
+    auto telem = std::make_shared<Telemetry>(pid, "0_" + to_string(groupIndex_+1), "Bat-Group" + to_string(groupIndex_+1));
+    mpTelemetry_["0_" + to_string(groupIndex_+1)] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);//跟节点
 
-    AddTelemetry(id, "1_0_1", "内阻模块数量", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
-    AddTelemetry(id, "1_0_2", "组电压", "float", "V",
+    pid = "0_" + to_string(groupIndex_+1);
+    AddTelemetry(pid, "1_0_1", "内阻模块数量", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
+    AddTelemetry(pid, "1_0_2", "组电压", "float", "V",
             [&]() -> shared_ptr<Metric> {
                 if (groupVValue_ > ERROR_DATA_VALUE+1) {
                     return make_shared<Metric>(groupVValue_, 1);
                 }
                 return make_shared<Metric>(groupVValue_, 30);
         });
-    AddTelemetry(id, "1_0_3", "组电流", "float", "A",
+    AddTelemetry(pid, "1_0_3", "组电流", "float", "A",
             [&]() -> shared_ptr<Metric> {
                 if (groupIValue_ > ERROR_DATA_VALUE+1) {
                     return make_shared<Metric>(groupIValue_, 1);
                 }
                 return make_shared<Metric>(groupIValue_, 30);
     });
-    AddTelemetry(id, "1_0_4", "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
-    AddTelemetry(id, "1_0_5", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
-    AddTelemetry(id, "2_0_1", "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
-    AddTelemetry(id, "2_0_2", "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
-    AddTelemetry(id, "2_0_3", "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
-    AddTelemetry(id, "2_0_4", "内阻不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
+    AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
+    AddTelemetry(pid, "1_0_5", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
+    AddTelemetry(pid, "2_0_1", "充电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
+    AddTelemetry(pid, "2_0_2", "放电电流过高", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
+    AddTelemetry(pid, "2_0_3", "电压不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
+    AddTelemetry(pid, "2_0_4", "内阻不均", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
+
+    AddTelemetry(pid, "3_1_0", "手动测试内阻", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); },
+                 [&](string args) -> int {
+                     string errMsg = "";
+                     int rc = MeasureAllR(1, errMsg);
+                     if (rc != 0) {
+                         SPDLOG_ERROR("MeasureAllR error {0}", errMsg.c_str());
+                     }
+                     return rc;
+                 });
 }
 
 void Group::AddTelemetry(string pid, string id, string name, string vtype, string unit,
@@ -608,16 +618,13 @@ void Group::AddTelemetry(string pid, string id, string name, string vtype, strin
     MetricManager::GetInstance().AddTelemetry(telem);
 }
 
-//void Group::AddTelemetry(int index, string name, string vtype, string unit,
-//        function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
-//
-//    auto telem = std::make_shared<Telemetry>(groupIndex_+1, 0, index, name, vtype,
-//            unit, getter, setter);
-//    string id = to_string(groupIndex_+1) + "_0_" + to_string(index);
-//    mpTelemetry_[id] = telem;
-//
-//    MetricManager::GetInstance().AddTelemetry(telem);
-//}
+void Group::AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                         function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
+
+    auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter, setter);
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
+}
 
 int Group::MeasureAllR(int isAuto, string &errMsg) {
     if (collectRStatus_ != 0) {
@@ -652,7 +659,7 @@ int Group::MeasureAllR(int isAuto, string &errMsg) {
     }
     if (chargeStatus_ != GROUP_FULLCHARGE) {//非放电状态
         errMsg = "非浮充状态，采集失败";
-        return -6;
+        return -7;
     }
 
     groupParam_.r_last_time = UtilTime::GetSystemTimeCount();

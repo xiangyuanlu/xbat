@@ -282,7 +282,7 @@ std::string AlarmInfo::GetName() {
     } else if (addr_ > 0x8000) {
         name = "电流" + to_string(addr_ - 0x8000);
     } else if (addr_ > 0) {
-        name = "内阻" + to_string(addr_);
+        name = "内阻" + to_string(sIndex_);
     }
 
     if (alarmType_ == ALARM_T_ENV_TOO_LARGE || alarmType_ == ALARM_T_ENV_TOO_SMALL) {
@@ -532,6 +532,7 @@ int AlarmManager::SetAlarmSensorLigth(int status) {
                 }
                 if (cmd != 0) {
                     sensor->SetAlarm(cmd);
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));//命令之间间隔
                 }
             }
         }

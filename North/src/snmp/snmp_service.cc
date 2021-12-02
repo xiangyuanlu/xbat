@@ -118,10 +118,10 @@ bool SnmpService::initSnmpArgs(int port, string snmp_version, string snmp_write,
     fPath += "Config/snmp.csv";
     if (access(fPath.c_str(), F_OK) != 0) {
         auto fs = cmrc::csv::get_filesystem();
-        auto cfgYaml = fs.open("csv/snmp.csv");
+        auto cfgSnmp = fs.open("csv/snmp.csv");
         int fd = open(fPath.c_str(), O_RDWR | O_CREAT, 0660);
         if (fd >= 0) {
-            int r = write(fd, cfgYaml.cbegin(), cfgYaml.size());
+            int r = write(fd, cfgSnmp.cbegin(), cfgSnmp.size());
             close(fd);
             system("sync");
         }
