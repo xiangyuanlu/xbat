@@ -81,10 +81,11 @@ int ModbusService::Start() {
 
 
 int ModbusService::Stop() {
+    SPDLOG_ERROR("~ModbusService start.");
     bThreadRunning_ = false;
     //停止线程
-    for (int i = 0; i < 10; i++) {
-        std::this_thread::sleep_for(500ms);
+    for (int i = 0; i < 30; i++) {
+        std::this_thread::sleep_for(100ms);
         if (threadRunning_.load() <= 0) {
             break;
         }
