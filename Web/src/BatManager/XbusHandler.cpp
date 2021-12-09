@@ -737,6 +737,43 @@ void handleSensorCali(request& req, response& res) {
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
     }
 
+    string errMsg = "";
+    if (sensor_type == 0) {//内阻校准，对值进行限制
+        switch (cmd_type) {
+            case 0:
+            {
+                if (caliValue <= 0 && caliValue >= 60) {
+                    errMsg = "请输入0~60之内的值进行校准";
+                }
+                break;
+            }
+            case 1:
+            {
+                if (caliValue <= 0 && caliValue >= 100) {
+                    errMsg = "请输入0~100之内的值进行校准";
+                }
+                break;
+            }
+            case 2:
+            {
+                if (caliValue <= -100 && caliValue >= 100) {
+                    errMsg = "请输入-100~100之内的值进行校准";
+                }
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (!errMsg.empty()) {
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = errMsg;
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+    }
+
+
     json jsData;
     int rc = 0;
     int caliNum = 0;
@@ -764,6 +801,7 @@ void handleSensorCali(request& req, response& res) {
                     } else {
                         unCaliNum++;
                     }
+                    std::this_thread::sleep_for(10ms);
                 }
             }
         } else {//校准单个模块
@@ -773,12 +811,12 @@ void handleSensorCali(request& req, response& res) {
                     case 0:
                         rc = sensor->CaliV(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3100ms);
+                            std::this_thread::sleep_for(1000ms);
                             sensor->MeasureV(true);
                             rtValue = sensor->GetValueV();
                             bit = 3;
                             if (fabs(caliValue - rtValue) > 0.1) {
-                                std::this_thread::sleep_for(3100ms);
+                                std::this_thread::sleep_for(2000ms);
                                 sensor->MeasureV(true);
                                 rtValue = sensor->GetValueV();
                             }
@@ -796,12 +834,12 @@ void handleSensorCali(request& req, response& res) {
                     case 2:
                         rc = sensor->CaliT(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3100ms);
+                            std::this_thread::sleep_for(1000ms);
                             sensor->MeasureT(true);
                             rtValue = sensor->GetValueT();
                             bit = 1;
                             if (fabs(caliValue - rtValue) > 0.1) {
-                                std::this_thread::sleep_for(3100ms);
+                                std::this_thread::sleep_for(2000ms);
                                 sensor->MeasureT(true);
                                 rtValue = sensor->GetValueT();
                             }

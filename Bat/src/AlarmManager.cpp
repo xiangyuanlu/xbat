@@ -363,14 +363,17 @@ AlarmManager &AlarmManager::GetInstance() {
 }
 
 void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    for (auto a : realAlarmList_) {
-        if (a->port_ == alarm->port_ && a->addr_ == alarm->addr_
-        && a->alarmType_ == alarm->alarmType_) {
-            return;
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        for (auto a : realAlarmList_) {
+            if (a->port_ == alarm->port_ && a->addr_ == alarm->addr_
+                && a->alarmType_ == alarm->alarmType_) {
+                return;
+            }
         }
+        realAlarmList_.push_back(alarm);
     }
-    realAlarmList_.push_back(alarm);
+
     auto xbus = XbusManager::GetInstance().GetXbus(alarm->port_);
     if (xbus && alarm->addr_ != 0) {
         auto sensor = xbus->GetSensor(alarm->addr_);
@@ -384,15 +387,18 @@ void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
 }
 
 void AlarmManager::DelAlarm(int port, int addr) {
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
-    for (; iter != realAlarmList_.end();) {
-        if ((*iter)->port_ == port && (*iter)->addr_ == addr) {
-            realAlarmList_.erase(iter++);
-        } else {
-            ++iter;
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
+        for (; iter != realAlarmList_.end();) {
+            if ((*iter)->port_ == port && (*iter)->addr_ == addr) {
+                realAlarmList_.erase(iter++);
+            } else {
+                ++iter;
+            }
         }
     }
+
     //下发灭灯
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus && addr != 0) {
@@ -407,27 +413,37 @@ void AlarmManager::DelAlarm(int port, int addr) {
 }
 
 void AlarmManager::DelAlarm(int group) {
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
-    for (; iter != realAlarmList_.end();) {
-        if ((*iter)->group_ == group) {
-            //下发灭灯
-            auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
-            if (xbus && (*iter)->addr_ != 0) {
-                auto sensor = xbus->GetSensor((*iter)->addr_);
-                if (sensor) {
-                    auto data = sensor->GetAlarmStatus();
-                    int stauts = std::get<0>(data);
-                    if (stauts != 0) {
-                        sensor->SetAlarm(0xB0);
-                    }
-                }
+    list<shared_ptr<AlarmInfo>> delAlarm;
+    list<shared_ptr<AlarmInfo>>::iterator iter;
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        iter = realAlarmList_.begin();
+        for (; iter != realAlarmList_.end();) {
+            if ((*iter)->group_ == group) {
+                delAlarm.push_back(*iter);
+                realAlarmList_.erase(iter++);
+            } else {
+                ++iter;
             }
-            realAlarmList_.erase(iter++);
-        } else {
-            ++iter;
         }
     }
+
+    iter = delAlarm.begin();
+    for (; iter != realAlarmList_.end(); iter++) {
+        //下发灭灯
+        auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
+        if (xbus && (*iter)->addr_ != 0) {
+            auto sensor = xbus->GetSensor((*iter)->addr_);
+            if (sensor) {
+                auto data = sensor->GetAlarmStatus();
+                int stauts = std::get<0>(data);
+                if (stauts != 0) {
+                    sensor->SetAlarm(0xB0);
+                }
+            }
+        }
+    }
+
     lastSaveTime_ = 0;
 }
 
@@ -453,24 +469,27 @@ void AlarmManager::ResAlarm(int group, Xbat::AlarmType type) {
 
 void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
     int iCount = 0;
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
-    for (; iter != realAlarmList_.end();) {
-        auto alarm = *iter;
-        if (alarm->port_ == port && alarm->addr_ == addr) {
-            iCount++;
-            if (alarm->alarmType_ == type) {
-                realAlarmList_.erase(iter++);
-                alarm->restoreTime_ = UtilTime::GetSystemTimeCount();
-                std::unique_lock<mutex> lk(mtxHistoryAlarm_);
-                historyAlarmList_.push_back(alarm);
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
+        for (; iter != realAlarmList_.end();) {
+            auto alarm = *iter;
+            if (alarm->port_ == port && alarm->addr_ == addr) {
+                iCount++;
+                if (alarm->alarmType_ == type) {
+                    realAlarmList_.erase(iter++);
+                    alarm->restoreTime_ = UtilTime::GetSystemTimeCount();
+                    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+                    historyAlarmList_.push_back(alarm);
+                } else {
+                    ++iter;
+                }
             } else {
                 ++iter;
             }
-        } else {
-            ++iter;
         }
     }
+
     if (iCount == 1) {//当模块中已经没有其他告警时，下发灭灯命令
         auto xbus = XbusManager::GetInstance().GetXbus(port);
         if (xbus && addr != 0) {
@@ -495,10 +514,13 @@ int AlarmManager::SetAlarmTime(int time) {
     alarmLightTime_ = time;
     auto& config = ConfigSystem::GetInstance();
     config.SetAlarmLightTime(time);
-
+    list<shared_ptr<AlarmInfo>> alarmList;
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        alarmList = realAlarmList_;
+    }
     //设置告警时长后重新计时
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    for (auto alarm : realAlarmList_) {
+    for (auto alarm : alarmList) {
         int port = alarm->port_;
         int addr = alarm->addr_;
         auto xbus = XbusManager::GetInstance().GetXbus(port);
@@ -518,14 +540,19 @@ int AlarmManager::SetAlarmTime(int time) {
 
 int AlarmManager::SetAlarmSensorLigth(int status) {
     SPDLOG_DEBUG("SetAlarmSensorLigth status:{0}", status);
-    std::unique_lock<mutex> lk(mtxRealAlarm_);
-    for (auto alarm : realAlarmList_) {
+    list<shared_ptr<AlarmInfo>> alarmList;
+    {
+        std::unique_lock<mutex> lk(mtxRealAlarm_);
+        alarmList = realAlarmList_;
+    }
+    for (auto alarm : alarmList) {
         int port = alarm->port_;
         int addr = alarm->addr_;
         auto xbus = XbusManager::GetInstance().GetXbus(port);
         if (xbus && addr != 0) {
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
+                sensor->UpdateAlarmLigthTime();
                 char cmd = 0xB0;
                 if (status) {
                     cmd = alarm->GetAlarmCmd();
@@ -598,15 +625,17 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
     list<shared_ptr<AlarmInfo>> history;
 
     //从本地获取告警记录
-    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
-    for (auto alarm : historyAlarmList_) {
-        if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
-            continue;
+    {
+        std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+        for (auto alarm : historyAlarmList_) {
+            if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+                continue;
+            }
+            if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+                continue;
+            }
+            history.push_back(alarm);
         }
-        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
-            continue;
-        }
-        history.push_back(alarm);
     }
 
     //从文件读取告警记录
@@ -726,15 +755,17 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
     }
 
     //从本地获取告警记录
-    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
-    for (auto alarm : historyAlarmList_) {
-        if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
-            continue;
+    {
+        std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+        for (auto alarm : historyAlarmList_) {
+            if (group != XBAT_MAX_GROUP_NUM && group != alarm->group_) {//16:查询所有组、环境告警、端口通讯故障告警  0~15：查询单个组
+                continue;
+            }
+            if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
+                continue;
+            }
+            history.push_back(alarm);
         }
-        if ((sTime > 0 && alarm->alarmTime_ < sTime) || (eTime > 0 && alarm->alarmTime_ > eTime)) {
-            continue;
-        }
-        history.push_back(alarm);
     }
 
     string content = "序号,电池组号,模块地址编号,告警内容,告警时间,恢复时间,当前状态\n";
@@ -803,8 +834,12 @@ void AlarmManager::workLoop() {
         std::this_thread::sleep_for(500ms);
 
         //处理告警灭灯
-        std::unique_lock<mutex> lk(mtxRealAlarm_);
-        for (auto alarm : realAlarmList_) {
+        list<shared_ptr<AlarmInfo>> alarmList;
+        {
+            std::unique_lock<mutex> lk(mtxRealAlarm_);
+            alarmList = realAlarmList_;
+        }
+        for (auto alarm : alarmList) {
             int port = alarm->port_;
             int addr = alarm->addr_;
             auto xbus = XbusManager::GetInstance().GetXbus(port);
@@ -824,11 +859,11 @@ void AlarmManager::workLoop() {
             lastSaveTime_ = UtilTime::GetSystemTimeCount();
             char *buf = nullptr;
             int len = 0;
-            for (auto alarm : realAlarmList_) {
+            for (auto alarm : alarmList) {
                 if (buf == nullptr) {
                     char temp[128];
                     int size = alarm->GetInfoToChar(temp);
-                    buf = new char[realAlarmList_.size() * size + 1];
+                    buf = new char[alarmList.size() * size + 1];
                 }
                 if (buf) {
                     len += alarm->GetInfoToChar(buf + len);
@@ -851,18 +886,21 @@ void AlarmManager::workLoop() {
             }
 
             len = 0;
-            std::unique_lock<mutex> lk(mtxHistoryAlarm_);
-            for (auto alarm : historyAlarmList_) {
-                if (buf == nullptr) {
-                    char temp[128];
-                    int size = alarm->GetInfoToChar(temp);
-                    buf = new char[historyAlarmList_.size() * size + 1];
+
+            {
+                std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+                for (auto alarm : historyAlarmList_) {
+                    if (buf == nullptr) {
+                        char temp[128];
+                        int size = alarm->GetInfoToChar(temp);
+                        buf = new char[historyAlarmList_.size() * size + 1];
+                    }
+                    if (buf) {
+                        len += alarm->GetInfoToChar(buf + len);
+                    }
                 }
-                if (buf) {
-                    len += alarm->GetInfoToChar(buf + len);
-                }
+                historyAlarmList_.clear();
             }
-            historyAlarmList_.clear();
 
             if (buf != nullptr) {
                 string historyAlarmFile = cfg.CurrentDir() + "/AlarmData/HistoryAlarm";

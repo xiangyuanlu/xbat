@@ -1201,6 +1201,7 @@ void handleCaliFileImport(request& req, response& res) {
     list<int> fIndexList;//校准失败行数
     GroupManager& groupMgr = GroupManager::GetInstance();
 
+    list<tuple<int, float, shared_ptr<Sensor>, int>> caliList;
     int groupArr[XBAT_MAX_GROUP_NUM] = {0};//记录内阻校准的组，将校准后的值写入文件
     do {
         //解析csv
@@ -1269,53 +1270,54 @@ void handleCaliFileImport(request& req, response& res) {
                 fIndexList.push_back(rowIndex);
                 continue;
             }
-            switch (cmd_type) {
-                case 0:
-                {
-                    if (caliValue < 0 || caliValue > 100) {
-                        fIndexList.push_back(rowIndex);
-                        break;
+
+
+            if (cmd_type == 0 && caliValue >= 0 && caliValue <= 60) {//电压校准
+                caliList.push_back(make_tuple(cmd_type, caliValue, sensor, 0));
+            }
+            if (cmd_type == 1 && caliValue >= 0 && caliValue < 100) {
+                caliList.push_back(make_tuple(cmd_type, caliValue, sensor, 0));
+                string gStr = rowFields[1];
+                if (gStr != "-") {
+                    int g = atoi(gStr.c_str());
+                    if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
+                        groupArr[g-1] = 1;
                     }
-                    successNum++;
-                    sensor->CaliV(caliValue);
-                    break;
                 }
-                case 1:
-                {
-                    if (caliValue < 0 || caliValue > 100) {
-                        fIndexList.push_back(rowIndex);
-                        break;
-                    }
-                    successNum++;
-                    sensor->CaliR(caliValue);
-                    string gStr = rowFields[1];
-                    if (gStr != "-") {
-                        int g = atoi(gStr.c_str());
-                        if (g >= 0 && g < XBAT_MAX_GROUP_NUM) {
-                            groupArr[g-1] = 1;
-                        }
-                    }
-                    break;
-                }
-                case 2:
-                {
-                    if (caliValue < -100 || caliValue > 100) {
-                        fIndexList.push_back(rowIndex);
-                        break;
-                    }
-                    successNum++;
-                    sensor->CaliT(caliValue);
-                    break;
-                }
-                default:
-                    fIndexList.push_back(rowIndex);
-                    break;
+            }
+            if (cmd_type == 2 && caliValue >= -100 && caliValue <= 100) {
+                caliList.push_back(make_tuple(cmd_type, caliValue, sensor, 0));
             }
             CsvParser_destroy_row(row);
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         CsvParser_destroy(csvparser);
     } while (false);
+
+    successNum = caliList.size();
+    for (auto &item : caliList) {
+        auto[cmd_type, caliValue, sensor, rc] = item;
+        std::this_thread::sleep_for(10ms);
+        switch (cmd_type) {
+            case 0: rc = sensor->Restore(0x20); break;
+            case 1: rc = sensor->Restore(0x21); break;//TODO 此处没有对内阻校准做限制（温度、时间）
+            case 2: rc = sensor->Restore(0x22); break;
+            default: break;
+        }
+        std::get<3>(item) = rc;
+    }
+
+    std::this_thread::sleep_for(3000ms);
+    for (auto &item : caliList) {
+        auto[cmd_type, caliValue, sensor, rc] = item;
+        if (rc != 0) continue;//恢复出厂设置失败的，则不进行校准
+        std::this_thread::sleep_for(10ms);
+        switch (cmd_type) {
+            case 0: sensor->CaliV(caliValue, false); break;
+            case 1: sensor->CaliR(caliValue, false); break;
+            case 2: sensor->CaliT(caliValue, false); break;
+            default: break;
+        }
+    }
 
     for (int i=0; i<XBAT_MAX_GROUP_NUM; i++) {
         auto gPtr = groupMgr.GetGroup(i);

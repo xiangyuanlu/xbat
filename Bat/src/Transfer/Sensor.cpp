@@ -215,13 +215,14 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
     return 0;
 }
 
-int Sensor::CaliV(float caliValue) {
+int Sensor::CaliV(float caliValue, bool isRestore) {
     //restore V
     int rc = 0;
-    rc = Restore(0x20);
-    if (rc != 0) return -1;
-
-    std::this_thread::sleep_for(3100ms);
+    if (isRestore) {
+        rc = Restore(0x20);
+        if (rc != 0) return -1;
+        std::this_thread::sleep_for(3100ms);
+    }
 
     rc = MeasureV(true);
     if (rc != 0) return -2;
@@ -237,12 +238,13 @@ int Sensor::CaliV(float caliValue) {
     return 0;
 }
 
-int Sensor::CaliT(float caliValue) {
+int Sensor::CaliT(float caliValue, bool isRestore) {
     int rc = 0;
-    rc = Restore(0x22);
-    if (rc != 0) return -1;
-
-    std::this_thread::sleep_for(3100ms);
+    if (isRestore) {
+        rc = Restore(0x22);
+        if (rc != 0) return -1;
+        std::this_thread::sleep_for(3100ms);
+    }
 
     rc = MeasureT(true);
     if (rc != 0) return -2;
@@ -258,7 +260,7 @@ int Sensor::CaliT(float caliValue) {
     return 0;
 }
 
-int Sensor::CaliR(float caliValue) {
+int Sensor::CaliR(float caliValue, bool isRestore) {
     if (UtilTime::GetSystemTimeCount() - lastMeasureRTime_ < 120) {
         return -1;
     }
@@ -266,11 +268,11 @@ int Sensor::CaliR(float caliValue) {
         return -2;
     }
     int rc = 0;
-
-    rc = Restore(0x21);
-    if (rc != 0) return -3;
-
-    std::this_thread::sleep_for(3100ms);
+    if (isRestore) {
+        rc = Restore(0x21);
+        if (rc != 0) return -3;
+        std::this_thread::sleep_for(3100ms);
+    }
 
     rc = MeasureRCal(true);
     if (rc != 0) return -4;

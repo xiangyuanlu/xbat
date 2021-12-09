@@ -37,9 +37,9 @@ public:
     int SetSensorRange(float range);
 
     int Cali(int cmd, int caliPoint, float factor);
-    int CaliV(float value);
-    int CaliT(float value);
-    int CaliR(float value);
+    int CaliV(float value, bool isRestore = true);
+    int CaliT(float value, bool isRestore = true);
+    int CaliR(float value, bool isRestore = true);
     int CaliI(int type, float value);
     int CaliGV(int type, float value);
 

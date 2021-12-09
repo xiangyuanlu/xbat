@@ -78,12 +78,19 @@ private:
 public:
     static AlarmManager &GetInstance();
 
+    //获取实时告警数据，返回json
     json GetRealTimeAlarm(int group, int size, int num);
+    //获取实时数据，返回结构体，用于LED显示
     void GetRealTimeAlarm(int group, std::list<std::shared_ptr<AlarmInfo>>& alarmList);
+    //获取历史告警数据，返回json
     json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num);
+    //导出历史告警数据
     void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath);
+    //获取实时告警数，用于判断网关是否处于告警状态和LED显示网关当前告警数量
     int GetAlarmSize() { return realAlarmList_.size(); };
+    //获取指定告警类型的实时告警数量
     int GetAlarmSize(AlarmType type);
+    //获取指定端口、地址码、告警类型的告警数量，用于判断当前模块是否有告警
     int GetAlarmSize(int port, int addr, AlarmType type);
 
     void AddAlarm(std::shared_ptr<AlarmInfo> alarm);//添加告警
@@ -111,8 +118,8 @@ private:
     std::mutex mtxHistoryAlarm_;
     std::list<std::shared_ptr<AlarmInfo>> historyAlarmList_;
 
-    int saveAlarmTime_;
-    int lastSaveTime_;
+    int saveAlarmTime_;//定时存储告警数据时间间隔
+    int lastSaveTime_;//上一次存储时间
 
 };
 
