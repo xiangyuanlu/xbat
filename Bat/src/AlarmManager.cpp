@@ -429,7 +429,7 @@ void AlarmManager::DelAlarm(int group) {
     }
 
     iter = delAlarm.begin();
-    for (; iter != realAlarmList_.end(); iter++) {
+    for (; iter != delAlarm.end(); iter++) {
         //下发灭灯
         auto xbus = XbusManager::GetInstance().GetXbus((*iter)->port_);
         if (xbus && (*iter)->addr_ != 0) {

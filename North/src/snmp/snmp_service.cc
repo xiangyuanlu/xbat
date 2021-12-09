@@ -193,14 +193,14 @@ bool SnmpService::loadMib() {
             if (!m_pOidMgr->AddOidStatic(resource_id, cell_oid,
                                          tag_map.find(cell_tag) == tag_map.end() ? TAG_OCTET_STRING : tag_map[cell_tag],
                                          cell_value)) {
-                SPDLOG_ERROR("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
+                SPDLOG_INFO("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
             }
         } else {
             //将单节电池进行逐一添加
             if (!m_pOidMgr->AddOid(resource_id, cell_oid,
                                    tag_map.find(cell_tag) == tag_map.end() ? TAG_OCTET_STRING
                                                                                   : tag_map[cell_tag])) {
-                SPDLOG_ERROR("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
+                SPDLOG_INFO("snmp load mib: oid({0}) parse failed", cell_oid.c_str());
             }
         }
     }

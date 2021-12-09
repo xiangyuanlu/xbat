@@ -742,21 +742,21 @@ void handleSensorCali(request& req, response& res) {
         switch (cmd_type) {
             case 0:
             {
-                if (caliValue <= 0 && caliValue >= 60) {
+                if (caliValue <= 0 || caliValue >= 60) {
                     errMsg = "请输入0~60之内的值进行校准";
                 }
                 break;
             }
             case 1:
             {
-                if (caliValue <= 0 && caliValue >= 100) {
+                if (caliValue <= 0 || caliValue >= 100) {
                     errMsg = "请输入0~100之内的值进行校准";
                 }
                 break;
             }
             case 2:
             {
-                if (caliValue <= -100 && caliValue >= 100) {
+                if (caliValue <= -100 || caliValue >= 100) {
                     errMsg = "请输入-100~100之内的值进行校准";
                 }
                 break;
@@ -825,7 +825,7 @@ void handleSensorCali(request& req, response& res) {
                     case 1:
                         rc = sensor->CaliR(caliValue);
                         if (rc == 0) {
-                            std::this_thread::sleep_for(3100ms);
+//                            std::this_thread::sleep_for(3100ms);
                             //sensor->MeasureR(true);
                             bit = 2;
                             rtValue = sensor->GetValueR();
