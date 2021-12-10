@@ -228,6 +228,26 @@ int watchdog() {
     return -1;
 }
 
+int ReplaceScript() {
+    string dstPath = "/etc/init.d/S45app";
+    string srcPath = "misc/S45app";
+    if (access(dstPath.c_str(), F_OK) == 0) {
+        system(string("rm -rf " + dstPath).c_str());
+    }
+
+    auto fs = cmrc::misc::get_filesystem();
+    auto cfgMisc = fs.open(srcPath.c_str());
+    int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
+    if (fd >= 0) {
+        write(fd, cfgMisc.cbegin(), cfgMisc.size());
+        ::close(fd);
+        system(string("chmod +x " + dstPath).c_str());
+        cout << "Set " << dstPath << " success." << endl;
+    } else {
+        cout << "Write " << dstPath << " fail." << endl;
+    }
+}
+
 int main(int argc, char** argv) {
     cmdline::parser p;
 
@@ -237,6 +257,7 @@ int main(int argc, char** argv) {
     p.add("watchdog", 'w', "wathdog mode");
     p.add("uninstall", 'u', "uninstall xbat");
     p.add("upgrade", 'p', "upgrade xbat");
+    p.add("oldVersion", 'f', "old version");
 
     p.parse_check(argc, argv);
     if (p.exist("version")) {
@@ -245,23 +266,15 @@ int main(int argc, char** argv) {
     }
 
     if (p.exist("script")) {//替换脚本
-        string dstPath = "/etc/init.d/S45app";
-        string srcPath = "misc/S45app";
-        if (access(dstPath.c_str(), F_OK) == 0) {
-            system(string("rm -rf " + dstPath).c_str());
-        }
+        ReplaceScript();
+        return 0;
+    }
 
-        auto fs = cmrc::misc::get_filesystem();
-        auto cfgMisc = fs.open(srcPath.c_str());
-        int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
-        if (fd >= 0) {
-            write(fd, cfgMisc.cbegin(), cfgMisc.size());
-            ::close(fd);
-            system(string("chmod +x " + dstPath).c_str());
-            cout << "Set " << dstPath << " success." << endl;
-        } else {
-            cout << "Write " << dstPath << " fail." << endl;
-        }
+    if (p.exist("oldVersion")) {//旧版本升级，替换脚本
+        ReplaceScript();
+        system("rm -rf /usr/bin/xbm.sh");
+        system("sync");
+        system("reboot");
         return 0;
     }
 
