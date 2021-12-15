@@ -406,7 +406,7 @@ void AlarmManager::DelAlarm(int port, int addr) {
         if (sensor) {
             auto [status, atime] = sensor->GetAlarmStatus();
             if (status != 0) {
-                sensor->SetAlarm(0xB0);
+                sensor->SetAlarm(0xB0, false);
             }
         }
     }
@@ -438,7 +438,8 @@ void AlarmManager::DelAlarm(int group) {
                 auto data = sensor->GetAlarmStatus();
                 int stauts = std::get<0>(data);
                 if (stauts != 0) {
-                    sensor->SetAlarm(0xB0);
+                    sensor->SetAlarm(0xB0, false);
+                    this_thread::sleep_for(10ms);
                 }
             }
         }

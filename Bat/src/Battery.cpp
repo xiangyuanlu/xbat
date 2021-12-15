@@ -67,7 +67,7 @@ json Battery::GetInfo() {
 }
 
 void Battery::Start() {
-    GetSensor();
+    Invalidate(1);
 }
 
 void Battery::Stop() {
@@ -103,7 +103,9 @@ int Battery::Invalidate(int mod) {
         }
         lastMeasureRTime_ = sensor->GetLastMsRTime();
     } else {
-
+        vValue_ = INIT_DATA_VALUE;
+        tValue_ = INIT_DATA_VALUE;
+        vEquilibrium_ = INIT_DATA_VALUE;
     }
 
     for (auto tele : mpTelemetry_) {
@@ -131,23 +133,10 @@ tuple<float, float, float, int, int, bool> Battery::GetMeasureData() {
     return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate};
 }
 
-//tuple<float , float , float > Battery::GetCalData() {
-//    return {vEquilibrium_, rEquilibrium_, rRate_};
-//}
-
 tuple<float , int , int > Battery::GetRemainData() {
     return {remainVolume_, remainTime_, soh_};
 
 }
-
-//int Battery::UpdateVAvg(float v) {
-//    vEquilibrium_ = vValue_ - v;
-//    return 0;
-//}
-//int Battery::UpdateRAvg(float r) {
-//    rEquilibrium_ = rValue_ - r;
-//    return 0;
-//}
 
 shared_ptr<Sensor> Battery::GetSensor() {
     auto sensor = sensor_.lock();
@@ -162,18 +151,6 @@ shared_ptr<Sensor> Battery::GetSensor() {
     }
     return sensor;
 }
-//
-//int Battery::GetPort() {
-//    return port_;
-//}
-//
-//int Battery::GetAddr() {
-//    return addr_;
-//}
-//
-//tuple<float, int> Battery::GetDischargeInfo() {
-//    return {allDischargeVolume_, allDischargeTime_};
-//}
 
 void Battery::InitTelemetry() {
     string pid = "0_" + to_string(group_+1);

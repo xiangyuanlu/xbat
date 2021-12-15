@@ -10,25 +10,25 @@ using json = nlohmann::json;
 namespace Xbat {
 enum AlarmType {
     //0x00，内阻告警
-    ALARM_R_CHANGE_TOO_LARGE,//内阻变化率过大
-    ALARM_R_EQUILIBRIUM_TOO_LARGE,//内阻均衡度过大
+    ALARM_R_CHANGE_TOO_LARGE,//内阻变化率过大 0
+    ALARM_R_EQUILIBRIUM_TOO_LARGE,//内阻均衡度过大 1
 
     //电压告警
-    ALARM_V_FC_TOO_LARGE, //浮充电压过大
-    ALARM_V_FC_TOO_SMALL, //浮充电压过小
-    ALARM_V_CHARGE_TOO_LARGE, //充电电压过大
-    ALARM_V_DISCHARGE_TOO_SMALL, //放电电压过小
-    ALARM_V_EQUILIBRIUM_TOO_LARGE,//电压均衡度过大
-    ALARM_V_GROUP_TOO_LARGE,//组电压过大
-    ALARM_V_GROUP_TOO_SMALL,//组电压过小
+    ALARM_V_FC_TOO_LARGE, //浮充电压过大 2
+    ALARM_V_FC_TOO_SMALL, //浮充电压过小 3
+    ALARM_V_CHARGE_TOO_LARGE, //充电电压过大 4
+    ALARM_V_DISCHARGE_TOO_SMALL, //放电电压过小 5
+    ALARM_V_EQUILIBRIUM_TOO_LARGE,//电压均衡度过大 6
+    ALARM_V_GROUP_TOO_LARGE,//组电压过大 7
+    ALARM_V_GROUP_TOO_SMALL,//组电压过小 8
 
     //温度告警
-    ALARM_T_BATTERY_TOO_LARGE,//电池温度过高
-    ALARM_T_BATTERY_TOO_SMALL,//电池温度过低
+    ALARM_T_BATTERY_TOO_LARGE,//电池温度过高 9
+    ALARM_T_BATTERY_TOO_SMALL,//电池温度过低 10
 
     //电流告警
-    ALARM_I_CHARGE_TOO_LARGE,//充电电流过大
-    ALARM_I_DISCHARGE_TOO_LARGE,//放电电流过大
+    ALARM_I_CHARGE_TOO_LARGE,//充电电流过大 11
+    ALARM_I_DISCHARGE_TOO_LARGE,//放电电流过大 12
 
     //模块控制休眠、唤醒失败
     ALARM_SENSOR_SLEEP_FAIL,

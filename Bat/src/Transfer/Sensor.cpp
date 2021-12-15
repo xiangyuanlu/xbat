@@ -432,7 +432,7 @@ int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
     return rc;
 }
 
-int Sensor::SetAlarm(char cmd) {
+int Sensor::SetAlarm(char cmd, bool isCheckResp) {
     auto xbus =GetXbus();
     if (xbus == nullptr) {
         return -1;
@@ -443,10 +443,12 @@ int Sensor::SetAlarm(char cmd) {
         SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
         return -2;
     }
-    auto resp = req->Wait(3000);
-    if (resp == nullptr) {
-        SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
-        return -3;
+    if (isCheckResp) {
+        auto resp = req->Wait(3000);
+        if (resp == nullptr) {
+            SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
+            return -3;
+        }
     }
 
     if (cmd == 0xB0) {
@@ -701,7 +703,15 @@ int Sensor::DO() {
     int protocol = GetXbus()->GetProtocol();
     if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
         SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
-        if (addr_ > 0 && addr_ < 255) {
+        if (addr_ >= 0x9000) {
+            while (cnt++ < tryCnt) {
+                if (MeasureGV() == 0) break;
+            }
+        } else if (addr_ >= 0x8000 && addr_ < 0x9000) {
+            while (cnt++ < tryCnt) {
+                if (MeasureI() == 0) break;
+            }
+        } else if (addr_ > 0 && addr_ < 0x8000) {
             if (protocol < 2) {
                 while (cnt++ < tryCnt) {
                     if (MeasureV() == 0) break;
@@ -714,14 +724,6 @@ int Sensor::DO() {
                 while (cnt++ < tryCnt) {
                     if (MeasureVandT() == 0) break;
                 }
-            }
-        } else if (addr_ < 0x9000) {
-            while (cnt++ < tryCnt) {
-                if (MeasureI() == 0) break;
-            }
-        } else {
-            while (cnt++ < tryCnt) {
-                if (MeasureGV() == 0) break;
             }
         }
         lastMeasureTime_ = UtilTime::GetSystemTimeCount();

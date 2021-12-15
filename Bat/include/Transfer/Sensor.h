@@ -31,7 +31,7 @@ public:
     int MeasureVandT();
 
     int SetBaudrate(int baudrate);
-    int SetAlarm(char cmd);
+    int SetAlarm(char cmd, bool isCheckResp = true);
     int Upgrade();
     int GetVersion();
     int SetSensorRange(float range);

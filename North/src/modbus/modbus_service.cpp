@@ -8,6 +8,7 @@
 #include <netdb.h>
 #include <ConfigSystem.h>
 #include <csvparser.h>
+#include "spdlog/fmt/bin_to_hex.h"
 
 using namespace std;
 using defer = std::shared_ptr<void>;
@@ -44,6 +45,7 @@ ModbusService::~ModbusService() {
 }
 
 int ModbusService::Start() {
+    SPDLOG_ERROR("{0} Start", protocol_.c_str());
     InitMobusRegister();
     if (protocol_ == N_Modbus_TCP) {
         socket_ = -1;
@@ -152,7 +154,7 @@ void ModbusService::InitMobusRegister() {
         addMetric(gStr + "_2_0_4", addr++, E_INT16, "");//内阻不均 0:正常 1:报警
 
         //添加电池模块测点
-        for (int j = 1; j < 255; j++) {
+        for (int j = 1; j <= XBAT_MAX_BAT_NUM; j++) {
             addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, ""); addr += 2;//电压
             addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, ""); addr += 2;//内阻
             addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, ""); addr += 2;//温度
@@ -293,8 +295,14 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
                 continue;
             }
         }
+        if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+            std::array<char, 256> rh;
+            std::memcpy(rh.data(), buff, rc);
+            SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+        }
+
         //处理接收到的数据并返回
-        int rLen = ModbusReply(buff, rsp, rc);
+        int rLen = ModbusReply(buff, rc, rsp);
         if (rLen) {
             if (protocol_ == N_Modbus_RTU) {
                 write(mCtx.s, rsp, rLen);
@@ -302,6 +310,13 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
                 send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
             }
         }
+
+        if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+            std::array<char, 520> rh;
+            std::memcpy(rh.data(), rsp, rLen);
+            SPDLOG_TRACE("ModbusService s={0} send data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
+        }
+
         //发送完毕后等5ms
         this_thread::sleep_for(5ms);
     }
@@ -309,11 +324,10 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }
 
-int ModbusService::ModbusReply(const uint8_t *req, uint8_t *rsp, int req_length) {
+int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp) {
     if (ctx_ == nullptr) {
         return 0;
     }
-
     auto& mMng = MetricManager::GetInstance();
     int rsp_length = 0;
     sft_t sft;

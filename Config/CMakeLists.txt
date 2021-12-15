@@ -21,4 +21,4 @@ target_sources(${TARGET_NAME} PRIVATE
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
 # find_package(Xlnt REQUIRED)
-target_link_libraries(${TARGET_NAME} PUBLIC util resource_toml OpenXLSX-static)
+target_link_libraries(${TARGET_NAME} PUBLIC util resource_toml OpenXLSX-static spdlog)

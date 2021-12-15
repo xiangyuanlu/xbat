@@ -169,7 +169,7 @@ void handleBatRIndexList(request& req, response& res) {
     auto& mng = XbusManager::GetInstance();
     auto xbus = mng.GetXbus(port);
     if (xbus) {
-        for (int iAddr = 1; iAddr < 255; iAddr++) {
+        for (int iAddr = 1; iAddr <= XBAT_MAX_BAT_NUM; iAddr++) {
             auto sensor = xbus->GetSensor(iAddr);
             if (sensor) {
                 int gId = sensor->GetGroup();
@@ -1015,7 +1015,7 @@ void handleSetXbusSleep(request& req, response& res) {
             sensor->SetSleepStatus(status);//广播设置休眠状态
         }
 
-        for (int addr = 1; addr < 255; addr++) {
+        for (int addr = 1; addr <= XBAT_MAX_BAT_NUM; addr++) {
             sensor = xbus->GetSensor(addr);
             if (sensor == nullptr) {
                 break;//地址必然是从1开始连续的

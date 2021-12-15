@@ -227,7 +227,8 @@ void handleAddGroup(request& req, response& res) {
     configGroup.AddGroup(groupId);
     configGroup.SetGroupInfo(groupId, info);
 
-    list<tuple<int, int>> delList;
+    vector<tuple<int, int>> delVct;
+    int vctIndex = 0;
     //删除电流模块
     int iNum = configGroup.GetGroupISensorNum(groupId);
     for (int i = 0; i < iNum; i++) {
@@ -239,10 +240,10 @@ void handleAddGroup(request& req, response& res) {
                 break;
             }
         }
-        if (!isFind) delList.push_back({tp, ta});
+        if (!isFind) delVct.push_back({tp, ta});
     }
-    for (auto& item : delList) {
-        configGroup.DelGroupISensor(groupId, std::get<0>(item), std::get<1>(item));
+    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {//为了不影响遍历，此处等遍历完后再进行删除
+        configGroup.DelGroupISensor(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
 
     //添加电流模块
@@ -251,7 +252,6 @@ void handleAddGroup(request& req, response& res) {
     }
 
     //删除电压模块
-    delList.clear();
     iNum = configGroup.GetGroupVSensorNum(groupId);
     for (int i = 0; i < iNum; i++) {
         bool isFind = false;
@@ -259,10 +259,10 @@ void handleAddGroup(request& req, response& res) {
         if (v_port_index == tp && v_index == ta) {
             isFind = true;
         }
-        if (!isFind) delList.push_back({tp, ta});
+        if (!isFind) delVct.push_back({tp, ta});
     }
-    for (auto& item : delList) {
-        configGroup.DelGroupVSensor(groupId, std::get<0>(item), std::get<1>(item));
+    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {
+        configGroup.DelGroupVSensor(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
 
     //添加电压模块
@@ -271,7 +271,6 @@ void handleAddGroup(request& req, response& res) {
     }
 
     //删除内阻模块
-    delList.clear();
     iNum = configGroup.GetGroupBatNum(groupId);
     for (int i = 0; i < iNum; i++) {
         auto data = configGroup.GetGroupBattery(groupId, i);
@@ -286,14 +285,12 @@ void handleAddGroup(request& req, response& res) {
             }
         }
         if (isFind) continue;
-        delList.push_back({sPort, addr});
+        delVct.push_back({sPort, addr});
     }
-    auto& aMng = AlarmManager::GetInstance();
-    for (auto& item : delList) {
-        configGroup.DelGroupBattery(groupId, std::get<0>(item), std::get<1>(item));
-        aMng.DelAlarm(std::get<0>(item), std::get<1>(item));
+
+    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {
+        configGroup.DelGroupBattery(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
-    aMng.SaveAlarm();
 
     //添加内阻模块
     for (auto listItem : portBatList) {
@@ -306,6 +303,13 @@ void handleAddGroup(request& req, response& res) {
     configGroup.Save();
 
     GroupManager::GetInstance().AddGroup(groupId);
+
+    auto& aMng = AlarmManager::GetInstance();
+    for (auto &item : delVct) {
+        aMng.DelAlarm(std::get<0>(item), std::get<1>(item));
+        aMng.SaveAlarm();
+    }
+
     json rJson;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";

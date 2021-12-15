@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <spdlog/spdlog.h>
 
 #include <cmrc/cmrc.hpp>
 #include <fstream>
@@ -54,10 +55,10 @@ void Config::PeelFile(const string &fileName) {
     }
     if (!fileOK) {
         auto fs = cmrc::toml::get_filesystem();
-        auto cfgYaml = fs.open("toml/" + fileName);
+        auto cfgToml = fs.open("toml/" + fileName);
         int fd = open(fullPath.c_str(), O_RDWR | O_CREAT, 0660);
         if (fd >= 0) {
-            int r = write(fd, cfgYaml.cbegin(), cfgYaml.size());
+            write(fd, cfgToml.cbegin(), cfgToml.size());
             close(fd);
             system("sync");
         }
@@ -74,8 +75,14 @@ void Config::Save() {
     if (fileChanged_) {
         std::ofstream fout(fullPath_);
 
-        fout << tableToml_;
-        fileChanged_ = false;
+        if (fout.is_open()) {
+            fout << tableToml_;
+            fout.close();
+            fileChanged_ = false;
+            system("sync");
+        } else {
+            SPDLOG_ERROR("Config Save error, fullPath_:{0}", fullPath_.c_str());
+        }
     }
 }
 

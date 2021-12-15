@@ -572,7 +572,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         }
     }else if(w==this->teBatNum){
         int batNum=parseInt(txt);
-        if (batNum <= 0 || batNum > 255) {
+        if (batNum <= 0 || batNum > XBAT_MAX_BAT_NUM+1) {
             lBatNum->SetText("输入非法");
             return;
         }

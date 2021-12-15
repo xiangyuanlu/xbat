@@ -30,6 +30,7 @@
 #include <G3000Manager.h>
 #include "XbmUI.h"
 #include <cmrc/cmrc.hpp>
+#include <db.h>
 
 CMRC_DECLARE(misc);
 using namespace std;
@@ -246,6 +247,7 @@ int ReplaceScript() {
     } else {
         cout << "Write " << dstPath << " fail." << endl;
     }
+    return 0;
 }
 
 int main(int argc, char** argv) {
@@ -257,7 +259,7 @@ int main(int argc, char** argv) {
     p.add("watchdog", 'w', "wathdog mode");
     p.add("uninstall", 'u', "uninstall xbat");
     p.add("upgrade", 'p', "upgrade xbat");
-    p.add("oldVersion", 'f', "old version");
+    p.add("oldVersion", 'f', "old version update");
 
     p.parse_check(argc, argv);
     if (p.exist("version")) {
@@ -270,9 +272,10 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    if (p.exist("oldVersion")) {//旧版本升级，替换脚本
+    if (p.exist("oldVersion")) {//旧版本升级，替换脚本,读取数据库文件，将配置还原
         ReplaceScript();
         system("rm -rf /usr/bin/xbm.sh");
+        ReadDbToToml();
         system("sync");
         system("reboot");
         return 0;

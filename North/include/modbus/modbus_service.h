@@ -46,7 +46,7 @@ private:
 
     void ReceiveData(modbus_t *ctx, std::string ip);
 
-    int ModbusReply(const uint8_t *req, uint8_t *resp, int req_length);
+    int ModbusReply(const uint8_t *req, int req_length, uint8_t *resp);
 
     int responseException(sft_t *sft, int exception_code, uint8_t *rsp, unsigned int to_flush);
 

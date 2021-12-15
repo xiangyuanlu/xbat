@@ -40,7 +40,7 @@ private:
             function<shared_ptr<Metric>()> getter);
 
 protected:
-    int batIndex_;//蓄电池索引
+    int batIndex_;//蓄电池组内索引
     int port_;//xbus端口号
     int group_;//组号
     int addr_;//模块地址

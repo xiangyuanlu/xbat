@@ -279,6 +279,7 @@ int G3000Manager::SyncTime(bool sync) {
     if (UtilTime::GetSystemTimeCount() - lastSyncTime_ > timeSync) {
         string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
         string result = Xbat::Util::Exec::Run(strCmd);
+        SPDLOG_INFO("SyncTime:{0}", result.c_str());
         lastSyncTime_ = UtilTime::GetSystemTimeCount();
         if (result.find("offset") != string::npos) {
             config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);

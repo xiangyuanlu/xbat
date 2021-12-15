@@ -459,9 +459,7 @@ int Group::SetSleepStatus(int status, bool interrupt) {
     auto& aMng = AlarmManager::GetInstance();
     sleepStatus_=status;
     AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
-    int index = 0;
     for (auto bat : batterys_) {
-        index++;
         int port = bat->port_;
         int addr = bat->addr_;
         auto sensor = bat->GetSensor();
@@ -478,12 +476,12 @@ int Group::SetSleepStatus(int status, bool interrupt) {
                 }
 
                 if (interrupt) {//下发控制，返回控制错误
-                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, index, alarmType, 0);
+                    auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, alarmType, 0);
                     aMng.AddAlarm(alarm);
                     aMng.ResAlarm(port, addr, alarmType);
                     SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}",
                                  port, addr, groupIndex_, rc);
-                    return index;
+                    return bat->batIndex_;
                 }
             }
         }
@@ -956,9 +954,7 @@ void Group::CheckAlarmByThreshold() {
 
     bool volEquAlarm = false;
     bool rEquAlarm = false;
-    int iCount = 0;
     for (auto bat : batterys_) {
-        iCount++;
         float fv = bat->vValue_;
         float ft = bat->tValue_;
         float fr = bat->rValue_;
@@ -969,7 +965,7 @@ void Group::CheckAlarmByThreshold() {
             continue;//未采集，不计算
         }
         if (fv <= ERROR_DATA_VALUE+0.1 && ft <= ERROR_DATA_VALUE+0.1) {//通讯告警
-            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
+            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_BAT_COMMUNICATION_EXCEPTION, 0);
             aMng.AddAlarm(alarm);
             continue;
         } else {
@@ -978,28 +974,28 @@ void Group::CheckAlarmByThreshold() {
 
         if (chargeStatus_ == GROUP_CHARGE) {//充电
             if (fv > groupThreshold_.max_c_vol) {//充电电压过大
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_CHARGE_TOO_LARGE, fv);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_CHARGE_TOO_LARGE, fv);
                 aMng.AddAlarm(alarm);
             } else {
                 aMng.ResAlarm(port, addr, ALARM_V_CHARGE_TOO_LARGE);
             }
         } else if (chargeStatus_ == GROUP_DISCHARGE) {//放电
             if (fv > 0 && fv < groupThreshold_.min_dc_vol) {//放电电压过小
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_DISCHARGE_TOO_SMALL, fv);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_DISCHARGE_TOO_SMALL, fv);
                 aMng.AddAlarm(alarm);
             } else {
                 aMng.ResAlarm(port, addr, ALARM_V_DISCHARGE_TOO_SMALL);
             }
         } else {//浮充
             if (fv > groupThreshold_.max_fc_vol) {//浮充电压上限
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_FC_TOO_LARGE, fv);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_LARGE, fv);
                 aMng.AddAlarm(alarm);
             } else {
                 aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_LARGE);
             }
 
             if (fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {//浮充电压下限
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_FC_TOO_SMALL, fv);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_SMALL, fv);
                 aMng.AddAlarm(alarm);
             } else {
                 aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_SMALL);
@@ -1008,14 +1004,14 @@ void Group::CheckAlarmByThreshold() {
 
         //检查温度告警
         if (ft > groupThreshold_.max_temp) {//温度上限
-            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_T_BATTERY_TOO_LARGE, ft);
+            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_LARGE, ft);
             aMng.AddAlarm(alarm);
         } else {
             aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
         }
 
         if (ft < groupThreshold_.min_temp && ft > ERROR_DATA_VALUE) {//温度下限
-            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_T_BATTERY_TOO_SMALL, ft);
+            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_SMALL, ft);
             aMng.AddAlarm(alarm);
         } else {
             aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
@@ -1027,7 +1023,7 @@ void Group::CheckAlarmByThreshold() {
         if (fr > ERROR_DATA_VALUE+0.1) {//内阻小于0的时候意味着采集内阻值失败，不做检查
             //检查电阻变化率告警
             if (rRate > groupThreshold_.max_rc_ir) {
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_R_CHANGE_TOO_LARGE, rRate);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_CHANGE_TOO_LARGE, rRate);
                 aMng.AddAlarm(alarm);
             } else {
                 aMng.ResAlarm(port, addr, ALARM_R_CHANGE_TOO_LARGE);
@@ -1035,7 +1031,7 @@ void Group::CheckAlarmByThreshold() {
 
             //电阻均衡度
             if (fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_R_EQUILIBRIUM_TOO_LARGE, rEquilibrium);
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_EQUILIBRIUM_TOO_LARGE, rEquilibrium);
                 aMng.AddAlarm(alarm);
                 rEquAlarm = true;
             } else {
@@ -1045,7 +1041,7 @@ void Group::CheckAlarmByThreshold() {
 
         //检查电压均衡度告警
         if (fabs(vEquilibrium) > groupThreshold_.max_equ_vol && vEquilibrium > ERROR_DATA_VALUE) {
-            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, iCount, ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
+            auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
             aMng.AddAlarm(alarm);
             volEquAlarm = true;
         } else {
