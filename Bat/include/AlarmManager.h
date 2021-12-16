@@ -110,6 +110,8 @@ public:
 private:
     void workLoop();
 
+    static std::mutex mgrMutex_;
+
     int alarmLightTime_;//告警亮灯时长
 
     std::mutex mtxRealAlarm_;

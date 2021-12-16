@@ -357,7 +357,10 @@ AlarmManager::AlarmManager() {
 
 AlarmManager::~AlarmManager() {}
 
+std::mutex AlarmManager::mgrMutex_;
+
 AlarmManager &AlarmManager::GetInstance() {
+    std::unique_lock<std::mutex> lock(mgrMutex_);
     static AlarmManager alarm;
     return alarm;
 }
@@ -831,6 +834,7 @@ int AlarmManager::GetAlarmSize(int port, int addr, Xbat::AlarmType type) {
 }
 
 void AlarmManager::workLoop() {
+    std::this_thread::sleep_for(2000ms);
     while (true) {
         std::this_thread::sleep_for(500ms);
 

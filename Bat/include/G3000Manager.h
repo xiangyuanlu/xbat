@@ -44,7 +44,7 @@ public:
 private:
     void OpenDevFile();
     void MeasureT();
-    int SyncTime(bool sync = false);
+    int SyncTime();
 
     void InitTelemetry();
     void AddTelemetry(string pid, string id, string name, string vtype, string unit,

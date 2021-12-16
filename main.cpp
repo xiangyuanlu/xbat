@@ -28,6 +28,7 @@
 #include <GroupManager.h>
 #include <NorthManager.h>
 #include <G3000Manager.h>
+#include <AlarmManager.h>
 #include "XbmUI.h"
 #include <cmrc/cmrc.hpp>
 #include <db.h>
@@ -347,7 +348,9 @@ int main(int argc, char** argv) {
 
     SPDLOG_ERROR("system start");
 
+    Xbat::AlarmManager::GetInstance();
     XbusManager::GetInstance();
+
     Xbat::GroupManager::GetInstance();
     Xbat::G3000Manager::GetInstance();
 

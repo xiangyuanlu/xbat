@@ -897,16 +897,16 @@ bool Group::CalNextMesTime() {//计算下次采集时间
         //下一次采集时间和上一次采集时间差值大于一个周期，满足条件启动内阻自动测试
         if (groupParam_.r_last_time > 0 && groupParam_.r_next_time - groupParam_.r_last_time > (groupParam_.r_cycle * 24 * 60 * 60)) {
             if (groupParam_.r_next_time - UtilTime::GetSystemTimeCount() < (groupParam_.r_cycle * 24 * 60 * 60)) {
-                SPDLOG_DEBUG("MeasureAllR 1");
                 string errMsg;
                 MeasureAllR(2, errMsg);
+                SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
             }
         }
 
         if (groupParam_.r_last_time < 0) {//没有上一次采集时间，但已经过了周期。满足条件启动内阻自动测试
-            SPDLOG_DEBUG("MeasureAllR 2");
             string errMsg;
             MeasureAllR(2, errMsg);
+            SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
         }
     }
 

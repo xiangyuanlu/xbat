@@ -149,9 +149,16 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     auto& tConfig = ConfigTime::GetInstance();
     tConfig.SetTimeSyncConfig(ip, autoUpdate);
     if(nowUpdate) {
-        tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
-        lastSyncTime_ = 0;
-        return SyncTime(true);
+        string strCmd = "/usr/bin/ntpdate -b "+ ip+" && hwclock -uw";
+        string result = Xbat::Util::Exec::Run(strCmd);
+        SPDLOG_INFO("SyncTime:{0}", result.c_str());
+        lastSyncTime_ = UtilTime::GetSystemTimeCount();
+        if (result.find("offset") != string::npos) {
+            tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
+        } else {
+            tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 0);
+            return 1;
+        }
     }
     return 0;
 }
@@ -263,7 +270,7 @@ void G3000Manager::MeasureT() {
 
 }
 
-int G3000Manager::SyncTime(bool sync) {
+int G3000Manager::SyncTime() {
     //获取时间配置，查看是否需要在线程中执行时间同步任务
     auto& config = ConfigTime::GetInstance();
     auto data = config.GetTimeSyncInfo();
