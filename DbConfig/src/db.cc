@@ -217,6 +217,8 @@ void ReadDbConfigToXbus() {
         xbusConfig.SetProtocol(i, protocol);
         xbusConfig.SetBaudrate(i, xbus[i]);
     }
+    xbusConfig.FileChange();
+    xbusConfig.Save();
 
     //通过PortRInfo/PortIInfo读取模块数量
     try {
@@ -239,6 +241,8 @@ void ReadDbConfigToXbus() {
                 vNum++;
             }
             xbusConfig.SetSeneorCount(i, rNum, iNum, vNum);
+            xbusConfig.FileChange();
+            xbusConfig.Save();
         }
     } catch (exception &e) {
         cout<<"PortRInfo or PortIInfo error:"<< e.what()<<endl;
@@ -301,6 +305,8 @@ void ReadDbConfigToNorth() {
         nConfig.SetCurProtocol(N_SNMP);
         nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
     }
+    nConfig.FileChange();
+    nConfig.Save();
 }
 
 //system.toml

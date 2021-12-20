@@ -202,6 +202,8 @@ int Xbus::autoAddress() {
     }
     auto &xbusConfig = ConfigXbus::GetInstance();
     xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
+    xbusConfig.FileChange();
+    xbusConfig.Save();
     SPDLOG_ERROR("XBUS{0} AutoAddress end, rNum:{1} iNum:{2} vNum:{3}",
             portIndex_+1, rSensorNum_, iSensorNum_, vSensorNum_);
     return 0;
@@ -243,6 +245,8 @@ int Xbus::setBaudrate() {
     }
     serialPort_->SetBaudRate(baudrate_);
     config.SetBaudrate(portIndex_, baudrate_);
+    config.FileChange();
+    config.Save();
     return true;
 }
 
@@ -636,28 +640,136 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
     return rc;
 }
 
-void Xbus::SetRecData(unsigned char *data, int len) {
-    std::this_thread::sleep_for(100ms);
-    if (data[1] == 0xFE) {
-        if (data[3] == 0x01) {//加载启动命令
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-        }
-
-        if (data[3] == 0x02) {//加载数据命令
-            memcpy(tempTest_, data, 8);
-            auto crc = CRC::ComputeCRC((const unsigned char*)tempTest_, 8);
-            tempTest_[8] = (crc >> 0) & 0xff;
-            tempTest_[9] = (crc >> 8) & 0xff;
-            tempLen_ = 10;
-        }
-
-        if (data[3] == 0x03) {//加载数据完成命令
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-        }
-
-        if (data[3] == 0x04) {//加载激活命令
+//void Xbus::SetRecData(unsigned char *data, int len) {
+//    std::this_thread::sleep_for(100ms);
+//    if (data[1] == 0xFE) {
+//        if (data[3] == 0x01) {//加载启动命令
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//        }
+//
+//        if (data[3] == 0x02) {//加载数据命令
+//            memcpy(tempTest_, data, 8);
+//            auto crc = CRC::ComputeCRC((const unsigned char*)tempTest_, 8);
+//            tempTest_[8] = (crc >> 0) & 0xff;
+//            tempTest_[9] = (crc >> 8) & 0xff;
+//            tempLen_ = 10;
+//        }
+//
+//        if (data[3] == 0x03) {//加载数据完成命令
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//        }
+//
+//        if (data[3] == 0x04) {//加载激活命令
+////            memcpy(tempTest_, data, len);
+//        }
+//        return;
+//    }
+//
+//    char addr = data[1];
+//    switch (data[3]) {
+//        case 0x10:
+//        case 0x11:
+//        case 0x12:
+//        case 0x13:
+//        case 0x14:
+//        case 0x16:
+//        case 0x17:
+//        {
+//            short int value;
+////            if (data[3] == 0x10) value = 1200+rand()%100;
+//            if (data[3] == 0x10) value = 1200+ addr;
+////            if (data[3] == 0x17) value = 12000+rand()%1000;
+//            if (data[3] == 0x17) value = 12000+addr;
+//            if (data[3] == 0x11) {
+//                std::this_thread::sleep_for(1000ms);
+//                value = 1000+addr%100;
+////                value = 1000+rand()%100;
+//            }
+////            if (data[3] == 0x12) value = 260+rand()%10;
+//            if (data[3] == 0x12) value = 260+addr;
+//            if (data[3] == 0x13) {
+//                value = 0;
+//                if (me_count > 10) value = -220-rand()%10;
+//                me_count++;
+//            }
+////            if (data[3] == 0x13) value = -100-addr;
+////            if (data[3] == 0x14) value = 1000+rand()%100;
+//            if (data[3] == 0x14) value = 1000+addr;
+////            if (data[3] == 0x16) value = 4500+rand()%10;
+//            if (data[3] == 0x16) value = 4500+addr;
+//
+//            memcpy(tempTest_, data, 4);
+//            tempTest_[4] = (value >> 0) & 0xff;
+//            tempTest_[5] = (value >> 8) & 0xff;
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 6);
+//            tempTest_[6] = (crc >> 0) & 0xff;
+//            tempTest_[7] = (crc >> 8) & 0xff;
+//            tempLen_ = 8;
+//            break;
+//        }
+//        case 0x15:
+//        case 0x18:
+//        {
+//            unsigned short int valueV;
+//            short int valueT = -260+rand()%10;
+////            short int valueT = -260+addr;
+////            if (data[3] == 0x15) valueV = 1200+rand()%100;
+//            if (data[3] == 0x15) {
+//                if (me_count > 10 && addr < 256) {
+//                    valueV = v_arr[addr]-rand()%3;
+//                    v_arr[addr] = valueV;
+//                } else {
+//                    valueV = 1200+rand()%100;
+//                    if (addr < 256) {
+//                        v_arr[addr] = valueV;
+//                    }
+//                }
+//            }
+//            if (data[3] == 0x18) valueV = 12000+rand()%1000;
+////            if (data[3] == 0x18) valueV = 12000+addr;
+//
+//            memcpy(tempTest_, data, 4);
+//            tempTest_[4] = (valueV >> 0) & 0xff;
+//            tempTest_[5] = (valueV >> 8) & 0xff;
+//            tempTest_[6] = (valueT >> 0) & 0xff;
+//            tempTest_[7] = (valueT >> 8) & 0xff;
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 8);
+//            tempTest_[8] = (crc >> 0) & 0xff;
+//            tempTest_[9] = (crc >> 8) & 0xff;
+//            tempLen_ = 10;
+//            break;
+//        }
+//        case 0x20:
+//        case 0x21:
+//        case 0x22:
+//        case 0x23:
+//        case 0x24:
+//        case 0x25:
+//        case 0x26:
+//        {
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//            break;
+//        }
+//        case 0x40:
+//        case 0x44:
+//        {
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//            break;
+//        }
+//
+//        case 0xA0:
+//        case 0xA1:
+//        case 0xA2:
+//        case 0xA3:
+//        case 0xA4:
+//        case 0xA5:
+//        case 0xA6:
+//        case 0xB0:
+//        {
 //            memcpy(tempTest_, data, len);
         }
         return;

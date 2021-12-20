@@ -47,7 +47,10 @@ int GroupManager::DelGroup(int groupId) {
         if (groups_[groupId] != nullptr) {
             groups_[groupId]->Stop();
             groups_[groupId] = nullptr;
-            ConfigGroup::GetInstance().DelGroup(groupId);
+            auto &config = ConfigGroup::GetInstance();
+            config.DelGroup(groupId);
+            config.FileChange();
+            config.Save();
         }
     }
     return 0;

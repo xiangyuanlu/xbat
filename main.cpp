@@ -47,47 +47,6 @@ static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
     return succeeded;
 }
 
-
-void recovery() {
-  struct input_event ev;
-  int fd = open("/dev/input/event0", O_RDONLY);
-  if (fd < 0) {
-    return;
-  }
-  int isReboot = false;
-  while (true) {
-    memset(&ev, 0, sizeof(struct input_event));
-    int ret = read(fd, &ev, sizeof(struct input_event));
-    if (ret != sizeof(struct input_event)) {
-      break;
-    }
-
-    if (ev.type != EV_KEY || ev.code != 57) {
-      continue;
-    }
-    if (ev.value) {
-      isReboot = true;
-      auto rebootHandle = [&]() {
-        int count = 0;
-        while (isReboot) {
-          if (count < 5000) {
-            count += 10;
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-            continue;
-          }
-//                    Exec::Run("rm -rf /xbrother/app/config");
-//                    Network::ResetNetWork();
-          system("reboot");
-        }
-      };
-      std::thread rbThread(rebootHandle);
-      rbThread.detach();
-    } else {
-      isReboot = false;
-    }
-  }
-}
-
 int watchdog() {
     char line[1024 * 10];
     // file lock

@@ -560,11 +560,15 @@ int AlarmManager::SetAlarmSensorLigth(int status) {
                 char cmd = 0xB0;
                 if (status) {
                     cmd = alarm->GetAlarmCmd();
-                }
-                if (cmd != 0) {
+                    if (cmd != 0) {
+                        sensor->SetAlarm(cmd);
+                    } else {
+                        SPDLOG_INFO("GetAlarmCmd error, type:{0}", alarm->alarmType_);
+                    }
+                } else{
                     sensor->SetAlarm(cmd);
-                    std::this_thread::sleep_for(std::chrono::milliseconds(10));//命令之间间隔
                 }
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));//命令之间间隔
             }
         }
     }

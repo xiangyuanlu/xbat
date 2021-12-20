@@ -97,6 +97,7 @@ GroupThreshold ConfigGroup::GetGroupThreshold(int groupId) {
 }
 
 int ConfigGroup::SetGroupInfo(int groupId, const GroupInfo& data) {
+    std::unique_lock<mutex> lk(mtxFile_);
 //    auto& info = tableToml_["bat_group"][index]["info"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
@@ -121,6 +122,7 @@ int ConfigGroup::SetGroupInfo(int groupId, const GroupInfo& data) {
 }
 
 int ConfigGroup::SetGroupParam(int groupId, const GroupParam& data) {
+    std::unique_lock<mutex> lk(mtxFile_);
 //    auto& param = tableToml_["bat_group"][index]["param"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
@@ -148,6 +150,7 @@ int ConfigGroup::SetGroupParam(int groupId, const GroupParam& data) {
 }
 
 int ConfigGroup::SetGroupThreshold(int groupId, const GroupThreshold& data) {
+    std::unique_lock<mutex> lk(mtxFile_);
 //    auto& threshold = tableToml_["bat_group"][index]["threshold"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
@@ -224,6 +227,7 @@ int ConfigGroup::AddGroup(int groupId) {
 }
 
 int ConfigGroup::DelGroup(int groupId) {
+    std::unique_lock<mutex> lk(mtxFile_);
     toml::array* groupArr = tableToml_["bat_group"].as_array();
     if (!groupArr) {
         return -1;
@@ -236,13 +240,12 @@ int ConfigGroup::DelGroup(int groupId) {
             break;
         }
     }
-    FileChange();
-    Save();
     return 0;
 
 }
 
 int ConfigGroup::AddGroupBattery(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -282,6 +285,7 @@ int ConfigGroup::AddGroupBattery(int groupId, int port, int addr) {
 }
 
 int ConfigGroup::DelGroupBattery(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -305,6 +309,7 @@ int ConfigGroup::DelGroupBattery(int groupId, int port, int addr) {
 }
 
 int ConfigGroup::AddGroupISensor(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -344,6 +349,7 @@ int ConfigGroup::AddGroupISensor(int groupId, int port, int addr) {
 }
 
 int ConfigGroup::DelGroupISensor(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -367,6 +373,7 @@ int ConfigGroup::DelGroupISensor(int groupId, int port, int addr) {
 }
 
 int ConfigGroup::AddGroupVSensor(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -406,6 +413,7 @@ int ConfigGroup::AddGroupVSensor(int groupId, int port, int addr) {
 }
 
 int ConfigGroup::DelGroupVSensor(int groupId, int port, int addr) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -506,6 +514,7 @@ tuple<int, int> ConfigGroup::GetGroupVSensor(int groupId, int index) {
 }
 
 int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -518,6 +527,7 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
 }
 
 int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;

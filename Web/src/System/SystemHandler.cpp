@@ -169,31 +169,64 @@ void handleNorth(request& req, response& res) {
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
 
+        bool isStart = true;
         auto &nConfig = ConfigNorth::GetInstance();
+        string curPro =  nConfig.GetCurProtocol();
         string protocol = js["protocol"].get<string>();
         if (protocol == N_MQTT) {
             string ip = js["ip"].get<string>();
             int32_t port = js["port"].get<int32_t>();
             string name = js["name"].get<string>();
+
+            if (curPro == protocol) {
+                auto[cur_ip, cur_port, cur_name] = nConfig.GetMqttInfo();
+                if (ip == cur_ip && port == cur_port && name == cur_name) {
+                    isStart = false;
+                }
+            }
             nConfig.SetCurProtocol(protocol);
             nConfig.SetMqttInfo(ip, port, name);
         } else if (protocol == N_Modbus_TCP) {
             int32_t port = js["port"].get<int32_t>();
+            if (curPro == protocol) {
+                auto[cur_port, model] = nConfig.GetModbusTcpInfo();
+                if (port == cur_port) {
+                    isStart = false;
+                }
+            }
             nConfig.SetCurProtocol(protocol);
             nConfig.SetModbusTcpInfo(port);
         } else if (protocol == N_Modbus_RTU) {
             int32_t slave_addr = js["slave_addr"].get<int32_t>();
             int32_t baudrate = js["baudrate"].get<int32_t>();
+            if (curPro == protocol) {
+                auto curConfig = nConfig.GetModbusRtuInfo();
+                int cur_addr = std::get<0>(curConfig);
+                int cur_baudrate = std::get<1>(curConfig);
+                if (cur_addr == slave_addr && cur_baudrate == baudrate) {
+                    isStart = false;
+                }
+            }
             nConfig.SetCurProtocol(protocol);
             nConfig.SetModbusRtuInfo(slave_addr, baudrate);
         } else {
             int32_t port = js["port"].get<int32_t>();
             string snmp_read = js["snmp_read"].get<string>();
             string snmp_write = js["snmp_write"].get<string>();
+            if (curPro == protocol) {
+                auto[cur_port, cur_version, cur_read, cur_write] = nConfig.GetSnmpInfo();
+                if (cur_port == port && cur_read == snmp_read && cur_write == snmp_write) {
+                    isStart = false;
+                }
+            }
             nConfig.SetCurProtocol(protocol);
             nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
         }
-        NorthManager::GetInstance().StartNorth(protocol);
+        if (isStart) {
+            nConfig.FileChange();
+            nConfig.Save();
+            NorthManager::GetInstance().StartNorth(protocol);
+        }
     }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -220,14 +253,15 @@ void handleOperation(request& req, response& res) {
         auto rebootHandler = [&]() {
             // 等待1000ms，足够回复resp给网页的时间
             std::this_thread::sleep_for(1000ms);
-            string cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/Config";
+            string curDir = ConfigSystem::GetInstance().CurrentDir();
+            string cmd = "rm -rf " + curDir + "/Config";
             system(cmd.c_str());
 
-            cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/AlarmData";
+            cmd = "rm -rf " + curDir + "/AlarmData";
             system(cmd.c_str());
             
             //删除历史数据
-            cmd = "rm -rf " + ConfigSystem::GetInstance().CurrentDir() + "/HistoryData";
+            cmd = "rm -rf " + curDir + "/HistoryData";
             system(cmd.c_str());
 
             SPDLOG_ERROR("start restore");
@@ -329,7 +363,6 @@ bool SystemUpdate() {
     system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 
     system(string(curDir + versionNew + "/xbat --script").c_str());
-    //TODO 旧版本升级时读取数据文件并回写到配置文件中
 
     //等待超时再重启
     auto rebootHandler = [&]() {
@@ -478,6 +511,8 @@ void handleSleepConfig(request& req, response& res) {
             time = js["time"].get<int>();
         }
         nConfig.SetSleepConfig(status, time);
+        nConfig.FileChange();
+        nConfig.Save();
         NorthManager::GetInstance().SetSleepConfig(status, time);
     }
 

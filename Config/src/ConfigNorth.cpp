@@ -26,6 +26,7 @@ string ConfigNorth::GetCurProtocol() {
 }
 
 int ConfigNorth::SetCurProtocol(string protocol) {
+    std::unique_lock<mutex> lk(mtxFile_);
     tableToml_.insert_or_assign("CurProtocol", protocol);
     return 0;
 }
@@ -38,13 +39,12 @@ tuple<string, int, string> ConfigNorth::GetMqttInfo(int index) {
 }
 
 int ConfigNorth::SetMqttInfo(string ip, int port, string name, int index) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_[N_MQTT][index].as_table();
     if (info) {
         info->insert_or_assign("ip", ip);
         info->insert_or_assign("port", port);
         info->insert_or_assign("name", name);
-        FileChange();
-        Save();
     }
     return 0;
 }
@@ -56,6 +56,7 @@ tuple<int, int> ConfigNorth::GetModbusTcpInfo() {
 }
 
 int ConfigNorth::SetModbusTcpInfo(int port) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_[N_Modbus_TCP].as_table();
     if (info) {
         info->insert_or_assign("port", port);
@@ -65,8 +66,6 @@ int ConfigNorth::SetModbusTcpInfo(int port) {
         tb.insert_or_assign("port", port);
         tableToml_.insert_or_assign(N_Modbus_TCP, tb);
     }
-    FileChange();
-    Save();
     return 0;
 }
 
@@ -80,6 +79,7 @@ tuple<int, int, string, string, int> ConfigNorth::GetModbusRtuInfo() {
 }
 
 int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_[N_Modbus_RTU].as_table();
     if (info) {
         info->insert_or_assign("slave_addr", addr);
@@ -90,8 +90,6 @@ int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
         tb.insert_or_assign("baudrate", baudrate);
         tableToml_.insert_or_assign(N_Modbus_RTU, tb);
     }
-    FileChange();
-    Save();
     return 0;
 }
 
@@ -105,6 +103,7 @@ tuple<int, string, string, string> ConfigNorth::GetSnmpInfo() {
 }
 
 int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_[N_SNMP].as_table();
     if (info) {
         info->insert_or_assign("port", port);
@@ -117,8 +116,6 @@ int ConfigNorth::SetSnmpInfo(int port, string snmp_write, string snmp_read) {
         tb.insert_or_assign("snmp_read", snmp_read);
         tableToml_.insert_or_assign(N_SNMP, tb);
     }
-    FileChange();
-    Save();
     return 0;
 }
 
@@ -129,6 +126,7 @@ tuple<int, int> ConfigNorth::GetSleepConfig() {
 }
 
 int ConfigNorth::SetSleepConfig(int status, int time) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_["Sleep"].as_table();
     if (info) {
         info->insert_or_assign("configStatus", status);
@@ -143,8 +141,6 @@ int ConfigNorth::SetSleepConfig(int status, int time) {
         }
         tableToml_.insert_or_assign("Sleep", tb);
     }
-    FileChange();
-    Save();
     return 0;
 
 }
@@ -154,6 +150,7 @@ int ConfigNorth::GetSleepStatus() {
 }
 
 int ConfigNorth::SetSleepStatus(int status) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_["Sleep"].as_table();
     if (info) {
         info->insert_or_assign("sleepStatus", status);
@@ -162,8 +159,6 @@ int ConfigNorth::SetSleepStatus(int status) {
         tb.insert_or_assign("sleepStatus", status);
         tableToml_.insert_or_assign("Sleep", tb);
     }
-    FileChange();
-    Save();
     return 0;
 
 }

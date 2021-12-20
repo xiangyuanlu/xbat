@@ -40,28 +40,27 @@ tuple<int, int, int> ConfigXbus::GetSensorCount(int id) {
 }
 
 bool ConfigXbus::SetSeneorCount(int id, int rNum, int iNUm, int vNum) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_["xbus"][id].as_table();
     if (info) {
         info->insert_or_assign("r_count", rNum);
         info->insert_or_assign("i_count", iNUm);
         info->insert_or_assign("v_count", vNum);
-        FileChange();
-        Save();
     }
     return true;
 }
 
 bool ConfigXbus::SetBaudrate(int id, int baudrate) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_["xbus"][id].as_table();
     if (info) {
         info->insert_or_assign("baudrate", baudrate);
-        FileChange();
-        Save();
     }
     return true;
 }
 
 bool ConfigXbus::SetProtocol(int id, int protocol) {
+    std::unique_lock<mutex> lk(mtxFile_);
     auto info = tableToml_["xbus"][id].as_table();
     if (info) {
         info->insert_or_assign("protocol", protocol);

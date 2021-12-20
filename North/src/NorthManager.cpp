@@ -134,6 +134,7 @@ int NorthManager::StopNorth(string name) {
 
 void NorthManager::CheckNorthSleep() {
     GroupManager& groupMgr = GroupManager::GetInstance();
+    auto &nConfig = ConfigNorth::GetInstance();
     while (true) {
         this_thread::sleep_for(100ms);
 
@@ -152,7 +153,9 @@ void NorthManager::CheckNorthSleep() {
                 } else {
                     lastSetSleepTime_ = 0;
                     sleepStatus_ = 0;
-                    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
+                    nConfig.SetSleepStatus(sleepStatus_);
+                    nConfig.FileChange();
+                    nConfig.Save();
                 }
             }
 
@@ -185,7 +188,9 @@ void NorthManager::CheckNorthSleep() {
             } else {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = 1;
-                ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
+                nConfig.SetSleepStatus(sleepStatus_);
+                nConfig.FileChange();
+                nConfig.Save();
             }
         }
 
@@ -202,7 +207,9 @@ void NorthManager::CheckNorthSleep() {
             } else {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = 0;
-                ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
+                nConfig.SetSleepStatus(sleepStatus_);
+                nConfig.FileChange();
+                nConfig.Save();
             }
         }
 

@@ -255,6 +255,7 @@ void ModbusService::TcpAccept() {
                 thread th(recHandler, ctx_, ip);
                 th.detach();
             } else {
+                shutdown(s, SHUT_RDWR);
                 close(s);//注意查看句柄释放
             }
         }
@@ -320,6 +321,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         //发送完毕后等5ms
         this_thread::sleep_for(5ms);
     }
+    shutdown(mCtx.s, SHUT_RDWR);
     close(mCtx.s);
     SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
 }
