@@ -857,6 +857,7 @@ void AlarmManager::workLoop() {
                 if (sensor) {
                    auto [stauts, aTime] = sensor->GetAlarmStatus();
                    if (stauts != 0 && UtilTime::GetSystemTimeCount() - aTime > alarmLightTime_) {
+                       SPDLOG_INFO("SetAlarm port:{0}, addr:{1}, 0xb0", port, addr);
                        sensor->SetAlarm(0xB0);//模块处于亮灯状态，且超过告警亮灯时长，清除告警
                    }
                 }
