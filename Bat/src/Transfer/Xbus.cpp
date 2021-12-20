@@ -205,7 +205,7 @@ int Xbus::autoAddress() {
     xbusConfig.FileChange();
     xbusConfig.Save();
     SPDLOG_ERROR("XBUS{0} AutoAddress end, rNum:{1} iNum:{2} vNum:{3}",
-            portIndex_+1, rSensorNum_, iSensorNum_, vSensorNum_);
+                 portIndex_+1, rSensorNum_, iSensorNum_, vSensorNum_);
     return 0;
 }
 
@@ -433,7 +433,7 @@ void Xbus::recvLoop() {
                 auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
                 auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
                 if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff))
-                || (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+                    || (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
                     SPDLOG_DEBUG("XBUS{0} Recv packet check success",  portIndex_+1);
                     unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
                     unsigned char ch = frm[1];
@@ -771,157 +771,73 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
 //        case 0xB0:
 //        {
 //            memcpy(tempTest_, data, len);
-        }
-        return;
-    }
-
-    switch (data[3]) {
-        case 0x10:
-        case 0x11:
-        case 0x12:
-        case 0x13:
-        case 0x14:
-        case 0x16:
-        case 0x17:
-        {
-            short int value;
-            if (data[3] == 0x10) value = 1200+rand()%100;
-            if (data[3] == 0x17) value = 12000+rand()%1000;
-            if (data[3] == 0x11) {
-                std::this_thread::sleep_for(1000ms);
-                value = 1000+rand()%100;
-            }
-            if (data[3] == 0x12) value = 260+rand()%10;
-            if (data[3] == 0x13) value = 100+rand()%10;
-            if (data[3] == 0x14) value = 1000+rand()%100;
-            if (data[3] == 0x16) value = 4500+rand()%10;
-
-            memcpy(tempTest_, data, 4);
-            tempTest_[4] = (value >> 0) & 0xff;
-            tempTest_[5] = (value >> 8) & 0xff;
-            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 6);
-            tempTest_[6] = (crc >> 0) & 0xff;
-            tempTest_[7] = (crc >> 8) & 0xff;
-            tempLen_ = 8;
-            break;
-        }
-        case 0x15:
-        case 0x18:
-        {
-            unsigned short int valueV;
-            short int valueT = -260+rand()%10;
-            if (data[3] == 0x15) valueV = 1200+rand()%100;
-            if (data[3] == 0x18) valueV = 12000+rand()%1000;
-
-            memcpy(tempTest_, data, 4);
-            tempTest_[4] = (valueV >> 0) & 0xff;
-            tempTest_[5] = (valueV >> 8) & 0xff;
-            tempTest_[6] = (valueT >> 0) & 0xff;
-            tempTest_[7] = (valueT >> 8) & 0xff;
-            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 8);
-            tempTest_[8] = (crc >> 0) & 0xff;
-            tempTest_[9] = (crc >> 8) & 0xff;
-            tempLen_ = 10;
-            break;
-        }
-        case 0x20:
-        case 0x21:
-        case 0x22:
-        case 0x23:
-        case 0x24:
-        case 0x25:
-        case 0x26:
-        {
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-            break;
-        }
-        case 0x40:
-        case 0x44:
-        {
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-            break;
-        }
-
-        case 0xA0:
-        case 0xA1:
-        case 0xA2:
-        case 0xA3:
-        case 0xA4:
-        case 0xA5:
-        case 0xA6:
-        case 0xB0:
-        {
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-            break;
-        }
-
-        case 0x35:
-        {
-            tempTest_[0] = 0xAB;
-            if (data[6] == 0) {
-                tempTest_[1] = data[4];
-                tempTest_[2] = data[5];
-            } else {
-                tempTest_[1] = data[6];
-                tempTest_[2] = data[7];
-            }
-            tempTest_[3] = data[3];
-            tempTest_[4] = data[4];
-            tempTest_[5] = data[5];
-            tempTest_[6] = data[6];
-            tempTest_[7] = data[7];
-            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 8);
-            tempTest_[8] = (crc >> 0) & 0xff;
-            tempTest_[9] = (crc >> 8) & 0xff;
-            tempLen_ = 10;
-            break;
-        }
-
-        case 0xC3:
-        {
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-            break;
-        }
-
-        case 0xD1:
-        {
-            short int value = 406;
-            memcpy(tempTest_, data, 4);
-            tempTest_[4] = (value >> 0) & 0xff;
-            tempTest_[5] = (value >> 8) & 0xff;
-            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 6);
-            tempTest_[6] = (crc >> 0) & 0xff;
-            tempTest_[7] = (crc >> 8) & 0xff;
-            tempLen_ = 8;
-            break;
-        }
-
-        case 0xB5:
-        case 0xB6:
-        {
-            sleepStatus = 0;
-            if (data[3] == 0xB5) {
-                sleepStatus = 0x55;
-            }
-            memcpy(tempTest_, data, len);
-            tempLen_ = len;
-            break;
-        }
-        case 0xB7:
-        {
-            memcpy(tempTest_, data, 4);
-            tempTest_[4] = sleepStatus;
-            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 5);
-            tempTest_[5] = (crc >> 0) & 0xff;
-            tempTest_[6] = (crc >> 8) & 0xff;
-            tempLen_ = 7;
-            break;
-        }
-    }
-}
+//            tempLen_ = len;
+//            break;
+//        }
+//
+//        case 0x35:
+//        {
+//            tempTest_[0] = 0xAB;
+//            if (data[6] == 0) {
+//                tempTest_[1] = data[4];
+//                tempTest_[2] = data[5];
+//            } else {
+//                tempTest_[1] = data[6];
+//                tempTest_[2] = data[7];
+//            }
+//            tempTest_[3] = data[3];
+//            tempTest_[4] = data[4];
+//            tempTest_[5] = data[5];
+//            tempTest_[6] = data[6];
+//            tempTest_[7] = data[7];
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 8);
+//            tempTest_[8] = (crc >> 0) & 0xff;
+//            tempTest_[9] = (crc >> 8) & 0xff;
+//            tempLen_ = 10;
+//            break;
+//        }
+//
+//        case 0xC3:
+//        {
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//            break;
+//        }
+//
+//        case 0xD1:
+//        {
+//            memcpy(tempTest_, data, 4);
+//            tempTest_[4] = 6;
+//            tempTest_[5] = 40;
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 6);
+//            tempTest_[6] = (crc >> 0) & 0xff;
+//            tempTest_[7] = (crc >> 8) & 0xff;
+//            tempLen_ = 8;
+//            break;
+//        }
+//
+//        case 0xB5:
+//        case 0xB6:
+//        {
+//            sleepStatus = 0;
+//            if (data[3] == 0xB5) {
+//                sleepStatus = 0x55;
+//            }
+//            memcpy(tempTest_, data, len);
+//            tempLen_ = len;
+//            break;
+//        }
+//        case 0xB7:
+//        {
+//            memcpy(tempTest_, data, 4);
+//            tempTest_[4] = sleepStatus;
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 5);
+//            tempTest_[5] = (crc >> 0) & 0xff;
+//            tempTest_[6] = (crc >> 8) & 0xff;
+//            tempLen_ = 7;
+//            break;
+//        }
+//    }
+//}
 }
 }
