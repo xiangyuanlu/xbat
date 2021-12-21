@@ -472,15 +472,17 @@ void AlarmManager::ResAlarm(int group, Xbat::AlarmType type) {
 }
 
 void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
-    int iCount = 0;
+    int sensorAlarmNum = 0;
+    int isFindAlarm = false;
     {
         std::unique_lock<mutex> lk(mtxRealAlarm_);
         list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
         for (; iter != realAlarmList_.end();) {
             auto alarm = *iter;
             if (alarm->port_ == port && alarm->addr_ == addr) {
-                iCount++;
+                sensorAlarmNum++;
                 if (alarm->alarmType_ == type) {
+                    isFindAlarm = true;
                     realAlarmList_.erase(iter++);
                     alarm->restoreTime_ = UtilTime::GetSystemTimeCount();
                     std::unique_lock<mutex> lk(mtxHistoryAlarm_);
@@ -494,7 +496,7 @@ void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
         }
     }
 
-    if (iCount == 1) {//当模块中已经没有其他告警时，下发灭灯命令
+    if (sensorAlarmNum == 1 && isFindAlarm) {//当模块中已经没有其他告警时，下发灭灯命令
         auto xbus = XbusManager::GetInstance().GetXbus(port);
         if (xbus && addr != 0) {
             auto sensor = xbus->GetSensor(addr);
@@ -557,16 +559,15 @@ int AlarmManager::SetAlarmSensorLigth(int status) {
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
                 sensor->UpdateAlarmLigthTime();
-                char cmd = 0xB0;
                 if (status) {
-                    cmd = alarm->GetAlarmCmd();
+                    char cmd = alarm->GetAlarmCmd();
                     if (cmd != 0) {
                         sensor->SetAlarm(cmd);
                     } else {
                         SPDLOG_INFO("GetAlarmCmd error, type:{0}", alarm->alarmType_);
                     }
                 } else{
-                    sensor->SetAlarm(cmd);
+                    sensor->SetAlarm(0xB0);
                 }
                 std::this_thread::sleep_for(std::chrono::milliseconds(10));//命令之间间隔
             }
@@ -849,6 +850,10 @@ void AlarmManager::workLoop() {
             alarmList = realAlarmList_;
         }
         for (auto alarm : alarmList) {
+            char cmd = alarm->GetAlarmCmd();
+            if (cmd == 0) {//不需要灭灯的告警类型
+                continue;
+            }
             int port = alarm->port_;
             int addr = alarm->addr_;
             auto xbus = XbusManager::GetInstance().GetXbus(port);
