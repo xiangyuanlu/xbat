@@ -79,14 +79,14 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
     if (isAsync) {
         auto req = xbus->QueryAsync(addr_, cmd);
         if (req == nullptr) {
-            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
+            SPDLOG_ERROR("Measure port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
             return -2;
         }
         auto resp = req->Wait(time);
         if (resp == nullptr) {
             errorCount_++;
             value = ERROR_DATA_VALUE;
-            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
+            SPDLOG_ERROR("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             return -3;
         }
         if (cmd == 0x12 || cmd == 0x13) {
@@ -105,7 +105,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
             }
             SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} value:{3}", port_, addr_, cmd, value);
         } else {
-            SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
+            SPDLOG_ERROR("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
             value = ERROR_DATA_VALUE;
             errorCount_++;
             return -4;
@@ -182,7 +182,7 @@ int Sensor::MeasureVandT() {
         vValue_ = resp->GetUint16(0);
         tValue_ = resp->GetInt16(1);
     } else {
-        SPDLOG_INFO("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
+        SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
         vValue_ = ERROR_DATA_VALUE;
         tValue_ = ERROR_DATA_VALUE;
         return -2;
