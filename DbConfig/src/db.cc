@@ -127,8 +127,13 @@ void ReadDbConfigToGroup() {
                             float fR = queryBat.getColumn(3).getDouble();
                             float fAllVolume = queryBat.getColumn(4).getDouble();
                             int iAllDischargeTime = queryBat.getColumn(5);
-                            configGroup.SetRSensorRValue(groupId, batIndx++, fR);
-                            configGroup.SetRSensorDischargeInfo(groupId, batIndx++, fAllVolume, iAllDischargeTime);
+                            if (fR > 0) {
+                                configGroup.SetRSensorRValue(groupId, batIndx-1, fR);
+                            }
+                            if (fAllVolume > 0) {
+                                configGroup.SetRSensorDischargeInfo(groupId, batIndx-1, fAllVolume, iAllDischargeTime);
+                            }
+                            batIndx++;
                             break;
                         }
                     } catch (exception &e) {
@@ -212,14 +217,12 @@ void ReadDbConfigToXbus() {
     } catch (exception &e) {
         cout<<"TableXbusInfo Get error:"<< e.what()<<endl;
     }
-
     for (int i=0; i<4; i++) {
         xbusConfig.SetProtocol(i, protocol);
         xbusConfig.SetBaudrate(i, xbus[i]);
     }
     xbusConfig.FileChange();
     xbusConfig.Save();
-
     //通过PortRInfo/PortIInfo读取模块数量
     try {
         for (int i=0; i<4; i++) {

@@ -64,8 +64,6 @@ bool ConfigXbus::SetProtocol(int id, int protocol) {
     auto info = tableToml_["xbus"][id].as_table();
     if (info) {
         info->insert_or_assign("protocol", protocol);
-        FileChange();
-        Save();
     }
 
     return true;

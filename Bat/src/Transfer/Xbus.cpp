@@ -552,6 +552,8 @@ int Xbus::SetProtocol(int protocol) {
     protocol_ = protocol;
     auto &config = ConfigXbus::GetInstance();
     config.SetProtocol(portIndex_, protocol);
+    config.FileChange();
+    config.Save();
     return 0;
 }
 
