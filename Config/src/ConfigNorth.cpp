@@ -1,5 +1,6 @@
 #include <ConfigNorth.h>
 #include "../../Bat/include/XbatDefine.h"
+#include <UtilFile.h>
 
 namespace Xbat {
 namespace Config {
@@ -146,21 +147,31 @@ int ConfigNorth::SetSleepConfig(int status, int time) {
 }
 
 int ConfigNorth::GetSleepStatus() {
-    return tableToml_["Sleep"]["sleepStatus"].value_or(0);
+    int status = 0;
+    string path = CurrentDir() + "/Data/NorthStatus";
+    Util::OSFile file;
+    file.OpenNormal(path.c_str(), false);
+    if (file.IsOpen() && file.FileSize() > 0) {
+        char buf[2] = {0};
+        file.Read(buf, 1);
+        status = atoi(buf);
+    }
+    file.Close();
+    return status;
 }
 
 int ConfigNorth::SetSleepStatus(int status) {
-    std::unique_lock<mutex> lk(mtxFile_);
-    auto info = tableToml_["Sleep"].as_table();
-    if (info) {
-        info->insert_or_assign("sleepStatus", status);
-    } else {
-        toml::table tb;
-        tb.insert_or_assign("sleepStatus", status);
-        tableToml_.insert_or_assign("Sleep", tb);
+    string path = CurrentDir() + "/Data/NorthStatus";
+    string temp = to_string(status);
+    if (!Util::FileTool::PathExists(path.c_str())) {
+        Util::FileTool::MakeParentPath(path.c_str());
+    }
+    fstream out(path, ios::out | ios::binary);
+    if (out.is_open()) {
+        out.write(temp.c_str(), 1);
+        out.close();
     }
     return 0;
-
 }
 
 }

@@ -331,7 +331,7 @@ AlarmManager::AlarmManager() {
 
     //从文件读取实时告警
     OSFile file;
-    string realAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/RealAlarmData";
+    string realAlarmFile = config.GetAlarmFilePath() + "/RealAlarmData";
     file.OpenNormal(realAlarmFile.c_str(), false);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
@@ -648,7 +648,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size, in
 
     //从文件读取告警记录
     OSFile file;
-    string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
+    string historyAlarmFile = ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
     file.OpenNormal(historyAlarmFile.c_str(), true);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
@@ -720,7 +720,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, std::string 
     list<shared_ptr<AlarmInfo>> history;
     //从文件读取告警记录
     OSFile file;
-    string historyAlarmFile = ConfigSystem::GetInstance().CurrentDir() + "/AlarmData/HistoryAlarm";
+    string historyAlarmFile = ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
     file.OpenNormal(historyAlarmFile.c_str(), false);
     if (file.IsOpen() && file.FileSize() > 0) {
         int dataLen = file.FileSize();
@@ -884,7 +884,7 @@ void AlarmManager::workLoop() {
                 }
             }
             auto& cfg = ConfigSystem::GetInstance();
-            string realAlarmFile = cfg.CurrentDir() + "/AlarmData/";
+            string realAlarmFile = cfg.GetAlarmFilePath();
             if (!FileTool::PathExists(realAlarmFile.c_str())) {
                 FileTool::MakeParentPath(realAlarmFile.c_str());
             }
@@ -917,7 +917,7 @@ void AlarmManager::workLoop() {
             }
 
             if (buf != nullptr) {
-                string historyAlarmFile = cfg.CurrentDir() + "/AlarmData/HistoryAlarm";
+                string historyAlarmFile = cfg.GetAlarmFilePath() + "/HistoryAlarm";
                 fstream out(historyAlarmFile, ios::out | ios::binary | ios::app);
                 if (out.is_open()) {
                     out.write(buf, len);

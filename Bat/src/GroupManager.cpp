@@ -87,7 +87,7 @@ int GroupManager::SetSleepStatus(int status, bool isBreak) {
     std::this_thread::sleep_for(1000ms);
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (groups_[i] != nullptr) {
-            rc = groups_[i]->SetSleepStatus(status);
+            rc = groups_[i]->SetSleepStatus(status, isBreak);
             if (rc != 0) {
                 SPDLOG_ERROR("SetSleepStatus {0} error, group:{1} code:{2}", status, i, rc);
                 if (isBreak) {

@@ -1,5 +1,6 @@
 #include <ConfigSystem.h>
 #include <UtilTime.h>
+#include <unistd.h>
 
 using namespace Xbat::Util;
 
@@ -210,6 +211,27 @@ int ConfigSystem::GetAlarmSaveTime() {
     return tableToml_["alarm"]["saveTime"].value_or(1800);
 }
 
+string ConfigSystem::GetAlarmFilePath() {
+    string path = tableToml_["alarm"]["filePtah"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "/Data/AlarmData";
+    }
+
+    //旧版本数据路径变更，此处将路径移动到默认路径下
+    if (access(path.c_str(), F_OK) != 0 && access("/xbrother/app/xbat/AlarmData", F_OK) == 0) {
+        string temp = CurrentDir() + "/Data";
+        string cmd = "";
+        if (access(temp.c_str(), F_OK) != 0) {
+            cmd = "mkdir -p " + temp;
+            system(cmd.c_str());
+        }
+        cmd = "mv /xbrother/app/xbat/AlarmData " + temp;
+        system(cmd.c_str());
+    }
+
+    return path;
+}
+
 int ConfigSystem::SetAlarmLightTime(int time) {
     auto info = tableToml_["alarm"].as_table();
     if (info) {
@@ -230,7 +252,19 @@ tuple<int, int, int> ConfigSystem::GetHistoryInfo() {
 string ConfigSystem::GetHistoryFilePath() {
     string path = tableToml_["history"]["path"].value_or("");
     if (path == "") {
-        path = CurrentDir() + "/HistoryData";
+        path = CurrentDir() + "/Data/HistoryData";
+    }
+
+    //旧版本数据路径变更，此处将路径移动到默认路径下
+    if (access(path.c_str(), F_OK) != 0 && access("/xbrother/app/xbat/HistoryData", F_OK) == 0) {
+        string temp = CurrentDir() + "/Data";
+        string cmd = "";
+        if (access(temp.c_str(), F_OK) != 0) {
+            cmd = "mkdir -p " + temp;
+            system(cmd.c_str());
+        }
+        cmd = "mv /xbrother/app/xbat/HistoryData " + temp;
+        system(cmd.c_str());
     }
     return path;
 }

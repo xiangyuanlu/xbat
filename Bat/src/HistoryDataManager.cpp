@@ -18,10 +18,11 @@ namespace Xbat {
 
 HistoryDataManager::HistoryDataManager() {
     //获取数据存储文件路径
-    FilePath_ = Config::ConfigSystem::GetInstance().GetHistoryFilePath();
-    StorageTime_ = Config::ConfigSystem::GetInstance().GetHisStorageTime();
+    auto &config = Config::ConfigSystem::GetInstance();
+    FilePath_ = config.GetHistoryFilePath();
+    StorageTime_ = config.GetHisStorageTime();
     StorageTime_ = 30;
-    StorageDays_ = Config::ConfigSystem::GetInstance().GetHisStorageDays();
+    StorageDays_ = config.GetHisStorageDays();
     if (access(FilePath_.c_str(), F_OK) != 0) {
         mkdir(FilePath_.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }

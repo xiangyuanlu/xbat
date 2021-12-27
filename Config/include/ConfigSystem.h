@@ -38,6 +38,7 @@ public:
 
     int GetAlarmLightTime();
     int GetAlarmSaveTime();
+    string GetAlarmFilePath();
 
     int SetAlarmLightTime(int time);
 
