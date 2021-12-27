@@ -185,12 +185,14 @@ void NorthManager::CheckNorthSleep() {
             if (rc != 0) {//执行失败，将全部模块唤醒
                 lastSetSleepTime_ = std::time(nullptr);
                 groupMgr.SetSleepStatus(0, false);
+                SPDLOG_ERROR("Set Xbus Sleep Failed.");
             } else {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = 1;
                 nConfig.SetSleepStatus(sleepStatus_);
                 nConfig.FileChange();
                 nConfig.Save();
+                SPDLOG_ERROR("Set Xbus Sleep Success.");
             }
         }
 
@@ -204,12 +206,14 @@ void NorthManager::CheckNorthSleep() {
             if (rc != 0) {
                 lastSetSleepTime_ = std::time(nullptr);
                 groupMgr.SetSleepStatus(1, false);
+                SPDLOG_ERROR("Set Xbus Awaken Failed.");
             } else {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = 0;
                 nConfig.SetSleepStatus(sleepStatus_);
                 nConfig.FileChange();
                 nConfig.Save();
+                SPDLOG_ERROR("Set Xbus Awaken Success.");
             }
         }
 

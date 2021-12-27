@@ -472,22 +472,20 @@ void AlarmManager::ResAlarm(int group, Xbat::AlarmType type) {
 }
 
 void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
-    int sensorAlarmNum = 0;
-    int isFindAlarm = false;
+    int isFindOtherAlarm = false;
     {
         std::unique_lock<mutex> lk(mtxRealAlarm_);
         list<shared_ptr<AlarmInfo>>::iterator iter = realAlarmList_.begin();
         for (; iter != realAlarmList_.end();) {
             auto alarm = *iter;
             if (alarm->port_ == port && alarm->addr_ == addr) {
-                sensorAlarmNum++;
                 if (alarm->alarmType_ == type) {
-                    isFindAlarm = true;
                     realAlarmList_.erase(iter++);
                     alarm->restoreTime_ = UtilTime::GetSystemTimeCount();
                     std::unique_lock<mutex> lk(mtxHistoryAlarm_);
                     historyAlarmList_.push_back(alarm);
                 } else {
+                    isFindOtherAlarm = true;//存在相同模块的不同类型告警
                     ++iter;
                 }
             } else {
@@ -496,7 +494,7 @@ void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
         }
     }
 
-    if (sensorAlarmNum == 1 && isFindAlarm) {//当模块中已经没有其他告警时，下发灭灯命令
+    if (isFindOtherAlarm) {//当模块中已经没有其他告警时，下发灭灯命令
         auto xbus = XbusManager::GetInstance().GetXbus(port);
         if (xbus && addr != 0) {
             auto sensor = xbus->GetSensor(addr);
@@ -504,6 +502,7 @@ void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
                 auto data = sensor->GetAlarmStatus();
                 int stauts = std::get<0>(data);
                 if (stauts != 0) {
+                    SPDLOG_DEBUG("SetAlarm port:{0}, addr:{1}, 0xb0", port, addr);
                     sensor->SetAlarm(0xB0);
                 }
             }
@@ -862,7 +861,7 @@ void AlarmManager::workLoop() {
                 if (sensor) {
                    auto [stauts, aTime] = sensor->GetAlarmStatus();
                    if (stauts != 0 && UtilTime::GetSystemTimeCount() - aTime > alarmLightTime_*60) {
-                       SPDLOG_INFO("SetAlarm port:{0}, addr:{1}, 0xb0", port, addr);
+                       SPDLOG_DEBUG("SetAlarm port:{0}, addr:{1}, 0xb0", port, addr);
                        sensor->SetAlarm(0xB0);//模块处于亮灯状态，且超过告警亮灯时长，清除告警
                    }
                 }

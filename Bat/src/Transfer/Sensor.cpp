@@ -401,7 +401,7 @@ int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit fr
         SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} req null", port_, addr_, status);
         return -1;
     }
-    auto resp = req->Wait(1000);
+    auto resp = req->Wait(3000);
     if (resp == nullptr) {
         SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null", port_, addr_, status);
         return -2;

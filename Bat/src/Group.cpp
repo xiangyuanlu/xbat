@@ -465,10 +465,13 @@ int Group::SetSleepStatus(int status, bool interrupt) {
         auto sensor = bat->GetSensor();
         if (sensor) {
             //查询模块休眠状态
+            this_thread::sleep_for(20ms);
             int rc = sensor->GetSleepStatus();
             if (rc != status) {//如果与需设置状态不同，则下发指令进行设置
+                this_thread::sleep_for(20ms);
                 rc = sensor->SetSleepStatus(status);
                 if (rc == 0) {//下发成功，再次查询休眠状态是否相同
+                    this_thread::sleep_for(20ms);
                     rc = sensor->GetSleepStatus();
                     if (rc == status) {
                         continue;
@@ -914,43 +917,42 @@ bool Group::CalNextMesTime() {//计算下次采集时间
 }
 
 void Group::CheckAlarmByThreshold() {
-    if (groupThreshold_.max_vol <= 0) {
-        return;//没设置有告警阀值
-    }
-
     auto& aMng = AlarmManager::GetInstance();
 
-    if (groupVValue_ > groupThreshold_.max_vol) {//组电压过高报警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
-        aMng.AddAlarm(alarm);
-    } else if (groupVValue_ < groupThreshold_.max_vol-0.1) {//恢复(告警阀值回差)
-        aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
+    if (groupThreshold_.max_vol > 0) { //设置有告警阀值
+        if (groupVValue_ > groupThreshold_.max_vol) {//组电压过高报警
+            auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
+            aMng.AddAlarm(alarm);
+        } else if (groupVValue_ < groupThreshold_.max_vol-0.1) {//恢复(告警阀值回差)
+            aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
+        }
+
+        if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE+1) {//组电压过低告警
+            auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
+            aMng.AddAlarm(alarm);
+        } else if (groupVValue_ > groupThreshold_.min_vol+0.1) {//恢复
+            aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
+        }
+
+        if (groupIValue_ > groupThreshold_.max_c_cur) {//充电电流过高告警
+            auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
+            aMng.AddAlarm(alarm);
+            alarmStatus_[0] = 1;
+        } else {//恢复
+            aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
+            alarmStatus_[0] = 0;
+        }
+
+        if (groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE && fabs(groupIValue_) > groupThreshold_.max_dc_cur) {//放电电流过高
+            auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
+            aMng.AddAlarm(alarm);
+            alarmStatus_[1] = 1;
+        } else {//恢复
+            aMng.ResAlarm(groupIndex_, ALARM_I_DISCHARGE_TOO_LARGE);
+            alarmStatus_[1] = 0;
+        }
     }
 
-    if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE+1) {//组电压过低告警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
-        aMng.AddAlarm(alarm);
-    } else if (groupVValue_ > groupThreshold_.min_vol+0.1) {//恢复
-        aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
-    }
-
-    if (groupIValue_ > groupThreshold_.max_c_cur) {//充电电流过高告警
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
-        aMng.AddAlarm(alarm);
-        alarmStatus_[0] = 1;
-    } else {//恢复
-        aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
-        alarmStatus_[0] = 0;
-    }
-
-    if (groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE && fabs(groupIValue_) > groupThreshold_.max_dc_cur) {//放电电流过高
-        auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
-        aMng.AddAlarm(alarm);
-        alarmStatus_[1] = 1;
-    } else {//恢复
-        aMng.ResAlarm(groupIndex_, ALARM_I_DISCHARGE_TOO_LARGE);
-        alarmStatus_[1] = 0;
-    }
 
     bool volEquAlarm = false;
     bool rEquAlarm = false;
@@ -970,6 +972,10 @@ void Group::CheckAlarmByThreshold() {
             continue;
         } else {
             aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
+        }
+
+        if (groupThreshold_.max_vol <= 0) {
+            continue;//没设置有告警阀值
         }
 
         if (chargeStatus_ == GROUP_CHARGE) {//充电

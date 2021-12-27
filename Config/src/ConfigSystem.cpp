@@ -207,7 +207,7 @@ int ConfigSystem::GetAlarmLightTime() {
 }
 
 int ConfigSystem::GetAlarmSaveTime() {
-    return tableToml_["alarm"]["saveTime"].value_or(18000);
+    return tableToml_["alarm"]["saveTime"].value_or(1800);
 }
 
 int ConfigSystem::SetAlarmLightTime(int time) {
