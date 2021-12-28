@@ -241,7 +241,7 @@ json Group::GetParam() {
 void Group::GetThreshold(string &threshold, json *js) {
     if (js != nullptr) {
         (*js)["group"] = groupIndex_;
-        if (groupThreshold_.max_vol >= 0) {
+        if (groupThreshold_.max_vol > 0.001) {
             (*js)["group_v_max"] = UtilString::FloatToString(groupThreshold_.max_vol, 3);
             (*js)["group_v_min"] = UtilString::FloatToString(groupThreshold_.min_vol, 3);
             (*js)["v_fc_max"] = UtilString::FloatToString(groupThreshold_.max_fc_vol, 3);
@@ -457,7 +457,7 @@ int Group::SetSleepStatus(int status, bool interrupt) {
     }
 
     auto& aMng = AlarmManager::GetInstance();
-    sleepStatus_=status;
+
     AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
     for (auto bat : batterys_) {
         int port = bat->port_;
@@ -484,11 +484,13 @@ int Group::SetSleepStatus(int status, bool interrupt) {
                     aMng.ResAlarm(port, addr, alarmType);
                     SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}",
                                  port, addr, groupIndex_, rc);
+                    sleepStatus_ = status;
                     return bat->batIndex_;
                 }
             }
         }
     }
+    sleepStatus_ = status;
     return 0;
 }
 

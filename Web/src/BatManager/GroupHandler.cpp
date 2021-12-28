@@ -676,7 +676,6 @@ void handleImportThreshold(request& req, response& res) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& gMsg = GroupManager::GetInstance();
-    bool bRet = false;
     do {
         CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
         if (csvparser == nullptr) {
@@ -694,42 +693,61 @@ void handleImportThreshold(request& req, response& res) {
             const char **rowFields = CsvParser_getFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
-                row = nullptr;
-                bRet = true;
                 break;
             }
-            GroupThreshold data;
             if (rowFields[0] == nullptr) {
                 CsvParser_destroy_row(row);
-                row = nullptr;
                 break;
             }
             groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
             auto checkData = [&](const char *c, float &f) {
-                if (c == nullptr) {
-                    return false;
+                if (c == nullptr || strlen(c) == 0 || strlen(c) > 8) {
+                    return;
                 }
-                string s = c;
-                f = UtilString::StringToFloat(s);
-                return true;
+                f = atof(c);
+                return;
             };
 
-            if (!checkData(rowFields[1], data.max_vol)) break;
-            if (!checkData(rowFields[2], data.min_vol)) break;
-            if (!checkData(rowFields[3], data.max_fc_vol)) break;
-            if (!checkData(rowFields[4], data.min_fc_vol)) break;
-            if (!checkData(rowFields[5], data.max_c_vol)) break;
-            if (!checkData(rowFields[6], data.min_dc_vol)) break;
-            if (!checkData(rowFields[7], data.max_equ_vol)) break;
-            if (!checkData(rowFields[8], data.max_temp)) break;
-            if (!checkData(rowFields[9], data.min_temp)) break;
-            if (!checkData(rowFields[10], data.max_c_cur)) break;
-            if (!checkData(rowFields[11], data.max_dc_cur)) break;
-            if (!checkData(rowFields[12], data.max_rc_ir)) break;
-            if (!checkData(rowFields[13], data.max_equ_ir)) break;
+            GroupThreshold data;
+            checkData(rowFields[1], data.max_vol);
+            checkData(rowFields[2], data.min_vol);
+            checkData(rowFields[3], data.max_fc_vol);
+            checkData(rowFields[4], data.min_fc_vol);
+            checkData(rowFields[5], data.max_c_vol);
+            checkData(rowFields[6], data.min_dc_vol);
+            checkData(rowFields[7], data.max_equ_vol);
+            checkData(rowFields[8], data.max_temp);
+            checkData(rowFields[9], data.min_temp);
+            checkData(rowFields[10], data.max_c_cur);
+            checkData(rowFields[11], data.max_dc_cur);
+            checkData(rowFields[12], data.max_rc_ir);
+            checkData(rowFields[13], data.max_equ_ir);
 
             CsvParser_destroy_row(row);
-            row = nullptr;
+
+            //校验值是否符号范围要求
+            if (data.max_vol < 0.001 || data.max_vol > 1000) continue;//(0~1000]
+            if (data.min_vol < 0.001 || data.min_vol > 1000) continue;//(0~1000]
+            if (data.max_vol <= data.min_vol) continue;
+
+            if (data.max_fc_vol < 0.001 || data.max_fc_vol > 1000) continue;//(0~1000]
+            if (data.min_fc_vol < 0.001 || data.min_fc_vol > 1000) continue;//(0~1000]
+            if (data.max_fc_vol <= data.min_fc_vol) continue;
+
+            if (data.max_c_vol < 0.001 || data.max_c_vol > 1000) continue;//(0~1000]
+            if (data.min_dc_vol < 0.001 || data.min_dc_vol > 1000) continue;//(0~1000]
+            if (data.max_equ_vol < 0.001 || data.max_equ_vol > 1000) continue;//(0~1000]
+
+            if (data.max_temp < -100 || data.max_temp > 100) continue;//[-100~100]
+            if (data.min_temp < -100 || data.min_temp > 100) continue;//[-100~100]
+            if (data.max_temp <= data.min_temp) continue;
+
+            if (data.max_c_cur < 0 || data.max_c_cur > 1000) continue;//[0~1000]
+            if (data.max_dc_cur < 0 || data.max_dc_cur > 1000) continue;//[0~1000]
+
+            if (data.max_equ_ir < 0 || data.max_equ_ir > 1000) continue;//[0~1000]
+            if (data.max_rc_ir < 0 || data.max_rc_ir > 100) continue;//[0~100]
+
             auto group = gMsg.GetGroup(groupId);
             if (group) group->SetThreshold(data);
         }
@@ -1259,7 +1277,7 @@ void handleCaliFileImport(request& req, response& res) {
                 fIndexList.push_back(rowIndex);
                 continue;
             }
-            float caliValue = Util::UtilString::StringToFloat(tStr);
+            float caliValue = atof(tStr.c_str());//Util::UtilString::StringToFloat(tStr);
 
             shared_ptr<Sensor> sensor = nullptr;
             auto group = groupMgr.GetGroup(groupId);
