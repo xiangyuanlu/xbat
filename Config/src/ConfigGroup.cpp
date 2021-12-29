@@ -98,7 +98,6 @@ GroupThreshold ConfigGroup::GetGroupThreshold(int groupId) {
 
 int ConfigGroup::SetGroupInfo(int groupId, const GroupInfo& data) {
     std::unique_lock<mutex> lk(mtxFile_);
-//    auto& info = tableToml_["bat_group"][index]["info"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -123,7 +122,6 @@ int ConfigGroup::SetGroupInfo(int groupId, const GroupInfo& data) {
 
 int ConfigGroup::SetGroupParam(int groupId, const GroupParam& data) {
     std::unique_lock<mutex> lk(mtxFile_);
-//    auto& param = tableToml_["bat_group"][index]["param"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;
@@ -151,7 +149,6 @@ int ConfigGroup::SetGroupParam(int groupId, const GroupParam& data) {
 
 int ConfigGroup::SetGroupThreshold(int groupId, const GroupThreshold& data) {
     std::unique_lock<mutex> lk(mtxFile_);
-//    auto& threshold = tableToml_["bat_group"][index]["threshold"].ref<toml::table>();
     auto group = GetGroupTable(groupId);
     if (!group) {
         return -1;

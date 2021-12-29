@@ -468,8 +468,7 @@ void HistoryDataManager::DeleteFilesOutdate() {
         string temp = sub_dir.substr(sp + 1);
         int dateCode = atoi(temp.c_str());
         if (curDay < dateCode || curDay - dateCode > StorageDays_) {
-            string cmd = "rm -rf " + sub_dir;
-            system(cmd.c_str());
+            remove(sub_dir.c_str());
             SPDLOG_ERROR("Remove history file. curDay:{0} dateCode:{1} {2}", curDay, dateCode, sub_dir.c_str());
         }
     }

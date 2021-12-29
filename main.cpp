@@ -193,7 +193,7 @@ int ReplaceScript() {
     string dstPath = "/etc/init.d/S45app";
     string srcPath = "misc/S45app";
     if (access(dstPath.c_str(), F_OK) == 0) {
-        system(string("rm -rf " + dstPath).c_str());
+        remove(dstPath.c_str());
     }
 
     auto fs = cmrc::misc::get_filesystem();
@@ -234,7 +234,7 @@ int main(int argc, char** argv) {
 
     if (p.exist("oldVersion")) {//旧版本升级，替换脚本,读取数据库文件，将配置还原
         ReplaceScript();
-        system("rm -rf /usr/bin/xbm.sh");
+        remove("/usr/bin/xbm.sh");
         ReadDbToToml();
         system("sync");
         system("reboot");
@@ -247,9 +247,9 @@ int main(int argc, char** argv) {
     }
 
     if (p.exist("uninstall")) {
-        system("rm -rf /etc/init.d/S45app");
-        system("rm -rf /xbrother/data/log");
-        system("rm -rf /xbrother/app/xbat");
+        remove("/etc/init.d/S45app");
+        remove("/xbrother/data/log");
+        remove("/xbrother/app/xbat");
         cout << "uninstall success, reboot!" << endl;
         system("reboot");
         return 0;

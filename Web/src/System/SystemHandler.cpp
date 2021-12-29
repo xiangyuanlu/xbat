@@ -254,15 +254,15 @@ void handleOperation(request& req, response& res) {
             // 等待1000ms，足够回复resp给网页的时间
             std::this_thread::sleep_for(1000ms);
             string curDir = ConfigSystem::GetInstance().CurrentDir();
-            string cmd = "rm -rf " + curDir + "/Config";
-            system(cmd.c_str());
+            string filePath = curDir + "/Config";
+            remove(filePath.c_str());
 
-            cmd = "rm -rf " + curDir + "/AlarmData";
-            system(cmd.c_str());
-            
+            filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
+            remove(filePath.c_str());
+
             //删除历史数据
-            cmd = "rm -rf " + curDir + "/HistoryData";
-            system(cmd.c_str());
+            filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
+            remove(filePath.c_str());
 
             SPDLOG_ERROR("start restore");
             system("reboot");
@@ -333,11 +333,10 @@ bool SystemUpdate() {
     //将升级包解压并将里面的升级脚本覆盖
     string curDir = ConfigGlobal::GetInstance().CurrentDir();
     string upgradeDir = curDir + "upgrade/";
-    system(string("rm -rf " + upgradeDir).c_str());
+    remove(upgradeDir.c_str());
     system(string("mkdir -p " + upgradeDir).c_str());
     system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
-    system(("rm -rf " + filePath).c_str());
-
+    remove(filePath.c_str());
 
     //获取旧版本号
     string versionOld = "";
@@ -349,12 +348,11 @@ bool SystemUpdate() {
 
     if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
         //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
-        system(string("rm -rf " + upgradeDir).c_str());
+        remove(upgradeDir.c_str());
         return false;
     }
-
-    system(string("rm -rf " + curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
-    system(string("rm -rf " + curDir + "xbat").c_str());
+    remove(string(curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
+    remove(string(curDir + "xbat").c_str());
     if (versionOld != "") {
         system(string("rm -rf " + curDir + "XBM*").c_str());
     }
@@ -591,9 +589,11 @@ void handleSystemImport(request& req, response& res) {
     cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
     system(cmd.c_str());
 
-    cmd = "rm -rf " + configPath;
-    system(cmd.c_str());
+    remove(configPath.c_str());
     remove(filePath.c_str());
+
+    string alarmPath = ConfigSystem::GetInstance().GetAlarmFilePath() + "/RealAlarmData";
+    remove(alarmPath.c_str());
     //等待超时再重启
     auto rebootHandler = [&]() {
         // 等待1000ms，足够回复resp给网页的时间

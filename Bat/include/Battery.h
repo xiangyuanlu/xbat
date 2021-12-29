@@ -17,23 +17,14 @@ public:
     json GetInfo();
     void Start();
     void Stop();
-//    int GetPort();
-//    int GetAddr();
 
     int Invalidate(int mod) override;
 
     tuple<float, float, float, int, int, bool> GetMeasureData();
-//    tuple<float , float , float > GetCalData();
     tuple<float , int , int > GetRemainData();
-
-//    int UpdateVAvg(float v);
-//    int UpdateRAvg(float r);
 
     shared_ptr<Sensor> GetSensor();
 
-//    tuple<float, int> GetDischargeInfo();
-
-//    void SetDischargeInfo();
 private:
     void InitTelemetry();
     void AddTelemetry(string pid, string id, string name, string vtype, string unit,

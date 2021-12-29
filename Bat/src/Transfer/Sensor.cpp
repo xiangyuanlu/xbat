@@ -378,7 +378,7 @@ int Sensor::RestoreGV() {
 }
 
 int Sensor::SetBaudrate(int baudrate) {
-    auto xbus =GetXbus();
+    auto xbus = GetXbus();
     auto resp = xbus->Query(addr_, 0xc3, baudrate);
     if (resp == nullptr) {
         SPDLOG_INFO("SetBaudrate port:{0} addr:{1} resp null", port_, addr_);
