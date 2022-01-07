@@ -401,6 +401,12 @@ int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit fr
         SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} req null", port_, addr_, status);
         return -1;
     }
+
+    if (status == 0) {//设置唤醒指令时，模块不回复信息，此处不再等待
+        std::this_thread::sleep_for(50ms);
+        return 0;
+    }
+
     auto resp = req->Wait(3000);
     if (resp == nullptr) {
         SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} resp null", port_, addr_, status);
