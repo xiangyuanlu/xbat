@@ -350,7 +350,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     switch (function) {
         case MODBUS_FC_READ_HOLDING_REGISTERS:
         case MODBUS_FC_READ_INPUT_REGISTERS: {
-            const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
             int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
             if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
                 rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);

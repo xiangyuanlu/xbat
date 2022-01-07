@@ -198,17 +198,17 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
     }
     auto req = xbus->QueryAsync(addr_,cmd, caliPoint, factor);
     if (req == nullptr) {
-        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;
     }
     auto resp = req->Wait(500);
     if (resp == nullptr) {
-        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
         return -3;
     }
 
     if (!resp->OK()) {
-        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is error", port_, addr_, cmd);
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} resp is error", port_, addr_, cmd);
         return -4;
     }
 
@@ -345,12 +345,12 @@ int Sensor::Restore(char cmd) {
     }
     auto req = xbus->QueryAsync(addr_,cmd, 0, 1.0f);
     if (req == nullptr) {
-        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;
     }
     auto resp = req->Wait(500);
     if (resp == nullptr) {
-        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
         return -3;
     }
     return 0;
@@ -398,15 +398,15 @@ int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit fr
     }
     auto req = xbus->QueryAsync(addr_, cmd);
     if (req == nullptr) {
-        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} req null", port_, addr_, status);
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} req null", port_, addr_, status);
         return -1;
     }
     auto resp = req->Wait(3000);
     if (resp == nullptr) {
-        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null", port_, addr_, status);
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} resp null", port_, addr_, status);
         return -2;
     } else if (!(resp->OK())) {
-        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp not OK", port_, addr_, status);
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} resp not OK", port_, addr_, status);
         return -3;
     }
 

@@ -7,6 +7,7 @@
 #include <UtilFile.h>
 #include <dirent.h>
 #include <UtilTime.h>
+#include <Exec.h>
 #include <XbatDefine.h>
 
 using std::string;
@@ -155,7 +156,7 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
             continue;
         }
         int file_size = osFile.FileSize();
-        if (file_size <= 7 || file_size > 5*1024*1024) {
+        if (file_size <= 7 || file_size > 10*1024*1024) {
             SPDLOG_ERROR("history file size error. {0}", file_size);
             continue;
         }
@@ -317,7 +318,7 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
             continue;
         }
         int file_size = osFile.FileSize();
-        if (file_size <= 7 || file_size > 5*1024*1024) {
+        if (file_size <= 7 || file_size > 10*1024*1024) {
             SPDLOG_ERROR("history file size error. {0}", file_size);
             continue;
         }
@@ -470,6 +471,23 @@ void HistoryDataManager::DeleteFilesOutdate() {
         if (curDay < dateCode || curDay - dateCode > StorageDays_) {
             remove(sub_dir.c_str());
             SPDLOG_ERROR("Remove history file. curDay:{0} dateCode:{1} {2}", curDay, dateCode, sub_dir.c_str());
+        }
+    }
+
+    //判断当前存储路径下，空间占用是否达到90%，如果达到了则删除旧的记录
+    string cmd = "df " + FilePath_ + " | grep / | awk '{print $5}'";
+    string result = Util::Exec::Run(cmd);
+    auto index = result.find("%");
+    if (index != string::npos) {
+        int per = atoi(result.substr(0, index).c_str());
+        if (per > 90) {
+            sub_dirs.clear();
+            ScanDir(-1, -1, sub_dirs);
+            for (string &sub_dir : sub_dirs) {
+                remove(sub_dir.c_str());
+                SPDLOG_ERROR("Remove history file.{0}", sub_dir.c_str());
+                break;
+            }
         }
     }
 }

@@ -155,8 +155,21 @@ int watchdog() {
         }
 
         if (secNum >= StatPeriod) {
-            SPDLOG_INFO("pid:{0} ,{1},{2},{3},{4}", appPid, fdSizeTxt, vmSizeTxt,
-                        vmRssSizeTxt, threadsTxt);
+            int fdNum = 0;
+            {
+                std::array<char, 128> buffer;
+                std::string result;
+                string command = "ls /proc/" + to_string(appPid) + "/fd | wc -l";
+                std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(command.c_str(), "r"), pclose);
+                if (!pipe) {
+                    throw std::runtime_error("popen() failed!");
+                }
+                while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr) {
+                    result += buffer.data();
+                }
+                fdNum = atoi(result.c_str());
+            }
+            SPDLOG_INFO("pid:{0} ,{1},fdNum  {2},{3},{4},{5}", appPid, fdSizeTxt, fdNum, vmSizeTxt, vmRssSizeTxt, threadsTxt);
 
             std::string procStat = "/proc/" + std::to_string(appPid) + "/stat";
             std::ifstream fsStat(procStat);
@@ -183,6 +196,27 @@ int watchdog() {
             }
 
             secNum = 0;
+
+            if (appPid > 0) {
+                // 监控内存占用超出时重启（当前没有内存泄漏情况，但V3.0版本在个别现场的机器上有出现）
+                auto end_pos = vmRssSizeTxt.rfind(" ");
+                auto start_pos = vmRssSizeTxt.rfind(" ", end_pos-1);
+                if (end_pos != string::npos && start_pos != string::npos && end_pos > start_pos) {
+                    string tStr = vmRssSizeTxt.substr(start_pos+1, end_pos-start_pos);
+                    int vmRssSize = atoi(tStr.c_str());
+                    if (vmRssSize > 46080) {// 45m
+                        SPDLOG_INFO("vmRssSize{0} > 45M, restart xbat.", vmRssSize);
+                        string cmd = "kill " + to_string(appPid);
+                        system(cmd.c_str());
+                    }
+                }
+
+                if (fdNum > 512) {// 句柄过多（当前未发现该情况，但V3.0版本有，出现原因是北向modbus-tcp不停的连接断开）
+                    SPDLOG_INFO("fdNum{0} > 512, restart xbat.", fdNum);
+                    string cmd = "kill " + to_string(appPid);
+                    system(cmd.c_str());
+                }
+            }
         }
     }
 

@@ -73,18 +73,19 @@ void GroupManager::UpdateMetric(int mod) {
 }
 
 int GroupManager::SetSleepStatus(int status, bool isBreak) {
-    XbusManager& xbusManager = XbusManager::GetInstance();
-    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-        auto xbus = xbusManager.GetXbus(i);
-        if (xbus) {
-            auto sensor = xbus->GetSensor(0);
-            if (sensor) {
-                sensor->SetSleepStatus(status);
-            }
-        }
-    }
+//    XbusManager& xbusManager = XbusManager::GetInstance();
+//    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+//        auto xbus = xbusManager.GetXbus(i);
+//        if (xbus) {
+//            auto sensor = xbus->GetSensor(0);
+//            if (sensor) {
+//                sensor->SetSleepStatus(status);
+//            }
+//        }
+//    }
+
     int rc = 0;
-    std::this_thread::sleep_for(1000ms);
+//    std::this_thread::sleep_for(3000ms);
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (groups_[i] != nullptr) {
             rc = groups_[i]->SetSleepStatus(status, isBreak);
