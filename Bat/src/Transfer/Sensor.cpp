@@ -529,6 +529,8 @@ int Sensor::Upgrade() {
         }
         rc = sendData(args, len);
         if (rc != 0) {
+            //等待延时，模块超时未收到指令会退出升级，此时才可以进行下一步操作
+            std::this_thread::sleep_for(5000ms);
             return -3;
         }
         frmNum++;
@@ -643,7 +645,7 @@ int Sensor::UpdateAlarmLigthTime() {
     return 0;
 }
 
-int Sensor::GetOnlineStatus() {
+int Sensor::GetOnlineStatus() {// 1:在线  0:离线
     if (addr_ > 0x9000) {
         return errorCount_ > 0 ? 0 : 1;
     } else if (addr_ > 0x8000) {
