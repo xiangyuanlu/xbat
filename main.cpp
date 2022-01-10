@@ -67,7 +67,7 @@ int watchdog() {
 
     auto max_size = confGbl.GetLogSize();
     auto max_files = confGbl.GetLogFileNum();
-    auto log_level = confGbl.GetLogLevel();
+    auto max_fd = confGbl.GetWtdMaxFd();
     auto logger = spdlog::rotating_logger_mt(
             "watchdog", confGbl.GetLogDir() + "/watchdog.log", max_size, max_files);
     spdlog::set_default_logger(logger);
@@ -211,8 +211,8 @@ int watchdog() {
                     }
                 }
 
-                if (fdNum > 512) {// 句柄过多（当前未发现该情况，但V3.0版本有，出现原因是北向modbus-tcp不停的连接断开）
-                    SPDLOG_INFO("fdNum{0} > 512, restart xbat.", fdNum);
+                if (fdNum > max_fd) {// 句柄过多（当前未发现该情况，但V3.0版本有，出现原因是北向modbus-tcp不停的连接断开）
+                    SPDLOG_INFO("fdNum{0} > {1}, restart xbat.", fdNum, max_fd);
                     string cmd = "kill " + to_string(appPid);
                     system(cmd.c_str());
                 }
