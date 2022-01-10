@@ -507,8 +507,8 @@ void handleUpgrade(request& req, response& res) {
 
     //将波特率改为9600
     list<string> errList;
-    int curBaudrate = xbus->GetBaudrate();
-    xbus->SetBaudrate(9600, addr);
+//    int curBaudrate = xbus->GetBaudrate();
+//    xbus->SetBaudrate(9600, addr);
     int iCount = 180;
     while (iCount-- > 0) {
         if (xbus->GetXbusStatus() == XBUS_FREE) {
@@ -529,14 +529,14 @@ void handleUpgrade(request& req, response& res) {
     xbus->SetXbusStatus(XBUS_FREE);
 
     //将波特率改回原值
-    xbus->SetBaudrate(curBaudrate, addr);
-    iCount = 180;
-    while (iCount-- > 0) {
-        if (xbus->GetXbusStatus() == XBUS_FREE) {
-            break;
-        }
-        std::this_thread::sleep_for(1000ms);
-    }
+//    xbus->SetBaudrate(curBaudrate, addr);
+//    iCount = 180;
+//    while (iCount-- > 0) {
+//        if (xbus->GetXbusStatus() == XBUS_FREE) {
+//            break;
+//        }
+//        std::this_thread::sleep_for(1000ms);
+//    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
