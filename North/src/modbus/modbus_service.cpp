@@ -268,7 +268,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     defer _(nullptr, std::bind([&] { threadRunning_--; }));
 
     modbus_t mCtx = *ctx;
-    SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
+    SPDLOG_ERROR("ModbusService ReceiveData thread start, ip{0} s={1}", ip.c_str(), mCtx.s);
 
     int rc;
     uint8_t buff[260];
@@ -299,7 +299,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
             std::array<char, 256> rh;
             std::memcpy(rh.data(), buff, rc);
-            SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+            SPDLOG_TRACE("ModbusService ip={0} rec data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
         }
 
         //处理接收到的数据并返回
@@ -315,7 +315,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
             std::array<char, 520> rh;
             std::memcpy(rh.data(), rsp, rLen);
-            SPDLOG_TRACE("ModbusService s={0} send data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
+            SPDLOG_TRACE("ModbusService ip={0} send data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
         }
 
         //发送完毕后等5ms
@@ -323,7 +323,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     }
     shutdown(mCtx.s, SHUT_RDWR);
     close(mCtx.s);
-    SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
+    SPDLOG_ERROR("ModbusService ReceiveData thread end, ip{0} s={1}", ip.c_str(), mCtx.s);
 }
 
 int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp) {
