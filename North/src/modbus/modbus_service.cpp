@@ -8,6 +8,7 @@
 #include <netdb.h>
 #include <ConfigSystem.h>
 #include <csvparser.h>
+#include <GroupManager.h>
 #include "spdlog/fmt/bin_to_hex.h"
 
 using namespace std;
@@ -299,6 +300,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
             std::array<char, 256> rh;
             std::memcpy(rh.data(), buff, rc);
+            SPDLOG_INFO("---ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
             SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
         }
 
@@ -349,7 +351,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     /* Data are flushed on illegal number of values errors. */
     switch (function) {
         case MODBUS_FC_READ_HOLDING_REGISTERS:
-        case MODBUS_FC_READ_INPUT_REGISTERS: {
+        {
             const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
             int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
             if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
@@ -408,8 +410,95 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 }
             }
         }
-            break;
+        break;
+        case MODBUS_FC_READ_INPUT_REGISTERS: {
+            const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
+            int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
+            if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+                rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
+            } else {
+                //需要查找电池信息并回包
+                float fv = INIT_DATA_VALUE;
+                int i16v = -INIT_DATA_VALUE;
+                int i32v = -INIT_DATA_VALUE;
+                bool isFloat = false;
+                bool isI16   = false;
+                bool isI32   = false;
+                //电池测点地址范围
+                if(address >= 400 && address < 20000){
+                    rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+                    rsp[rsp_length++] = nb << 1;
+                    for (int i = address; i < address + nb;) {
+                        int batIdx = (address - 400)/17;
+                        auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
+                        if(nullptr == bat){
+                            i++;
+                            continue;
+                        }
+                        auto batData = bat->GetMeasureData();
+                        int regIdx = i - 400 - batIdx * 17;
+                        switch(regIdx){
+                            case 0:     //电压测量时间
+                            case 8:     //温度测量时间
+                                i32v = std::get<3>(batData);
+                                isI32 = true;
+                                i += 2;
+                                break;
+                            case 2:     //电压
+                                fv = std::get<0>(batData);
+                                i += 2;
+                                break;
+                            case 4:     //内阻测量时间
+                                fv = std::get<4>(batData);
+                                i += 2;
+                            case 6:     //内阻
+                                fv = std::get<2>(batData);
+                                i += 2;
+                            case 10:    //温度
+                                fv = std::get<1>(batData);
+                                i += 2;
+                            default:
+                                i += nb;    //当前寄存器错误，直接退出循环
+                                break;
 
+                        }
+                        if(true == isI32){
+                            rsp[rsp_length++] = (i32v >> 24) & 0xFF;
+                            rsp[rsp_length++] = (i32v >> 16) & 0xFF;
+                            rsp[rsp_length++] = (i32v >> 8) & 0xFF;
+                            rsp[rsp_length++] = i32v & 0xFF;
+                            isI32 = false;
+                        }
+
+                        if (isFloat) {
+                            uint16_t ut[2];
+                            int len = sizeof(uint16_t) * 2;
+                            switch (byteModel_) {
+                                case 0:
+                                    modbus_set_float_abcd(fv, ut);
+                                    break;
+                                case 1:
+                                    modbus_set_float_badc(fv, ut);
+                                    break;
+                                case 2:
+                                    modbus_set_float_cdab(fv, ut);
+                                    break;
+                                case 3:
+                                default:
+                                    modbus_set_float_dcba(fv, ut);
+                                    break;
+
+                            }
+                            memcpy((void *) (rsp+rsp_length), ut, len);
+                            rsp_length += len;
+                            isFloat = false;
+                        }
+
+                    }
+                }
+            }
+        }
+        break;
         case MODBUS_FC_WRITE_SINGLE_REGISTER:
             //TODO write metric
             break;
@@ -423,6 +512,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     }
 
     rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
+    SPDLOG_ERROR("------ rsp:{0} {1} {2} {3}", rsp[9], rsp[10], rsp[11], rsp[12]);
     return rsp_length;
 }
 

@@ -64,6 +64,26 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
     return nullptr;
 }
 
+shared_ptr<Battery> GroupManager::FindBatteryByIdx(int batIdx){
+    int curBatIdx = 0;
+
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        if (groups_[i] != nullptr) {
+            auto groupInfo = groups_[i]->GetGroupData();
+            auto batCount = std::get<0>(groupInfo);
+            SPDLOG_ERROR("------ batCount:{0}  curBatIdx:{1}", batCount, curBatIdx);
+            //find
+            if(batIdx >= curBatIdx && curBatIdx + batCount >= batIdx){
+                int batIdxInGroup = batIdx - curBatIdx;
+                SPDLOG_ERROR("------ batIdxInGroup:{0}", batIdxInGroup);
+                return groups_[i]->GetBattery(batIdxInGroup+1);     //group中的电池编号从1开始
+            }
+            curBatIdx += batCount;
+        }
+    }
+    return nullptr;
+}
+
 void GroupManager::UpdateMetric(int mod) {
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         if (groups_[i] != nullptr) {

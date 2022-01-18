@@ -30,6 +30,8 @@ public:
     int DelGroup(int groupId);
 
     shared_ptr<Group> GetGroup(int id);
+    //从modbus地址找到该寄存器对应电池，所属的组。
+    shared_ptr<Battery> FindBatteryByIdx(int batIndex);
 
     void UpdateMetric(int mod);
 
