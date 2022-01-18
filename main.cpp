@@ -347,7 +347,6 @@ int main(int argc, char** argv) {
     Xbat::GroupManager::GetInstance();
     Xbat::G3000Manager::GetInstance();
 
-    this_thread::sleep_for(5000ms);// 大概确保第一轮数据采集完，上层采集如果采集到初始数据会触发误报警
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
 
