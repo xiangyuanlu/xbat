@@ -23,6 +23,7 @@ Sensor::Sensor(int port, int addr) :
     tValue_ = INIT_DATA_VALUE;
     iValue_ = INIT_DATA_VALUE;
     gvValue_ = INIT_DATA_VALUE;
+    tChangeRate_ = INIT_DATA_VALUE;
 
     alarmLigthStatus_ = -1;
     alarmLigthTime_ = UtilTime::GetSystemTimeCount();
@@ -177,14 +178,19 @@ int Sensor::MeasureVandT() {
     if (protocol == 3) {
         cmd = 0x18;
     }
+    if(protocol == 4){
+        cmd = 0x19;
+    }
     auto resp = xbus->Query(addr_, cmd);
     if (resp != nullptr) {
         vValue_ = resp->GetUint16(0);
         tValue_ = resp->GetInt16(1);
+        tChangeRate_ = resp->GetInt16(2);
     } else {
         SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
         vValue_ = ERROR_DATA_VALUE;
         tValue_ = ERROR_DATA_VALUE;
+        tChangeRate_ = ERROR_DATA_VALUE;
         return -2;
     }
 
@@ -594,7 +600,7 @@ float Sensor::GetValueV() {//三位小数精度
         return vValue_;
     }
     auto xbus = GetXbus();
-    if (xbus->GetProtocol() == 3) {//V3.0
+    if (xbus->GetProtocol() >= 3) {//V3.0
         return vValue_* 0.001;
     }
     return vValue_ * 0.01;
@@ -603,6 +609,10 @@ float Sensor::GetValueV() {//三位小数精度
 float Sensor::GetValueT() {//一位小数精度
     if (tValue_ <= ERROR_DATA_VALUE) {
         return tValue_;
+    }
+    auto xbus = GetXbus();
+    if (xbus->GetProtocol() > 3) {//V4.0+
+        return tValue_* 0.001;
     }
     return tValue_ * 0.1;
 }
@@ -624,6 +634,17 @@ float Sensor::GetValueR() {//两位小数精度
 float Sensor::GetValueGV() {//1位小数精度
     if (gvValue_ <= ERROR_DATA_VALUE) {
         return gvValue_;
+    }
+    return gvValue_ * 0.1;
+}
+
+float Sensor::GetValueTCR() {//3位小数精度
+    if (tChangeRate_ <= ERROR_DATA_VALUE) {
+        return tChangeRate_;
+    }
+    auto xbus = GetXbus();
+    if (xbus->GetProtocol() > 3) {//V4.0+
+        return tChangeRate_* 0.001;
     }
     return gvValue_ * 0.1;
 }

@@ -60,6 +60,7 @@ public:
     float GetValueI();
     float GetValueR();
     float GetValueGV();
+    float GetValueTCR();    //get value T change rate
 
     tuple<int, int> GetAlarmStatus();
     int UpdateAlarmLigthTime();
@@ -87,6 +88,7 @@ private:
     int tValue_;//温度值
     int iValue_;//电流值
     int gvValue_;//组电压值
+    int tChangeRate_;//温度变化率
     int lastMeasureTime_;
     int lastMeasureRTime_;
 
