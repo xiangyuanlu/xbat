@@ -2,116 +2,120 @@
 
 #include <Battery.h>
 #include <ConfigGroup.h>
+#include <ConfigSOC.h>
+
 #include <list>
 #include <tuple>
-#include <ConfigSOC.h>
 
 namespace Xbat {
 
-enum ChargeStatus {
-    GROUP_CHARGE,
-    GROUP_DISCHARGE,
-    GROUP_FULLCHARGE
-};
+enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE };
 
 class Group : public Transfer::Transaction {
-public:
-    Group(int index);
+ public:
+  Group(int index);
 
-    ~Group();
+  ~Group();
 
-    json GetInfo(bool detail = false);//获取组信息，包含模块配置、型号、量程等
-    json GetParam();//获取采集参数信息，包含采集周期、充放电阀值等
-    void GetThreshold(string &threshold, json *js = nullptr);//获取告警阀值信息
+  json GetInfo(bool detail = false);  //获取组信息，包含模块配置、型号、量程等
+  json GetParam();  //获取采集参数信息，包含采集周期、充放电阀值等
+  void GetThreshold(string &threshold, json *js = nullptr);  //获取告警阀值信息
 
-    json GetData();//获取概要数据信息
+  json GetData();  //获取概要数据信息
 
-    //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
-    tuple<int, float, float, int, int, int> GetGroupData();
+  //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+  tuple<int, float, float, int, int, int> GetGroupData();
 
-    json GetBatDataDetail(int num, int size, int addr = 0);//获取详细数据信息
+  //充电电流过高、放电电流过高、电压不均、内阻不均
+  tuple<int, int, int, int, int, int> GetAlarmData();
 
-    int GetRCollectStatus() { return collectRStatus_; };//获取内阻测试状态
+  json GetBatDataDetail(int num, int size, int addr = 0);  //获取详细数据信息
 
-    shared_ptr<Battery> GetBattery(int index);//获取指定内阻模块对象
+  int GetRCollectStatus() { return collectRStatus_; };  //获取内阻测试状态
 
-    int SetParam(int r_cycle, int r_time);//设置内阻采集周期和时间
-    int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle,
-            int dc_cycle, int try_cnt);//设置充放电采集周期和判断阀值
+  shared_ptr<Battery> GetBattery(int index);  //获取指定内阻模块对象
 
-    int SetThreshold(Config::GroupThreshold &threshold);//设置告警阀值
+  int SetParam(int r_cycle, int r_time);  //设置内阻采集周期和时间
+  int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle,
+               int dc_cycle, int try_cnt);  //设置充放电采集周期和判断阀值
 
-    void Start();
+  int SetThreshold(Config::GroupThreshold &threshold);  //设置告警阀值
 
-    void Stop();
+  void Start();
 
-    bool ContainPort(int port);//判断是否有属于指定端口的传感器
+  void Stop();
 
-    int MeasureAllR(int isAuto, string &errMsg);//全部内阻测试 isAuto:1手动测试  2:自动测试
+  bool ContainPort(int port);  //判断是否有属于指定端口的传感器
 
-    void HistoryLoop();//线程：存储历史数据，计算剩余容量、时间等
-    void AverageCalLoop();//线程：计算均值和组电池、电压等
+  int MeasureAllR(int isAuto,
+                  string &errMsg);  //全部内阻测试 isAuto:1手动测试  2:自动测试
 
-    tuple<int, int, int> GetCollectionParam();//获取采集时间，给传感器判断是否需要采集
+  void HistoryLoop();  //线程：存储历史数据，计算剩余容量、时间等
+  void AverageCalLoop();  //线程：计算均值和组电池、电压等
 
-    int Invalidate(int mod) override;
+  tuple<int, int, int>
+  GetCollectionParam();  //获取采集时间，给传感器判断是否需要采集
 
-    void SaveAllBatRValue();
+  int Invalidate(int mod) override;
 
-    int SetSleepStatus(int status, bool interrupt = true);
+  void SaveAllBatRValue();
 
-private:
-    void InitTelemetry();
-    void AddTelemetry(string pid, string id, string name, string vtype, string unit,
-                      function<shared_ptr<Metric>()> getter);
-    void AddTelemetry(string pid, string id, string name, string vtype, string unit,
-                      function<shared_ptr<Metric>()> getter, function<int(string)> setter);
-    void CalGroupI();
-    void CalGroupV();
-    void CalAverage(bool allCal);
-    bool CalNextMesTime();
-    void CheckAlarmByThreshold();
+  int SetSleepStatus(int status, bool interrupt = true);
 
-    shared_ptr<Sensor> GetSensor(int port, int addr);//获取传感器对象
+ private:
+  void InitTelemetry();
+  void AddTelemetry(string pid, string id, string name, string vtype,
+                    string unit, function<shared_ptr<Metric>()> getter);
+  void AddTelemetry(string pid, string id, string name, string vtype,
+                    string unit, function<shared_ptr<Metric>()> getter,
+                    function<int(string)> setter);
+  void CalGroupI();
+  void CalGroupV();
+  void CalAverage(bool allCal);
+  bool CalNextMesTime();
+  void CheckAlarmByThreshold();
 
-    void GetBatAllVolumeAndTime();//计算所有蓄电池总放电容量及总放电时间
-    void UpdateRemainVolume();//更新剩余电量和剩余时间
+  shared_ptr<Sensor> GetSensor(int port, int addr);  //获取传感器对象
 
-    bool groupRun_;//组运行状态
-    int RunThreadNum_;//运行线程数
-    int groupIndex_;//组编号
-    int collectTime_;//采集时间
-//    int collectRtime_;//手动采集内阻时间
-    int collectRStatus_;//内阻状态（0-未测试，1-手动测试，2-自动测试）
-    int sleepStatus_;//休眠状态 0:激活 1:唤醒
+  void GetBatAllVolumeAndTime();  //计算所有蓄电池总放电容量及总放电时间
+  void UpdateRemainVolume();  //更新剩余电量和剩余时间
 
-    int remainVolume_;//剩余放电容量
-    int remainTime_;//剩余放电时间
-    uint32_t dischargeVolume_;//已放电容量
-    uint32_t dischargeTime_;//已放电时间
+  bool groupRun_;     //组运行状态
+  int RunThreadNum_;  //运行线程数
+  int groupIndex_;    //组编号
+  int collectTime_;   //采集时间
+                      //    int collectRtime_;//手动采集内阻时间
+  int collectRStatus_;  //内阻状态（0-未测试，1-手动测试，2-自动测试）
+  int sleepStatus_;  //休眠状态 0:激活 1:唤醒
 
-    float groupIValue_;//组电流
-    float groupVValue_;//组电压
-    ChargeStatus chargeStatus_;// 0充电 1放电 2浮充
+  int remainVolume_;          //剩余放电容量
+  int remainTime_;            //剩余放电时间
+  uint32_t dischargeVolume_;  //已放电容量
+  uint32_t dischargeTime_;    //已放电时间
 
-    std::list<tuple<int, int, weak_ptr<Sensor>>> iSensors_;//电流模块
-    std::list<tuple<int, int, weak_ptr<Sensor>>> vSensors_;//电压模块
+  float groupIValue_;          //组电流
+  float groupVValue_;          //组电压
+  ChargeStatus chargeStatus_;  // 0充电 1放电 2浮充
 
-    std::mutex mtxGroupConfig_;//组配置信息锁，确保线程使用相关参数时，不被页面修改影响
-    Xbat::Config::GroupInfo groupInfo_;//组信息
-    Xbat::Config::GroupParam groupParam_;//组采集参数
-    Xbat::Config::GroupThreshold groupThreshold_;//组告警阀值参数
+  std::list<tuple<int, int, weak_ptr<Sensor>>> iSensors_;  //电流模块
+  std::list<tuple<int, int, weak_ptr<Sensor>>> vSensors_;  //电压模块
 
-    std::vector<std::shared_ptr<Battery>> batterys_;//电池模块
+  std::mutex
+      mtxGroupConfig_;  //组配置信息锁，确保线程使用相关参数时，不被页面修改影响
+  Xbat::Config::GroupInfo groupInfo_;            //组信息
+  Xbat::Config::GroupParam groupParam_;          //组采集参数
+  Xbat::Config::GroupThreshold groupThreshold_;  //组告警阀值参数
 
-    std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
+  std::vector<std::shared_ptr<Battery>> batterys_;  //电池模块
 
-    int alarmStatus_[4] = {0}; //告警状态：充电电流过高、放电电流过高、电压不均、内阻不均
+  std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;  //北向测点
 
-    int valuePushMax_;
+  int alarmStatus_[6] = {
+      0};  //告警状态：充电电流过高、放电电流过高、电压不均、内阻不均、组电压上限、组电压下限
 
-    shared_ptr<Config::ConfigSOC> soc_;
+  int valuePushMax_;
 
+  shared_ptr<Config::ConfigSOC> soc_;
 };
 //初始化全部内阻、电流、电压模块，
-}
+}  // namespace Xbat
