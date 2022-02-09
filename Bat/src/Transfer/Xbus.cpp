@@ -212,7 +212,7 @@ int Xbus::autoAddress() {
 int Xbus::setBaudrate() {
     auto &config = ConfigXbus::GetInstance();
     int curBaudrate = config.GetBaudrate(portIndex_);
-
+    //通过循环波特率，设置1200，不知道模块的波特率
     int baudrateArr[4] = {1200, 2400, 4800, 9600};
     setBaudrateRec_ = "";
     for (auto item : sensors_) {
