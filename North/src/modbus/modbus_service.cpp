@@ -9,6 +9,7 @@
 #include <ConfigSystem.h>
 #include <csvparser.h>
 #include <GroupManager.h>
+#include <AlarmManager.h>
 #include "spdlog/fmt/bin_to_hex.h"
 
 using namespace std;
@@ -417,6 +418,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
                 rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
             } else {
+                rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+                rsp[rsp_length++] = nb << 1;
                 //需要查找电池信息并回包
                 float fv = INIT_DATA_VALUE;
                 int i16v = -INIT_DATA_VALUE;
@@ -424,10 +427,12 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 bool isFloat = false;
                 bool isI16   = false;
                 bool isI32   = false;
+
+                int alarm = 0;
+                int bPort = 0;
+                int bAddr = 0;
                 //电池测点地址范围
                 if(address >= 400 && address < 20000){
-                    rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
-                    rsp[rsp_length++] = nb << 1;
                     for (int i = address; i < address + nb;) {
                         int batIdx = (address - 400)/17;
                         auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
@@ -435,41 +440,113 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                             i++;
                             continue;
                         }
-                        auto batData = bat->GetMeasureData();
+                        auto mData = bat->GetMeasureData();
+                        auto rData = bat->GetRemainData();
                         int regIdx = i - 400 - batIdx * 17;
+                        SPDLOG_ERROR("------ regIdx:{0} ", regIdx);
                         switch(regIdx){
                             case 0:     //电压测量时间
                             case 8:     //温度测量时间
-                                i32v = std::get<3>(batData);
+                                i32v = std::get<3>(mData);
                                 isI32 = true;
                                 i += 2;
                                 break;
                             case 2:     //电压
-                                fv = std::get<0>(batData);
+                                fv = std::get<0>(mData);
                                 i += 2;
+                                isFloat = true;
                                 break;
                             case 4:     //内阻测量时间
-                                fv = std::get<4>(batData);
+                                fv = std::get<4>(mData);
                                 i += 2;
+                                isFloat = true;
+                                break;
                             case 6:     //内阻
-                                fv = std::get<2>(batData);
+                                fv = std::get<2>(mData);
                                 i += 2;
+                                isFloat = true;
+                                break;
                             case 10:    //温度
-                                fv = std::get<1>(batData);
+                                fv = std::get<1>(mData);
                                 i += 2;
+                                isFloat = true;
+                                break;
+                            case 12:    //剩余容量
+                                fv = std::get<0>(rData);
+                                i += 2;
+                                isFloat = true;
+                                break;
+                            case 13:    //soh
+                                i16v = std::get<2>(rData);
+                                i += 1;
+                                isI16 = true;
+                                break;
+                            case 14:    //电池告警状态
+                                i16v = 0;
+                                alarm = 0;
+                                bPort = bat->GetPort();
+                                bAddr = bat->GetAddr();
+                                //浮充电压上下限
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_LARGE);
+                                SPDLOG_ERROR("------ v_fc_h:{0} ", alarm);
+                                i16v = i16v & alarm;
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_SMALL);
+                                SPDLOG_ERROR("------ v_fc_l:{0} ", alarm);
+                                i16v = i16v & (alarm << 1);
+                                //均充电压上限
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_CHARGE_TOO_LARGE);
+                                SPDLOG_ERROR("------ v_h:{0} ", alarm);
+                                i16v = i16v & (alarm << 2);
+                                //放电电压下限
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
+                                SPDLOG_ERROR("------ v_l:{0} ", alarm);
+                                i16v = i16v & (alarm << 3);
+                                //温度上下限
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
+                                SPDLOG_ERROR("------ t_h:{0} ", alarm);
+                                i16v = i16v & (alarm << 4);
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
+                                SPDLOG_ERROR("------ t_l:{0} ", alarm);
+                                i16v = i16v & (alarm << 5);
+                                //温度变化率    TODO
+                                //alarm = gm.GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
+                                //i16v = i16v & (alarm << 6);
+                                //内阻变化率
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_CHANGE_TOO_LARGE);
+                                SPDLOG_ERROR("------ r_change:{0} ", alarm);
+                                i16v = i16v & (alarm << 7);
+                                //内阻均衡度
+                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_EQUILIBRIUM_TOO_LARGE);
+                                SPDLOG_ERROR("------ per_change:{0} ", alarm);
+                                i16v = i16v & (alarm << 8);
+                                i += 1;
+                                isI16 = true;
+                                break;
+                             case 15:    //保留
+                             case 16:
+                                i += 1;
+                                i16v = 0;
+                                isI16 = true;
+                                break;
                             default:
                                 i += nb;    //当前寄存器错误，直接退出循环
                                 break;
-
                         }
+
                         if(true == isI32){
+                            SPDLOG_ERROR("------ i32v:{0} ", i32v);
                             rsp[rsp_length++] = (i32v >> 24) & 0xFF;
                             rsp[rsp_length++] = (i32v >> 16) & 0xFF;
                             rsp[rsp_length++] = (i32v >> 8) & 0xFF;
                             rsp[rsp_length++] = i32v & 0xFF;
                             isI32 = false;
                         }
-
+                        if(true == isI16){
+                            SPDLOG_ERROR("------ i16v:{0} ", i16v);
+                            rsp[rsp_length++] = (i16v >> 8) & 0xFF;
+                            rsp[rsp_length++] = i16v & 0xFF;
+                            isI16 = false;
+                        }
                         if (isFloat) {
                             uint16_t ut[2];
                             int len = sizeof(uint16_t) * 2;
@@ -495,6 +572,22 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                         }
 
                     }
+                }else if(address >= 20 && address < 400){    //电池组
+                    for (int i = address; i < address + nb;) {
+                        int gIdx = (address - 20)/16;
+                        auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+                        if(nullptr == grp){
+                            i++;
+                            continue;
+                        }
+                        //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+                        auto gData = grp->GetGroupData();
+                        //充电电流过高、放电电流过高、电压不均、内阻不均
+                        auto alarmDate = grp->GetAlarmData();
+
+                        //组开始电池号
+                        //组电池数量
+                    }
                 }
             }
         }
@@ -512,7 +605,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     }
 
     rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
-    SPDLOG_ERROR("------ rsp:{0} {1} {2} {3}", rsp[9], rsp[10], rsp[11], rsp[12]);
     return rsp_length;
 }
 
