@@ -76,6 +76,7 @@ void Battery::Stop() {
     }
 }
 
+//更新metric
 int Battery::Invalidate(int mod) {
     auto sensor = GetSensor();
     if (sensor) {
@@ -138,6 +139,14 @@ tuple<float , int , int > Battery::GetRemainData() {
 
 }
 
+int Battery::GetPort(){
+    return port_;
+}
+
+int Battery::GetAddr(){
+    return addr_;
+}
+
 shared_ptr<Sensor> Battery::GetSensor() {
     auto sensor = sensor_.lock();
     if (sensor == nullptr) {
@@ -177,6 +186,8 @@ void Battery::InitTelemetry() {
                     }
                     return make_shared<Metric>(tValue_, 30);
     });
+    //添加测点，注意分段id编码规则
+
 }
 
 void Battery::AddTelemetry(string pid, string id, string name, string vtype, string unit,
