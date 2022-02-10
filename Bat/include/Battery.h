@@ -32,7 +32,8 @@ class Battery : public Transfer::Transaction {
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype,
-                    string unit, function<shared_ptr<Metric>()> getter);
+                    string unit,
+                    function<shared_ptr<Metric>(ALarmInfo& alarm)> getter);
 
  protected:
   int batIndex_;  //蓄电池组内索引
