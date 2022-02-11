@@ -1080,8 +1080,10 @@ void Group::CheckAlarmByThreshold() {
             make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_,
                                    ALARM_V_CHARGE_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
+        bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, true);
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_CHARGE_TOO_LARGE);
+        bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, false);
       }
     } else if (chargeStatus_ == GROUP_DISCHARGE) {      //放电
       if (fv > 0 && fv < groupThreshold_.min_dc_vol) {  //放电电压过小
@@ -1089,16 +1091,20 @@ void Group::CheckAlarmByThreshold() {
             make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_,
                                    ALARM_V_DISCHARGE_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
+        bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, true);
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_DISCHARGE_TOO_SMALL);
+        bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, false);
       }
     } else {                                  //浮充
       if (fv > groupThreshold_.max_fc_vol) {  //浮充电压上限
         auto alarm = make_shared<AlarmInfo>(
             port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
+        bat->SetAlarm(ALARM_V_FC_TOO_LARGE, true);
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_LARGE);
+        bat->SetAlarm(ALARM_V_FC_TOO_LARGE, false);
       }
 
       if (fv < groupThreshold_.min_fc_vol &&
@@ -1106,8 +1112,10 @@ void Group::CheckAlarmByThreshold() {
         auto alarm = make_shared<AlarmInfo>(
             port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
+        bat->SetAlarm(ALARM_V_FC_TOO_SMALL, true);
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_SMALL);
+        bat->SetAlarm(ALARM_V_FC_TOO_SMALL, false);
       }
     }
 
@@ -1117,8 +1125,10 @@ void Group::CheckAlarmByThreshold() {
           make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_,
                                  ALARM_T_BATTERY_TOO_LARGE, ft);
       aMng.AddAlarm(alarm);
+      bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, true);
     } else {
       aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
+      bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
     }
 
     if (ft < groupThreshold_.min_temp && ft > ERROR_DATA_VALUE) {  //温度下限
@@ -1126,8 +1136,10 @@ void Group::CheckAlarmByThreshold() {
           make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_,
                                  ALARM_T_BATTERY_TOO_SMALL, ft);
       aMng.AddAlarm(alarm);
+      bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, true);
     } else {
       aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
+      bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
     }
 
     float vEquilibrium = bat->vEquilibrium_;
@@ -1166,8 +1178,24 @@ void Group::CheckAlarmByThreshold() {
                                  ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
       aMng.AddAlarm(alarm);
       volEquAlarm = true;
+      bat->SetAlarm(ALARM_V_EQUILIBRIUM_TOO_LARGE, true);
     } else {
       aMng.ResAlarm(port, addr, ALARM_V_EQUILIBRIUM_TOO_LARGE);
+      bat->SetAlarm(ALARM_V_EQUILIBRIUM_TOO_LARGE, false);
+    }
+
+    //温度变化率超限告警
+    float tRate = bat->tRate_;
+    if (fabs(tRate) > groupThreshold_.max_t_change &&
+        tRate > ERROR_DATA_VALUE) {
+      auto alarm =
+          make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_,
+                                 ALARM_T_CHARGE_TOO_LARGE, tRate);
+      aMng.AddAlarm(alarm);
+      bat->SetAlarm(ALARM_T_CHARGE_TOO_LARGE, true);
+    } else {
+      aMng.ResAlarm(port, addr, ALARM_T_CHARGE_TOO_LARGE);
+      bat->SetAlarm(ALARM_T_CHARGE_TOO_LARGE, false);
     }
   }
 

@@ -1,5 +1,5 @@
 #pragma once
-
+#include <AlarmManager.h>
 #include <Transfer/Sensor.h>
 
 #include <cinatra/nlohmann_json.hpp>
@@ -28,12 +28,13 @@ class Battery : public Transfer::Transaction {
   int GetAddr();
 
   shared_ptr<Sensor> GetSensor();
+  //设置电池的告警值
+  void SetAlarm(AlarmType type, bool alarm);
 
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype,
-                    string unit,
-                    function<shared_ptr<Metric>(ALarmInfo& alarm)> getter);
+                    string unit, function<shared_ptr<Metric>()> getter);
 
  protected:
   int batIndex_;  //蓄电池组内索引
@@ -49,6 +50,7 @@ class Battery : public Transfer::Transaction {
   float vEquilibrium_;  //电压均衡度
   float rEquilibrium_;  //内阻均衡度
   float rRate_;         //内阻变化率
+  float tRate_;         //温度变化率
 
   int lastMeasureTime_;  //上次数据采集时间（电压、温度）
 
@@ -57,6 +59,16 @@ class Battery : public Transfer::Transaction {
   int soh_;                   //健康度
   float allDischargeVolume_;  //可放电容量(Ah)
   int allDischargeTime_;      //可放电时间
+
+  //扩充告警信息
+  bool v_fc_too_large_;           //浮充电压过大
+  bool v_fc_too_small_;           //浮充电压小
+  bool v_charge_too_large_;       //充电电压过大
+  bool v_discharge_too_small_;    //放电电压过小
+  bool v_equilibrium_too_large_;  //电池均衡度过大
+  bool t_too_large_;              //温度过高
+  bool t_too_small_;              //温度过低
+  bool t_change_too_large_;       // TODO 温度变化率超限告警
 
  private:
   weak_ptr<Sensor> sensor_;  //模块对象

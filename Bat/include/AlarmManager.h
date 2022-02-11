@@ -39,6 +39,8 @@ enum AlarmType {
   ALARM_BAT_COMMUNICATION_EXCEPTION,   //通讯失败
   ALARM_BAT_MEASURE_FAIL,              //采集失败
   ALARM_PORT_COMMUNICATION_EXCEPTION,  //端口通讯失败
+
+  ALARM_T_CHARGE_TOO_LARGE,  //单节电池温度变化率过大
 };
 
 class AlarmInfo {
