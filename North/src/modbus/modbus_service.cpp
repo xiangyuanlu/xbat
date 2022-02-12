@@ -1,15 +1,18 @@
 #include "modbus_service.h"
-#include <XbatDefine.h>
-#include <spdlog/spdlog.h>
-#include <thread>
-#include <sys/socket.h>
-#include <Monitor/MetricManager.h>
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <ConfigSystem.h>
-#include <csvparser.h>
-#include <GroupManager.h>
+
 #include <AlarmManager.h>
+#include <ConfigSystem.h>
+#include <GroupManager.h>
+#include <Monitor/MetricManager.h>
+#include <XbatDefine.h>
+#include <arpa/inet.h>
+#include <csvparser.h>
+#include <netdb.h>
+#include <spdlog/spdlog.h>
+#include <sys/socket.h>
+
+#include <thread>
+
 #include "spdlog/fmt/bin_to_hex.h"
 
 using namespace std;
@@ -19,619 +22,648 @@ namespace Xbat {
 namespace XNorth {
 
 ModbusService::ModbusService(int port, int byteModel) {
-    protocol_ = N_Modbus_TCP;
-    byteModel_ = byteModel;
-    ctx_ = nullptr;
-    bThreadRunning_ = true;
-    port_ = port;
-    lastNorthTime_ = 0;
-    checkWhiteList_ = 0;
+  protocol_ = N_Modbus_TCP;
+  byteModel_ = byteModel;
+  ctx_ = nullptr;
+  bThreadRunning_ = true;
+  port_ = port;
+  lastNorthTime_ = 0;
+  checkWhiteList_ = 0;
 }
 
 ModbusService::ModbusService(int addr, std::string com, int baudrate,
-              std::string dataFormat, int byteModel) {
-    protocol_ = N_Modbus_RTU;
-    byteModel_ = byteModel;
-    ctx_ = nullptr;
-    bThreadRunning_ = true;
-    com_ = com;
-    m_addr = addr;
-    baudrate_ = baudrate;
-    lastNorthTime_ = 0;
-    checkWhiteList_ = 0;
-    port_ = -1;
+                             std::string dataFormat, int byteModel) {
+  protocol_ = N_Modbus_RTU;
+  byteModel_ = byteModel;
+  ctx_ = nullptr;
+  bThreadRunning_ = true;
+  com_ = com;
+  m_addr = addr;
+  baudrate_ = baudrate;
+  lastNorthTime_ = 0;
+  checkWhiteList_ = 0;
+  port_ = -1;
 }
 
-ModbusService::~ModbusService() {
-
-}
+ModbusService::~ModbusService() {}
 
 int ModbusService::Start() {
-    SPDLOG_ERROR("{0} Start", protocol_.c_str());
-    InitMobusRegister();
-    if (protocol_ == N_Modbus_TCP) {
-        socket_ = -1;
-        ctx_ = modbus_new_tcp("0.0.0.0", port_);
-        socket_ = modbus_tcp_listen(ctx_, 3);
-        if (socket_ < 0 || ctx_ == nullptr) {
-            SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", port_);
-            return -1;
-        }
-
-        auto acpHandler = [&]() {
-            this->TcpAccept();
-        };
-        thread th(acpHandler);
-        th.detach();
-    } else if (protocol_ == N_Modbus_RTU) {
-        ctx_ = modbus_new_rtu(com_.c_str(), baudrate_, 'N', 8, 1);
-        modbus_set_slave(ctx_, m_addr);
-        int rc = modbus_connect(ctx_);
-        if (rc == -1) {
-            SPDLOG_ERROR("Unable to open com {0}", com_.c_str());
-            modbus_free(ctx_);
-            return -2;
-        }
-        auto recHandler = [&](modbus_t *ctx) {
-            this->ReceiveData(ctx, "");
-        };
-        std::thread th(recHandler, ctx_);
-        th.detach();
+  SPDLOG_ERROR("{0} Start", protocol_.c_str());
+  InitMobusRegister();
+  if (protocol_ == N_Modbus_TCP) {
+    socket_ = -1;
+    ctx_ = modbus_new_tcp("0.0.0.0", port_);
+    socket_ = modbus_tcp_listen(ctx_, 3);
+    if (socket_ < 0 || ctx_ == nullptr) {
+      SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", port_);
+      return -1;
     }
 
-    SPDLOG_INFO("InitModbus successed, protocol:{0} ", protocol_.c_str());
-    return 0;
+    auto acpHandler = [&]() { this->TcpAccept(); };
+    thread th(acpHandler);
+    th.detach();
+  } else if (protocol_ == N_Modbus_RTU) {
+    ctx_ = modbus_new_rtu(com_.c_str(), baudrate_, 'N', 8, 1);
+    modbus_set_slave(ctx_, m_addr);
+    int rc = modbus_connect(ctx_);
+    if (rc == -1) {
+      SPDLOG_ERROR("Unable to open com {0}", com_.c_str());
+      modbus_free(ctx_);
+      return -2;
+    }
+    auto recHandler = [&](modbus_t *ctx) { this->ReceiveData(ctx, ""); };
+    std::thread th(recHandler, ctx_);
+    th.detach();
+  }
+
+  SPDLOG_INFO("InitModbus successed, protocol:{0} ", protocol_.c_str());
+  return 0;
 }
 
-
 int ModbusService::Stop() {
-    SPDLOG_ERROR("~ModbusService start.");
-    bThreadRunning_ = false;
-    //停止线程
-    for (int i = 0; i < 30; i++) {
-        std::this_thread::sleep_for(100ms);
-        if (threadRunning_.load() <= 0) {
-            break;
-        }
+  SPDLOG_ERROR("~ModbusService start.");
+  bThreadRunning_ = false;
+  //停止线程
+  for (int i = 0; i < 30; i++) {
+    std::this_thread::sleep_for(100ms);
+    if (threadRunning_.load() <= 0) {
+      break;
     }
-    //关闭socket
-    if (protocol_ == N_Modbus_TCP) {
-        if (socket_ != -1) {
-            close(socket_);
-        }
+  }
+  //关闭socket
+  if (protocol_ == N_Modbus_TCP) {
+    if (socket_ != -1) {
+      close(socket_);
     }
+  }
 
-    //释放
-    if (protocol_ == N_Modbus_RTU) {
-        modbus_close(ctx_);
-    }
+  //释放
+  if (protocol_ == N_Modbus_RTU) {
+    modbus_close(ctx_);
+  }
 
-    modbus_free(ctx_);
+  modbus_free(ctx_);
 
-    ctx_ = nullptr;
-    SPDLOG_ERROR("~ModbusService end.");
+  ctx_ = nullptr;
+  SPDLOG_ERROR("~ModbusService end.");
 
-    return 0;
+  return 0;
 }
 
 void ModbusService::InitMobusRegister() {
-    auto addMetric = [&](string id, int addr, E_POIT_TYPE value_type, string value) {
-        ModbusPoit mp;
-        mp.resource_id = id;
-        mp.type = value_type;
-        mp.staticValue = value;
+  auto addMetric = [&](string id, int addr, E_POIT_TYPE value_type,
+                       string value) {
+    ModbusPoit mp;
+    mp.resource_id = id;
+    mp.type = value_type;
+    mp.staticValue = value;
 
-        metricMap_[addr] = mp;
-    };
+    metricMap_[addr] = mp;
+  };
 
+  string fPath = "/xbrother/app/xbat/Config/modbus.csv";
+  if (access(fPath.c_str(), F_OK) == 0 && LoadCsv(fPath)) {
+    SPDLOG_INFO("Load modbus.csv success.");
+    return;
+  }
 
-    string fPath = "/xbrother/app/xbat/Config/modbus.csv";
-    if (access(fPath.c_str(), F_OK) == 0 && LoadCsv(fPath)) {
-        SPDLOG_INFO("Load modbus.csv success.");
-        return;
+  int addr = 1;
+  //添加网关测点
+  string gStr = to_string(XBAT_MAX_GROUP_NUM + 1);
+  addMetric("0_" + gStr + "_1_1_0", addr, E_FLOAT, "");
+  addr += 2;                                               //电池容量
+  addMetric("0_" + gStr + "_1_2_0", addr++, E_INT16, "");  //剩余时间
+  addMetric("0_" + gStr + "_2_1_0", addr++, E_INT16,
+            "");  //电池巡检仪故障 0:正常 1:故障
+  addMetric("0_" + gStr + "_2_2_0", addr++, E_INT16,
+            "");  //继电器状态 0:断开 1:闭合
+  addMetric("0_" + gStr + "_1_3_0", addr, E_FLOAT, "");
+  addr += 2;  //环境温度1
+  addMetric("0_" + gStr + "_1_4_0", addr, E_FLOAT, "");
+  addr += 2;  //环境温度1
+
+  //添加组测点
+  for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
+    gStr = "0_" + to_string(i);
+    addMetric(gStr, addr++, E_INT16, to_string(i));   //组号
+    addMetric(gStr + "_1_0_1", addr++, E_INT16, "");  //内阻模块数量
+    addMetric(gStr + "_1_0_2", addr, E_FLOAT, "");
+    addr += 2;  //组电压
+    addMetric(gStr + "_1_0_3", addr, E_FLOAT, "");
+    addr += 2;  //组电流
+    addMetric(gStr + "_1_0_4", addr, E_FLOAT, "");
+    addr += 2;                                        //剩余容量
+    addMetric(gStr + "_1_0_5", addr++, E_INT16, "");  //剩余时间
+    addMetric(gStr + "_2_0_1", addr++, E_INT16,
+              "");  //充电电流过高 0:正常 1:报警
+    addMetric(gStr + "_2_0_2", addr++, E_INT16,
+              "");  //放电电流过高 0:正常 1:报警
+    addMetric(gStr + "_2_0_3", addr++, E_INT16, "");  //电压不均 0:正常 1:报警
+    addMetric(gStr + "_2_0_4", addr++, E_INT16, "");  //内阻不均 0:正常 1:报警
+
+    //添加电池模块测点
+    for (int j = 1; j <= XBAT_MAX_BAT_NUM; j++) {
+      addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, "");
+      addr += 2;  //电压
+      addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, "");
+      addr += 2;  //内阻
+      addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, "");
+      addr += 2;  //温度
     }
-
-    int addr = 1;
-    //添加网关测点
-    string gStr = to_string(XBAT_MAX_GROUP_NUM+1);
-    addMetric("0_" + gStr + "_1_1_0", addr, E_FLOAT, ""); addr += 2;//电池容量
-    addMetric("0_" + gStr + "_1_2_0", addr++, E_INT16, "");//剩余时间
-    addMetric("0_" + gStr + "_2_1_0", addr++, E_INT16, "");//电池巡检仪故障 0:正常 1:故障
-    addMetric("0_" + gStr + "_2_2_0", addr++, E_INT16, "");//继电器状态 0:断开 1:闭合
-    addMetric("0_" + gStr + "_1_3_0", addr, E_FLOAT, ""); addr += 2;//环境温度1
-    addMetric("0_" + gStr + "_1_4_0", addr, E_FLOAT, ""); addr += 2;//环境温度1
-
-    //添加组测点
-    for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
-        gStr = "0_" + to_string(i);
-        addMetric(gStr, addr++, E_INT16, to_string(i));//组号
-        addMetric(gStr + "_1_0_1", addr++, E_INT16, "");//内阻模块数量
-        addMetric(gStr + "_1_0_2", addr, E_FLOAT, ""); addr += 2;//组电压
-        addMetric(gStr + "_1_0_3", addr, E_FLOAT, ""); addr += 2;//组电流
-        addMetric(gStr + "_1_0_4", addr, E_FLOAT, ""); addr += 2;//剩余容量
-        addMetric(gStr + "_1_0_5", addr++, E_INT16, "");//剩余时间
-        addMetric(gStr + "_2_0_1", addr++, E_INT16, "");//充电电流过高 0:正常 1:报警
-        addMetric(gStr + "_2_0_2", addr++, E_INT16, "");//放电电流过高 0:正常 1:报警
-        addMetric(gStr + "_2_0_3", addr++, E_INT16, "");//电压不均 0:正常 1:报警
-        addMetric(gStr + "_2_0_4", addr++, E_INT16, "");//内阻不均 0:正常 1:报警
-
-        //添加电池模块测点
-        for (int j = 1; j <= XBAT_MAX_BAT_NUM; j++) {
-            addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, ""); addr += 2;//电压
-            addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, ""); addr += 2;//内阻
-            addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, ""); addr += 2;//温度
-        }
-    }
+  }
 }
 
 bool ModbusService::LoadCsv(string fpath) {
-    std::vector<string> vctResult;
-    CsvParser *csvparser = CsvParser_new(fpath.c_str(), ",", 1);
-    if (csvparser == nullptr) {
-        return false;
-    }
-    const CsvRow *header = CsvParser_getHeader(csvparser);
-    if (header == NULL) {
-        SPDLOG_ERROR("LoadCsv error:{0}", CsvParser_getErrorMessage(csvparser));
-        CsvParser_destroy(csvparser);
-        return false;
-    }
-
-    CsvParser_getFields(header);
-    CsvRow *row;
-    while ((row = CsvParser_getRow(csvparser)) ) {
-        const char **rowFields = CsvParser_getFields(row);//测点ID,寄存器号,数据类型,默认值
-        if (rowFields == nullptr) {
-            CsvParser_destroy_row(row);
-            break;
-        }
-        auto checkData = [&](const char *c, string &s) {
-            if (c == nullptr) {
-                return false;
-            }
-            s = c;
-            return true;
-        };
-
-        //添加单节电池状态表
-        string resource_id = "";
-        if (!checkData(rowFields[0], resource_id)) break;
-        if (resource_id.size() == 0) {
-            CsvParser_destroy_row(row);
-            continue;
-        }
-
-        string addr = "";
-        if (!checkData(rowFields[1], addr)) break;
-        string value_type = "";
-        if (!checkData(rowFields[2], value_type)) break;
-        string poit_value = "";
-        if (!checkData(rowFields[3], poit_value)) break;
-
-        ModbusPoit mp;
-        mp.resource_id = resource_id;
-        if (value_type == "float") {
-            mp.type = E_FLOAT;
-        } else {
-            mp.type = E_INT16;
-        }
-        mp.staticValue = poit_value;
-        metricMap_[atoi(addr.c_str())] = mp;
-
-        CsvParser_destroy_row(row);
-    }
+  std::vector<string> vctResult;
+  CsvParser *csvparser = CsvParser_new(fpath.c_str(), ",", 1);
+  if (csvparser == nullptr) {
+    return false;
+  }
+  const CsvRow *header = CsvParser_getHeader(csvparser);
+  if (header == NULL) {
+    SPDLOG_ERROR("LoadCsv error:{0}", CsvParser_getErrorMessage(csvparser));
     CsvParser_destroy(csvparser);
-    return true;
+    return false;
+  }
+
+  CsvParser_getFields(header);
+  CsvRow *row;
+  while ((row = CsvParser_getRow(csvparser))) {
+    const char **rowFields =
+        CsvParser_getFields(row);  //测点ID,寄存器号,数据类型,默认值
+    if (rowFields == nullptr) {
+      CsvParser_destroy_row(row);
+      break;
+    }
+    auto checkData = [&](const char *c, string &s) {
+      if (c == nullptr) {
+        return false;
+      }
+      s = c;
+      return true;
+    };
+
+    //添加单节电池状态表
+    string resource_id = "";
+    if (!checkData(rowFields[0], resource_id)) break;
+    if (resource_id.size() == 0) {
+      CsvParser_destroy_row(row);
+      continue;
+    }
+
+    string addr = "";
+    if (!checkData(rowFields[1], addr)) break;
+    string value_type = "";
+    if (!checkData(rowFields[2], value_type)) break;
+    string poit_value = "";
+    if (!checkData(rowFields[3], poit_value)) break;
+
+    ModbusPoit mp;
+    mp.resource_id = resource_id;
+    if (value_type == "float") {
+      mp.type = E_FLOAT;
+    } else {
+      mp.type = E_INT16;
+    }
+    mp.staticValue = poit_value;
+    metricMap_[atoi(addr.c_str())] = mp;
+
+    CsvParser_destroy_row(row);
+  }
+  CsvParser_destroy(csvparser);
+  return true;
 }
 
 void ModbusService::TcpAccept() {
-    threadRunning_++;
-    defer _(nullptr, std::bind([&] { threadRunning_--; }));
-    while (bThreadRunning_) {
-        if (ctx_ == nullptr) {
-            break;
-        }
-
-        int s = modbus_tcp_accept(ctx_, &socket_);
-        if (!bThreadRunning_) {
-            break;
-        }
-        if (s != -1) {
-            //获取对方ip，检查是否符合白名单
-            struct sockaddr client;
-            string ip = "";
-            socklen_t len = sizeof(client);
-            if (getpeername(s, (sockaddr*)&client, &len) == 0) {
-                struct sockaddr_in *sin = (struct sockaddr_in *)(&client);
-                char addr_buff[INET_ADDRSTRLEN] = {0};
-                void *temp = &(sin->sin_addr);
-                if (inet_ntop(AF_INET, temp, addr_buff, INET_ADDRSTRLEN) != nullptr) {
-                    ip = addr_buff;
-                }
-            }
-
-            if (ip != "" && Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) == 0) {
-                auto recHandler = [&](modbus_t *ctx, string sip) {
-                    this->ReceiveData(ctx, sip);
-                };
-                thread th(recHandler, ctx_, ip);
-                th.detach();
-            } else {
-                shutdown(s, SHUT_RDWR);
-                close(s);//注意查看句柄释放
-            }
-        }
-        this_thread::sleep_for(50ms);
+  threadRunning_++;
+  defer _(nullptr, std::bind([&] { threadRunning_--; }));
+  while (bThreadRunning_) {
+    if (ctx_ == nullptr) {
+      break;
     }
+
+    int s = modbus_tcp_accept(ctx_, &socket_);
+    if (!bThreadRunning_) {
+      break;
+    }
+    if (s != -1) {
+      //获取对方ip，检查是否符合白名单
+      struct sockaddr client;
+      string ip = "";
+      socklen_t len = sizeof(client);
+      if (getpeername(s, (sockaddr *)&client, &len) == 0) {
+        struct sockaddr_in *sin = (struct sockaddr_in *)(&client);
+        char addr_buff[INET_ADDRSTRLEN] = {0};
+        void *temp = &(sin->sin_addr);
+        if (inet_ntop(AF_INET, temp, addr_buff, INET_ADDRSTRLEN) != nullptr) {
+          ip = addr_buff;
+        }
+      }
+
+      if (ip != "" &&
+          Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) == 0) {
+        auto recHandler = [&](modbus_t *ctx, string sip) {
+          this->ReceiveData(ctx, sip);
+        };
+        thread th(recHandler, ctx_, ip);
+        th.detach();
+      } else {
+        shutdown(s, SHUT_RDWR);
+        close(s);  //注意查看句柄释放
+      }
+    }
+    this_thread::sleep_for(50ms);
+  }
 }
 
 void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
-    threadRunning_++;
-    defer _(nullptr, std::bind([&] { threadRunning_--; }));
+  threadRunning_++;
+  defer _(nullptr, std::bind([&] { threadRunning_--; }));
 
-    modbus_t mCtx = *ctx;
-    SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
+  modbus_t mCtx = *ctx;
+  SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
 
-    int rc;
-    uint8_t buff[260];
-    uint8_t rsp[260];
+  int rc;
+  uint8_t buff[260];
+  uint8_t rsp[260];
 
-    while (bThreadRunning_) {
-        if (port_ > 0 && checkWhiteList_ < threadRunning_-1 && ip != "") {//TODO
-           if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) != 0) {
-               break;
-           }
-        }
-        do {
-            rc = modbus_receive(&mCtx, buff);
-            /* Filtered queries return 0 */
-        } while (rc == 0 && bThreadRunning_);
-        lastNorthTime_ = std::time(nullptr);
+  while (bThreadRunning_) {
+    if (port_ > 0 && checkWhiteList_ < threadRunning_ - 1 &&
+        ip != "") {  // TODO
+      if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(ip) != 0) {
+        break;
+      }
+    }
+    do {
+      rc = modbus_receive(&mCtx, buff);
+      /* Filtered queries return 0 */
+    } while (rc == 0 && bThreadRunning_);
+    lastNorthTime_ = std::time(nullptr);
 
-        if (!bThreadRunning_) {
-            break;
-        }
-        if (rc == -1 && errno != EMBBADCRC) {
-            if (protocol_ == N_Modbus_TCP) {
+    if (!bThreadRunning_) {
+      break;
+    }
+    if (rc == -1 && errno != EMBBADCRC) {
+      if (protocol_ == N_Modbus_TCP) {
+        break;
+      } else {
+        continue;
+      }
+    }
+    if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+      std::array<char, 256> rh;
+      std::memcpy(rh.data(), buff, rc);
+      SPDLOG_INFO("---ModbusService s={0} rec data {1:n}", mCtx.s,
+                  spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+      SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s,
+                   spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+    }
+
+    //处理接收到的数据并返回
+    int rLen = ModbusReply(buff, rc, rsp);
+    if (rLen) {
+      if (protocol_ == N_Modbus_RTU) {
+        write(mCtx.s, rsp, rLen);
+      } else {
+        send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
+      }
+    }
+
+    if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+      std::array<char, 520> rh;
+      std::memcpy(rh.data(), rsp, rLen);
+      SPDLOG_TRACE("ModbusService s={0} send data {1:n}", mCtx.s,
+                   spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
+    }
+
+    //发送完毕后等5ms
+    this_thread::sleep_for(5ms);
+  }
+  shutdown(mCtx.s, SHUT_RDWR);
+  close(mCtx.s);
+  SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
+}
+
+int ModbusService::ModbusReply(const uint8_t *req, int req_length,
+                               uint8_t *rsp) {
+  if (ctx_ == nullptr) {
+    return 0;
+  }
+  auto &mMng = MetricManager::GetInstance();
+  int rsp_length = 0;
+  sft_t sft;
+
+  int offset = modbus_get_header_length(ctx_);
+  int slave = req[offset - 1];
+  int function = req[offset];
+  uint16_t address = (req[offset + 1] << 8) + req[offset + 2];
+
+  sft.slave = slave;
+  sft.function = function;
+  sft.t_id = ctx_->backend->prepare_response_tid(req, &req_length);
+
+  if (protocol_ == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
+    return 0;  //广播且不是本地址数据，不做处理
+  }
+  /* Data are flushed on illegal number of values errors. */
+  switch (function) {
+    case MODBUS_FC_READ_HOLDING_REGISTERS: {
+      const char *const name =
+          function == 0x04 ? "read_input_registers" : "read_registers";
+      int nb = (req[offset + 3] << 8) + req[offset + 4];  //取寄存器数量
+      if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+        rsp_length = responseException(
+            &sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
+      } else {
+        rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+        rsp[rsp_length++] = nb << 1;
+        for (int i = address; i < address + nb;) {
+          bool isFloat = false;
+          int iv = -9999;
+          float fv = INIT_DATA_VALUE;
+          auto mp = metricMap_.find(i);
+          if (mp != metricMap_.end()) {
+            if (mp->second.staticValue.size() > 0) {  //表格中默认值
+              iv = atoi(mp->second.staticValue.c_str());
+            } else {  //查找对应测点值
+              auto mt = mMng.GetMetric(mp->second.resource_id);
+              if (mt) {
+                if (mp->second.type == E_FLOAT) {
+                  fv = mt->ValueFloat();
+                  isFloat = true;
+                } else {
+                  iv = mt->ValueInt();
+                }
+              }
+            }
+          }
+
+          if (isFloat) {
+            uint16_t ut[2];
+            int len = sizeof(uint16_t) * 2;
+            switch (byteModel_) {
+              case 0:
+                modbus_set_float_abcd(fv, ut);
                 break;
-            } else {
-                continue;
+              case 1:
+                modbus_set_float_badc(fv, ut);
+                break;
+              case 2:
+                modbus_set_float_cdab(fv, ut);
+                break;
+              case 3:
+              default:
+                modbus_set_float_dcba(fv, ut);
+                break;
             }
+            memcpy((void *)(rsp + rsp_length), ut, len);
+            rsp_length += len;
+            i += 2;
+          } else {
+            rsp[rsp_length++] = iv >> 8;
+            rsp[rsp_length++] = iv & 0xFF;
+            i++;
+          }
         }
-        if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-            std::array<char, 256> rh;
-            std::memcpy(rh.data(), buff, rc);
-            SPDLOG_INFO("---ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
-            SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
-        }
+      }
+    } break;
+    case MODBUS_FC_READ_INPUT_REGISTERS: {
+      const char *const name =
+          function == 0x04 ? "read_input_registers" : "read_registers";
+      int nb = (req[offset + 3] << 8) + req[offset + 4];  //取寄存器数量
+      if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+        rsp_length = responseException(
+            &sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
+      } else {
+        rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+        rsp[rsp_length++] = nb << 1;
+        //需要查找电池信息并回包
+        float fv = INIT_DATA_VALUE;
+        int i16v = 0;  //作为标记告警信息的变量，初始化为0,标记过程使用或 | 运算
+        int i32v = -INIT_DATA_VALUE;
+        bool isFloat = false;
+        bool isI16 = false;
+        bool isI32 = false;
 
-        //处理接收到的数据并返回
-        int rLen = ModbusReply(buff, rc, rsp);
-        if (rLen) {
-            if (protocol_ == N_Modbus_RTU) {
-                write(mCtx.s, rsp, rLen);
-            } else {
-                send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
+        int alarm = 0;
+        int alarm_flag = 0;
+        int bPort = 0;
+        int bAddr = 0;
+        //电池测点地址范围
+        if (address >= 400 && address < 20000) {
+          for (int i = address; i < address + nb;) {
+            int batIdx = (address - 400) / 17;
+            auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
+            if (nullptr == bat) {
+              i++;
+              continue;
             }
-        }
-
-        if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-            std::array<char, 520> rh;
-            std::memcpy(rh.data(), rsp, rLen);
-            SPDLOG_TRACE("ModbusService s={0} send data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
-        }
-
-        //发送完毕后等5ms
-        this_thread::sleep_for(5ms);
-    }
-    shutdown(mCtx.s, SHUT_RDWR);
-    close(mCtx.s);
-    SPDLOG_INFO("ModbusService ReceiveData thread end, s={0}", mCtx.s);
-}
-
-int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp) {
-    if (ctx_ == nullptr) {
-        return 0;
-    }
-    auto& mMng = MetricManager::GetInstance();
-    int rsp_length = 0;
-    sft_t sft;
-
-    int offset = modbus_get_header_length(ctx_);
-    int slave = req[offset - 1];
-    int function = req[offset];
-    uint16_t address = (req[offset + 1] << 8) + req[offset + 2];
-
-    sft.slave = slave;
-    sft.function = function;
-    sft.t_id = ctx_->backend->prepare_response_tid(req, &req_length);
-
-    if (protocol_ == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
-        return 0;//广播且不是本地址数据，不做处理
-    }
-    /* Data are flushed on illegal number of values errors. */
-    switch (function) {
-        case MODBUS_FC_READ_HOLDING_REGISTERS:
-        {
-            const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
-            int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
-            if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
-                rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
-            } else {
-                rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
-                rsp[rsp_length++] = nb << 1;
-                for (int i = address; i < address + nb;) {
-                    bool isFloat = false;
-                    int iv = -9999;
-                    float fv = INIT_DATA_VALUE;
-                    auto mp = metricMap_.find(i);
-                    if (mp != metricMap_.end()) {
-                        if (mp->second.staticValue.size() > 0) {//表格中默认值
-                            iv = atoi(mp->second.staticValue.c_str());
-                        } else {//查找对应测点值
-                            auto mt = mMng.GetMetric(mp->second.resource_id);
-                            if (mt) {
-                                if (mp->second.type == E_FLOAT) {
-                                    fv = mt->ValueFloat();
-                                    isFloat = true;
-                                } else {
-                                    iv = mt->ValueInt();
-                                }
-                            }
-                        }
-                    }
-
-                    if (isFloat) {
-                        uint16_t ut[2];
-                        int len = sizeof(uint16_t) * 2;
-                        switch (byteModel_) {
-                            case 0:
-                                modbus_set_float_abcd(fv, ut);
-                                break;
-                            case 1:
-                                modbus_set_float_badc(fv, ut);
-                                break;
-                            case 2:
-                                modbus_set_float_cdab(fv, ut);
-                                break;
-                            case 3:
-                            default:
-                                modbus_set_float_dcba(fv, ut);
-                                break;
-
-                        }
-                        memcpy((void *) (rsp+rsp_length), ut, len);
-                        rsp_length += len;
-                        i += 2;
-                    } else {
-                        rsp[rsp_length++] = iv >> 8;
-                        rsp[rsp_length++] = iv & 0xFF;
-                        i++;
-                    }
-                }
+            auto mData = bat->GetMeasureData();
+            auto rData = bat->GetRemainData();
+            int regIdx = i - 400 - batIdx * 17;
+            SPDLOG_ERROR("------ regIdx:{0} ", regIdx);
+            switch (regIdx) {
+              case 0:  //电压测量时间
+              case 8:  //温度测量时间
+                i32v = std::get<3>(mData);
+                isI32 = true;
+                i += 2;
+                break;
+              case 2:  //电压
+                fv = std::get<0>(mData);
+                i += 2;
+                isFloat = true;
+                break;
+              case 4:  //内阻测量时间
+                fv = std::get<4>(mData);
+                i += 2;
+                isFloat = true;
+                break;
+              case 6:  //内阻
+                fv = std::get<2>(mData);
+                i += 2;
+                isFloat = true;
+                break;
+              case 10:  //温度
+                fv = std::get<1>(mData);
+                i += 2;
+                isFloat = true;
+                break;
+              case 12:  //剩余容量
+                fv = std::get<0>(rData);
+                i += 2;
+                isFloat = true;
+                break;
+              case 13:  // soh
+                i16v = std::get<2>(rData);
+                i += 1;
+                isI16 = true;
+                break;
+              case 14:  //电池告警状态
+                i16v = 0;
+                alarm = 0;
+                bPort = bat->GetPort();
+                bAddr = bat->GetAddr();
+                //浮充电压上下限
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_V_FC_TOO_LARGE);
+                SPDLOG_ERROR("------ v_fc_h:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | alarm_flag;
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_V_FC_TOO_SMALL);
+                SPDLOG_ERROR("------ v_fc_l:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 1);
+                //均充电压上限
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_V_CHARGE_TOO_LARGE);
+                SPDLOG_ERROR("------ v_h:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 2);
+                //放电电压下限
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
+                SPDLOG_ERROR("------ v_l:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 3);
+                //温度上下限
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
+                SPDLOG_ERROR("------ t_h:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 4);
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
+                SPDLOG_ERROR("------ t_l:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 5);
+                //温度变化率
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_T_CHARGE_TOO_LARGE);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 6);
+                //内阻变化率
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_R_CHANGE_TOO_LARGE);
+                SPDLOG_ERROR("------ r_change:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 7);
+                //电压均衡度
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_V_EQUILIBRIUM_TOO_LARGE);
+                SPDLOG_ERROR("------ per_change:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 8);
+                //内阻均衡度
+                alarm = AlarmManager::GetInstance().GetAlarmSize(
+                    bPort, bAddr, ALARM_R_EQUILIBRIUM_TOO_LARGE);
+                SPDLOG_ERROR("------ per_change:{0} ", alarm);
+                alarm_flag = (0 == alarm) ? 0 : 1;
+                i16v = i16v | (alarm_flag << 9);
+                i += 1;
+                isI16 = true;
+                break;
+              case 15:  //保留
+              case 16:
+                i += 1;
+                break;
+              default:
+                i += nb;  //当前寄存器错误，直接退出循环
+                break;
             }
-        }
-        break;
-        case MODBUS_FC_READ_INPUT_REGISTERS: {
-            const char *const name = function == 0x04 ? "read_input_registers" : "read_registers";
-            int nb = (req[offset + 3] << 8) + req[offset + 4];//取寄存器数量
-            if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
-                rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
-            } else {
-                rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
-                rsp[rsp_length++] = nb << 1;
-                //需要查找电池信息并回包
-                float fv = INIT_DATA_VALUE;
-                int i16v = -INIT_DATA_VALUE;
-                int i32v = -INIT_DATA_VALUE;
-                bool isFloat = false;
-                bool isI16   = false;
-                bool isI32   = false;
 
-                int alarm = 0;
-                int bPort = 0;
-                int bAddr = 0;
-                //电池测点地址范围
-                if(address >= 400 && address < 20000){
-                    for (int i = address; i < address + nb;) {
-                        int batIdx = (address - 400)/17;
-                        auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
-                        if(nullptr == bat){
-                            i++;
-                            continue;
-                        }
-                        auto mData = bat->GetMeasureData();
-                        auto rData = bat->GetRemainData();
-                        int regIdx = i - 400 - batIdx * 17;
-                        SPDLOG_ERROR("------ regIdx:{0} ", regIdx);
-                        switch(regIdx){
-                            case 0:     //电压测量时间
-                            case 8:     //温度测量时间
-                                i32v = std::get<3>(mData);
-                                isI32 = true;
-                                i += 2;
-                                break;
-                            case 2:     //电压
-                                fv = std::get<0>(mData);
-                                i += 2;
-                                isFloat = true;
-                                break;
-                            case 4:     //内阻测量时间
-                                fv = std::get<4>(mData);
-                                i += 2;
-                                isFloat = true;
-                                break;
-                            case 6:     //内阻
-                                fv = std::get<2>(mData);
-                                i += 2;
-                                isFloat = true;
-                                break;
-                            case 10:    //温度
-                                fv = std::get<1>(mData);
-                                i += 2;
-                                isFloat = true;
-                                break;
-                            case 12:    //剩余容量
-                                fv = std::get<0>(rData);
-                                i += 2;
-                                isFloat = true;
-                                break;
-                            case 13:    //soh
-                                i16v = std::get<2>(rData);
-                                i += 1;
-                                isI16 = true;
-                                break;
-                            case 14:    //电池告警状态
-                                i16v = 0;
-                                alarm = 0;
-                                bPort = bat->GetPort();
-                                bAddr = bat->GetAddr();
-                                //浮充电压上下限
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_LARGE);
-                                SPDLOG_ERROR("------ v_fc_h:{0} ", alarm);
-                                i16v = i16v & alarm;
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_SMALL);
-                                SPDLOG_ERROR("------ v_fc_l:{0} ", alarm);
-                                i16v = i16v & (alarm << 1);
-                                //均充电压上限
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_CHARGE_TOO_LARGE);
-                                SPDLOG_ERROR("------ v_h:{0} ", alarm);
-                                i16v = i16v & (alarm << 2);
-                                //放电电压下限
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
-                                SPDLOG_ERROR("------ v_l:{0} ", alarm);
-                                i16v = i16v & (alarm << 3);
-                                //温度上下限
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
-                                SPDLOG_ERROR("------ t_h:{0} ", alarm);
-                                i16v = i16v & (alarm << 4);
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
-                                SPDLOG_ERROR("------ t_l:{0} ", alarm);
-                                i16v = i16v & (alarm << 5);
-                                //温度变化率    TODO
-                                //alarm = gm.GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
-                                //i16v = i16v & (alarm << 6);
-                                //内阻变化率
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_CHANGE_TOO_LARGE);
-                                SPDLOG_ERROR("------ r_change:{0} ", alarm);
-                                i16v = i16v & (alarm << 7);
-                                //内阻均衡度
-                                alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_EQUILIBRIUM_TOO_LARGE);
-                                SPDLOG_ERROR("------ per_change:{0} ", alarm);
-                                i16v = i16v & (alarm << 8);
-                                i += 1;
-                                isI16 = true;
-                                break;
-                             case 15:    //保留
-                             case 16:
-                                i += 1;
-                                i16v = 0;
-                                isI16 = true;
-                                break;
-                            default:
-                                i += nb;    //当前寄存器错误，直接退出循环
-                                break;
-                        }
-
-                        if(true == isI32){
-                            SPDLOG_ERROR("------ i32v:{0} ", i32v);
-                            rsp[rsp_length++] = (i32v >> 24) & 0xFF;
-                            rsp[rsp_length++] = (i32v >> 16) & 0xFF;
-                            rsp[rsp_length++] = (i32v >> 8) & 0xFF;
-                            rsp[rsp_length++] = i32v & 0xFF;
-                            isI32 = false;
-                        }
-                        if(true == isI16){
-                            SPDLOG_ERROR("------ i16v:{0} ", i16v);
-                            rsp[rsp_length++] = (i16v >> 8) & 0xFF;
-                            rsp[rsp_length++] = i16v & 0xFF;
-                            isI16 = false;
-                        }
-                        if (isFloat) {
-                            uint16_t ut[2];
-                            int len = sizeof(uint16_t) * 2;
-                            switch (byteModel_) {
-                                case 0:
-                                    modbus_set_float_abcd(fv, ut);
-                                    break;
-                                case 1:
-                                    modbus_set_float_badc(fv, ut);
-                                    break;
-                                case 2:
-                                    modbus_set_float_cdab(fv, ut);
-                                    break;
-                                case 3:
-                                default:
-                                    modbus_set_float_dcba(fv, ut);
-                                    break;
-
-                            }
-                            memcpy((void *) (rsp+rsp_length), ut, len);
-                            rsp_length += len;
-                            isFloat = false;
-                        }
-
-                    }
-                }else if(address >= 20 && address < 400){    //电池组
-                    for (int i = address; i < address + nb;) {
-                        int gIdx = (address - 20)/16;
-                        auto grp = GroupManager::GetInstance().GetGroup(gIdx);
-                        if(nullptr == grp){
-                            i++;
-                            continue;
-                        }
-                        //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
-                        auto gData = grp->GetGroupData();
-                        //充电电流过高、放电电流过高、电压不均、内阻不均
-                        auto alarmDate = grp->GetAlarmData();
-
-                        //组开始电池号
-                        //组电池数量
-                    }
-                }
+            if (true == isI32) {
+              SPDLOG_ERROR("------ i32v:{0} ", i32v);
+              rsp[rsp_length++] = (i32v >> 24) & 0xFF;
+              rsp[rsp_length++] = (i32v >> 16) & 0xFF;
+              rsp[rsp_length++] = (i32v >> 8) & 0xFF;
+              rsp[rsp_length++] = i32v & 0xFF;
+              isI32 = false;
             }
+            if (true == isI16) {
+              SPDLOG_ERROR("------ i16v:{0} ", i16v);
+              rsp[rsp_length++] = (i16v >> 8) & 0xFF;
+              rsp[rsp_length++] = i16v & 0xFF;
+              isI16 = false;
+            }
+            if (isFloat) {
+              uint16_t ut[2];
+              int len = sizeof(uint16_t) * 2;
+              switch (byteModel_) {
+                case 0:
+                  modbus_set_float_abcd(fv, ut);
+                  break;
+                case 1:
+                  modbus_set_float_badc(fv, ut);
+                  break;
+                case 2:
+                  modbus_set_float_cdab(fv, ut);
+                  break;
+                case 3:
+                default:
+                  modbus_set_float_dcba(fv, ut);
+                  break;
+              }
+              memcpy((void *)(rsp + rsp_length), ut, len);
+              rsp_length += len;
+              isFloat = false;
+            }
+          }
+        } else if (address >= 20 && address < 400) {  //电池组
+          for (int i = address; i < address + nb;) {
+            int gIdx = (address - 20) / 16;
+            auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+            if (nullptr == grp) {
+              i++;
+              continue;
+            }
+            //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+            auto gData = grp->GetGroupData();
+            //充电电流过高、放电电流过高、电压不均、内阻不均
+            auto alarmDate = grp->GetAlarmData();
+
+            //组开始电池号
+            //组电池数量
+          }
         }
-        break;
-        case MODBUS_FC_WRITE_SINGLE_REGISTER:
-            //TODO write metric
-            break;
+      }
+    } break;
+    case MODBUS_FC_WRITE_SINGLE_REGISTER:
+      // TODO write metric
+      break;
 
-        case MODBUS_FC_WRITE_MULTIPLE_REGISTERS:
-            break;
+    case MODBUS_FC_WRITE_MULTIPLE_REGISTERS:
+      break;
 
-        default:
-            break;
+    default:
+      break;
+  }
 
-    }
-
-    rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
-    return rsp_length;
+  rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
+  return rsp_length;
 }
 
-int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rsp,
-                              unsigned int to_flush) {
-    int rsp_length;
+int ModbusService::responseException(sft_t *sft, int exception_code,
+                                     uint8_t *rsp, unsigned int to_flush) {
+  int rsp_length;
 
-    /* Flush if required */
-    if (to_flush) {
-        //_sleep_response_timeout(ctx);
-        //modbus_flush(ctx);
-    }
+  /* Flush if required */
+  if (to_flush) {
+    //_sleep_response_timeout(ctx);
+    // modbus_flush(ctx);
+  }
 
-    /* Build exception response */
-    sft->function = sft->function + 0x80;
-    rsp_length = ctx_->backend->build_response_basis(sft, rsp);
-    rsp[rsp_length++] = exception_code;
+  /* Build exception response */
+  sft->function = sft->function + 0x80;
+  rsp_length = ctx_->backend->build_response_basis(sft, rsp);
+  rsp[rsp_length++] = exception_code;
 
-    return rsp_length;
+  return rsp_length;
 }
 
-int ModbusService::GetLastNorthTime() {
-    return lastNorthTime_;
-}
+int ModbusService::GetLastNorthTime() { return lastNorthTime_; }
 
-void ModbusService::CheckIPWhiteList() {
-    checkWhiteList_ = 0;
-}
-}
-}
+void ModbusService::CheckIPWhiteList() { checkWhiteList_ = 0; }
+}  // namespace XNorth
+}  // namespace Xbat

@@ -165,7 +165,7 @@ shared_ptr<Sensor> Battery::GetSensor() {
 }
 
 void Battery::SetAlarm(AlarmType type, bool alarm) {
-  std::string t_id = "3_" + to_string(batIndex_);
+  std::string t_id = "2_" + to_string(batIndex_);
   switch (type) {
     case ALARM_V_FC_TOO_LARGE:
       v_fc_too_large_ = alarm;
@@ -261,8 +261,8 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>(soh_, 30);
                });
 
-  // Alarm北向测点,ID从 3 开始编号
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_1",
+  // Alarm北向测点,ID从 2 开始编号
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_1",
                "第" + to_string(batIndex_) + "节浮充电压过大", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -271,7 +271,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)v_fc_too_large_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_2",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_2",
                "第" + to_string(batIndex_) + "节浮充电压过小", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -280,7 +280,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)v_fc_too_small_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_3",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_3",
                "第" + to_string(batIndex_) + "节充电电压过大", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -289,7 +289,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)v_charge_too_large_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_4",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_4",
                "第" + to_string(batIndex_) + "节放电电压过小", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -298,7 +298,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)v_discharge_too_small_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_5",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_5",
                "第" + to_string(batIndex_) + "节温度过高", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -307,7 +307,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)t_too_large_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_6",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_6",
                "第" + to_string(batIndex_) + "节温度过底", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -316,7 +316,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)t_too_small_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_7",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_7",
                "第" + to_string(batIndex_) + "节均衡度过大", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
@@ -325,7 +325,7 @@ void Battery::InitTelemetry() {
                  return make_shared<Metric>((int)v_equilibrium_too_large_, 30);
                });
 
-  AddTelemetry(pid, "3_" + to_string(batIndex_) + "_8",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_8",
                "第" + to_string(batIndex_) + "温度变化率过大", "int", "",
                [&]() -> shared_ptr<Metric> {
                  if (tValue_ > ERROR_DATA_VALUE + 1) {
