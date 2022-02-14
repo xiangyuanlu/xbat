@@ -1,7 +1,12 @@
 #pragma once
-
 #include <Config.h>
 
+#include <map>
+#include <vector>
+
+#include "../../Bat/include/Monitor/MetricManager.h"
+#include "../../Bat/include/Monitor/Telemetry.h"
+#include "../../Bat/include/XbatDefine.h"
 namespace Xbat {
 namespace Config {
 
@@ -100,6 +105,12 @@ class ConfigGroup : public Config {
   ConfigGroup& operator=(const ConfigGroup&) = delete;
 
   toml::table* GetGroupTable(int groupId);
+
+  // std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;  //北向测点
+  std::shared_ptr<std::map<std::string, shared_ptr<Telemetry>>> cfgTelemetrys_[XBAT_MAX_GROUP_NUM];
+  void InitTelemetry();
+  void AddTelemetry(int groupId, string pid, string id, string name, string vtype, string unit,
+                    function<shared_ptr<Metric>()> getter, function<int(string)> setter);
 };
 }  // namespace Config
 }  // namespace Xbat

@@ -1,5 +1,7 @@
 #include <ConfigGroup.h>
 #include <UtilTime.h>
+#include <spdlog/spdlog.h>
+#include <stdlib.h>
 
 using namespace Xbat::Util;
 
@@ -10,6 +12,10 @@ ConfigGroup::ConfigGroup() {
   PeelFile("group.toml");
   fullPath_ = CurrentDir() + "/Config/group.toml";
   tableToml_ = toml::parse_file(fullPath_);
+  //初始化测点模板
+  for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+    cfgTelemetrys_[i] = std::make_shared<std::map<std::string, shared_ptr<Telemetry>>>();
+  }
 }
 
 ConfigGroup::~ConfigGroup() {}
@@ -81,25 +87,18 @@ GroupThreshold ConfigGroup::GetGroupThreshold(int groupId) {
   }
   groupThreshold.max_vol = (*group)["threshold"]["max_vol"].value_or(0.0f);
   groupThreshold.min_vol = (*group)["threshold"]["min_vol"].value_or(0.0f);
-  groupThreshold.max_fc_vol =
-      (*group)["threshold"]["max_fc_vol"].value_or(0.0f);
-  groupThreshold.min_fc_vol =
-      (*group)["threshold"]["min_fc_vol"].value_or(0.0f);
+  groupThreshold.max_fc_vol = (*group)["threshold"]["max_fc_vol"].value_or(0.0f);
+  groupThreshold.min_fc_vol = (*group)["threshold"]["min_fc_vol"].value_or(0.0f);
   groupThreshold.max_c_vol = (*group)["threshold"]["max_c_vol"].value_or(0.0f);
-  groupThreshold.min_dc_vol =
-      (*group)["threshold"]["min_dc_vol"].value_or(0.0f);
-  groupThreshold.max_equ_vol =
-      (*group)["threshold"]["max_equ_vol"].value_or(0.0f);
+  groupThreshold.min_dc_vol = (*group)["threshold"]["min_dc_vol"].value_or(0.0f);
+  groupThreshold.max_equ_vol = (*group)["threshold"]["max_equ_vol"].value_or(0.0f);
   groupThreshold.max_temp = (*group)["threshold"]["max_temp"].value_or(0.0f);
   groupThreshold.min_temp = (*group)["threshold"]["min_temp"].value_or(0.0f);
   groupThreshold.max_c_cur = (*group)["threshold"]["max_c_cur"].value_or(0.0f);
-  groupThreshold.max_dc_cur =
-      (*group)["threshold"]["max_dc_cur"].value_or(0.0f);
+  groupThreshold.max_dc_cur = (*group)["threshold"]["max_dc_cur"].value_or(0.0f);
   groupThreshold.max_rc_ir = (*group)["threshold"]["max_rc_ir"].value_or(0.0f);
-  groupThreshold.max_equ_ir =
-      (*group)["threshold"]["max_equ_ir"].value_or(0.0f);
-  groupThreshold.max_t_change =
-      (*group)["threshold"]["max_t_change"].value_or(0.0f);
+  groupThreshold.max_equ_ir = (*group)["threshold"]["max_equ_ir"].value_or(0.0f);
+  groupThreshold.max_t_change = (*group)["threshold"]["max_t_change"].value_or(0.0f);
   return groupThreshold;
 }
 
@@ -204,12 +203,10 @@ int ConfigGroup::AddGroup(int groupId) {
   group.insert_or_assign("battery", std::forward<toml::array>(battery));
 
   toml::array groupISensor;
-  group.insert_or_assign("groupISensor",
-                         std::forward<toml::array>(groupISensor));
+  group.insert_or_assign("groupISensor", std::forward<toml::array>(groupISensor));
 
   toml::array groupVSensor;
-  group.insert_or_assign("groupVSensor",
-                         std::forward<toml::array>(groupVSensor));
+  group.insert_or_assign("groupVSensor", std::forward<toml::array>(groupVSensor));
 
   auto pos = groupArr->begin();
   for (pos; pos != groupArr->end(); pos++) {
@@ -223,8 +220,7 @@ int ConfigGroup::AddGroup(int groupId) {
   SetGroupInfo(groupId, info);
 
   GroupParam param;
-  param.r_next_time = UtilTime::GetTodayMorningCount() +
-                      param.r_cycle * 24 * 60 * 60 + param.r_time;
+  param.r_next_time = UtilTime::GetTodayMorningCount() + param.r_cycle * 24 * 60 * 60 + param.r_time;
   SetGroupParam(groupId, param);
 
   GroupThreshold threshold;
@@ -455,8 +451,7 @@ int ConfigGroup::GetGroupBatNum(int groupId) {
   return 0;
 }
 
-tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId,
-                                                                int index) {
+tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId, int index) {
   auto group = GetGroupTable(groupId);
   if (!group) {
     return {-1, -1, 0, -1, 0};
@@ -465,8 +460,7 @@ tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId,
   int port = (*group)["battery"][index]["port"].value_or(-1);
   int addr = (*group)["battery"][index]["addr"].value_or(-1);
   float r_value = (*group)["battery"][index]["r_value"].value_or(0.0f);
-  float allVolume =
-      (*group)["battery"][index]["discharge_volume"].value_or(-1.0f);
+  float allVolume = (*group)["battery"][index]["discharge_volume"].value_or(-1.0f);
   int allTime = (*group)["battery"][index]["discharge_time"].value_or(0);
   return {port, addr, r_value, allVolume, allTime};
 }
@@ -529,8 +523,7 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
   return 0;
 }
 
-int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume,
-                                         int dTime) {
+int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
   std::unique_lock<mutex> lk(mtxFile_);
   auto group = GetGroupTable(groupId);
   if (!group) {
@@ -543,5 +536,265 @@ int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume,
   }
   return 0;
 }
+
+void ConfigGroup::InitTelemetry() {
+  //    pid + id
+  // 0_groupId + type_group(or bat, 0 is group)_index
+  string pid = "group_config";
+
+  //对所有组的告警阈值测点进行初始化
+  for (int g_index = 0; g_index < XBAT_MAX_GROUP_NUM; g_index++) {
+    auto telem =
+        std::make_shared<Telemetry>(pid, "0_" + to_string(g_index + 1), "Group-Threshold" + to_string(g_index + 1));
+    auto g_telemetry = cfgTelemetrys_[g_index];
+    g_telemetry->insert({"0_" + to_string(g_index + 1), telem});
+    MetricManager::GetInstance().AddTelemetry(telem);  //跟
+    //配置从2开始，避免与Group中的ID重复,manager中存储的是 pid+id
+    pid = "0_" + to_string(g_index + 1);
+
+    AddTelemetry(
+        g_index, pid, "2_0_1", "组电压上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max vol error rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_2", "组电压下限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.min_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold min vol error rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    //浮充电压上限
+    AddTelemetry(
+        g_index, pid, "2_0_3", "浮充电压上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_fc_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_fc_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max fc vol error rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_4", "浮充电压下限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_fc_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.min_fc_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold min fc vol rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_5", "充电电压上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_c_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_c_vol rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_6", "放电电压下限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_dc_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.min_dc_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold min_dc_vol rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_7", "电压均衡度门限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_equ_vol, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_equ_vol = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_equ_vol rc:{0}", rc);
+          }
+          return rc;
+        });
+
+    AddTelemetry(
+        g_index, pid, "2_0_8", "温度上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_temp, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_temp = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_temp rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_9", "温度下限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_temp, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.min_temp = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold min_temp rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_10", "充电电流上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_cur, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_c_cur = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_c_cur rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_11", "充电电流上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_cur, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_c_cur = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_c_cur rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_11", "放电电流上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_dc_cur, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_dc_cur = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_dc_cur rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_12", "电阻变化率上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_rc_ir, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_rc_ir = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_dc_cur rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_13", "内阻均衡度上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_equ_ir, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_equ_ir = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_equ_ir rc:{0}", rc);
+          }
+          return rc;
+        });
+    AddTelemetry(
+        g_index, pid, "2_0_14", "温度变化率上限", "float", "V",
+        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_t_change, 1); },
+        [&](string args) -> int {
+          if (args.empty()) {
+            return -10;
+          }
+          auto g_threshold = GetGroupThreshold(g_index);
+          g_threshold.max_t_change = std::atof(args.c_str());
+          int rc = SetGroupThreshold(g_index, g_threshold);
+          if (rc != 0) {
+            SPDLOG_ERROR("set group thredhold max_t_change rc:{0}", rc);
+          }
+          return rc;
+        });
+  }
+}
+
+void ConfigGroup::AddTelemetry(int groupId, string pid, string id, string name, string vtype, string unit,
+                               function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
+  auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter, setter);
+  auto g_telemetry = cfgTelemetrys_[groupId];
+  g_telemetry->insert({id, telem});
+  MetricManager::GetInstance().AddTelemetry(telem);
+}
+
 }  // namespace Config
 }  // namespace Xbat

@@ -683,6 +683,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               rsp[rsp_length++] = i32v & 0xFF;
               isI32 = false;
             }
+                int a = 0;
             if (true == isI16) {
               SPDLOG_ERROR("------ i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
