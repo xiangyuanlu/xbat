@@ -1,6 +1,7 @@
 #include "modbus_service.h"
 
 #include <AlarmManager.h>
+#include <ConfigGroup.h>
 #include <ConfigSystem.h>
 #include <GroupManager.h>
 #include <Monitor/MetricManager.h>
@@ -20,8 +21,18 @@ using defer = std::shared_ptr<void>;
 
 namespace Xbat {
 namespace XNorth {
-const int PER_BAT_REG = 18;  //每个电池的信息，需要的寄存器个数
-const int PER_GRP_REG = 12;  //每个电池组的组信息，所需的寄存器个数
+// 04功能码支持的寄存器信息
+const int GATEWAY_REG_START = 40000;          //网关寄存器开始地址
+const int GROUP_REG_START = 40020;            //分组寄存器开始地址
+const int GROUP_REG_END = 40212;              //分组寄存器结束地址
+const int BAT_REG_START = 40400;              //电池寄存器开始地址
+const int BAT_REG_END = 51520;                //电池寄存器结束地址
+const int GROUP_THRESHOLD_REG_START = 60020;  //告警门限设置起始地址
+const int GROUP_THRESHOLD_REG_END = 60500;    //告警门限设置结束地址
+
+const int PER_BAT_REG_COUNT = 18;              //每个电池的信息，需要的寄存器个数
+const int PER_GRP_REG_COUNT = 12;              //每个电池组的组信息，所需的寄存器个数
+const int PER_GROUP_THRESHOLD_REG_COUNT = 30;  //每个组告警设置
 
 ModbusService::ModbusService(int port, int byteModel) {
   protocol_ = N_Modbus_TCP;
@@ -432,15 +443,16 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         bool isFloat = false;
         bool isI16 = false;
         bool isI32 = false;
+        bool isSave = false;
 
         int alarm = 0;
         int alarm_flag = 0;
         int bPort = 0;
         int bAddr = 0;
         //电池测点地址范围
-        if (address >= 400 && address < 20000) {
+        if (address >= BAT_REG_START && address < BAT_REG_END) {
           for (int i = address; i < address + nb;) {
-            int batIdx = (address - 400) / PER_BAT_REG;
+            int batIdx = (address - BAT_REG_START) / PER_BAT_REG_COUNT;
             auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
             if (nullptr == bat) {
               i++;
@@ -448,7 +460,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             }
             auto mData = bat->GetMeasureData();
             auto rData = bat->GetRemainData();
-            int regIdx = i - 400 - batIdx * PER_BAT_REG;
+            int regIdx = i - BAT_REG_START - batIdx * PER_BAT_REG_COUNT;
             SPDLOG_ERROR("------ regIdx:{0} ", regIdx);
             switch (regIdx) {
               case 0:  //电压测量时间
@@ -588,10 +600,10 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isFloat = false;
             }
           }
-        } else if (address >= 20 && address < 400) {  //电池组
+        } else if (address >= GROUP_REG_START && address < GROUP_REG_END) {  //电池组
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数
-            int gIdx = (address - 20) / PER_GRP_REG;
+            int gIdx = (address - GROUP_REG_START) / PER_GRP_REG_COUNT;
             auto grp = GroupManager::GetInstance().GetGroup(gIdx);
             if (nullptr == grp) {
               i++;
@@ -602,7 +614,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             //充电电流过高、放电电流过高、电压不均、内阻不均 组压上限 组压下限
             auto gAlarm = grp->GetAlarmData();
 
-            int regIdx = i - 20 - gIdx * PER_GRP_REG;
+            int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
             SPDLOG_ERROR("------ group data group:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //分组开始电池号，暂不u处理
@@ -683,7 +695,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               rsp[rsp_length++] = i32v & 0xFF;
               isI32 = false;
             }
-                int a = 0;
             if (true == isI16) {
               SPDLOG_ERROR("------ i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
@@ -713,24 +724,236 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isFloat = false;
             }
           }
+        } else if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
+          for (int i = address; i < address + nb;) {
+            //  add - 组寄存器起始地址 / 组寄存器个数，从0开始
+            int gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
+            auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
+
+            int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
+            SPDLOG_ERROR("------ group data group:{0}  regIdx:{1} ", gIdx, regIdx);
+            switch (regIdx) {
+              case 0:  //组电压上限
+                fv = g_threshold.max_vol;
+                i += 2;
+                break;
+              case 2:  //组电压下限
+                fv = g_threshold.min_vol;
+                i += 2;
+                break;
+              case 4:  //浮充上限
+                fv = g_threshold.max_fc_vol;
+                i += 2;
+                break;
+              case 6:  //浮充下限
+                fv = g_threshold.min_fc_vol;
+                i += 2;
+                break;
+              case 8:  //均充电压上限
+                fv = g_threshold.max_c_vol;
+                i += 2;
+                break;
+              case 10:  //放电电压下限
+                fv = g_threshold.min_dc_vol;
+                i += 2;
+                break;
+              case 12:  //电压均衡度门限
+                fv = g_threshold.max_equ_vol;
+                i += 2;
+                break;
+              case 14:  //温度上限
+                fv = g_threshold.max_temp;
+                i += 2;
+                break;
+              case 16:  //温度下限
+                fv = g_threshold.min_temp;
+                i += 2;
+                break;
+              case 18:  //充电电流上限
+                fv = g_threshold.max_c_cur;
+                i += 2;
+                break;
+              case 20:  //放电电流上限
+                fv = g_threshold.max_dc_cur;
+                i += 2;
+                break;
+              case 22:  //电阻变化率上限
+                fv = g_threshold.max_rc_ir;
+                i += 2;
+                break;
+              case 24:  //内阻均衡度上限
+                fv = g_threshold.max_equ_ir;
+                i += 2;
+                break;
+              case 26:  //温度变化率上限
+                fv = g_threshold.max_t_change;
+                i += 2;
+                break;
+              default:
+                isSave = true;
+                i += 1;  //当前寄存器错误，直接退出循环
+                break;
+            }
+            if (isSave) {
+              uint16_t ut[1];
+              memset(ut, 0, sizeof(uint16_t));
+              int len = sizeof(uint16_t);
+              memcpy((void *)(rsp + rsp_length), ut, len);
+              rsp_length += len;
+              isSave = false;
+            } else {
+              uint16_t ut[2];
+              int len = sizeof(uint16_t) * 2;
+              switch (byteModel_) {
+                case 0:
+                  modbus_set_float_abcd(fv, ut);
+                  break;
+                case 1:
+                  modbus_set_float_badc(fv, ut);
+                  break;
+                case 2:
+                  modbus_set_float_cdab(fv, ut);
+                  break;
+                case 3:
+                default:
+                  modbus_set_float_dcba(fv, ut);
+                  break;
+              }
+              memcpy((void *)(rsp + rsp_length), ut, len);
+              rsp_length += len;
+            }
+          }
         }
       }
     } break;
     case MODBUS_FC_WRITE_SINGLE_REGISTER:
-      // TODO write metric
       break;
+    case MODBUS_FC_WRITE_MULTIPLE_REGISTERS: {
+      const char *const name = "write_multiple_registers";
+      int nb = (req[offset + 3] << 8) + req[offset + 4];  //取寄存器数量
+      if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+        rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
+      } else {
+        //写组告警门限
+        if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
+          uint16_t ut[MODBUS_MAX_READ_REGISTERS * 2];  //每个寄存器2个byte
+          memset(ut, 0, sizeof(uint16_t) * MODBUS_MAX_READ_REGISTERS * 2);
+          float val_write[MODBUS_MAX_READ_REGISTERS];
+          memset(val_write, 0, sizeof(float) * MODBUS_MAX_READ_REGISTERS);
+          float val_f = 0.0;
+          int j = 0;
 
-    case MODBUS_FC_WRITE_MULTIPLE_REGISTERS:
-      break;
+          int data_count = req[offset + 5];
+          int real_count = (data_count < MODBUS_MAX_READ_REGISTERS * 2) ? data_count : MODBUS_MAX_READ_REGISTERS * 2;
+          memcpy(ut, req, real_count);
+          //解析出写命令中的值
+          j = 0;
+          for (int i = 0; i < real_count; i += 2) {
+            switch (byteModel_) {
+              case 0:
+                val_f = modbus_get_float_abcd(ut + i);
+                break;
+              case 1:
+                val_f = modbus_get_float_abcd(ut + i);
+                break;
+              case 2:
+                val_f = modbus_get_float_abcd(ut + i);
+                break;
+              case 3:
+              default:
+                val_f = modbus_get_float_abcd(ut + i);
+                break;
+            }
+            val_write[j++] = val_f;
+          }
+          //设置寄存器
+          j = 0;
+          int gIdx = (address - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
+          auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
+          int last_gIdx = gIdx;
+          for (int i = address; i < address + nb;) {
+            //  add - 组寄存器起始地址 / 组寄存器个数，从0开始
+            gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
+            if (last_gIdx != gIdx) {
+              last_gIdx = gIdx;
+              auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
+              g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
+            }
 
+            int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
+            switch (regIdx) {
+              case 0:  //组电压上限
+                g_threshold.max_vol = val_write[j++];
+                i += 2;
+                break;
+              case 2:  //组电压下限
+                g_threshold.min_vol = val_write[j++];
+                i += 2;
+                break;
+              case 4:  //浮充上限
+                g_threshold.max_fc_vol = val_write[j++];
+                i += 2;
+                break;
+              case 6:  //浮充下限
+                g_threshold.min_fc_vol = val_write[j++];
+                i += 2;
+                break;
+              case 8:  //均充电压上限
+                g_threshold.max_c_vol = val_write[j++];
+                i += 2;
+                break;
+              case 10:  //放电电压下限
+                g_threshold.min_dc_vol = val_write[j++];
+                i += 2;
+                break;
+              case 12:  //电压均衡度门限
+                g_threshold.max_equ_vol = val_write[j++];
+                i += 2;
+                break;
+              case 14:  //温度上限
+                g_threshold.max_temp = val_write[j++];
+                i += 2;
+                break;
+              case 16:  //温度下限
+                g_threshold.min_temp = val_write[j++];
+                i += 2;
+                break;
+              case 18:  //充电电流上限
+                g_threshold.max_c_cur = val_write[j++];
+                i += 2;
+                break;
+              case 20:  //放电电流上限
+                g_threshold.max_dc_cur = val_write[j++];
+                i += 2;
+                break;
+              case 22:  //电阻变化率上限
+                g_threshold.max_rc_ir = val_write[j++];
+                i += 2;
+                break;
+              case 24:  //内阻均衡度上限
+                g_threshold.max_equ_ir = val_write[j++];
+                i += 2;
+                break;
+              case 26:  //温度变化率上限
+                g_threshold.max_t_change = val_write[j++];
+                i += 2;
+                break;
+              default:
+                i += 2;  //当前寄存器错误，直接退出循环
+                j++;
+                break;
+            }
+          }
+          auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
+        }
+      }
+    } break;
     default:
       break;
+      rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
+      return rsp_length;
   }
-
-  rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
-  return rsp_length;
 }
-
 int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rsp, unsigned int to_flush) {
   int rsp_length;
 
