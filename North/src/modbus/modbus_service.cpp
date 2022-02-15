@@ -451,8 +451,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         int bAddr = 0;
         //电池测点地址范围
         if (address >= BAT_REG_START && address < BAT_REG_END) {
+          SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
           for (int i = address; i < address + nb;) {
-            int batIdx = (address - BAT_REG_START) / PER_BAT_REG_COUNT;
+            int batIdx = (i - BAT_REG_START) / PER_BAT_REG_COUNT;
             auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
             if (nullptr == bat) {
               i++;
@@ -461,7 +462,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             auto mData = bat->GetMeasureData();
             auto rData = bat->GetRemainData();
             int regIdx = i - BAT_REG_START - batIdx * PER_BAT_REG_COUNT;
-            SPDLOG_ERROR("------ regIdx:{0} ", regIdx);
+            SPDLOG_DEBUG("battery read address:{0}  bat_index:{1} regIdx:{2} ", i, batIdx, regIdx);
             switch (regIdx) {
               case 0:  //电压测量时间
               case 8:  //温度测量时间
@@ -506,30 +507,24 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 bAddr = bat->GetAddr();
                 //浮充电压上下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_LARGE);
-                SPDLOG_ERROR("------ v_fc_h:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | alarm_flag;
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_SMALL);
-                SPDLOG_ERROR("------ v_fc_l:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 1);
                 //均充电压上限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_CHARGE_TOO_LARGE);
-                SPDLOG_ERROR("------ v_h:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 2);
                 //放电电压下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
-                SPDLOG_ERROR("------ v_l:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 3);
                 //温度上下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
-                SPDLOG_ERROR("------ t_h:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 4);
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
-                SPDLOG_ERROR("------ t_l:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 5);
                 //温度变化率
@@ -538,17 +533,14 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i16v = i16v | (alarm_flag << 6);
                 //内阻变化率
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_CHANGE_TOO_LARGE);
-                SPDLOG_ERROR("------ r_change:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 7);
                 //电压均衡度
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_EQUILIBRIUM_TOO_LARGE);
-                SPDLOG_ERROR("------ per_change:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 8);
                 //内阻均衡度
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_R_EQUILIBRIUM_TOO_LARGE);
-                SPDLOG_ERROR("------ per_change:{0} ", alarm);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 9);
                 i += 1;
@@ -556,15 +548,21 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
               case 16:  //保留
               case 17:
+                isSave = true;
                 i += 1;
                 break;
               default:
+                isSave = true;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
             }
-
+            if (isSave) {
+              rsp[rsp_length++] = 0x00;
+              rsp[rsp_length++] = 0x00;
+              isSave = false;
+            }
             if (true == isI32) {
-              SPDLOG_ERROR("------ i32v:{0} ", i32v);
+              SPDLOG_DEBUG("battery read i32v:{0} ", i32v);
               rsp[rsp_length++] = (i32v >> 24) & 0xFF;
               rsp[rsp_length++] = (i32v >> 16) & 0xFF;
               rsp[rsp_length++] = (i32v >> 8) & 0xFF;
@@ -572,7 +570,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isI32 = false;
             }
             if (true == isI16) {
-              SPDLOG_ERROR("------ i16v:{0} ", i16v);
+              SPDLOG_DEBUG("battery read i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
               rsp[rsp_length++] = i16v & 0xFF;
               isI16 = false;
@@ -595,6 +593,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   modbus_set_float_dcba(fv, ut);
                   break;
               }
+              SPDLOG_DEBUG("battery read float:{0} ", fv);
               memcpy((void *)(rsp + rsp_length), ut, len);
               rsp_length += len;
               isFloat = false;
@@ -615,7 +614,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             auto gAlarm = grp->GetAlarmData();
 
             int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
-            SPDLOG_ERROR("------ group data group:{0}  regIdx:{1} ", gIdx, regIdx);
+            SPDLOG_DEBUG("group read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //分组开始电池号，暂不u处理
                 i16v = 0;
@@ -682,13 +681,23 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               case 10:  //保留
               case 11:
                 i += 1;
+                isSave = true;
                 break;
               default:
+                isSave = true;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
             }
+            if (isSave) {
+              uint16_t ut[1];
+              memset(ut, 0, sizeof(uint16_t));
+              int len = sizeof(uint16_t);
+              memcpy((void *)(rsp + rsp_length), ut, len);
+              rsp_length += len;
+              isSave = false;
+            }
             if (true == isI32) {
-              SPDLOG_ERROR("------ i32v:{0} ", i32v);
+              SPDLOG_DEBUG("group read i32v:{0} ", i32v);
               rsp[rsp_length++] = (i32v >> 24) & 0xFF;
               rsp[rsp_length++] = (i32v >> 16) & 0xFF;
               rsp[rsp_length++] = (i32v >> 8) & 0xFF;
@@ -696,12 +705,13 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isI32 = false;
             }
             if (true == isI16) {
-              SPDLOG_ERROR("------ i16v:{0} ", i16v);
+              SPDLOG_DEBUG("group read i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
               rsp[rsp_length++] = i16v & 0xFF;
               isI16 = false;
             }
             if (isFloat) {
+              SPDLOG_DEBUG("group read float:{0} ", fv);
               uint16_t ut[2];
               int len = sizeof(uint16_t) * 2;
               switch (byteModel_) {
@@ -731,7 +741,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
 
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
-            SPDLOG_ERROR("------ group data group:{0}  regIdx:{1} ", gIdx, regIdx);
+            SPDLOG_DEBUG("group threshold read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //组电压上限
                 fv = g_threshold.max_vol;
@@ -802,6 +812,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               rsp_length += len;
               isSave = false;
             } else {
+              SPDLOG_DEBUG("group config read float:{0} ", fv);
               uint16_t ut[2];
               int len = sizeof(uint16_t) * 2;
               switch (byteModel_) {
@@ -939,7 +950,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i += 2;
                 break;
               default:
-                i += 2;  //当前寄存器错误，直接退出循环
+                i += 2;
                 j++;
                 break;
             }
@@ -950,9 +961,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     } break;
     default:
       break;
-      rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
-      return rsp_length;
   }
+  rsp_length = ctx_->backend->send_msg_pre(rsp, rsp_length);
+  return rsp_length;
 }
 int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rsp, unsigned int to_flush) {
   int rsp_length;
