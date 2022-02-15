@@ -602,8 +602,10 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         } else if (address >= GROUP_REG_START && address < GROUP_REG_END) {  //电池组
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数
-            int gIdx = (address - GROUP_REG_START) / PER_GRP_REG_COUNT;
+            int gIdx = (i - GROUP_REG_START) / PER_GRP_REG_COUNT;
+            SPDLOG_DEBUG("group read addres:{0} group_index:{1}  ", i, gIdx);
             auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+
             if (nullptr == grp) {
               i++;
               continue;
@@ -689,11 +691,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
             }
             if (isSave) {
-              uint16_t ut[1];
-              memset(ut, 0, sizeof(uint16_t));
-              int len = sizeof(uint16_t);
-              memcpy((void *)(rsp + rsp_length), ut, len);
-              rsp_length += len;
+              rsp[rsp_length++] = 0x00;
+              rsp[rsp_length++] = 0x00;
               isSave = false;
             }
             if (true == isI32) {
@@ -805,11 +804,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
             }
             if (isSave) {
-              uint16_t ut[1];
-              memset(ut, 0, sizeof(uint16_t));
-              int len = sizeof(uint16_t);
-              memcpy((void *)(rsp + rsp_length), ut, len);
-              rsp_length += len;
+              rsp[rsp_length++] = 0x00;
+              rsp[rsp_length++] = 0x00;
               isSave = false;
             } else {
               SPDLOG_DEBUG("group config read float:{0} ", fv);
