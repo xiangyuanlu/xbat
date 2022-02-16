@@ -319,7 +319,6 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
       std::array<char, 256> rh;
       std::memcpy(rh.data(), buff, rc);
-      SPDLOG_INFO("---ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
       SPDLOG_TRACE("ModbusService s={0} rec data {1:n}", mCtx.s, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
     }
 
@@ -339,7 +338,6 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       SPDLOG_TRACE("ModbusService s={0} send data {1:n}", mCtx.s,
                    spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
     }
-
     //发送完毕后等5ms
     this_thread::sleep_for(5ms);
   }
@@ -368,6 +366,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
   if (protocol_ == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
     return 0;  //广播且不是本地址数据，不做处理
   }
+  SPDLOG_DEBUG("ModbusReply fun:{0}  address:{1}", function, address);
   /* Data are flushed on illegal number of values errors. */
   switch (function) {
     case MODBUS_FC_READ_HOLDING_REGISTERS: {
@@ -843,111 +842,121 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
       } else {
         //写组告警门限
         if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
-          uint16_t ut[MODBUS_MAX_READ_REGISTERS * 2];  //每个寄存器2个byte
-          memset(ut, 0, sizeof(uint16_t) * MODBUS_MAX_READ_REGISTERS * 2);
-          float val_write[MODBUS_MAX_READ_REGISTERS];
-          memset(val_write, 0, sizeof(float) * MODBUS_MAX_READ_REGISTERS);
           float val_f = 0.0;
+          int i32v = 0;
           int j = 0;
+          int pos = 0;
 
-          int data_count = req[offset + 5];
-          int real_count = (data_count < MODBUS_MAX_READ_REGISTERS * 2) ? data_count : MODBUS_MAX_READ_REGISTERS * 2;
-          memcpy(ut, req, real_count);
-          //解析出写命令中的值
-          j = 0;
-          for (int i = 0; i < real_count; i += 2) {
-            switch (byteModel_) {
-              case 0:
-                val_f = modbus_get_float_abcd(ut + i);
-                break;
-              case 1:
-                val_f = modbus_get_float_abcd(ut + i);
-                break;
-              case 2:
-                val_f = modbus_get_float_abcd(ut + i);
-                break;
-              case 3:
-              default:
-                val_f = modbus_get_float_abcd(ut + i);
-                break;
-            }
-            val_write[j++] = val_f;
+          uint16_t ut[MODBUS_MAX_READ_REGISTERS];  //每个寄存器2个byte
+          memset(ut, 0, sizeof(uint16_t) * MODBUS_MAX_READ_REGISTERS);
+
+          int data_count = req[offset + 5];  //写入的字节数
+          //数据长度不能超过寄存器的2倍
+          int real_count = (data_count <= MODBUS_MAX_READ_REGISTERS * 2) ? data_count : MODBUS_MAX_READ_REGISTERS * 2;
+          if (real_count < nb * 2) {
+            SPDLOG_ERROR("data is not enough for reg, reg count:{0}  data count:{1}", nb, real_count);
+            break;
           }
-          //设置寄存器
-          j = 0;
+          //
+          memcpy(ut, req + 6, real_count * sizeof(uint8_t));
+
           int gIdx = (address - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
           auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
           int last_gIdx = gIdx;
+          SPDLOG_DEBUG("group threshold write fun reg_count:{0}  data_count:{1}", nb, real_count);
+
           for (int i = address; i < address + nb;) {
-            //  add - 组寄存器起始地址 / 组寄存器个数，从0开始
             gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
+            //积累了一个完整的组，则调用设置函数
             if (last_gIdx != gIdx) {
               last_gIdx = gIdx;
               auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
             }
+            pos = i - address;
+            // i32v = req[];
+            // rsp[rsp_length++] = (i32v >> 24) & 0xFF;
+            // rsp[rsp_length++] = (i32v >> 16) & 0xFF;
+            // rsp[rsp_length++] = (i32v >> 8) & 0xFF;
+            // rsp[rsp_length++] = i32v & 0xFF;
 
+            //获取当前地址对应的值
+            switch (byteModel_) {
+              case 0:
+                val_f = modbus_get_float_abcd(ut + pos);
+                break;
+              case 1:
+                val_f = modbus_get_float_abcd(ut + pos);
+                break;
+              case 2:
+                val_f = modbus_get_float_abcd(ut + pos);
+                break;
+              case 3:
+              default:
+                val_f = modbus_get_float_abcd(ut + pos);
+                break;
+            }
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
+            SPDLOG_DEBUG("group threshold write group_index:{0}  reg_index:{1}  value:{2}", gIdx, regIdx, val_f);
             switch (regIdx) {
               case 0:  //组电压上限
-                g_threshold.max_vol = val_write[j++];
+                g_threshold.max_vol = val_f;
                 i += 2;
                 break;
               case 2:  //组电压下限
-                g_threshold.min_vol = val_write[j++];
+                g_threshold.min_vol = val_f;
                 i += 2;
                 break;
               case 4:  //浮充上限
-                g_threshold.max_fc_vol = val_write[j++];
+                g_threshold.max_fc_vol = val_f;
                 i += 2;
                 break;
               case 6:  //浮充下限
-                g_threshold.min_fc_vol = val_write[j++];
+                g_threshold.min_fc_vol = val_f;
                 i += 2;
                 break;
               case 8:  //均充电压上限
-                g_threshold.max_c_vol = val_write[j++];
+                g_threshold.max_c_vol = val_f;
                 i += 2;
                 break;
               case 10:  //放电电压下限
-                g_threshold.min_dc_vol = val_write[j++];
+                g_threshold.min_dc_vol = val_f;
                 i += 2;
                 break;
               case 12:  //电压均衡度门限
-                g_threshold.max_equ_vol = val_write[j++];
+                g_threshold.max_equ_vol = val_f;
                 i += 2;
                 break;
               case 14:  //温度上限
-                g_threshold.max_temp = val_write[j++];
+                g_threshold.max_temp = val_f;
                 i += 2;
                 break;
               case 16:  //温度下限
-                g_threshold.min_temp = val_write[j++];
+                g_threshold.min_temp = val_f;
                 i += 2;
                 break;
               case 18:  //充电电流上限
-                g_threshold.max_c_cur = val_write[j++];
+                g_threshold.max_c_cur = val_f;
                 i += 2;
                 break;
               case 20:  //放电电流上限
-                g_threshold.max_dc_cur = val_write[j++];
+                g_threshold.max_dc_cur = val_f;
                 i += 2;
                 break;
               case 22:  //电阻变化率上限
-                g_threshold.max_rc_ir = val_write[j++];
+                g_threshold.max_rc_ir = val_f;
                 i += 2;
                 break;
               case 24:  //内阻均衡度上限
-                g_threshold.max_equ_ir = val_write[j++];
+                g_threshold.max_equ_ir = val_f;
                 i += 2;
                 break;
               case 26:  //温度变化率上限
-                g_threshold.max_t_change = val_write[j++];
+                g_threshold.max_t_change = val_f;
                 i += 2;
                 break;
               default:
-                i += 2;
-                j++;
+                i += 1;
                 break;
             }
           }
