@@ -270,7 +270,7 @@ shared_ptr<Request> Xbus::getReq(int addr) {
 shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   auto req = make_shared<Request>(addr, cmd);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-    SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+    SPDLOG_TRACE("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
