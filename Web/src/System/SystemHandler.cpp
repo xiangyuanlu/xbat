@@ -1,14 +1,15 @@
-#include <System/SystemHandler.h>
-#include <cinatra/nlohmann_json.hpp>
-#include <G3000Manager.h>
-#include <ConfigSystem.h>
 #include <ConfigGlobal.h>
+#include <ConfigNorth.h>
+#include <ConfigSystem.h>
+#include <Exec.h>
+#include <G3000Manager.h>
 #include <Network.h>
 #include <NorthManager.h>
-#include <ConfigNorth.h>
-#include <Exec.h>
-#include <spdlog/spdlog.h>
+#include <System/SystemHandler.h>
 #include <UserLog.h>
+#include <spdlog/spdlog.h>
+
+#include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -17,627 +18,634 @@ using namespace Xbat::Util;
 using namespace Xbat::XNorth;
 
 void handleWhitelist(request& req, response& res) {
-    json rJson;
-    auto &config = ConfigSystem::GetInstance();
-    int rc = 0;
-    if (req.get_method() == "GET") {
-        json jsData;
-        json jsList = json::array();
-        int num = config.GetWhiteListNum();
-        for (int i = 0; i < num; i++) {
-            auto data = config.GetWhiteList(i);
-            json js;
-            js["start_ip"] = std::get<0>(data);
-            js["end_ip"] = std::get<1>(data);
-            jsList.push_back(js);
-        }
-        jsData["list"] = jsList;
-        jsData["total"] = num;
-        rJson["data"] = jsData;
-    } else if (req.get_method() == "POST") {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        string new_startip = js["new_startip"].get<string>();
-        string new_endip = js["new_endip"].get<string>();
-        string old_startip = js["old_startip"].get<string>();
-        string old_endip = js["old_endip"].get<string>();
-
-        if (old_startip != "") {
-            rc = config.ModWhiteList(new_startip, new_endip, old_startip, old_endip);
-        } else {
-            rc = config.AddWhiteList(new_startip, new_endip);
-        }
-        NorthManager::GetInstance().CheckIPWhiteList();
-    } else {
-        string start_ip = string(req.get_query_value("start_ip"));
-        string end_ip = string(req.get_query_value("end_ip"));
-        rc = config.DelWhiteList(start_ip, end_ip);
+  json rJson;
+  auto& config = ConfigSystem::GetInstance();
+  int rc = 0;
+  if (req.get_method() == "GET") {
+    json jsData;
+    json jsList = json::array();
+    int num = config.GetWhiteListNum();
+    for (int i = 0; i < num; i++) {
+      auto data = config.GetWhiteList(i);
+      json js;
+      js["start_ip"] = std::get<0>(data);
+      js["end_ip"] = std::get<1>(data);
+      jsList.push_back(js);
     }
+    jsData["list"] = jsList;
+    jsData["total"] = num;
+    rJson["data"] = jsData;
+  } else if (req.get_method() == "POST") {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    string new_startip = js["new_startip"].get<string>();
+    string new_endip = js["new_endip"].get<string>();
+    string old_startip = js["old_startip"].get<string>();
+    string old_endip = js["old_endip"].get<string>();
 
-    if (rc == 0) {
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
+    if (old_startip != "") {
+      rc = config.ModWhiteList(new_startip, new_endip, old_startip, old_endip);
     } else {
-        rJson["error_code"] = to_string(rc);
-        rJson["error_msg"] = "Failed";
+      rc = config.AddWhiteList(new_startip, new_endip);
     }
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    NorthManager::GetInstance().CheckIPWhiteList();
+  } else {
+    string start_ip = string(req.get_query_value("start_ip"));
+    string end_ip = string(req.get_query_value("end_ip"));
+    rc = config.DelWhiteList(start_ip, end_ip);
+  }
+
+  if (rc == 0) {
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+  } else {
+    rJson["error_code"] = to_string(rc);
+    rJson["error_msg"] = "Failed";
+  }
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 void handleNetWork(request& req, response& res) {
-    json rJson;
-    auto &config = ConfigSystem::GetInstance();
-    bool bRet = true;
-    if (req.get_method() == "GET") {
-        json jsData;
-        auto data = Network::GetNetWork();
-        jsData["name"] = "eth0";
-        jsData["ip"] = std::get<0>(data);
-        jsData["mask"] = std::get<1>(data);
-        jsData["gateway"] = std::get<2>(data);
-        jsData["mac"] = std::get<3>(data);
-        rJson["data"] = jsData;
-    } else {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        try {
-            string ip = js["ip"].get<string>();
-            string mask = js["mask"].get<string>();
-            string gateway = js["gateway"].get<string>();
-            bRet = Network::SetNetwork(ip, mask, gateway);
-        } catch (const std::exception& e) {
-            json rJson;
-            rJson["error_code"] = "99";
-            rJson["error_msg"] = "Add failed, param error";
-            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            return;
-        }
+  json rJson;
+  auto& config = ConfigSystem::GetInstance();
+  bool bRet = true;
+  if (req.get_method() == "GET") {
+    json jsData;
+    auto data = Network::GetNetWork();
+    jsData["name"] = "eth0";
+    jsData["ip"] = std::get<0>(data);
+    jsData["mask"] = std::get<1>(data);
+    jsData["gateway"] = std::get<2>(data);
+    jsData["mac"] = std::get<3>(data);
+    rJson["data"] = jsData;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    try {
+      string ip = js["ip"].get<string>();
+      string mask = js["mask"].get<string>();
+      string gateway = js["gateway"].get<string>();
+      bRet = Network::SetNetwork(ip, mask, gateway);
+    } catch (const std::exception& e) {
+      json rJson;
+      rJson["error_code"] = "99";
+      rJson["error_msg"] = "Add failed, param error";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
     }
+  }
 
-    if (bRet) {
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
-    } else {
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "Failed";
-    }
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  if (bRet) {
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+  } else {
+    rJson["error_code"] = "99";
+    rJson["error_msg"] = "Failed";
+  }
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 void handleTempThreshold(request& req, response& res) {
-    json rJs;
-    auto body = req.body();
-    string bodyStr = string(body.begin(), body.end());
-    json js = json::parse(bodyStr.c_str());
+  json rJs;
+  auto body = req.body();
+  string bodyStr = string(body.begin(), body.end());
+  json js = json::parse(bodyStr.c_str());
 
-    float t_max = js["t_max"].get<float>();
-    float t_min = js["t_min"].get<float>();
-    if (t_min >= t_max) {
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
-        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        return;
-    }
-    int relay_alarm = js["relay_alarm"].get<int>();
-    auto& g3000 = G3000Manager::GetInstance();
-    g3000.SetRelayConfig(relay_alarm);
-    g3000.SetTempThreshold(t_max, t_min);
-
-    rJs["error_code"] = "00";
-    rJs["error_msg"] = "Succeed";
+  float t_max = js["t_max"].get<float>();
+  float t_min = js["t_min"].get<float>();
+  if (t_min >= t_max) {
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    return;
+  }
+  int relay_alarm = js["relay_alarm"].get<int>();
+  auto& g3000 = G3000Manager::GetInstance();
+  g3000.SetRelayConfig(relay_alarm);
+  g3000.SetTempThreshold(t_max, t_min);
+
+  rJs["error_code"] = "00";
+  rJs["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
 void handleNorth(request& req, response& res) {
-    json rJson;
-    auto& nMng = NorthManager::GetInstance();
-    if (req.get_method() == "GET") {
-        json jsData;
-        auto &nConfig = ConfigNorth::GetInstance();
-        string protocol = nConfig.GetCurProtocol();
-        jsData["protocol"] = protocol;
-        
-        if (protocol == N_MQTT) {
-            jsData["type"] = 0;
-            auto data = nConfig.GetMqttInfo();
-            jsData["ip"] = std::get<0>(data);
-            jsData["port"] = std::get<1>(data);
-            jsData["name"] = std::get<2>(data);
-        } else if (protocol == N_Modbus_TCP) {
-            jsData["type"] = 0;
-            auto data = nConfig.GetModbusTcpInfo();
-            jsData["port"] = std::get<0>(data);
-        } else if (protocol == N_Modbus_RTU) {
-            jsData["type"] = 1;
-            auto data = nConfig.GetModbusRtuInfo();
-            jsData["slave_addr"] = std::get<0>(data);
-            jsData["baudrate"] = std::get<1>(data);
-            jsData["data_format"] = std::get<2>(data);
-        } else {
-            jsData["type"] = 0;
-            auto data = nConfig.GetSnmpInfo();
-            jsData["port"] = std::get<0>(data);
-            jsData["snmp_version"] = std::get<1>(data);
-            jsData["snmp_read"] = std::get<2>(data);
-            jsData["snmp_write"] = std::get<3>(data);
-        }
-        rJson["data"] = jsData;
+  json rJson;
+  auto& nMng = NorthManager::GetInstance();
+  if (req.get_method() == "GET") {
+    json jsData;
+    auto& nConfig = ConfigNorth::GetInstance();
+    string protocol = nConfig.GetCurProtocol();
+    jsData["protocol"] = protocol;
+
+    if (protocol == N_MQTT) {
+      jsData["type"] = 0;
+      auto data = nConfig.GetMqttInfo();
+      jsData["ip"] = std::get<0>(data);
+      jsData["port"] = std::get<1>(data);
+      jsData["name"] = std::get<2>(data);
+    } else if (protocol == N_Modbus_TCP) {
+      jsData["type"] = 0;
+      auto data = nConfig.GetModbusTcpInfo();
+      jsData["port"] = std::get<0>(data);
+    } else if (protocol == N_Modbus_RTU) {
+      jsData["type"] = 1;
+      auto data = nConfig.GetModbusRtuInfo();
+      jsData["slave_addr"] = std::get<0>(data);
+      jsData["baudrate"] = std::get<1>(data);
+      jsData["data_format"] = std::get<2>(data);
     } else {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-
-        bool isStart = true;
-        auto &nConfig = ConfigNorth::GetInstance();
-        string curPro =  nConfig.GetCurProtocol();
-        string protocol = js["protocol"].get<string>();
-        if (protocol == N_MQTT) {
-            string ip = js["ip"].get<string>();
-            int32_t port = js["port"].get<int32_t>();
-            string name = js["name"].get<string>();
-
-            if (curPro == protocol) {
-                auto[cur_ip, cur_port, cur_name] = nConfig.GetMqttInfo();
-                if (ip == cur_ip && port == cur_port && name == cur_name) {
-                    isStart = false;
-                }
-            }
-            nConfig.SetCurProtocol(protocol);
-            nConfig.SetMqttInfo(ip, port, name);
-        } else if (protocol == N_Modbus_TCP) {
-            int32_t port = js["port"].get<int32_t>();
-            if (curPro == protocol) {
-                auto[cur_port, model] = nConfig.GetModbusTcpInfo();
-                if (port == cur_port) {
-                    isStart = false;
-                }
-            }
-            nConfig.SetCurProtocol(protocol);
-            nConfig.SetModbusTcpInfo(port);
-        } else if (protocol == N_Modbus_RTU) {
-            int32_t slave_addr = js["slave_addr"].get<int32_t>();
-            int32_t baudrate = js["baudrate"].get<int32_t>();
-            if (curPro == protocol) {
-                auto curConfig = nConfig.GetModbusRtuInfo();
-                int cur_addr = std::get<0>(curConfig);
-                int cur_baudrate = std::get<1>(curConfig);
-                if (cur_addr == slave_addr && cur_baudrate == baudrate) {
-                    isStart = false;
-                }
-            }
-            nConfig.SetCurProtocol(protocol);
-            nConfig.SetModbusRtuInfo(slave_addr, baudrate);
-        } else {
-            int32_t port = js["port"].get<int32_t>();
-            string snmp_read = js["snmp_read"].get<string>();
-            string snmp_write = js["snmp_write"].get<string>();
-            if (curPro == protocol) {
-                auto[cur_port, cur_version, cur_read, cur_write] = nConfig.GetSnmpInfo();
-                if (cur_port == port && cur_read == snmp_read && cur_write == snmp_write) {
-                    isStart = false;
-                }
-            }
-            nConfig.SetCurProtocol(protocol);
-            nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
-        }
-        if (isStart) {
-            nConfig.FileChange();
-            nConfig.Save();
-            NorthManager::GetInstance().StartNorth(protocol);
-        }
+      jsData["type"] = 0;
+      auto data = nConfig.GetSnmpInfo();
+      jsData["port"] = std::get<0>(data);
+      jsData["snmp_version"] = std::get<1>(data);
+      jsData["snmp_read"] = std::get<2>(data);
+      jsData["snmp_write"] = std::get<3>(data);
     }
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    rJson["data"] = jsData;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+
+    bool isStart = true;
+    auto& nConfig = ConfigNorth::GetInstance();
+    string curPro = nConfig.GetCurProtocol();
+    string protocol = js["protocol"].get<string>();
+    if (protocol == N_MQTT) {
+      string ip = js["ip"].get<string>();
+      int32_t port = js["port"].get<int32_t>();
+      string name = js["name"].get<string>();
+
+      if (curPro == protocol) {
+        auto [cur_ip, cur_port, cur_name] = nConfig.GetMqttInfo();
+        if (ip == cur_ip && port == cur_port && name == cur_name) {
+          isStart = false;
+        }
+      }
+      nConfig.SetCurProtocol(protocol);
+      nConfig.SetMqttInfo(ip, port, name);
+    } else if (protocol == N_Modbus_TCP) {
+      int32_t port = js["port"].get<int32_t>();
+      if (curPro == protocol) {
+        auto [cur_port, model] = nConfig.GetModbusTcpInfo();
+        if (port == cur_port) {
+          isStart = false;
+        }
+      }
+      nConfig.SetCurProtocol(protocol);
+      nConfig.SetModbusTcpInfo(port);
+    } else if (protocol == N_Modbus_RTU) {
+      int32_t slave_addr = js["slave_addr"].get<int32_t>();
+      int32_t baudrate = js["baudrate"].get<int32_t>();
+      if (curPro == protocol) {
+        auto curConfig = nConfig.GetModbusRtuInfo();
+        int cur_addr = std::get<0>(curConfig);
+        int cur_baudrate = std::get<1>(curConfig);
+        if (cur_addr == slave_addr && cur_baudrate == baudrate) {
+          isStart = false;
+        }
+      }
+      nConfig.SetCurProtocol(protocol);
+      nConfig.SetModbusRtuInfo(slave_addr, baudrate);
+    } else {
+      int32_t port = js["port"].get<int32_t>();
+      string snmp_read = js["snmp_read"].get<string>();
+      string snmp_write = js["snmp_write"].get<string>();
+      if (curPro == protocol) {
+        auto [cur_port, cur_version, cur_read, cur_write] = nConfig.GetSnmpInfo();
+        if (cur_port == port && cur_read == snmp_read && cur_write == snmp_write) {
+          isStart = false;
+        }
+      }
+      nConfig.SetCurProtocol(protocol);
+      nConfig.SetSnmpInfo(port, snmp_write, snmp_read);
+    }
+    if (isStart) {
+      nConfig.FileChange();
+      nConfig.Save();
+      NorthManager::GetInstance().StartNorth(protocol);
+    }
+  }
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 void handleOperation(request& req, response& res) {
-    json rJson;
-    auto body = req.body();
-    string bodyStr = string(body.begin(), body.end());
-    json js = json::parse(bodyStr.c_str());
-    int action = js["action"].get<int>();
-    if (action == 0) {
-        //等待超时再重启
-        auto rebootHandler = [&]() {
-            // 等待1000ms，足够回复resp给网页的时间
-            std::this_thread::sleep_for(1000ms);
-            SPDLOG_ERROR("start reboot");
-            system("reboot");
-        };
-        std::thread rebootThread(rebootHandler);
-        rebootThread.join();
-    } else {
-        auto rebootHandler = [&]() {
-            // 等待1000ms，足够回复resp给网页的时间
-            std::this_thread::sleep_for(1000ms);
-            string curDir = ConfigSystem::GetInstance().CurrentDir();
-            string filePath = curDir + "/Config";
-            remove(filePath.c_str());
-
-            filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
-            remove(filePath.c_str());
-
-            //删除历史数据
-            filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
-            remove(filePath.c_str());
-
-            SPDLOG_ERROR("start restore");
-            system("reboot");
-        };
-        std::thread rebootThread(rebootHandler);
-        rebootThread.join();
-    }
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-
-void handleUpdateFile(request& req, response& res) {
-    json rJs;
-    if (req.get_content_type() == content_type::multipart) {
-        auto &files = req.get_upload_files();
-        string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
-        if (access(filePath.c_str(), F_OK) == 0) {
-            remove(filePath.c_str());
-        }
-
-        for (auto &file : files) {
-            rename( file.get_file_path().c_str(), filePath.c_str());
-        }
-
-        if (access(filePath.c_str(), F_OK) != 0) {
-            rJs["error_code"] = "99";
-            rJs["error_msg"] = "Failed";
-            res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-            return;
-        }
-
-        rJs["error_code"] = "00";
-        rJs["error_msg"] = "Succeed";
-    } else {
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
-    }
-
-    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-}
-
-bool SystemUpdate() {
-    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
-    if (access(filePath.c_str(), F_OK) != 0) {
-        return false;
-    }
-
-    auto GetVersion = [&](string path, string& version) {
-        if (access(path.c_str(), F_OK) != 0) {
-            return;
-        }
-        string cmd = "chmod 777 " + path;
-        system(cmd.c_str());
-        version = Exec::Run(path + " --version");
-
-        auto index = version.find("XBM");
-        if (index != string::npos) {
-            int len = version.find('\n') - index;
-            version = version.substr(index, len);
-        } else {
-            version = "";
-        }
-    };
-
-    //将升级包解压并将里面的升级脚本覆盖
-    string curDir = ConfigGlobal::GetInstance().CurrentDir();
-    string upgradeDir = curDir + "upgrade/";
-    remove(upgradeDir.c_str());
-    system(string("mkdir -p " + upgradeDir).c_str());
-    system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
-    remove(filePath.c_str());
-
-    //获取旧版本号
-    string versionOld = "";
-    GetVersion(curDir + "xbat", versionOld);
-
-    //运行一次获取版本号，然后将文件夹改为版本名称
-    string versionNew = "";
-    GetVersion(upgradeDir + "xbat", versionNew);
-
-    if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
-        //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
-        remove(upgradeDir.c_str());
-        return false;
-    }
-    remove(string(curDir + "www").c_str());//需先删除www，否则软连接创建可能失败
-    remove(string(curDir + "xbat").c_str());
-    if (versionOld != "") {
-        system(string("rm -rf " + curDir + "XBM*").c_str());
-    }
-    system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
-    system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
-    system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
-
-    system(string(curDir + versionNew + "/xbat --script").c_str());
-
+  json rJson;
+  auto body = req.body();
+  string bodyStr = string(body.begin(), body.end());
+  json js = json::parse(bodyStr.c_str());
+  int action = js["action"].get<int>();
+  if (action == 0) {
     //等待超时再重启
     auto rebootHandler = [&]() {
-        std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
-        system("reboot");
-    };
-
-    std::thread rebootThread(rebootHandler);
-    rebootThread.detach();
-    return true;
-}
-
-void handleSystemUpdate(request &req, response &res) {
-    json rJs;
-    if (req.get_method() == "POST") {
-        handleUpdateFile(req, res);
-    }
-
-    if (!SystemUpdate()) {
-        rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
-        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        return;
-    }
-    rJs["error_code"] = "00";
-    rJs["error_msg"] = "Okay";
-    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-}
-
-
-void handleTime(request& req, response& res) {
-    json rJson;
-    auto& gMng = G3000Manager::GetInstance();
-    if (req.get_method() == "GET") {
-        json jsData = gMng.GetSystemTimeInfo();
-        rJson["data"] = jsData;
-    } else {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        string time = js["time"].get<string>();
-        int time_zone = js["time_zone"].get<int>();
-        gMng.SetSystemTime(time, time_zone);
-    }
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-
-void handleSystemInfo(request& req, response& res) {
-    json rJson;
-    auto& gMng = G3000Manager::GetInstance();
-    rJson["data"] = gMng.GetSystemInfo();
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-void handleTimeSync(request& req, response& res) {
-    json rJson;
-
-    auto body = req.body();
-    string bodyStr = string(body.begin(), body.end());
-    json js = json::parse(bodyStr.c_str());
-    string time_server = js["time_server"].get<string>();
-    bool auto_update = js["auto_update"].get<bool>();
-    bool now_update = js["now_update"].get<bool>();
-    int ret = G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
-    if (ret == 0) {
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
-    } else {
-        rJson["error_code"] = "1";
-        rJson["error_msg"] = "Failed";
-    }
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-
-void handleRelay(request& req, response& res) {
-    json rJson;
-    auto& gMng = G3000Manager::GetInstance();
-    if (req.get_method() == "GET") {
-        json jsData;
-        bool bRet = gMng.GetRelayStatus();
-        jsData["relay"] = bRet;
-        rJson["data"] = jsData;
-    } else {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        bool relay = js["relay"].get<bool>();
-        gMng.SetRelayStatus(relay);
-    }
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-void handleEnvData(request& req, response& res) {
-    json rJson;
-    auto& gMng = G3000Manager::GetInstance();
-    auto[t1, t2, rs] = gMng.GetEnvData();
-    json jsData;
-    json nul;
-    if (t1 > -99998) {
-        jsData["t1"] = t1;
-    } else {
-        jsData["t1"] = nul;
-    }
-    if (t2 > -99998) {
-        jsData["t2"] = t2;
-    } else {
-        jsData["t2"] = nul;
-    }
-    jsData["relay_status"] = rs;
-    jsData["xbus_status"] = NorthManager::GetInstance().GetSleepStatus();
-
-    rJson["data"] = jsData;
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-void handleSleepConfig(request& req, response& res) {
-    json rJson;
-    auto &nConfig = ConfigNorth::GetInstance();
-    if (req.get_method() == "GET") {
-        json js;
-        auto data = nConfig.GetSleepConfig();
-        js["status"] = std::get<0>(data);
-        js["time"] = std::get<1>(data);
-        rJson["data"] =js;
-    } else {
-        auto body = req.body();
-        string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        int status = js["status"].get<int>();
-        int time = 0;
-        if (status) {
-            time = js["time"].get<int>();
-        }
-        nConfig.SetSleepConfig(status, time);
-        nConfig.FileChange();
-        nConfig.Save();
-        NorthManager::GetInstance().SetSleepConfig(status, time);
-    }
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
-
-void handleLog(request& req, response& res) {
-    if (req.get_method() == "GET") {
-        nlohmann::json js;
-        js["level"] = (int)(spdlog::default_logger_raw()->level());
-        res.set_status_and_content(status_type::ok, js.dump(), req_content_type::json);
-    } else {
-        nlohmann::json js = nlohmann::json::parse(req.body());
-        try {
-            int level = js["level"].get<int>();
-            if (level >= 0 && level <= 6) {
-                spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
-                spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
-                res.set_status_and_content(status_type::ok, "OK");
-
-                auto ulog = spdlog::get("user_op");
-                if (ulog != nullptr) {//上述操作会将 user_op 等级也修改掉，此处恢复
-                    ulog->set_level(static_cast<spdlog::level::level_enum>(2));
-                    ulog->flush_on(static_cast<spdlog::level::level_enum>(2));
-                }
-                return;
-            }
-        } catch (const std::exception& e) {
-        }
-        res.set_status_and_content(status_type::internal_server_error, "Fail");
-    }
-}
-
-void HandleSystemBackup() {
-    string curPath = ConfigGlobal::GetInstance().CurrentDir();
-    string downloadPath = curPath + "/www/download/";
-    if (access(downloadPath.c_str(), F_OK) != 0) {
-        mkdir(downloadPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
-    }
-    string fileDir = downloadPath + "system_backup.tgz";
-    if (access(fileDir.c_str(), F_OK) == 0) {
-        remove(fileDir.c_str());
-    }
-
-    string cmd = "cp -r " + curPath + "/Config " + downloadPath;
-    system(cmd.c_str());
-
-    cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
-    system(cmd.c_str());
-}
-
-void handleSystemImport(request& req, response& res) {
-    json rJson;
-
-    auto &files = req.get_upload_files();
-    string curPath = ConfigGlobal::GetInstance().CurrentDir();
-    string filePath = curPath + "system_backup.tgz";
-
-    if (access(filePath.c_str(), F_OK) == 0) {
-        remove(filePath.c_str());
-    }
-
-    for (auto &file : files) {
-        rename( file.get_file_path().c_str(), filePath.c_str());
-    }
-
-    string configPath = curPath + "Config_backup";
-    string cmd = "mkdir -p " + configPath;
-    system(cmd.c_str());
-
-    cmd = "tar -xf " + filePath + " -C " + configPath;
-    system(cmd.c_str());
-
-    cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
-    system(cmd.c_str());
-
-    remove(configPath.c_str());
-    remove(filePath.c_str());
-
-    string alarmPath = ConfigSystem::GetInstance().GetAlarmFilePath() + "/RealAlarmData";
-    remove(alarmPath.c_str());
-    //等待超时再重启
-    auto rebootHandler = [&]() {
-        // 等待1000ms，足够回复resp给网页的时间
-        std::this_thread::sleep_for(2000ms);
-        SPDLOG_ERROR("start reboot");
-        system("reboot");
+      // 等待1000ms，足够回复resp给网页的时间
+      std::this_thread::sleep_for(1000ms);
+      SPDLOG_ERROR("start reboot");
+      system("reboot");
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
+  } else {
+    auto rebootHandler = [&]() {
+      // 等待1000ms，足够回复resp给网页的时间
+      std::this_thread::sleep_for(1000ms);
+      string curDir = ConfigSystem::GetInstance().CurrentDir();
+      string filePath = curDir + "/Config";
+      remove(filePath.c_str());
 
+      filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
+      remove(filePath.c_str());
+
+      //删除历史数据
+      filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
+      remove(filePath.c_str());
+
+      SPDLOG_ERROR("start restore");
+      system("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.join();
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleUpdateFile(request& req, response& res) {
+  json rJs;
+  if (req.get_content_type() == content_type::multipart) {
+    auto& files = req.get_upload_files();
+    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+    if (access(filePath.c_str(), F_OK) == 0) {
+      remove(filePath.c_str());
+    }
+
+    for (auto& file : files) {
+      rename(file.get_file_path().c_str(), filePath.c_str());
+    }
+
+    if (access(filePath.c_str(), F_OK) != 0) {
+      rJs["error_code"] = "99";
+      rJs["error_msg"] = "Failed";
+      res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+      return;
+    }
+
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Succeed";
+  } else {
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "Failed";
+  }
+
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+bool SystemUpdate() {
+  string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+  if (access(filePath.c_str(), F_OK) != 0) {
+    return false;
+  }
+  SPDLOG_DEBUG("upgrade filePath:{0}  ", filePath);
+  auto GetVersion = [&](string path, string& version) {
+    if (access(path.c_str(), F_OK) != 0) {
+      return;
+    }
+    string cmd = "chmod 777 " + path;
+    system(cmd.c_str());
+    version = Exec::Run(path + " --version");
+
+    auto index = version.find("XBM");
+    if (index != string::npos) {
+      int len = version.find('\n') - index;
+      version = version.substr(index, len);
+    } else {
+      version = "";
+    }
+  };
+
+  //将升级包解压并将里面的升级脚本覆盖
+  string curDir = ConfigGlobal::GetInstance().CurrentDir();
+  string upgradeDir = curDir + "upgrade/";
+  remove(upgradeDir.c_str());
+  system(string("mkdir -p " + upgradeDir).c_str());
+  system(string("tar -xf " + filePath + " -C " + upgradeDir).c_str());
+  remove(filePath.c_str());
+
+  //获取旧版本号
+  string versionOld = "";
+  GetVersion(curDir + "xbat", versionOld);
+
+  //运行一次获取版本号，然后将文件夹改为版本名称
+  string versionNew = "";
+  GetVersion(upgradeDir + "xbat", versionNew);
+
+  if (versionNew == "" || access(string(upgradeDir + "www").c_str(), F_OK) != 0) {
+    //获取不到版本号，或没有www文件夹，升级失败并删除相关文件
+    remove(upgradeDir.c_str());
+    return false;
+  }
+  SPDLOG_DEBUG("upgrade upgradeDir:{0}  curDir:{1}", upgradeDir, curDir);
+  remove(string(curDir + "www").c_str());  //需先删除www，否则软连接创建可能失败
+  remove(string(curDir + "xbat").c_str());
+  if (versionOld != "") {
+    system(string("rm -rf " + curDir + "XBM*").c_str());
+  }
+  system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+  system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
+  system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
+
+  system(string(curDir + versionNew + "/xbat --script").c_str());
+
+  //等待超时再重启
+  auto rebootHandler = [&]() {
+    std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
+    system("reboot");
+  };
+
+  std::thread rebootThread(rebootHandler);
+  rebootThread.detach();
+  return true;
+}
+
+void handleSystemUpdate(request& req, response& res) {
+  json rJs;
+  if (req.get_method() == "POST") {
+    handleUpdateFile(req, res);
+  }
+
+  if (!SystemUpdate()) {
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "Failed";
+    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    return;
+  }
+  rJs["error_code"] = "00";
+  rJs["error_msg"] = "Okay";
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void handleTime(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  if (req.get_method() == "GET") {
+    json jsData = gMng.GetSystemTimeInfo();
+    rJson["data"] = jsData;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    string time = js["time"].get<string>();
+    int time_zone = js["time_zone"].get<int>();
+    gMng.SetSystemTime(time, time_zone);
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSystemInfo(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  rJson["data"] = gMng.GetSystemInfo();
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleTimeSync(request& req, response& res) {
+  json rJson;
+
+  auto body = req.body();
+  string bodyStr = string(body.begin(), body.end());
+  json js = json::parse(bodyStr.c_str());
+  string time_server = js["time_server"].get<string>();
+  bool auto_update = js["auto_update"].get<bool>();
+  bool now_update = js["now_update"].get<bool>();
+  int ret = G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+  if (ret == 0) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  } else {
+    rJson["error_code"] = "1";
+    rJson["error_msg"] = "Failed";
+  }
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleRelay(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  if (req.get_method() == "GET") {
+    json jsData;
+    bool bRet = gMng.GetRelayStatus();
+    jsData["relay"] = bRet;
+    rJson["data"] = jsData;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    bool relay = js["relay"].get<bool>();
+    gMng.SetRelayStatus(relay);
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleEnvData(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  auto [t1, t2, rs] = gMng.GetEnvData();
+  json jsData;
+  json nul;
+  if (t1 > -99998) {
+    jsData["t1"] = t1;
+  } else {
+    jsData["t1"] = nul;
+  }
+  if (t2 > -99998) {
+    jsData["t2"] = t2;
+  } else {
+    jsData["t2"] = nul;
+  }
+  jsData["relay_status"] = rs;
+  jsData["xbus_status"] = NorthManager::GetInstance().GetSleepStatus();
+
+  rJson["data"] = jsData;
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSleepConfig(request& req, response& res) {
+  json rJson;
+  auto& nConfig = ConfigNorth::GetInstance();
+  if (req.get_method() == "GET") {
+    json js;
+    auto data = nConfig.GetSleepConfig();
+    js["status"] = std::get<0>(data);
+    js["time"] = std::get<1>(data);
+    rJson["data"] = js;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    int status = js["status"].get<int>();
+    int time = 0;
+    if (status) {
+      time = js["time"].get<int>();
+    }
+    nConfig.SetSleepConfig(status, time);
+    nConfig.FileChange();
+    nConfig.Save();
+    NorthManager::GetInstance().SetSleepConfig(status, time);
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleLog(request& req, response& res) {
+  if (req.get_method() == "GET") {
+    nlohmann::json js;
+    js["level"] = (int)(spdlog::default_logger_raw()->level());
+    res.set_status_and_content(status_type::ok, js.dump(), req_content_type::json);
+  } else {
+    nlohmann::json js = nlohmann::json::parse(req.body());
+    try {
+      int level = js["level"].get<int>();
+      if (level >= 0 && level <= 6) {
+        spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
+        spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
+        res.set_status_and_content(status_type::ok, "OK");
+
+        auto ulog = spdlog::get("user_op");
+        if (ulog != nullptr) {  //上述操作会将 user_op 等级也修改掉，此处恢复
+          ulog->set_level(static_cast<spdlog::level::level_enum>(2));
+          ulog->flush_on(static_cast<spdlog::level::level_enum>(2));
+        }
+        return;
+      }
+    } catch (const std::exception& e) {
+    }
+    res.set_status_and_content(status_type::internal_server_error, "Fail");
+  }
+}
+
+void HandleSystemBackup() {
+  string curPath = ConfigGlobal::GetInstance().CurrentDir();
+  string downloadPath = curPath + "/www/download/";
+  if (access(downloadPath.c_str(), F_OK) != 0) {
+    mkdir(downloadPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+  }
+  string fileDir = downloadPath + "system_backup.tgz";
+  if (access(fileDir.c_str(), F_OK) == 0) {
+    remove(fileDir.c_str());
+  }
+
+  string cmd = "cp -r " + curPath + "/Config " + downloadPath;
+  system(cmd.c_str());
+
+  cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
+  system(cmd.c_str());
+}
+
+void handleSystemImport(request& req, response& res) {
+  json rJson;
+
+  auto& files = req.get_upload_files();
+  string curPath = ConfigGlobal::GetInstance().CurrentDir();
+  string filePath = curPath + "system_backup.tgz";
+
+  if (access(filePath.c_str(), F_OK) == 0) {
+    remove(filePath.c_str());
+  }
+
+  for (auto& file : files) {
+    rename(file.get_file_path().c_str(), filePath.c_str());
+  }
+
+  string configPath = curPath + "Config_backup";
+  string cmd = "mkdir -p " + configPath;
+  system(cmd.c_str());
+
+  cmd = "tar -xf " + filePath + " -C " + configPath;
+  system(cmd.c_str());
+
+  cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
+  system(cmd.c_str());
+
+  remove(configPath.c_str());
+  remove(filePath.c_str());
+
+  string alarmPath = ConfigSystem::GetInstance().GetAlarmFilePath() + "/RealAlarmData";
+  remove(alarmPath.c_str());
+  //等待超时再重启
+  auto rebootHandler = [&]() {
+    // 等待1000ms，足够回复resp给网页的时间
+    std::this_thread::sleep_for(2000ms);
+    SPDLOG_ERROR("start reboot");
+    system("reboot");
+  };
+  std::thread rebootThread(rebootHandler);
+  rebootThread.join();
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 void handleSystemCancel(request& req, response& res) {
-    string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
-    if (access(filePath.c_str(), F_OK) == 0) {
-        remove(filePath.c_str());
-    }
-    json rJs;
-    rJs["error_code"] = "00";
-    rJs["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+  string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
+  if (access(filePath.c_str(), F_OK) == 0) {
+    remove(filePath.c_str());
+  }
+  json rJs;
+  rJs["error_code"] = "00";
+  rJs["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{}, log_user{});//白名单功能
-    server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});//网络配置
-    server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);//设置环境温度阀值
-    server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{}, log_user{});//北向处理
+  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
+                                           log_user{});  //白名单功能
+  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{},
+                                      log_user{});                                          //网络配置
+  server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);  //设置环境温度阀值
+  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
+                                      log_user{});  //北向处理
 
-    server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{}, log_user{});//重启or重置系统
-    server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{}, log_user{});//系统升级文件上传
-    server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});//执行系统升级
-    server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{}, log_user{});//取消系统升级
-    server->set_http_handler<GET,POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});//获取or设置系统时间
-    server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});//设置时间同步
-    server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);//获取系统信息
-    server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{}, log_user{});//获取设置继电器开闭
+  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},
+                                 log_user{});  //重启or重置系统
+  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},
+                                 log_user{});  //系统升级文件上传
+  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},
+                                      log_user{});  //执行系统升级
+  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},
+                                log_user{});  //取消系统升级
+  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{},
+                                      log_user{});  //获取or设置系统时间
+  server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});  //设置时间同步
+  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);  //获取系统信息
+  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},
+                                      log_user{});  //获取设置继电器开闭
 
-    server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);//获取环境数据
+  server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);  //获取环境数据
 
-    server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{}, log_user{});//睡眠设置
-    server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});//日志等级
-    server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});//系统备份导入
+  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},
+                                      log_user{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
+  server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
 }
