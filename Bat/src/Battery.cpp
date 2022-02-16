@@ -59,6 +59,7 @@ json Battery::GetInfo() {
   checkFloatData("r_equilibrium", rEquilibrium_, 2);
   checkFloatData("r_rate", rRate_, 1);
   checkFloatData("v_equilibrium", vEquilibrium_, 2);
+  checkFloatData("t_rate", tRate_, 2);  //增加温度变化率
 
   if (remainVolume_ >= 0) {
     js["remain_volume"] = remainVolume_;
@@ -238,7 +239,7 @@ void Battery::InitTelemetry() {
   // SOC
   AddTelemetry(pid, "1_" + to_string(batIndex_) + "_4", "第" + to_string(batIndex_) + "节剩余容量", "float", "as",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (remainVolume_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>(remainVolume_, 1);
                  }
                  return make_shared<Metric>(remainVolume_, 30);
@@ -246,7 +247,7 @@ void Battery::InitTelemetry() {
   // soh
   AddTelemetry(pid, "1_" + to_string(batIndex_) + "_5", "第" + to_string(batIndex_) + "节健康度", "int", "%",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (soh_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>(soh_, 1);
                  }
                  return make_shared<Metric>(soh_, 30);
@@ -255,7 +256,7 @@ void Battery::InitTelemetry() {
   // Alarm北向测点,ID从 2 开始编号
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_1", "第" + to_string(batIndex_) + "节浮充电压过大", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (v_fc_too_large_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)v_fc_too_large_, 1);
                  }
                  return make_shared<Metric>((int)v_fc_too_large_, 30);
@@ -263,7 +264,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_2", "第" + to_string(batIndex_) + "节浮充电压过小", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (v_fc_too_small_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)v_fc_too_small_, 1);
                  }
                  return make_shared<Metric>((int)v_fc_too_small_, 30);
@@ -271,7 +272,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_3", "第" + to_string(batIndex_) + "节充电电压过大", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (v_charge_too_large_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)v_charge_too_large_, 1);
                  }
                  return make_shared<Metric>((int)v_charge_too_large_, 30);
@@ -279,7 +280,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_4", "第" + to_string(batIndex_) + "节放电电压过小", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (v_discharge_too_small_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)v_discharge_too_small_, 1);
                  }
                  return make_shared<Metric>((int)v_discharge_too_small_, 30);
@@ -287,7 +288,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_5", "第" + to_string(batIndex_) + "节温度过高", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (t_too_large_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)t_too_large_, 1);
                  }
                  return make_shared<Metric>((int)t_too_large_, 30);
@@ -295,7 +296,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_6", "第" + to_string(batIndex_) + "节温度过底", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (t_too_small_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)t_too_small_, 1);
                  }
                  return make_shared<Metric>((int)t_too_small_, 30);
@@ -303,7 +304,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_7", "第" + to_string(batIndex_) + "节均衡度过大", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (v_equilibrium_too_large_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)v_equilibrium_too_large_, 1);
                  }
                  return make_shared<Metric>((int)v_equilibrium_too_large_, 30);
@@ -311,7 +312,7 @@ void Battery::InitTelemetry() {
 
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_8", "第" + to_string(batIndex_) + "温度变化率过大", "int", "",
                [&]() -> shared_ptr<Metric> {
-                 if (tValue_ > ERROR_DATA_VALUE + 1) {
+                 if (t_change_too_large_ > ERROR_DATA_VALUE + 1) {
                    return make_shared<Metric>((int)t_change_too_large_, 1);
                  }
                  return make_shared<Metric>((int)t_change_too_large_, 30);

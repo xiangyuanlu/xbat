@@ -253,6 +253,7 @@ void Group::GetThreshold(string& threshold, json* js) {
       (*js)["i_discharge_max"] = UtilString::FloatToString(groupThreshold_.max_dc_cur, 1);
       (*js)["r_change_max"] = UtilString::FloatToString(groupThreshold_.max_rc_ir, 1);
       (*js)["r_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_ir, 2);
+      (*js)["t_change_max"] = UtilString::FloatToString(groupThreshold_.max_t_change, 2);
     } else {
       json nul;
       (*js)["group_v_max"] = nul;
@@ -268,6 +269,7 @@ void Group::GetThreshold(string& threshold, json* js) {
       (*js)["i_discharge_max"] = nul;
       (*js)["r_change_max"] = nul;
       (*js)["r_equilibrium_max"] = nul;
+      (*js)["t_change_max"] = nul;
     }
   } else {
     threshold += to_string(groupIndex_ + 1) + ",";
@@ -285,6 +287,7 @@ void Group::GetThreshold(string& threshold, json* js) {
       threshold += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
       threshold += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
       threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + "\n";
+      threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + "\n";
     } else {
       threshold += ",,,,,,,,,,,,\n";
     }

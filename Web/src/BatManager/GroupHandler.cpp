@@ -636,6 +636,7 @@ void handleGroupThreshold(request& req, response& res) {
             threshold.max_dc_cur = js["i_discharge_max"].get<float>();
             threshold.max_rc_ir = js["r_change_max"].get<float>();
             threshold.max_equ_ir = js["r_equilibrium_max"].get<float>();
+            threshold.max_t_change = js["t_change_max"].get<float>();
 
             if (threshold.max_vol <= threshold.min_vol || threshold.max_fc_vol <= threshold.min_fc_vol
                 || threshold.max_temp <= threshold.min_temp) {
