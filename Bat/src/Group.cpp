@@ -90,7 +90,7 @@ Group::Group(int index) : groupIndex_(index) {
   }
 
   InitTelemetry();
-
+  SPDLOG_DEBUG("group_index:{0}", index);
   thread calThread(&Group::AverageCalLoop, this);
   calThread.detach();
 
@@ -584,36 +584,38 @@ void Group::InitTelemetry() {
   MetricManager::GetInstance().AddTelemetry(telem);  //跟节点
 
   pid = "0_" + to_string(groupIndex_ + 1);
-  AddTelemetry(pid, "1_0_1", "内阻模块数量", "int", "",
+  AddTelemetry(pid, "1_0_1", "开始电池号", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)0, 1); });
+  AddTelemetry(pid, "1_0_2", "组电池数量", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)batterys_.size(), 1); });
-  AddTelemetry(pid, "1_0_2", "组电压", "float", "V", [&]() -> shared_ptr<Metric> {
+  AddTelemetry(pid, "1_0_3", "组电压", "float", "V", [&]() -> shared_ptr<Metric> {
     if (groupVValue_ > ERROR_DATA_VALUE + 1) {
       return make_shared<Metric>(groupVValue_, 1);
     }
     return make_shared<Metric>(groupVValue_, 30);
   });
-  AddTelemetry(pid, "1_0_3", "组电流", "float", "A", [&]() -> shared_ptr<Metric> {
+  AddTelemetry(pid, "1_0_4", "组电流", "float", "A", [&]() -> shared_ptr<Metric> {
     if (groupIValue_ > ERROR_DATA_VALUE + 1) {
       return make_shared<Metric>(groupIValue_, 1);
     }
     return make_shared<Metric>(groupIValue_, 30);
   });
-  AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
+  AddTelemetry(pid, "1_0_5", "剩余容量", "float", "%",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
-  AddTelemetry(pid, "1_0_5", "剩余时间", "int", "min",
+  AddTelemetry(pid, "1_0_6", "剩余时间", "int", "min",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
-  AddTelemetry(pid, "2_0_1", "充电电流过高", "int", "",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
-  AddTelemetry(pid, "2_0_2", "放电电流过高", "int", "",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
-  AddTelemetry(pid, "2_0_3", "电压不均", "int", "",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
-  AddTelemetry(pid, "2_0_4", "内阻不均", "int", "",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
-  AddTelemetry(pid, "2_0_5", "组电压上限", "int", "",
+  AddTelemetry(pid, "2_0_1", "组电压上限", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[4], 1); });
-  AddTelemetry(pid, "2_0_6", "组电压下限", "int", "",
+  AddTelemetry(pid, "2_0_2", "组电压下限", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[5], 1); });
+  AddTelemetry(pid, "2_0_3", "充电电流过高", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
+  AddTelemetry(pid, "2_0_4", "放电电流过高", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[1], 1); });
+  AddTelemetry(pid, "2_0_5", "电压不均", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
+  AddTelemetry(pid, "2_0_6", "内阻不均", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
   AddTelemetry(
       pid, "3_1_0", "手动测试内阻", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); },
       [&](string args) -> int {

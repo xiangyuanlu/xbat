@@ -184,7 +184,9 @@ int Sensor::MeasureVandT() {
     vValue_ = resp->GetUint16(0);
     tValue_ = resp->GetInt16(1);
     tChangeRate_ = resp->GetInt16(2);
-    SPDLOG_ERROR("tChangeRate:{0} protocol:{1} cmd:{2}", tChangeRate_, protocol, cmd);
+    char buf[6];
+    memset(buf, 0, 6);
+    resp->GetBytes(0, buf, 6);
   } else {
     SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
     vValue_ = ERROR_DATA_VALUE;
@@ -638,9 +640,9 @@ float Sensor::GetValueTCR() {  // 3位小数精度
   }
   auto xbus = GetXbus();
   if (xbus->GetProtocol() > 3) {  // V4.0+
-    return tChangeRate_ * 0.001;
+    return tChangeRate_ * 0.01;
   }
-  return tChangeRate_ * 0.1;
+  return tChangeRate_ * 0.01;
 }
 
 tuple<int, int> Sensor::GetAlarmStatus() { return {alarmLigthStatus_, alarmLigthTime_}; }

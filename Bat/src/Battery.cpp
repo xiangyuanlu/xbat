@@ -32,7 +32,7 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
   lastMeasureTime_ = 0;
   lastMeasureRTime_ = 0;
   rValueUpdate_ = false;
-
+  SPDLOG_DEBUG("battery_index:{0}", batIndex_);
   InitTelemetry();
   // sigslot
 }
@@ -114,7 +114,8 @@ int Battery::Invalidate(int mod) {
     vEquilibrium_ = INIT_DATA_VALUE;
     tRate_ = INIT_DATA_VALUE;
   }
-
+  SPDLOG_DEBUG("battery_data index:{0}, v:{1}, r:{2}, equ:{3}, rate:{4}", batIndex_, vValue_, rValue_, rEquilibrium_,
+               rRate_);
   //采集结果返回，所有的北向标量测点都会更新
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
