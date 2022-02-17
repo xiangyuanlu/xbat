@@ -867,35 +867,20 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
 
           for (int i = address; i < address + nb;) {
             gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
+            i32v = 0;  //清零
             //积累了一个完整的组，则调用设置函数
             if (last_gIdx != gIdx) {
               last_gIdx = gIdx;
               auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
             }
-            pos = i - address;
-            // i32v = req[];
-            // rsp[rsp_length++] = (i32v >> 24) & 0xFF;
-            // rsp[rsp_length++] = (i32v >> 16) & 0xFF;
-            // rsp[rsp_length++] = (i32v >> 8) & 0xFF;
-            // rsp[rsp_length++] = i32v & 0xFF;
+            pos = offset + (i - address) * 4;
+            i32v = req[pos];
+            i32v = (i32v << 8) | req[pos + 1];
+            i32v = (i32v << 8) | req[pos + 2];
+            i32v = (i32v << 8) | req[pos + 3];
+            val_f = (float)i32v / 100.0;
 
-            //获取当前地址对应的值
-            switch (byteModel_) {
-              case 0:
-                val_f = modbus_get_float_abcd(ut + pos);
-                break;
-              case 1:
-                val_f = modbus_get_float_abcd(ut + pos);
-                break;
-              case 2:
-                val_f = modbus_get_float_abcd(ut + pos);
-                break;
-              case 3:
-              default:
-                val_f = modbus_get_float_abcd(ut + pos);
-                break;
-            }
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
             SPDLOG_DEBUG("group threshold write group_index:{0}  reg_index:{1}  value:{2}", gIdx, regIdx, val_f);
             switch (regIdx) {
