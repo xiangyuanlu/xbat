@@ -17,6 +17,7 @@ class MetricManager {
   friend class Group;
   friend class Battery;
   friend class G3000Manager;
+  friend class ConfigGroup;
 
  private:
   MetricManager();
@@ -29,6 +30,8 @@ class MetricManager {
   weak_ptr<MetricQueue> mqArray_[16];
 
   std::unordered_map<string, shared_ptr<Telemetry>> mpTelemetry_;
+  // make AddMetric public for configGroup to call
+ public:
   int AddMetric(shared_ptr<Metric> m);
 
  public:

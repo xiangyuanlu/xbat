@@ -12,8 +12,8 @@ class Battery : public Transfer::Transaction {
   friend class Group;
 
  public:
-  Battery(int port, int group, int addr, int batIndex, float fR, float fR_base,
-          int pushTime, float allVolume, int allTime);
+  Battery(int port, int group, int addr, int batIndex, float fR, float fR_base, int pushTime, float allVolume,
+          int allTime);
   ~Battery();
 
   json GetInfo();
@@ -33,8 +33,8 @@ class Battery : public Transfer::Transaction {
 
  private:
   void InitTelemetry();
-  void AddTelemetry(string pid, string id, string name, string vtype,
-                    string unit, function<shared_ptr<Metric>()> getter);
+  void AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                    function<shared_ptr<Metric>()> getter);
 
  protected:
   int batIndex_;  //蓄电池组内索引
@@ -65,10 +65,12 @@ class Battery : public Transfer::Transaction {
   bool v_fc_too_small_;           //浮充电压小
   bool v_charge_too_large_;       //充电电压过大
   bool v_discharge_too_small_;    //放电电压过小
-  bool v_equilibrium_too_large_;  //电池均衡度过大
+  bool v_equilibrium_too_large_;  //电池均电压衡度过大
   bool t_too_large_;              //温度过高
   bool t_too_small_;              //温度过低
-  bool t_change_too_large_;       // TODO 温度变化率超限告警
+  bool r_equilibrium_too_large_;  //电池均内阻衡度过大
+  bool r_change_too_large_;       // 内阻变化率过大
+  bool t_change_too_large_;       // 温度变化率过大
 
  private:
   weak_ptr<Sensor> sensor_;  //模块对象
