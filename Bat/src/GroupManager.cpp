@@ -27,6 +27,20 @@ GroupManager &GroupManager::GetInstance() {
   static GroupManager mng;
   return mng;
 }
+void GroupManager::RefreshGroupStartBat() {
+  int cur_bat = 1;
+  int g_bat = 0;
+  for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+    if (nullptr != groups_[i]) {
+      auto group_data = groups_[i]->GetGroupData();
+      g_bat = std::get<0>(group_data);
+      if (g_bat > 0) {
+        groups_[i]->SetStartBat(cur_bat);
+        cur_bat += g_bat;
+      }
+    }
+  }
+}
 
 int GroupManager::AddGroup(int groupId) {
   if (groupId < 0 || groupId >= XBAT_MAX_GROUP_NUM) {
@@ -39,6 +53,7 @@ int GroupManager::AddGroup(int groupId) {
   }
   groups_[groupId] = make_shared<Group>(groupId);
   groups_[groupId]->Start();
+  RefreshGroupStartBat();
   return 0;
 }
 
@@ -53,6 +68,7 @@ int GroupManager::DelGroup(int groupId) {
       config.Save();
     }
   }
+  RefreshGroupStartBat();
   return 0;
 }
 

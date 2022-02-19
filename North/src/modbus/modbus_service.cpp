@@ -744,12 +744,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             auto gData = grp->GetGroupData();
             //充电电流过高、放电电流过高、电压不均、内阻不均 组压上限 组压下限
             auto gAlarm = grp->GetAlarmData();
-
             int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
             SPDLOG_DEBUG("group read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //分组开始电池号，暂不u处理
-                i16v = 0;
+                i16v = grp->GetStartBat();
                 isI16 = true;
                 i += 1;
                 break;

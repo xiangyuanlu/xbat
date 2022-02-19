@@ -18,7 +18,7 @@ class Group : public Transfer::Transaction {
   ~Group();
 
   json GetInfo(bool detail = false);  //获取组信息，包含模块配置、型号、量程等
-  json GetParam();  //获取采集参数信息，包含采集周期、充放电阀值等
+  json GetParam();                    //获取采集参数信息，包含采集周期、充放电阀值等
   void GetThreshold(string &threshold, json *js = nullptr);  //获取告警阀值信息
 
   json GetData();  //获取概要数据信息
@@ -36,8 +36,8 @@ class Group : public Transfer::Transaction {
   shared_ptr<Battery> GetBattery(int index);  //获取指定内阻模块对象
 
   int SetParam(int r_cycle, int r_time);  //设置内阻采集周期和时间
-  int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle,
-               int dc_cycle, int try_cnt);  //设置充放电采集周期和判断阀值
+  int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle,
+               int try_cnt);  //设置充放电采集周期和判断阀值
 
   int SetThreshold(Config::GroupThreshold &threshold);  //设置告警阀值
 
@@ -47,28 +47,27 @@ class Group : public Transfer::Transaction {
 
   bool ContainPort(int port);  //判断是否有属于指定端口的传感器
 
-  int MeasureAllR(int isAuto,
-                  string &errMsg);  //全部内阻测试 isAuto:1手动测试  2:自动测试
+  int MeasureAllR(int isAuto, string &errMsg);  //全部内阻测试 isAuto:1手动测试  2:自动测试
 
-  void HistoryLoop();  //线程：存储历史数据，计算剩余容量、时间等
+  void HistoryLoop();     //线程：存储历史数据，计算剩余容量、时间等
   void AverageCalLoop();  //线程：计算均值和组电池、电压等
 
-  tuple<int, int, int>
-  GetCollectionParam();  //获取采集时间，给传感器判断是否需要采集
+  tuple<int, int, int> GetCollectionParam();  //获取采集时间，给传感器判断是否需要采集
 
   int Invalidate(int mod) override;
 
   void SaveAllBatRValue();
 
   int SetSleepStatus(int status, bool interrupt = true);
+  int GetStartBat();
+  void SetStartBat(int batIdx);
 
  private:
   void InitTelemetry();
-  void AddTelemetry(string pid, string id, string name, string vtype,
-                    string unit, function<shared_ptr<Metric>()> getter);
-  void AddTelemetry(string pid, string id, string name, string vtype,
-                    string unit, function<shared_ptr<Metric>()> getter,
-                    function<int(string)> setter);
+  void AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                    function<shared_ptr<Metric>()> getter);
+  void AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                    function<shared_ptr<Metric>()> getter, function<int(string)> setter);
   void CalGroupI();
   void CalGroupV();
   void CalAverage(bool allCal);
@@ -78,15 +77,15 @@ class Group : public Transfer::Transaction {
   shared_ptr<Sensor> GetSensor(int port, int addr);  //获取传感器对象
 
   void GetBatAllVolumeAndTime();  //计算所有蓄电池总放电容量及总放电时间
-  void UpdateRemainVolume();  //更新剩余电量和剩余时间
+  void UpdateRemainVolume();      //更新剩余电量和剩余时间
 
-  bool groupRun_;     //组运行状态
-  int RunThreadNum_;  //运行线程数
-  int groupIndex_;    //组编号
-  int collectTime_;   //采集时间
-                      //    int collectRtime_;//手动采集内阻时间
+  bool groupRun_;       //组运行状态
+  int RunThreadNum_;    //运行线程数
+  int groupIndex_;      //组编号
+  int collectTime_;     //采集时间
+                        //    int collectRtime_;//手动采集内阻时间
   int collectRStatus_;  //内阻状态（0-未测试，1-手动测试，2-自动测试）
-  int sleepStatus_;  //休眠状态 0:激活 1:唤醒
+  int sleepStatus_;     //休眠状态 0:激活 1:唤醒
 
   int remainVolume_;          //剩余放电容量
   int remainTime_;            //剩余放电时间
@@ -100,8 +99,7 @@ class Group : public Transfer::Transaction {
   std::list<tuple<int, int, weak_ptr<Sensor>>> iSensors_;  //电流模块
   std::list<tuple<int, int, weak_ptr<Sensor>>> vSensors_;  //电压模块
 
-  std::mutex
-      mtxGroupConfig_;  //组配置信息锁，确保线程使用相关参数时，不被页面修改影响
+  std::mutex mtxGroupConfig_;  //组配置信息锁，确保线程使用相关参数时，不被页面修改影响
   Xbat::Config::GroupInfo groupInfo_;            //组信息
   Xbat::Config::GroupParam groupParam_;          //组采集参数
   Xbat::Config::GroupThreshold groupThreshold_;  //组告警阀值参数
@@ -110,12 +108,12 @@ class Group : public Transfer::Transaction {
 
   std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;  //北向测点
 
-  int alarmStatus_[6] = {
-      0};  //告警状态：充电电流过高、放电电流过高、电压不均、内阻不均、组电压上限、组电压下限
+  int alarmStatus_[6] = {0};  //告警状态：充电电流过高、放电电流过高、电压不均、内阻不均、组电压上限、组电压下限
 
   int valuePushMax_;
 
   shared_ptr<Config::ConfigSOC> soc_;
+  int startBat;
 };
 //初始化全部内阻、电流、电压模块，
 }  // namespace Xbat

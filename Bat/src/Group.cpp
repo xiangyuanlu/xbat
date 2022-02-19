@@ -496,6 +496,9 @@ int Group::SetSleepStatus(int status, bool interrupt) {
   return 0;
 }
 
+int Group::GetStartBat() { return startBat; }
+void Group::SetStartBat(int batIdx) { startBat = batIdx; }
+
 void Group::Start() {
   for (auto& item : iSensors_) {
     auto s = std::get<2>(item).lock();
