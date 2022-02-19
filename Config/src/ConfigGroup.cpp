@@ -16,6 +16,7 @@ ConfigGroup::ConfigGroup() {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     cfgTelemetrys_[i] = std::make_shared<std::map<std::string, shared_ptr<Telemetry>>>();
   }
+  InitTelemetry();
 }
 
 ConfigGroup::~ConfigGroup() {}
@@ -175,6 +176,19 @@ int ConfigGroup::SetGroupThreshold(int groupId, const GroupThreshold& data) {
   threshold.insert_or_assign("max_t_change", data.max_t_change);
   threshold.is_inline(true);
   group->insert_or_assign("threshold", threshold);
+  //通过北向，推送config
+  if (groupId < XBAT_MAX_GROUP_NUM) {
+    auto g_telemetry = cfgTelemetrys_[groupId];
+    for (auto tele : (*g_telemetry)) {
+      std::shared_ptr<Metric> m = nullptr;
+      m = tele.second->GetterMetric();
+      if (m != nullptr) {
+        MetricManager::GetInstance().AddMetric(m);
+      }
+    }
+  } else {
+    SPDLOG_ERROR("groupId:{0} is illegal", groupId);
+  }
   return 0;
 }
 
@@ -544,16 +558,16 @@ void ConfigGroup::InitTelemetry() {
 
   //对所有组的告警阈值测点进行初始化
   for (int g_index = 0; g_index < XBAT_MAX_GROUP_NUM; g_index++) {
-    auto telem =
-        std::make_shared<Telemetry>(pid, "0_" + to_string(g_index + 1), "Group-Threshold" + to_string(g_index + 1));
-    auto g_telemetry = cfgTelemetrys_[g_index];
-    g_telemetry->insert({"0_" + to_string(g_index + 1), telem});
-    MetricManager::GetInstance().AddTelemetry(telem);  //跟
-    //配置从2开始，避免与Group中的ID重复,manager中存储的是 pid+id
-    pid = "0_" + to_string(g_index + 1);
+    // auto telem =
+    //     std::make_shared<Telemetry>(pid, "0_" + to_string(g_index + 1), "Group-Threshold" + to_string(g_index + 1));
+    // auto g_telemetry = cfgTelemetrys_[g_index];
+    // g_telemetry->insert({"0_" + to_string(g_index + 1), telem});
+    // MetricManager::GetInstanidce().AddTelemetry(telem);  //跟
+    // //配置从2开始，避免与Group中的ID重复,manager中存储的是 pid+
+    pid = "0_" + to_string(g_index + 1);  //组号，从1开始标注。
 
     AddTelemetry(
-        g_index, pid, "2_0_1", "组电压上限", "float", "V",
+        g_index, pid, "4_0_1", "组电压上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -569,7 +583,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_2", "组电压下限", "float", "V",
+        g_index, pid, "4_0_2", "组电压下限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -586,7 +600,7 @@ void ConfigGroup::InitTelemetry() {
 
     //浮充电压上限
     AddTelemetry(
-        g_index, pid, "2_0_3", "浮充电压上限", "float", "V",
+        g_index, pid, "4_0_3", "浮充电压上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_fc_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -602,7 +616,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_4", "浮充电压下限", "float", "V",
+        g_index, pid, "4_0_4", "浮充电压下限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_fc_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -618,7 +632,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_5", "充电电压上限", "float", "V",
+        g_index, pid, "4_0_5", "充电电压上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -634,7 +648,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_6", "放电电压下限", "float", "V",
+        g_index, pid, "4_0_6", "放电电压下限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_dc_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -650,7 +664,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_7", "电压均衡度门限", "float", "V",
+        g_index, pid, "4_0_7", "电压均衡度门限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_equ_vol, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -666,7 +680,7 @@ void ConfigGroup::InitTelemetry() {
         });
 
     AddTelemetry(
-        g_index, pid, "2_0_8", "温度上限", "float", "V",
+        g_index, pid, "4_0_8", "温度上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_temp, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -681,7 +695,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_9", "温度下限", "float", "V",
+        g_index, pid, "4_0_9", "温度下限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).min_temp, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -696,7 +710,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_10", "充电电流上限", "float", "V",
+        g_index, pid, "4_0_10", "充电电流上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_cur, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -711,22 +725,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_11", "充电电流上限", "float", "V",
-        [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_c_cur, 1); },
-        [&](string args) -> int {
-          if (args.empty()) {
-            return -10;
-          }
-          auto g_threshold = GetGroupThreshold(g_index);
-          g_threshold.max_c_cur = std::atof(args.c_str());
-          int rc = SetGroupThreshold(g_index, g_threshold);
-          if (rc != 0) {
-            SPDLOG_ERROR("set group thredhold max_c_cur rc:{0}", rc);
-          }
-          return rc;
-        });
-    AddTelemetry(
-        g_index, pid, "2_0_11", "放电电流上限", "float", "V",
+        g_index, pid, "4_0_11", "放电电流上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_dc_cur, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -741,7 +740,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_12", "电阻变化率上限", "float", "V",
+        g_index, pid, "4_0_12", "电阻变化率上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_rc_ir, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -756,7 +755,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_13", "内阻均衡度上限", "float", "V",
+        g_index, pid, "4_0_13", "内阻均衡度上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_equ_ir, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -771,7 +770,7 @@ void ConfigGroup::InitTelemetry() {
           return rc;
         });
     AddTelemetry(
-        g_index, pid, "2_0_14", "温度变化率上限", "float", "V",
+        g_index, pid, "4_0_14", "温度变化率上限", "float", "V",
         [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupThreshold(g_index).max_t_change, 1); },
         [&](string args) -> int {
           if (args.empty()) {
@@ -791,9 +790,13 @@ void ConfigGroup::InitTelemetry() {
 void ConfigGroup::AddTelemetry(int groupId, string pid, string id, string name, string vtype, string unit,
                                function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
   auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter, setter);
-  auto g_telemetry = cfgTelemetrys_[groupId];
-  g_telemetry->insert({id, telem});
-  MetricManager::GetInstance().AddTelemetry(telem);
+  if (groupId < XBAT_MAX_GROUP_NUM) {
+    auto g_telemetry = cfgTelemetrys_[groupId];
+    g_telemetry->insert({id, telem});
+    MetricManager::GetInstance().AddTelemetry(telem);
+  } else {
+    SPDLOG_ERROR("groupId:{0} is illegal", groupId);
+  }
 }
 
 }  // namespace Config

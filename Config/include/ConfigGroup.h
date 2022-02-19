@@ -7,6 +7,8 @@
 #include "../../Bat/include/Monitor/MetricManager.h"
 #include "../../Bat/include/Monitor/Telemetry.h"
 #include "../../Bat/include/XbatDefine.h"
+// #include <Monitor/MetricManager.h>
+
 namespace Xbat {
 namespace Config {
 
