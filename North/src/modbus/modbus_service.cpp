@@ -3,6 +3,7 @@
 #include <AlarmManager.h>
 #include <ConfigGroup.h>
 #include <ConfigSystem.h>
+#include <G3000Manager.h>
 #include <GroupManager.h>
 #include <Monitor/MetricManager.h>
 #include <XbatDefine.h>
@@ -449,7 +450,137 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         int bPort = 0;
         int bAddr = 0;
         //电池测点地址范围
-        if (address >= BAT_REG_START && address < BAT_REG_END) {
+        if (address >= GATEWAY_REG_START && address < GROUP_REG_START) {
+          SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
+
+          auto env_d = Xbat::G3000Manager::GetInstance().GetEnvData();
+          //获取剩余容量，代码来自 G3000Manager
+          float capacity = -99999.0f;
+          int bat_count = 0;
+          for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
+            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
+            if (group != nullptr) {
+              auto data = group->GetGroupData();
+              int remainVolume = std::get<4>(data);
+              bat_count += std::get<0>(data);
+              if (remainVolume >= 0) {
+                if (capacity < 0 || capacity > remainVolume) {
+                  capacity = remainVolume;
+                }
+              }
+            }
+          }
+          //剩余时间
+          int iTime = -9999;
+          for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
+            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
+            if (group != nullptr) {
+              auto data = group->GetGroupData();
+              auto status = std::get<3>(data);
+              int remainTime = std::get<5>(data);
+
+              if (status == GROUP_DISCHARGE && remainTime >= 0 && (iTime < 0 || iTime > remainTime)) {
+                iTime = remainTime;
+              }
+            }
+          }
+          SPDLOG_DEBUG("gateway bat_count:{0}  rTime:{1}  cap:{2} ", bat_count, iTime, capacity);
+
+          for (int i = address; i < address + nb;) {
+            int regIdx = i - GATEWAY_REG_START;
+            SPDLOG_DEBUG("gateway read address:{0}  regIdx:{1} ", i, regIdx);
+
+            switch (regIdx) {
+              case 0:  //版本号
+                i16v = 31;
+                isI16 = true;
+                i += 1;
+                break;
+              case 1:  //电池容量
+                fv = capacity;
+                isFloat = true;
+                i += 2;
+                break;
+              case 3:  //电池个数
+                i16v = bat_count;
+                isI16 = true;
+                i += 1;
+                break;
+              case 4:  //剩余时间
+                i16v = iTime;
+                isI16 = true;
+                i += 1;
+                break;
+              case 5:  //电池巡检仪故障
+                i16v = AlarmManager::GetInstance().GetAlarmSize() > 0 ? 1 : 0;
+                ;
+                isI16 = true;
+                i += 1;
+                break;
+              case 6:  //继电器状态
+                i16v = G3000Manager::GetInstance().GetRelayStatus();
+                isI16 = true;
+                i += 1;
+                break;
+              case 7:  //环境温度1
+                fv = std::get<0>(env_d);
+                i += 2;
+                isFloat = true;
+                break;
+              case 9:  //环境温度2
+                fv = std::get<0>(env_d);
+                i += 2;
+                isFloat = true;
+                break;
+              default:
+                isSave = true;
+                i += 1;  //当前寄存器错误，直接退出循环
+                break;
+            }
+            if (isSave) {
+              rsp[rsp_length++] = 0x00;
+              rsp[rsp_length++] = 0x00;
+              isSave = false;
+            }
+            if (true == isI32) {
+              SPDLOG_DEBUG("battery read i32v:{0} ", i32v);
+              rsp[rsp_length++] = (i32v >> 24) & 0xFF;
+              rsp[rsp_length++] = (i32v >> 16) & 0xFF;
+              rsp[rsp_length++] = (i32v >> 8) & 0xFF;
+              rsp[rsp_length++] = i32v & 0xFF;
+              isI32 = false;
+            }
+            if (true == isI16) {
+              SPDLOG_DEBUG("battery read i16v:{0} ", i16v);
+              rsp[rsp_length++] = (i16v >> 8) & 0xFF;
+              rsp[rsp_length++] = i16v & 0xFF;
+              isI16 = false;
+            }
+            if (isFloat) {
+              uint16_t ut[2];
+              int len = sizeof(uint16_t) * 2;
+              switch (byteModel_) {
+                case 0:
+                  modbus_set_float_abcd(fv, ut);
+                  break;
+                case 1:
+                  modbus_set_float_badc(fv, ut);
+                  break;
+                case 2:
+                  modbus_set_float_cdab(fv, ut);
+                  break;
+                case 3:
+                default:
+                  modbus_set_float_dcba(fv, ut);
+                  break;
+              }
+              SPDLOG_DEBUG("battery read float:{0} ", fv);
+              memcpy((void *)(rsp + rsp_length), ut, len);
+              rsp_length += len;
+              isFloat = false;
+            }
+          }
+        } else if (address >= BAT_REG_START && address < BAT_REG_END) {
           SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
           for (int i = address; i < address + nb;) {
             int batIdx = (i - BAT_REG_START) / PER_BAT_REG_COUNT;
