@@ -462,6 +462,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             if (group != nullptr) {
               auto data = group->GetGroupData();
               int remainVolume = std::get<4>(data);
+              SPDLOG_DEBUG("gateway read remainV:{0}  ", remainVolume);
               bat_count += std::get<0>(data);
               if (remainVolume >= 0) {
                 if (capacity < 0 || capacity > remainVolume) {
@@ -732,25 +733,38 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             }
           }
         } else if (address >= GROUP_REG_START && address < GROUP_REG_END) {  //电池组
+          int curGroup = -1;
+          tuple<int, float, float, int, int, int> gData;
+          tuple<int, float, float, int, int, int> gAlarm;
+          tuple<int, float, float, int, int, int> gDataInit(-9999, -9999.0, -9999.0, -9999, -9999, -9999);
+          tuple<int, float, float, int, int, int> gAlarmInit(-9999, -9999, -9999, -9999, -9999, -9999);
+          int batStartIndex = 0;
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数
             int gIdx = (i - GROUP_REG_START) / PER_GRP_REG_COUNT;
-            SPDLOG_DEBUG("group read addres:{0} group_index:{1}  ", i, gIdx);
-            auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+            SPDLOG_DEBUG("group read addres:{0} group_index:{1}  count:{2}", i, gIdx, nb);
 
-            if (nullptr == grp) {
-              i++;
-              continue;
+            if (curGroup != gIdx) {
+              auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+              if (nullptr != grp) {
+                //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+                gData = grp->GetGroupData();
+                //充电电流过高、放电电流过高、电压不均、内阻不均 组压上限 组压下限
+                gAlarm = grp->GetAlarmData();
+                batStartIndex = grp->GetStartBat();
+              } else {
+                gData = gDataInit;
+                gAlarm = gAlarmInit;
+                batStartIndex = 0;
+              }
+              curGroup = gIdx;
             }
-            //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
-            auto gData = grp->GetGroupData();
-            //充电电流过高、放电电流过高、电压不均、内阻不均 组压上限 组压下限
-            auto gAlarm = grp->GetAlarmData();
+
             int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
             SPDLOG_DEBUG("group read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //分组开始电池号，暂不u处理
-                i16v = grp->GetStartBat();
+                i16v = batStartIndex;
                 isI16 = true;
                 i += 1;
                 break;
@@ -776,7 +790,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
               case 8:  //分组剩余时间
                 i16v = std::get<5>(gData);
-                i += 2;
+                i += 1;
                 isI16 = true;
                 break;
               case 9:  //分组告警状态
@@ -810,11 +824,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i16v = i16v | alarm_flag;
                 i += 1;
                 isI16 = true;
-                break;
-              case 10:  //保留
-              case 11:
-                i += 1;
-                isSave = true;
                 break;
               default:
                 isSave = true;
