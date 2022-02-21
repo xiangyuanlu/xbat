@@ -635,6 +635,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 alarm = 0;
                 bPort = bat->GetPort();
                 bAddr = bat->GetAddr();
+                //电压告警和并，0 1 2 3 4
                 //浮充电压上下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_LARGE);
                 alarm_flag = (0 == alarm) ? 0 : 1;
@@ -642,21 +643,22 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_SMALL);
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 1);
-                //均充电压上限
+                //均充电压上限，置3
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_CHARGE_TOO_LARGE);
                 alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 2);
-                //放电电压下限
+                i16v = i16v | alarm_flag;
+                i16v = i16v | (alarm_flag << 1);
+                //放电电压下限，置4
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
                 alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 3);
+                i16v = i16v | (alarm_flag << 2);
                 //温度上下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_LARGE);
                 alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 4);
+                i16v = i16v | (alarm_flag << 3);
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
                 alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 5);
+                i16v = i16v | (alarm_flag << 4);
                 //温度变化率
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_CHARGE_TOO_LARGE);
                 alarm_flag = (0 == alarm) ? 0 : 1;
