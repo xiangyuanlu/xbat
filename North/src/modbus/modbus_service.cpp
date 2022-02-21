@@ -529,7 +529,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 isFloat = true;
                 break;
               case 9:  //环境温度2
-                fv = std::get<0>(env_d);
+                fv = std::get<1>(env_d);
                 i += 2;
                 isFloat = true;
                 break;
@@ -583,15 +583,37 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           }
         } else if (address >= BAT_REG_START && address < BAT_REG_END) {
           SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
+          int curBat = -1;
+          int bPort = -1;
+          int bAddr = -1;
+          tuple<float, float, float, int, int, bool> mData;
+          tuple<float, int, int> rData;
+          tuple<float, float, float, int, int, bool> mDataInit(-9999.0, -9999.0, -9999.0, 0, 0, 0);
+          tuple<float, int, int> rDataInit(-9999.0, 0, 0);
+          int batStartIndex = 0;
           for (int i = address; i < address + nb;) {
             int batIdx = (i - BAT_REG_START) / PER_BAT_REG_COUNT;
-            auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
-            if (nullptr == bat) {
-              i++;
-              continue;
+            if (curBat != batIdx) {
+              auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
+              if (nullptr == bat) {
+                mData = mDataInit;
+                rData = rDataInit;
+                bPort = -1;
+                bAddr = -1;
+              } else {
+                mData = bat->GetMeasureData();
+                rData = bat->GetRemainData();
+                bPort = bat->GetPort();
+                bAddr = bat->GetAddr();
+                SPDLOG_DEBUG("battery read  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
+                             std::get<1>(mData), std::get<2>(mData));
+                SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3} ", batIdx, std::get<0>(rData),
+                             std::get<1>(rData), std::get<2>(rData));
+              }
+
+              curBat = batIdx;
             }
-            auto mData = bat->GetMeasureData();
-            auto rData = bat->GetRemainData();
+
             int regIdx = i - BAT_REG_START - batIdx * PER_BAT_REG_COUNT;
             SPDLOG_DEBUG("battery read address:{0}  bat_index:{1} regIdx:{2} ", i, batIdx, regIdx);
             switch (regIdx) {
@@ -634,8 +656,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               case 15:  //电池告警状态
                 i16v = 0;
                 alarm = 0;
-                bPort = bat->GetPort();
-                bAddr = bat->GetAddr();
                 //电压告警和并，0 1 2 3 4
                 //浮充电压上下限
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_FC_TOO_LARGE);
@@ -678,11 +698,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i16v = i16v | (alarm_flag << 9);
                 i += 1;
                 isI16 = true;
-                break;
-              case 16:  //保留
-              case 17:
-                isSave = true;
-                i += 1;
                 break;
               default:
                 isSave = true;
@@ -736,13 +751,12 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           int curGroup = -1;
           tuple<int, float, float, int, int, int> gData;
           tuple<int, float, float, int, int, int> gAlarm;
-          tuple<int, float, float, int, int, int> gDataInit(-9999, -9999.0, -9999.0, -9999, -9999, -9999);
-          tuple<int, float, float, int, int, int> gAlarmInit(-9999, -9999, -9999, -9999, -9999, -9999);
+          tuple<int, float, float, int, int, int> gDataInit(0, -9999.0, -9999.0, 0, 0, 0);
+          tuple<int, float, float, int, int, int> gAlarmInit(0, 0, 0, 0, 0, 0);
           int batStartIndex = 0;
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数
             int gIdx = (i - GROUP_REG_START) / PER_GRP_REG_COUNT;
-            SPDLOG_DEBUG("group read addres:{0} group_index:{1}  count:{2}", i, gIdx, nb);
 
             if (curGroup != gIdx) {
               auto grp = GroupManager::GetInstance().GetGroup(gIdx);
@@ -820,8 +834,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 alarm_flag = (0 == alarm) ? 0 : 1;
                 i16v = i16v | (alarm_flag << 5);
 
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | alarm_flag;
                 i += 1;
                 isI16 = true;
                 break;
