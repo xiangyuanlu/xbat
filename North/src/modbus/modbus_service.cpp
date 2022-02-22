@@ -544,7 +544,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isSave = false;
             }
             if (true == isI32) {
-              SPDLOG_DEBUG("battery read i32v:{0} ", i32v);
               rsp[rsp_length++] = (i32v >> 24) & 0xFF;
               rsp[rsp_length++] = (i32v >> 16) & 0xFF;
               rsp[rsp_length++] = (i32v >> 8) & 0xFF;
@@ -552,7 +551,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isI32 = false;
             }
             if (true == isI16) {
-              SPDLOG_DEBUG("battery read i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
               rsp[rsp_length++] = i16v & 0xFF;
               isI16 = false;
@@ -575,7 +573,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   modbus_set_float_dcba(fv, ut);
                   break;
               }
-              SPDLOG_DEBUG("battery read float:{0} ", fv);
               memcpy((void *)(rsp + rsp_length), ut, len);
               rsp_length += len;
               isFloat = false;
@@ -710,7 +707,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isSave = false;
             }
             if (true == isI32) {
-              SPDLOG_DEBUG("battery read i32v:{0} ", i32v);
               rsp[rsp_length++] = (i32v >> 24) & 0xFF;
               rsp[rsp_length++] = (i32v >> 16) & 0xFF;
               rsp[rsp_length++] = (i32v >> 8) & 0xFF;
@@ -718,7 +714,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isI32 = false;
             }
             if (true == isI16) {
-              SPDLOG_DEBUG("battery read i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
               rsp[rsp_length++] = i16v & 0xFF;
               isI16 = false;
@@ -741,7 +736,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   modbus_set_float_dcba(fv, ut);
                   break;
               }
-              SPDLOG_DEBUG("battery read float:{0} ", fv);
               memcpy((void *)(rsp + rsp_length), ut, len);
               rsp_length += len;
               isFloat = false;
@@ -848,7 +842,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isSave = false;
             }
             if (true == isI32) {
-              SPDLOG_DEBUG("group read i32v:{0} ", i32v);
               rsp[rsp_length++] = (i32v >> 24) & 0xFF;
               rsp[rsp_length++] = (i32v >> 16) & 0xFF;
               rsp[rsp_length++] = (i32v >> 8) & 0xFF;
@@ -856,13 +849,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               isI32 = false;
             }
             if (true == isI16) {
-              SPDLOG_DEBUG("group read i16v:{0} ", i16v);
               rsp[rsp_length++] = (i16v >> 8) & 0xFF;
               rsp[rsp_length++] = i16v & 0xFF;
               isI16 = false;
             }
             if (isFloat) {
-              SPDLOG_DEBUG("group read float:{0} ", fv);
               uint16_t ut[2];
               int len = sizeof(uint16_t) * 2;
               switch (byteModel_) {
