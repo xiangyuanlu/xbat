@@ -886,13 +886,21 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             }
           }
         } else if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
+          int curGrp = -1;
+          Xbat::Config::GroupThreshold g_threshold;
+
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数，从0开始
             int gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
-            auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
+            if (curGrp != gIdx) {
+              g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
+              SPDLOG_DEBUG(
+                  "group threshold read from config group_index:{0}  v_min:{1}  v_max:{2}  v_fc_min:{3}  v_fc_max{4} ",
+                  gIdx, g_threshold.max_vol, g_threshold.min_vol, g_threshold.max_fc_vol, g_threshold.min_fc_vol);
+              curGrp = gIdx;
+            }
 
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
-            SPDLOG_DEBUG("group threshold read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //组电压上限
                 fv = g_threshold.max_vol;
