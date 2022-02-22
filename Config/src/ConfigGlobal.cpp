@@ -73,6 +73,10 @@ string ConfigGlobal::GetWtdApp() {
     return tableToml_["watchdog"]["app"].value_or("/xbrother/app/xbat/xbat");
 }
 
+int ConfigGlobal::GetWtdMaxFd() {
+    return tableToml_["watchdog"]["max_fd"].value_or(240);
+}
+
 string ConfigGlobal::GetGroupParamFilePath() {
     string path = tableToml_["soc"]["path"].value_or("");
     if (path == "") {

@@ -155,6 +155,8 @@ int ConfigNorth::GetSleepStatus() {
         char buf[2] = {0};
         file.Read(buf, 1);
         status = atoi(buf);
+    } else {
+        status = tableToml_["Sleep"]["sleepStatus"].value_or(0);
     }
     file.Close();
     return status;

@@ -199,27 +199,27 @@ int Sensor::MeasureVandT() {
 }
 
 int Sensor::Cali(int cmd, int caliPoint, float factor) {
-  auto xbus = GetXbus();
-  if (xbus == nullptr) {
-    return -1;
-  }
-  auto req = xbus->QueryAsync(addr_, cmd, caliPoint, factor);
-  if (req == nullptr) {
-    SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
-    return -2;
-  }
-  auto resp = req->Wait(500);
-  if (resp == nullptr) {
-    SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
-    return -3;
-  }
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    auto req = xbus->QueryAsync(addr_,cmd, caliPoint, factor);
+    if (req == nullptr) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
+        return -3;
+    }
 
-  if (!resp->OK()) {
-    SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{3} resp is error", port_, addr_, cmd);
-    return -4;
-  }
+    if (!resp->OK()) {
+        SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} resp is error", port_, addr_, cmd);
+        return -4;
+    }
 
-  return 0;
+    return 0;
 }
 
 int Sensor::CaliV(float caliValue, bool isRestore) {
@@ -346,21 +346,21 @@ int Sensor::CaliGV(int type, float caliValue) {
 }
 
 int Sensor::Restore(char cmd) {
-  auto xbus = GetXbus();
-  if (xbus == nullptr) {
-    return -1;
-  }
-  auto req = xbus->QueryAsync(addr_, cmd, 0, 1.0f);
-  if (req == nullptr) {
-    SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} req is null", port_, addr_, cmd);
-    return -2;
-  }
-  auto resp = req->Wait(500);
-  if (resp == nullptr) {
-    SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{3} resp is null", port_, addr_, cmd);
-    return -3;
-  }
-  return 0;
+    auto xbus =GetXbus();
+    if (xbus == nullptr) {
+        return -1;
+    }
+    auto req = xbus->QueryAsync(addr_,cmd, 0, 1.0f);
+    if (req == nullptr) {
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
+        return -2;
+    }
+    auto resp = req->Wait(500);
+    if (resp == nullptr) {
+        SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
+        return -3;
+    }
+    return 0;
 }
 
 int Sensor::RestoreR() {
@@ -451,12 +451,7 @@ int Sensor::SetAlarm(char cmd, bool isCheckResp) {
     return -2;
   }
   if (isCheckResp) {
-    auto resp = req->Wait(3000);
-    if (resp == nullptr) {
-      SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
-      return -3;
-    }
-  }
+
 
   if (cmd == 0xB0) {
     alarmLigthStatus_ = 0;
@@ -466,6 +461,50 @@ int Sensor::SetAlarm(char cmd, bool isCheckResp) {
   }
   return 0;
 }
+return 0;
+}
+int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
+    auto xbus =GetXbus();
+    char cmd = 0xB6;
+    if (status) {
+        cmd = 0xB5;
+    }
+    auto req = xbus->QueryAsync(addr_, cmd);
+    if (req == nullptr) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} req null", port_, addr_, status);
+        return -1;
+    }
+
+    if (status == 0) {//设置唤醒指令时，模块不回复信息，此处不再等待
+        std::this_thread::sleep_for(50ms);
+        return 0;
+    }
+
+    auto resp = req->Wait(3000);
+    if (resp == nullptr) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} resp null", port_, addr_, status);
+        return -2;
+    } else if (!(resp->OK())) {
+        SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{2} resp not OK", port_, addr_, status);
+        return -3;
+    }
+
+    return 0;
+}
+
+int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
+    auto xbus =GetXbus();
+    auto req = xbus->QueryAsync(addr_, 0xB7);
+    if (req == nullptr) {
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} req null", port_, addr_);
+        return -1;
+    }
+    auto resp = req->Wait(3000);
+    if (resp == nullptr) {
+      SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
+      return -3;
+    }
+  }
 
 int Sensor::Upgrade() {
   auto xbus = GetXbus();

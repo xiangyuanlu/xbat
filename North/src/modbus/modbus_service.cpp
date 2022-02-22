@@ -288,8 +288,8 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
   threadRunning_++;
   defer _(nullptr, std::bind([&] { threadRunning_--; }));
 
-  modbus_t mCtx = *ctx;
-  SPDLOG_INFO("ModbusService ReceiveData thread start, s={0}", mCtx.s);
+    modbus_t mCtx = *ctx;
+    SPDLOG_ERROR("ModbusService ReceiveData thread start, ip{0} s={1}", ip.c_str(), mCtx.s);
 
   int rc;
   uint8_t buff[260];
@@ -444,6 +444,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         bool isI16 = false;
         bool isI32 = false;
         bool isSave = false;
+        if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+            std::array<char, 256> rh;
+            std::memcpy(rh.data(), buff, rc);
+            SPDLOG_TRACE("ModbusService ip={0} rec data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+        }
 
         int alarm = 0;
         int alarm_flag = 0;

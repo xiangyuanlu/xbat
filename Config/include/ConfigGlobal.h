@@ -33,6 +33,8 @@ public:
 
     string GetWtdApp();
 
+    int GetWtdMaxFd();
+
     string GetGroupParamFilePath();
 
     int GetValuePushMax();
