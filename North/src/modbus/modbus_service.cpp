@@ -489,8 +489,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
 
           for (int i = address; i < address + nb;) {
             int regIdx = i - GATEWAY_REG_START;
-            SPDLOG_DEBUG("gateway read address:{0}  regIdx:{1} ", i, regIdx);
-
             switch (regIdx) {
               case 0:  //版本号
                 i16v = 31;
@@ -612,7 +610,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             }
 
             int regIdx = i - BAT_REG_START - batIdx * PER_BAT_REG_COUNT;
-            SPDLOG_DEBUG("battery read address:{0}  bat_index:{1} regIdx:{2} ", i, batIdx, regIdx);
             switch (regIdx) {
               case 0:  //电压测量时间
               case 8:  //温度测量时间
@@ -769,7 +766,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             }
 
             int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
-            SPDLOG_DEBUG("group read group_index:{0}  regIdx:{1} ", gIdx, regIdx);
             switch (regIdx) {
               case 0:  //分组开始电池号，暂不u处理
                 i16v = batStartIndex;
@@ -886,7 +882,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             if (curGrp != gIdx) {
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
               SPDLOG_DEBUG(
-                  "group threshold read from config group_index:{0}  v_min:{1}  v_max:{2}  v_fc_min:{3}  v_fc_max{4} ",
+                  "group threshold read from config group_index:{0}  v_min:{1}  v_max:{2}  v_fc_min:{3}  v_fc_max:{4} ",
                   gIdx, g_threshold.max_vol, g_threshold.min_vol, g_threshold.max_fc_vol, g_threshold.min_fc_vol);
               curGrp = gIdx;
             }
@@ -1026,7 +1022,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             //积累了一个完整的组，则调用设置函数
             if (last_gIdx != gIdx) {
               last_gIdx = gIdx;
-              SPDLOG_DEBUG("threshold write before set gId:{0}  max_v", gIdx, g_threshold.max_vol);
               auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
             }
@@ -1054,7 +1049,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
             }
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
-            SPDLOG_DEBUG("group threshold write group_index:{0}  reg_index:{1}  value:{2}", gIdx, regIdx, val_f);
             switch (regIdx) {
               case 0:  //组电压上限
                 g_threshold.max_vol = val_f;
@@ -1116,9 +1110,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i += 1;
                 break;
             }
-            SPDLOG_DEBUG("threshold write after switch gId:{0}  max_v:{1}", gIdx, g_threshold.max_vol);
           }
-          SPDLOG_DEBUG("threshold write after if before set gId:{0}  max_v:{1}", gIdx, g_threshold.max_vol);
           auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
         }
       }
