@@ -992,47 +992,67 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
       if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
         rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
       } else {
+        rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+        // addr
+        rsp[rsp_length++] = req[offset + 1];
+        rsp[rsp_length++] = req[offset + 2];
+        // reg_count
+        rsp[rsp_length++] = req[offset + 3];
+        rsp[rsp_length++] = req[offset + 4];
         //写组告警门限
         if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
           float val_f = 0.0;
-          int i32v = 0;
-          int j = 0;
+          uint16_t ut[2];
           int pos = 0;
-
-          uint16_t ut[MODBUS_MAX_READ_REGISTERS];  //每个寄存器2个byte
-          memset(ut, 0, sizeof(uint16_t) * MODBUS_MAX_READ_REGISTERS);
 
           int data_count = req[offset + 5];  //写入的字节数
           //数据长度不能超过寄存器的2倍
           int real_count = (data_count <= MODBUS_MAX_READ_REGISTERS * 2) ? data_count : MODBUS_MAX_READ_REGISTERS * 2;
+          SPDLOG_DEBUG("threshold write data_count:{0}  real_count:{1}  nb:{2}", real_count, real_count, nb);
+
           if (real_count < nb * 2) {
             SPDLOG_ERROR("data is not enough for reg, reg count:{0}  data count:{1}", nb, real_count);
             break;
           }
-          //
-          memcpy(ut, req + 6, real_count * sizeof(uint8_t));
 
           int gIdx = (address - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
           auto g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
           int last_gIdx = gIdx;
-          SPDLOG_DEBUG("group threshold write fun reg_count:{0}  data_count:{1}", nb, real_count);
+          SPDLOG_DEBUG("threshold write gIdx:{0}", gIdx, real_count);
 
           for (int i = address; i < address + nb;) {
             gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
-            i32v = 0;  //清零
+
             //积累了一个完整的组，则调用设置函数
             if (last_gIdx != gIdx) {
               last_gIdx = gIdx;
+              SPDLOG_DEBUG("threshold write before set gId:{0}  max_v", gIdx, g_threshold.max_vol);
               auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
             }
-            pos = offset + (i - address) * 4;
-            i32v = req[pos];
-            i32v = (i32v << 8) | req[pos + 1];
-            i32v = (i32v << 8) | req[pos + 2];
-            i32v = (i32v << 8) | req[pos + 3];
-            val_f = (float)i32v / 100.0;
+            //  offset=fun 6= 2addr+2nb+1data_len
+            pos = offset + 6 + (i - address) * 2;
+            memset((void *)ut, 0, 4);
+            // req最大长度为260
+            if (pos < 260) {
+              memcpy((void *)ut, req + pos, 4);
+            }
 
+            switch (byteModel_) {
+              case 0:
+                val_f = modbus_get_float_abcd(ut);
+                break;
+              case 1:
+                val_f = modbus_get_float_badc(ut);
+                break;
+              case 2:
+                val_f = modbus_get_float_cdab(ut);
+                break;
+              case 3:
+              default:
+                val_f = modbus_get_float_dcba(ut);
+                break;
+            }
             int regIdx = i - GROUP_THRESHOLD_REG_START - gIdx * PER_GROUP_THRESHOLD_REG_COUNT;
             SPDLOG_DEBUG("group threshold write group_index:{0}  reg_index:{1}  value:{2}", gIdx, regIdx, val_f);
             switch (regIdx) {
@@ -1096,7 +1116,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i += 1;
                 break;
             }
+            SPDLOG_DEBUG("threshold write after switch gId:{0}  max_v:{1}", gIdx, g_threshold.max_vol);
           }
+          SPDLOG_DEBUG("threshold write after if before set gId:{0}  max_v:{1}", gIdx, g_threshold.max_vol);
           auto rc = Xbat::Config::ConfigGroup::GetInstance().SetGroupThreshold(gIdx, g_threshold);
         }
       }
