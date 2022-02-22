@@ -444,12 +444,6 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         bool isI16 = false;
         bool isI32 = false;
         bool isSave = false;
-        if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-            std::array<char, 256> rh;
-            std::memcpy(rh.data(), buff, rc);
-            SPDLOG_TRACE("ModbusService ip={0} rec data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
-        }
-
         int alarm = 0;
         int alarm_flag = 0;
         int bPort = 0;

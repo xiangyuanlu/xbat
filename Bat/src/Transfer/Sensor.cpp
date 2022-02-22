@@ -397,48 +397,6 @@ int Sensor::SetBaudrate(int baudrate) {
   return 0;
 }
 
-int Sensor::SetSleepStatus(int status) {  // 1:get into deep-sleep mode   0:exit from deep-sleep mode
-  auto xbus = GetXbus();
-  char cmd = 0xB6;
-  if (status) {
-    cmd = 0xB5;
-  }
-  auto req = xbus->QueryAsync(addr_, cmd);
-  if (req == nullptr) {
-    SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} req null", port_, addr_, status);
-    return -1;
-  }
-  auto resp = req->Wait(3000);
-  if (resp == nullptr) {
-    SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp null", port_, addr_, status);
-    return -2;
-  } else if (!(resp->OK())) {
-    SPDLOG_INFO("SetSleepStatus port:{0} addr:{1} status{3} resp not OK", port_, addr_, status);
-    return -3;
-  }
-
-  return 0;
-}
-
-int Sensor::GetSleepStatus() {  //返回值0 唤醒    1休眠
-  auto xbus = GetXbus();
-  auto req = xbus->QueryAsync(addr_, 0xB7);
-  if (req == nullptr) {
-    SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} req null", port_, addr_);
-    return -1;
-  }
-  auto resp = req->Wait(3000);
-  if (resp == nullptr) {
-    SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp null", port_, addr_);
-    return -2;
-  } else if (!(resp->OK())) {
-    SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp not OK", port_, addr_);
-    return -3;
-  }
-  int rc = resp->GetByte(4) == 0 ? 0 : 1;
-  return rc;
-}
-
 int Sensor::SetAlarm(char cmd, bool isCheckResp) {
   auto xbus = GetXbus();
   if (xbus == nullptr) {
@@ -691,7 +649,7 @@ int Sensor::UpdateAlarmLigthTime() {
   return 0;
 }
 
-int Sensor::GetOnlineStatus() {
+int Sensor::GetOnlineStatus() { 
   if (addr_ > 0x9000) {
     return errorCount_ > 0 ? 0 : 1;
   } else if (addr_ > 0x8000) {

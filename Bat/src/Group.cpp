@@ -530,43 +530,6 @@ int Group::SetSleepStatus(int status, bool interrupt) {
             }
         }
     }
-    sleepStatus_ = status;
-    return 0;
-  }
-
-  auto& aMng = AlarmManager::GetInstance();
-
-  AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL : ALARM_SENSOR_SLEEP_FAIL;
-  for (auto bat : batterys_) {
-    int port = bat->port_;
-    int addr = bat->addr_;
-    auto sensor = bat->GetSensor();
-    if (sensor) {
-      //查询模块休眠状态
-      this_thread::sleep_for(20ms);
-      int rc = sensor->GetSleepStatus();
-      if (rc != status) {  //如果与需设置状态不同，则下发指令进行设置
-        this_thread::sleep_for(20ms);
-        rc = sensor->SetSleepStatus(status);
-        if (rc == 0) {  //下发成功，再次查询休眠状态是否相同
-          this_thread::sleep_for(20ms);
-          rc = sensor->GetSleepStatus();
-          if (rc == status) {
-            continue;
-          }
-        }
-
-        if (interrupt) {  //下发控制，返回控制错误
-          auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, alarmType, 0);
-          aMng.AddAlarm(alarm);
-          aMng.ResAlarm(port, addr, alarmType);
-          SPDLOG_ERROR("SetSleepStatus error, port:{0}, addr:{1}, group:{2}, rc:{3}", port, addr, groupIndex_, rc);
-          sleepStatus_ = status;
-          return bat->batIndex_;
-        }
-      }
-    }
-  }
   sleepStatus_ = status;
   return 0;
 }
