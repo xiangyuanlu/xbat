@@ -120,7 +120,7 @@ int Sensor::MeasureV(bool isAsync) {
     return -1;
   }
   int cmd = 0x10;
-  if (xbus->GetProtocol() == 3) {
+  if (xbus->GetProtocol() >= SensorVersion::V_3_0) {
     cmd = 0x17;
   }
   return Measure(cmd, 500, vValue_, isAsync);
@@ -171,22 +171,23 @@ int Sensor::MeasureVandT() {
     return -1;
   }
 
-  int protocol = xbus->GetProtocol();
+  auto protocol = xbus->GetProtocol();
   int cmd = 0x15;
-  if (protocol == 3) {
+  if (protocol == SensorVersion::V_3_0) {
     cmd = 0x18;
   }
-  if (protocol == 4) {
+  if (protocol == SensorVersion::V_3_1) {
     cmd = 0x19;
   }
   auto resp = xbus->Query(addr_, cmd);
   if (resp != nullptr) {
     vValue_ = resp->GetUint16(0);
     tValue_ = resp->GetInt16(1);
-    tChangeRate_ = resp->GetInt16(2);
-    char buf[6];
-    memset(buf, 0, 6);
-    resp->GetBytes(0, buf, 6);
+    if (cmd == 0x19) { // 0x19命令才会有温度变化率
+      tChangeRate_ = resp->GetInt16(2);
+    } else {
+	  tChangeRate_ = ERROR_DATA_VALUE;
+	}
   } else {
     SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
     vValue_ = ERROR_DATA_VALUE;
@@ -397,30 +398,6 @@ int Sensor::SetBaudrate(int baudrate) {
   return 0;
 }
 
-int Sensor::SetAlarm(char cmd, bool isCheckResp) {
-  auto xbus = GetXbus();
-  if (xbus == nullptr) {
-    return -1;
-  }
-
-  auto req = xbus->QueryAsync(addr_, cmd);
-  if (req == nullptr) {
-    SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
-    return -2;
-  }
-  if (isCheckResp) {
-
-
-  if (cmd == 0xB0) {
-    alarmLigthStatus_ = 0;
-  } else {
-    alarmLigthStatus_ = 1;
-    alarmLigthTime_ = UtilTime::GetSystemTimeCount();
-  }
-  return 0;
-}
-return 0;
-}
 int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
     auto xbus =GetXbus();
     char cmd = 0xB6;
@@ -459,10 +436,43 @@ int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
     }
     auto resp = req->Wait(3000);
     if (resp == nullptr) {
-      SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
-      return -3;
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp null", port_, addr_);
+        return -2;
+    } else if (!(resp->OK())) {
+        SPDLOG_INFO("GetSleepStatus port:{0} addr:{1} resp not OK", port_, addr_);
+        return -3;
     }
+    int rc = resp->GetByte(4) == 0 ? 0 : 1;
+    return rc;
+}
+
+int Sensor::SetAlarm(char cmd, bool isCheckResp) {
+  auto xbus = GetXbus();
+  if (xbus == nullptr) {
+    return -1;
   }
+
+  auto req = xbus->QueryAsync(addr_, cmd);
+  if (req == nullptr) {
+    SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
+    return -2;
+  }
+    if (isCheckResp) {
+        auto resp = req->Wait(3000);
+        if (resp == nullptr) {
+            SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
+            return -3;
+        }
+    }
+
+    if (cmd == 0xB0) {
+        alarmLigthStatus_ = 0;
+    } else {
+        alarmLigthStatus_ = 1;
+        alarmLigthTime_ = UtilTime::GetSystemTimeCount();
+    }
+    return 0;
+}
 
 int Sensor::Upgrade() {
   auto xbus = GetXbus();
@@ -525,11 +535,13 @@ int Sensor::Upgrade() {
       break;
     }
     rc = sendData(args, len);
-    if (rc != 0) {
-      return -3;
+        if (rc != 0) {
+            //等待延时，模块超时未收到指令会退出升级，此时才可以进行下一步操作
+            std::this_thread::sleep_for(5000ms);
+            return -3;
+        }
+        frmNum++;
     }
-    frmNum++;
-  }
 
   firmFrm = fm.GetFinish();
   args = std::get<0>(firmFrm);
@@ -593,7 +605,7 @@ float Sensor::GetValueV() {  //三位小数精度
     return vValue_;
   }
   auto xbus = GetXbus();
-  if (xbus->GetProtocol() >= 3) {  // V3.0
+  if (xbus->GetProtocol() >= SensorVersion::V_3_0) {  // V3.0
     return vValue_ * 0.001;
   }
   return vValue_ * 0.01;
@@ -602,10 +614,6 @@ float Sensor::GetValueV() {  //三位小数精度
 float Sensor::GetValueT() {  //一位小数精度
   if (tValue_ <= ERROR_DATA_VALUE) {
     return tValue_;
-  }
-  auto xbus = GetXbus();
-  if (xbus->GetProtocol() > 3) {  // V4.0+
-    return tValue_ * 0.001;
   }
   return tValue_ * 0.1;
 }
@@ -636,10 +644,10 @@ float Sensor::GetValueTCR() {  // 3位小数精度
     return tChangeRate_;
   }
   auto xbus = GetXbus();
-  if (xbus->GetProtocol() > 3) {  // V4.0+
+  if (xbus->GetProtocol() >= SensorVersion::V_3_1) {  // V4.0+
     return tChangeRate_ * 0.01;
   }
-  return tChangeRate_ * 0.01;
+  return ERROR_DATA_VALUE;
 }
 
 tuple<int, int> Sensor::GetAlarmStatus() { return {alarmLigthStatus_, alarmLigthTime_}; }
@@ -649,7 +657,7 @@ int Sensor::UpdateAlarmLigthTime() {
   return 0;
 }
 
-int Sensor::GetOnlineStatus() { 
+int Sensor::GetOnlineStatus() { // 1:在线  0:离线
   if (addr_ > 0x9000) {
     return errorCount_ > 0 ? 0 : 1;
   } else if (addr_ > 0x8000) {
@@ -711,7 +719,7 @@ int Sensor::DO() {
   }
   auto [cTime, tryCnt, rTime] = group->GetCollectionParam();  //采集时间、重试次数、内阻测试时间
   int cnt = 0;
-  int protocol = GetXbus()->GetProtocol();
+  auto protocol = GetXbus()->GetProtocol();
   if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
     SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
     if (addr_ >= 0x9000) {
@@ -723,7 +731,7 @@ int Sensor::DO() {
         if (MeasureI() == 0) break;
       }
     } else if (addr_ > 0 && addr_ < 0x8000) {
-      if (protocol < 2) {
+      if (protocol < SensorVersion::V_2_2) {
         while (cnt++ < tryCnt) {
           if (MeasureV() == 0) break;
         }

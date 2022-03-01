@@ -75,6 +75,7 @@ char AlarmInfo::GetAlarmCmd() {
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
+    case ALARM_T_CHARGE_TOO_LARGE:
       return 0xA4;  // Temperature > high level
     case ALARM_T_BATTERY_TOO_SMALL:
       return 0xA5;  // Temperature < low level
@@ -97,75 +98,52 @@ std::string AlarmInfo::GetContent() {
   string content = "";
   switch (alarmType_) {
     case ALARM_R_CHANGE_TOO_LARGE:
-      content =
-          "内阻变化率过大,触发值:" + UtilString::FloatToString(alarmValue_, 1) +
-          "%";
+      content = "内阻变化率过大,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "%";
       break;
     case ALARM_R_EQUILIBRIUM_TOO_LARGE:
-      content =
-          "内阻均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) +
-          "mΩ";
+      content = "内阻均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
       break;
 
     // 0x20 电压告警
     case ALARM_V_FC_TOO_LARGE:  //浮充电压过大
-      content =
-          "浮充电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "浮充电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_FC_TOO_SMALL:  //浮充电压过小
-      content =
-          "浮充电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "浮充电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_CHARGE_TOO_LARGE:  //充电电压过大
-      content =
-          "充电电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "充电电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_DISCHARGE_TOO_SMALL:  //放电电压过小
-      content =
-          "放电电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "放电电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_EQUILIBRIUM_TOO_LARGE:  //电压均衡度过大
-      content =
-          "电压均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "电压均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_LARGE:  //组电压过大
-      content =
-          "组电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "组电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_SMALL:  //组电压过小
-      content =
-          "组电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) +
-          "V";
+      content = "组电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
-      content =
-          "电池温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) +
-          "℃";
+      content = "电池温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_BATTERY_TOO_SMALL:
-      content =
-          "电池温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) +
-          "℃";
+      content = "电池温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      break;
+    case ALARM_T_CHARGE_TOO_LARGE:
+      content = "电池温度变化率过高,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
       break;
 
       // 0x60 电流告警
     case ALARM_I_CHARGE_TOO_LARGE:
-      content =
-          "充电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) +
-          "A";
+      content = "充电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
     case ALARM_I_DISCHARGE_TOO_LARGE:
-      content =
-          "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) +
-          "A";
+      content = "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
 
     case ALARM_SENSOR_SLEEP_FAIL:
@@ -177,14 +155,10 @@ std::string AlarmInfo::GetContent() {
 
       /*---以下属于系统类告警----*/
     case ALARM_T_ENV_TOO_LARGE:
-      content =
-          "环境温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) +
-          "℃";
+      content = "环境温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_ENV_TOO_SMALL:
-      content =
-          "环境温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) +
-          "℃";
+      content = "环境温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_BAT_COMMUNICATION_EXCEPTION:
       content = "模块通讯异常";
@@ -206,8 +180,7 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
   string sValue = "";
   switch (alarmType_) {
     case ALARM_R_CHANGE_TOO_LARGE:
-      sName =
-          to_string(group_ + 1) + "-" + to_string(addr_) + "内阻内阻变化率过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻内阻变化率过大";
       sValue = UtilString::FloatToString(alarmValue_, 1) + "%";
       return {sName, sValue};
     case ALARM_R_EQUILIBRIUM_TOO_LARGE:
@@ -247,12 +220,16 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "放电电压过小";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过高";
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
       return {sName, sValue};
     case ALARM_T_BATTERY_TOO_SMALL:
       sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过低";
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
+      return {sName, sValue};
+    case ALARM_T_CHARGE_TOO_LARGE:
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度变化率过高";
+      sValue = UtilString::FloatToString(alarmValue_, 2) + "℃/S";
       return {sName, sValue};
 
       // 0x60 电流告警
@@ -277,31 +254,25 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
 
     case ALARM_BAT_COMMUNICATION_EXCEPTION:
       if (addr_ > 0x9000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) +
-                "电压模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块通讯异常";
 
       } else if (addr_ > 0x8000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) +
-                "电流模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块通讯异常";
 
       } else {
-        sName =
-            to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块通讯异常";
       }
       return {sName, sValue};
 
     case ALARM_BAT_MEASURE_FAIL:
       if (addr_ > 0x9000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) +
-                "电压模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块与传感器连接故障";
 
       } else if (addr_ > 0x8000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) +
-                "电流模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块与传感器连接故障";
 
       } else {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_) +
-                "内阻模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块与传感器连接故障";
       }
       return {sName, sValue};
     case ALARM_PORT_COMMUNICATION_EXCEPTION:
@@ -323,8 +294,7 @@ std::string AlarmInfo::GetName() {
     name = "内阻" + to_string(sIndex_);
   }
 
-  if (alarmType_ == ALARM_T_ENV_TOO_LARGE ||
-      alarmType_ == ALARM_T_ENV_TOO_SMALL) {
+  if (alarmType_ == ALARM_T_ENV_TOO_LARGE || alarmType_ == ALARM_T_ENV_TOO_SMALL) {
     name = "环境温度-" + to_string(addr_);
   } else if (alarmType_ == ALARM_PORT_COMMUNICATION_EXCEPTION) {
     name = "XBUS" + to_string(port_ + 1);
@@ -678,9 +648,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
     std::unique_lock<mutex> lk(mtxHistoryAlarm_);
     for (auto alarm : historyAlarmList_) {
       if (group != XBAT_MAX_GROUP_NUM &&
-          group !=
-              alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警
-                                // 0~15：查询单个组
+          group != alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警 0~15：查询单个组
         continue;
       }
       if ((sTime > 0 && alarm->alarmTime_ < sTime) ||
@@ -723,9 +691,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
           break;
         }
         if (group != XBAT_MAX_GROUP_NUM &&
-            group !=
-                alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警
-                                  // 0~15：查询单个组
+            group != alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警 0~15：查询单个组
           continue;
         }
         if ((sTime > 0 && alarm->alarmTime_ < sTime) ||
@@ -801,9 +767,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
           break;
         }
         if (group != XBAT_MAX_GROUP_NUM &&
-            group !=
-                alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警
-                                  // 0~15：查询单个组
+            group != alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警 0~15：查询单个组
           continue;
         }
         if ((sTime > 0 && alarm->alarmTime_ < sTime) ||
@@ -823,9 +787,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     std::unique_lock<mutex> lk(mtxHistoryAlarm_);
     for (auto alarm : historyAlarmList_) {
       if (group != XBAT_MAX_GROUP_NUM &&
-          group !=
-              alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警
-                                // 0~15：查询单个组
+          group != alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警 0~15：查询单个组
         continue;
       }
       if ((sTime > 0 && alarm->alarmTime_ < sTime) ||
@@ -851,11 +813,9 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     if (s != string::npos) {
       info.replace(s, 1, " ");
     }
-    content += to_string(iCount) + "," + sGroup + "," + alarm->GetName() + "," +
-               info + ",";
+    content += to_string(iCount) + "," + sGroup + "," + alarm->GetName() + "," + info + ",";
     content += UtilTime::TimestampToString((time_t)alarm->alarmTime_, 0) + ",";
-    content +=
-        UtilTime::TimestampToString((time_t)alarm->restoreTime_, 0) + ",";
+    content += UtilTime::TimestampToString((time_t)alarm->restoreTime_, 0) + ",";
     content += alarm->restoreTime_ > 0 ? "恢复正常" : "告警";
     content += "\n";
 

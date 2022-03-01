@@ -27,6 +27,14 @@ enum XbusAutoAddrState {
     ADDRESSED_OK,
 };
 
+enum SensorVersion { // 采集模块版本
+    V_2_0, // V2.0
+    V_2_1, // V2.1
+    V_2_2, // V2.2
+    V_3_0, // V3.0
+    V_3_1, // V3.1
+};
+
 class Xbus {
 public:
     Xbus(int index);
@@ -41,8 +49,8 @@ public:
 
     int GetBaudrate();
     int SetBaudrate(int baudrate, int addr = 0);
-    int GetProtocol();
-    int SetProtocol(int protocol);
+    SensorVersion GetProtocol();
+    int SetProtocol(SensorVersion protocol);
     int ExcAutoAddress();
     int SetSleep();
 
@@ -75,7 +83,7 @@ private:
 
 private:
     int portIndex_;
-    int protocol_;//protocol v2.0=0,v2.1=1,v2.2=2,v3.0=3
+    SensorVersion protocol_;//protocol
     int baudrate_;
 
     int rSensorNum_;

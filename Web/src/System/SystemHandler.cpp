@@ -520,6 +520,22 @@ void handleSleepConfig(request& req, response& res) {
 void handleLog(request& req, response& res) {
   if (req.get_method() == "GET") {
     nlohmann::json js;
+
+    int32_t level = -1;
+    if (!req.get_query_value("level").empty()) {
+      level = req.get_query_value<int32_t>("level");
+    }
+    if (level >= 0 && level <= 6) {
+      spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
+      spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
+
+      auto ulog = spdlog::get("user_op");
+      if (ulog != nullptr) {  //上述操作会将 user_op 等级也修改掉，此处恢复
+        ulog->set_level(static_cast<spdlog::level::level_enum>(2));
+        ulog->flush_on(static_cast<spdlog::level::level_enum>(2));
+      }
+    }
+
     js["level"] = (int)(spdlog::default_logger_raw()->level());
     res.set_status_and_content(status_type::ok, js.dump(), req_content_type::json);
   } else {
@@ -529,13 +545,13 @@ void handleLog(request& req, response& res) {
       if (level >= 0 && level <= 6) {
         spdlog::set_level(static_cast<spdlog::level::level_enum>(level));
         spdlog::flush_on(static_cast<spdlog::level::level_enum>(level));
-        res.set_status_and_content(status_type::ok, "OK");
 
         auto ulog = spdlog::get("user_op");
         if (ulog != nullptr) {  //上述操作会将 user_op 等级也修改掉，此处恢复
           ulog->set_level(static_cast<spdlog::level::level_enum>(2));
           ulog->flush_on(static_cast<spdlog::level::level_enum>(2));
         }
+        res.set_status_and_content(status_type::ok, "OK");
         return;
       }
     } catch (const std::exception& e) {

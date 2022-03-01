@@ -45,8 +45,10 @@ target_include_directories(
   ${PKG_MOSQUITTO_INCLUDE_DIRS}
   )
 
+## 3.4 protobuf
 
-## 3.3 google breakpad
+
+## 3.5 google breakpad
 
 arm cross-compile
 

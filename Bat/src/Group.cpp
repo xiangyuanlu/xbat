@@ -286,10 +286,10 @@ void Group::GetThreshold(string& threshold, json* js) {
       threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
       threshold += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
       threshold += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + "\n";
+      threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + ",";
       threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + "\n";
     } else {
-      threshold += ",,,,,,,,,,,,\n";
+      threshold += ",,,,,,,,,,,,,\n";
     }
   }
 }
@@ -442,6 +442,14 @@ int Group::SetThreshold(Config::GroupThreshold& threshold) {
   configGroup.SetGroupThreshold(groupIndex_, threshold);
   configGroup.FileChange();
   configGroup.Save();
+
+    for (auto tele : mpTelemetry_) {
+        std::shared_ptr<Metric> m = tele.second->GetterMetric();;
+        if (m != nullptr && tele.first[0] == '3') {
+            MetricManager::GetInstance().AddMetric(m);
+        }
+    }
+
   return 0;
 }
 
@@ -643,8 +651,6 @@ void Group::InitTelemetry() {
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
   AddTelemetry(pid, "1_0_5", "剩余时间", "int", "min",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
-  AddTelemetry(pid, "1_0_6", "开始电池号", "int", "",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>((int)0, 1); });
   AddTelemetry(pid, "2_0_1", "充电电流过高", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[0], 1); });
   AddTelemetry(pid, "2_0_2", "放电电流过高", "int", "",
@@ -657,8 +663,101 @@ void Group::InitTelemetry() {
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[4], 1); });
   AddTelemetry(pid, "2_0_6", "组电压过低", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[5], 1); });
+
+  auto SetThresholdByMetric = [&] (string &args, Config::GroupThreshold & threshold, float &fv) {
+      fv = atof(args.c_str());
+      if (threshold.CheckGroupThreshold()) {
+          SetThreshold(threshold);
+          return 0;
+      }
+      return -1;
+  };
+    AddTelemetry(pid, "3_0_1", "组电压上限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_vol);
+    });
+    AddTelemetry(pid, "3_0_2", "组电压下限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.min_vol);
+    });
+    AddTelemetry(pid, "3_0_3", "浮充电压上限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_fc_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_fc_vol);
+    });
+    AddTelemetry(pid, "3_0_4", "浮充电压下限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_fc_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.min_fc_vol);
+    });
+    AddTelemetry(pid, "3_0_5", "充电电压上限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_c_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_c_vol);
+    });
+    AddTelemetry(pid, "3_0_6", "放电电压下限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_dc_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.min_dc_vol);
+    });
+    AddTelemetry(pid, "3_0_7", "电压均衡度门限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_equ_vol, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_equ_vol);
+    });
+    AddTelemetry(pid, "3_0_8", "温度上限", "float", "℃",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_temp, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_temp);
+    });
+    AddTelemetry(pid, "3_0_9", "温度下限", "float", "℃",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_temp, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.min_temp);
+    });
+    AddTelemetry(pid, "3_0_10", "充电电流上限", "float", "A",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_c_cur, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_c_cur);
+    });
+    AddTelemetry(pid, "3_0_11", "放电电流上限", "float", "A",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_dc_cur, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_dc_cur);
+    });
+    AddTelemetry(pid, "3_0_12", "电阻变化率上限", "float", "%",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_rc_ir, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_rc_ir);
+    });
+    AddTelemetry(pid, "3_0_13", "内阻均衡度上限", "float", "mΩ",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_equ_ir, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_equ_ir);
+    });
+    AddTelemetry(pid, "3_0_14", "温度变化率上限", "float", "v",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_t_change, 1); },
+                 [&](string args) -> int {
+                     Config::GroupThreshold threshold = groupThreshold_;
+                     return SetThresholdByMetric(args, threshold, threshold.max_t_change);
+    });
   AddTelemetry(
-      pid, "3_1_0", "手动测试内阻", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); },
+      pid, "3_0_15", "手动测试内阻", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); },
       [&](string args) -> int {
         string errMsg = "";
         int rc = MeasureAllR(1, errMsg);
@@ -978,43 +1077,55 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 void Group::CheckAlarmByThreshold() {
   auto& aMng = AlarmManager::GetInstance();
 
-  if (groupThreshold_.max_vol > 0) {               //设置有告警阀值
-    if (groupVValue_ > groupThreshold_.max_vol) {  //组电压过高报警
-      auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
-      aMng.AddAlarm(alarm);
-      alarmStatus_[4] = 1;
-    } else if (groupVValue_ < groupThreshold_.max_vol - 0.1) {  //恢复(告警阀值回差)
+  // 校验阀值参数,阈值参数在有效范围内才进行检查是否告警和恢复
+  float minVolThreshold = 0.001;
+  float minCurThreshold = 0.01;
+  float minTempThreshold = 0.01;
+  if (groupThreshold_.max_vol > minVolThreshold) {
+      if (groupVValue_ > groupThreshold_.max_vol) {  //组电压过高报警
+          auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
+          aMng.AddAlarm(alarm);
+          alarmStatus_[4] = 1;
+      } else if (groupVValue_ < groupThreshold_.max_vol - 0.1) {  //恢复(告警阀值回差)
+          aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
+          alarmStatus_[4] = 0;
+      }
+  } else {
       aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_LARGE);
       alarmStatus_[4] = 0;
-    }
+  }
 
-    if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE + 1) {  //组电压过低告警
-      auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
-      aMng.AddAlarm(alarm);
-      alarmStatus_[5] = 1;
-    } else if (groupVValue_ > groupThreshold_.min_vol + 0.1) {  //恢复
+  //组电压过低报警
+  if (groupThreshold_.min_vol > minVolThreshold) {
+      if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE + 1) {  //组电压过低告警
+          auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
+          aMng.AddAlarm(alarm);
+          alarmStatus_[5] = 1;
+      } else if (groupVValue_ > groupThreshold_.min_vol + 0.1) {  //恢复
+          aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
+          alarmStatus_[5] = 0;
+      }
+  } else {
       aMng.ResAlarm(groupIndex_, ALARM_V_GROUP_TOO_SMALL);
       alarmStatus_[5] = 0;
-    }
+  }
 
-    if (groupIValue_ > groupThreshold_.max_c_cur) {  //充电电流过高告警
+  if (groupThreshold_.max_c_cur > minCurThreshold && groupIValue_ > groupThreshold_.max_c_cur) {  //充电电流过高告警
       auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
       aMng.AddAlarm(alarm);
       alarmStatus_[0] = 1;
-    } else {  //恢复
+  } else {  //恢复
       aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
       alarmStatus_[0] = 0;
-    }
-
-    if (groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE &&
-        fabs(groupIValue_) > groupThreshold_.max_dc_cur) {  //放电电流过高
+  }
+  if (groupThreshold_.max_dc_cur >minCurThreshold && groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE &&
+      fabs(groupIValue_) > groupThreshold_.max_dc_cur) {  //放电电流过高
       auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
       aMng.AddAlarm(alarm);
       alarmStatus_[1] = 1;
-    } else {  //恢复
+  } else {  //恢复
       aMng.ResAlarm(groupIndex_, ALARM_I_DISCHARGE_TOO_LARGE);
       alarmStatus_[1] = 0;
-    }
   }
 
   bool volEquAlarm = false;
@@ -1038,12 +1149,8 @@ void Group::CheckAlarmByThreshold() {
       aMng.ResAlarm(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION);
     }
 
-    if (groupThreshold_.max_vol <= 0) {
-      continue;  //没设置有告警阀值
-    }
-
     if (chargeStatus_ == GROUP_CHARGE) {     //充电
-      if (fv > groupThreshold_.max_c_vol) {  //充电电压过大
+      if (groupThreshold_.max_c_vol > minVolThreshold && fv > groupThreshold_.max_c_vol) {  //充电电压过大
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_CHARGE_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, true);
@@ -1052,7 +1159,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, false);
       }
     } else if (chargeStatus_ == GROUP_DISCHARGE) {      //放电
-      if (fv > 0 && fv < groupThreshold_.min_dc_vol) {  //放电电压过小
+      if (groupThreshold_.min_dc_vol > minVolThreshold && fv > 0 && fv < groupThreshold_.min_dc_vol) {  //放电电压过小
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_DISCHARGE_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, true);
@@ -1061,7 +1168,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, false);
       }
     } else {                                  //浮充
-      if (fv > groupThreshold_.max_fc_vol) {  //浮充电压上限
+      if (groupThreshold_.max_fc_vol > minVolThreshold && fv > groupThreshold_.max_fc_vol) {  //浮充电压上限
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_FC_TOO_LARGE, true);
@@ -1070,7 +1177,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_FC_TOO_LARGE, false);
       }
 
-      if (fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {  //浮充电压下限
+      if (groupThreshold_.min_fc_vol > minVolThreshold && fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {  //浮充电压下限
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_FC_TOO_SMALL, true);
@@ -1080,29 +1187,41 @@ void Group::CheckAlarmByThreshold() {
       }
     }
 
-    //检查温度告警
-    if (ft > groupThreshold_.max_temp) {  //温度上限
-      auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_LARGE, ft);
-      aMng.AddAlarm(alarm);
-      bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, true);
-    } else {
-      aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
-      bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
-    }
+    // 设置有温度阈值，才进行检查是否告警和恢复
+    if (fabs(groupThreshold_.max_temp - groupThreshold_.min_temp) > minTempThreshold) {
+        if (groupThreshold_.max_temp >= -100 && groupThreshold_.max_temp <= 100) {
+            //检查温度告警
+            if (ft > groupThreshold_.max_temp) {  //温度上限
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_LARGE, ft);
+                aMng.AddAlarm(alarm);
+                bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, true);
+            } else {
+                aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
+                bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
+            }
+        }
 
-    if (ft < groupThreshold_.min_temp && ft > ERROR_DATA_VALUE) {  //温度下限
-      auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_SMALL, ft);
-      aMng.AddAlarm(alarm);
-      bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, true);
+        if (groupThreshold_.min_temp >= -100 && groupThreshold_.min_temp <= 100) {
+            if (ft < groupThreshold_.min_temp && ft > ERROR_DATA_VALUE) {  //温度下限
+                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_SMALL, ft);
+                aMng.AddAlarm(alarm);
+                bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, true);
+            } else {
+                aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
+                bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
+            }
+        }
     } else {
-      aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
-      bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
+        aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
+        bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
+        aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
+        bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
     }
 
     float vEquilibrium = bat->vEquilibrium_;
     float rEquilibrium = bat->rEquilibrium_;
     float rRate = bat->rRate_;
-    if (fr > ERROR_DATA_VALUE + 0.1) {  //内阻小于0的时候意味着采集内阻值失败，不做检查
+    if (fr > ERROR_DATA_VALUE + 0.1 && groupThreshold_.max_rc_ir > 0.01) {  //内阻小于0的时候意味着采集内阻值失败，不做检查
       //检查电阻变化率告警
       if (rRate > groupThreshold_.max_rc_ir) {
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_CHANGE_TOO_LARGE, rRate);
@@ -1114,7 +1233,7 @@ void Group::CheckAlarmByThreshold() {
       }
 
       //电阻均衡度
-      if (fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
+      if (groupThreshold_.max_equ_ir > 0.01 && fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_EQUILIBRIUM_TOO_LARGE,
                                             rEquilibrium);
         aMng.AddAlarm(alarm);
@@ -1127,7 +1246,8 @@ void Group::CheckAlarmByThreshold() {
     }
 
     //检查电压均衡度告警
-    if (fabs(vEquilibrium) > groupThreshold_.max_equ_vol && vEquilibrium > ERROR_DATA_VALUE) {
+    if (groupThreshold_.max_equ_vol > minVolThreshold &&
+    fabs(vEquilibrium) > groupThreshold_.max_equ_vol && vEquilibrium > ERROR_DATA_VALUE) {
       auto alarm =
           make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
       aMng.AddAlarm(alarm);
@@ -1140,7 +1260,8 @@ void Group::CheckAlarmByThreshold() {
 
     //温度变化率超限告警
     float tRate = bat->tRate_;
-    if (fabs(tRate) > groupThreshold_.max_t_change && tRate > ERROR_DATA_VALUE) {
+    if (groupThreshold_.max_t_change > minTempThreshold &&
+    fabs(tRate) > groupThreshold_.max_t_change && tRate > ERROR_DATA_VALUE) {
       auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_CHARGE_TOO_LARGE, tRate);
       aMng.AddAlarm(alarm);
       bat->SetAlarm(ALARM_T_CHARGE_TOO_LARGE, true);

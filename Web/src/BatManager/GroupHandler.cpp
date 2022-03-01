@@ -567,7 +567,7 @@ void handleExportThreshold() {
         remove(fileDir.c_str());
     }
 
-    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,充电电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度上限\n";
+    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,充电电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,温度变化率,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度上限\n";
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = gMsg.GetGroup(i);
         if (!group) {
@@ -719,36 +719,16 @@ void handleImportThreshold(request& req, response& res) {
             checkData(rowFields[7], data.max_equ_vol);
             checkData(rowFields[8], data.max_temp);
             checkData(rowFields[9], data.min_temp);
-            checkData(rowFields[10], data.max_c_cur);
-            checkData(rowFields[11], data.max_dc_cur);
-            checkData(rowFields[12], data.max_rc_ir);
-            checkData(rowFields[13], data.max_equ_ir);
+            checkData(rowFields[10], data.max_t_change);
+            checkData(rowFields[11], data.max_c_cur);
+            checkData(rowFields[12], data.max_dc_cur);
+            checkData(rowFields[13], data.max_rc_ir);
+            checkData(rowFields[14], data.max_equ_ir);
 
             CsvParser_destroy_row(row);
 
             //校验值是否符号范围要求
-            if (data.max_vol < 0.001 || data.max_vol > 1000) continue;//(0~1000]
-            if (data.min_vol < 0.001 || data.min_vol > 1000) continue;//(0~1000]
-            if (data.max_vol <= data.min_vol) continue;
-
-            if (data.max_fc_vol < 0.001 || data.max_fc_vol > 1000) continue;//(0~1000]
-            if (data.min_fc_vol < 0.001 || data.min_fc_vol > 1000) continue;//(0~1000]
-            if (data.max_fc_vol <= data.min_fc_vol) continue;
-
-            if (data.max_c_vol < 0.001 || data.max_c_vol > 1000) continue;//(0~1000]
-            if (data.min_dc_vol < 0.001 || data.min_dc_vol > 1000) continue;//(0~1000]
-            if (data.max_equ_vol < 0.001 || data.max_equ_vol > 1000) continue;//(0~1000]
-
-            if (data.max_temp < -100 || data.max_temp > 100) continue;//[-100~100]
-            if (data.min_temp < -100 || data.min_temp > 100) continue;//[-100~100]
-            if (data.max_temp <= data.min_temp) continue;
-
-            if (data.max_c_cur < 0 || data.max_c_cur > 1000) continue;//[0~1000]
-            if (data.max_dc_cur < 0 || data.max_dc_cur > 1000) continue;//[0~1000]
-
-            if (data.max_equ_ir < 0 || data.max_equ_ir > 1000) continue;//[0~1000]
-            if (data.max_rc_ir < 0 || data.max_rc_ir > 100) continue;//[0~100]
-
+            if (data.CheckGroupThreshold() == false) continue;
             auto group = gMsg.GetGroup(groupId);
             if (group) group->SetThreshold(data);
         }

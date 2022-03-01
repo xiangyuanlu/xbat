@@ -29,7 +29,7 @@ Xbus::Xbus(int index) : portIndex_(index) {
   rSensorNum_ = std::get<0>(sNum);
   iSensorNum_ = std::get<1>(sNum);
   vSensorNum_ = std::get<2>(sNum);
-  protocol_ = config.GetProtocol(index);
+  protocol_ = (SensorVersion)config.GetProtocol(index);
 
   xbusStatus_ = XBUS_FREE;
   if (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0) {
@@ -132,7 +132,7 @@ int Xbus::autoAddress() {
     }
 
     shared_ptr<Request> req = Query(0, 0x30, rSensorNum_, iSensorNum_ + 0x8000);  // XBUS_AddrAutoSetting
-    if (first && protocol_ >= 2) {
+    if (first && protocol_ >= V_2_2) {
       std::this_thread::sleep_for(200ms);
       config.OUT(outGpio, GPIO_HIGH);
       first = false;
@@ -151,7 +151,7 @@ int Xbus::autoAddress() {
       break;
     }
 
-    if (first && protocol_ < 2) {
+    if (first && protocol_ < V_2_2) {
       config.OUT(outGpio, GPIO_HIGH);
       first = false;
       SPDLOG_ERROR("XBUS{0} WriteGpio GPIO_HIGH end.", portIndex_ + 1);
@@ -535,9 +535,9 @@ XbusState Xbus::GetXbusStatus() { return xbusStatus_; }
 
 XbusAutoAddrState Xbus::GetAddressStatus() { return autoAddrStatus_; }
 
-int Xbus::GetProtocol() { return protocol_; }
+SensorVersion Xbus::GetProtocol() { return protocol_; }
 
-int Xbus::SetProtocol(int protocol) {
+int Xbus::SetProtocol(SensorVersion protocol) {
   SPDLOG_DEBUG("SetProtocol:{0}", protocol);
   protocol_ = protocol;
   auto &config = ConfigXbus::GetInstance();
@@ -598,8 +598,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
     return rc;
   }
 
-  for (int j = 0; j < 4;
-       j++) {  //发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
+  for (int j = 0; j < 4; j++) {  //发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
     if (baudrateArr[j] == curBaudrate) {
       continue;
     }

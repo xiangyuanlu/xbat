@@ -31,13 +31,18 @@ class GroupManager {
 
   int DelGroup(int groupId);
 
+  tuple<float, int> GetRemainVolumeAndTime();
+  int GetBatCount();
+
   shared_ptr<Group> GetGroup(int id);
   //从modbus地址找到该寄存器对应电池，所属的组。
   shared_ptr<Battery> FindBatteryByIdx(int batIndex);
 
   void UpdateMetric(int mod);
 
+private:
   shared_ptr<Group> groups_[XBAT_MAX_GROUP_NUM];
+  mutex mtxGroups_;
 };
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象

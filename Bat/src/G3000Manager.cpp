@@ -305,35 +305,10 @@ void G3000Manager::InitTelemetry() {
     MetricManager::GetInstance().AddTelemetry(telem);
 
     AddTelemetry(pid, "1_1_0", "电池容量", "float", "%", [&]() -> shared_ptr<Metric> {
-        float capacity = -99999.0f;
-        for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
-            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
-            if (group != nullptr) {
-                auto data = group->GetGroupData();
-                int remainVolume = std::get<4>(data);
-                if (remainVolume >= 0) {
-                    if (capacity < 0 || capacity > remainVolume ) {
-                        capacity = remainVolume;
-                    }
-                }
-            }
-        }
+        float capacity = std::get<0>(GroupManager::GetInstance().GetRemainVolumeAndTime());
         return make_shared<Metric>(capacity, 1); });
     AddTelemetry(pid, "1_2_0", "剩余时间", "int", "min", [&]() -> shared_ptr<Metric> {
-        int iTime = -9999;
-        for (int groupIndex = 0; groupIndex < XBAT_MAX_GROUP_NUM; groupIndex++) {
-            auto group = GroupManager::GetInstance().GetGroup(groupIndex);
-            if (group != nullptr) {
-                auto data = group->GetGroupData();
-                auto status = std::get<3>(data);
-                int remainTime = std::get<5>(data);
-
-                if (status == GROUP_DISCHARGE && remainTime >= 0
-                    && (iTime < 0 || iTime > remainTime)) {
-                    iTime = remainTime;
-                }
-            }
-        }
+        int iTime = std::get<1>(GroupManager::GetInstance().GetRemainVolumeAndTime());
         return make_shared<Metric>(iTime, 1); });
     AddTelemetry(pid, "1_3_0", "环境温度1", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT1_, 1); });
     AddTelemetry(pid, "1_4_0", "环境温度2", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(valueT2_, 1); });

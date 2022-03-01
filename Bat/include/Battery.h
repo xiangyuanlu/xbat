@@ -42,15 +42,17 @@ class Battery : public Transfer::Transaction {
   int group_;     //组号
   int addr_;      //模块地址
 
+  //采集值
   float vValue_;  //电压
   float rValue_;  //内阻
   float tValue_;  //温度
+  float tRate_;   //温度变化率
 
+  //计算值
   float fRBase_;        //内阻基准值
   float vEquilibrium_;  //电压均衡度
   float rEquilibrium_;  //内阻均衡度
   float rRate_;         //内阻变化率
-  float tRate_;         //温度变化率
 
   int lastMeasureTime_;  //上次数据采集时间（电压、温度）
 
@@ -61,16 +63,16 @@ class Battery : public Transfer::Transaction {
   int allDischargeTime_;      //可放电时间
 
   //扩充告警信息
-  bool v_fc_too_large_;           //浮充电压过大
-  bool v_fc_too_small_;           //浮充电压小
-  bool v_charge_too_large_;       //充电电压过大
-  bool v_discharge_too_small_;    //放电电压过小
-  bool v_equilibrium_too_large_;  //电池均电压衡度过大
-  bool t_too_large_;              //温度过高
-  bool t_too_small_;              //温度过低
-  bool r_equilibrium_too_large_;  //电池均内阻衡度过大
-  bool r_change_too_large_;       // 内阻变化率过大
-  bool t_change_too_large_;       // 温度变化率过大
+  bool v_fc_too_large_ = false;           //浮充电压过大
+  bool v_fc_too_small_ = false;           //浮充电压小
+  bool v_charge_too_large_ = false;       //充电电压过大
+  bool v_discharge_too_small_ = false;    //放电电压过小
+  bool v_equilibrium_too_large_ = false;  //电池均电压衡度过大
+  bool t_too_large_ = false;              //温度过高
+  bool t_too_small_ = false;              //温度过低
+  bool r_equilibrium_too_large_ = false;  //电池均内阻衡度过大
+  bool r_change_too_large_ = false;       // 内阻变化率过大
+  bool t_change_too_large_ = false;       // 温度变化率过大
 
  private:
   weak_ptr<Sensor> sensor_;  //模块对象

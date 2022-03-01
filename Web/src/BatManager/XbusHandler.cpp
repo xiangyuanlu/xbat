@@ -238,7 +238,7 @@ void handleXbusConfig(request& req, response& res) {
             for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
                 auto xbus = mng.GetXbus(i);
                 if (xbus) {
-                    xbus->SetProtocol(version);
+                    xbus->SetProtocol((SensorVersion)version);
                     xbus->SetBaudrate(js["xbus" + to_string(i+1)].get<int32_t>());
                 }
             }
@@ -475,8 +475,8 @@ void handleUpgrade(request& req, response& res) {
         return;
     }
 
-    int protocol = xbus->GetProtocol();
-    if (protocol < 2) {
+    auto protocol = xbus->GetProtocol();
+    if (protocol < SensorVersion::V_2_2) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Protocol < 2, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);

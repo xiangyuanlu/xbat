@@ -4,8 +4,6 @@
 #include <map>
 #include <vector>
 
-#include "../../Bat/include/Monitor/MetricManager.h"
-#include "../../Bat/include/Monitor/Telemetry.h"
 #include "../../Bat/include/XbatDefine.h"
 // #include <Monitor/MetricManager.h>
 
@@ -42,20 +40,22 @@ class GroupParam {
 
 class GroupThreshold {
  public:
-  float max_vol = -1;        //组电压上限
-  float min_vol = 0.0;       //组电压下限
-  float max_fc_vol = 0.0;    //浮充电压上限
-  float min_fc_vol = 0.0;    //浮充电压下限
-  float max_c_vol = 0.0;     //充电电压上限
-  float min_dc_vol = 0.0;    //放电电压下限
-  float max_equ_vol = 0.0;   //电压均衡度门限
-  float max_temp = 0.0;      //温度上限
-  float min_temp = 0.0;      //温度下限
-  float max_c_cur = 0.0;     //充电电流上限
-  float max_dc_cur = 0.0;    //放电电流上限
-  float max_rc_ir = 0.0;     //电阻变化率上限
-  float max_equ_ir = 0.0;    //内阻均衡度上限
-  float max_t_change = 0.0;  //温度变化率上限
+  float max_vol = -99999;        //组电压上限
+  float min_vol = -99999;       //组电压下限
+  float max_fc_vol = -99999;    //浮充电压上限
+  float min_fc_vol = -99999;    //浮充电压下限
+  float max_c_vol = -99999;     //充电电压上限
+  float min_dc_vol = -99999;    //放电电压下限
+  float max_equ_vol = -99999;   //电压均衡度门限
+  float max_temp = -99999;      //温度上限
+  float min_temp = -99999;      //温度下限
+  float max_c_cur = -99999;     //充电电流上限
+  float max_dc_cur = -99999;    //放电电流上限
+  float max_rc_ir = -99999;     //电阻变化率上限
+  float max_equ_ir = -99999;    //内阻均衡度上限
+  float max_t_change = -99999;  //温度变化率上限
+
+  bool CheckGroupThreshold();
 };
 
 class ConfigGroup : public Config {
@@ -107,12 +107,6 @@ class ConfigGroup : public Config {
   ConfigGroup& operator=(const ConfigGroup&) = delete;
 
   toml::table* GetGroupTable(int groupId);
-
-  // std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;  //北向测点
-  std::shared_ptr<std::map<std::string, shared_ptr<Telemetry>>> cfgTelemetrys_[XBAT_MAX_GROUP_NUM];
-  void InitTelemetry();
-  void AddTelemetry(int groupId, string pid, string id, string name, string vtype, string unit,
-                    function<shared_ptr<Metric>()> getter, function<int(string)> setter);
 };
 }  // namespace Config
 }  // namespace Xbat

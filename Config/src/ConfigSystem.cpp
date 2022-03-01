@@ -208,7 +208,7 @@ int ConfigSystem::GetAlarmLightTime() {
 }
 
 int ConfigSystem::GetAlarmSaveTime() {
-    return tableToml_["alarm"]["saveTime"].value_or(1800);
+    return tableToml_["alarm"]["saveTime"].value_or(900);
 }
 
 string ConfigSystem::GetAlarmFilePath() {

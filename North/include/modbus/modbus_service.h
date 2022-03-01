@@ -13,7 +13,8 @@ namespace XNorth {
 
 enum E_POIT_TYPE {
     E_INT16 = 0,
-    E_FLOAT = 1,
+    E_INT32 = 1,
+    E_FLOAT = 2,
 };
 
 class ModbusPoit {
@@ -69,7 +70,8 @@ private:
     bool bThreadRunning_;
 
     modbus_t *ctx_;
-    std::map<int, ModbusPoit> metricMap_;
+    std::map<int, ModbusPoit> metricMap_Code03_;
+    std::map<int, ModbusPoit> metricMap_Code04_;
 
     int lastNorthTime_;
     int checkWhiteList_;
