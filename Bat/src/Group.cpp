@@ -1019,7 +1019,7 @@ void Group::CalGroupV() {
     return;
   }
 
-  float vSumValue = 0;
+  float vSumValue = ERROR_DATA_VALUE;
   for (auto bat : batterys_) {
     if (bat == nullptr) {
       continue;
@@ -1030,7 +1030,11 @@ void Group::CalGroupV() {
     }
 
     if (bat->vValue_ > ERROR_DATA_VALUE + 1) {
-      vSumValue += bat->vValue_;
+        if (vSumValue < 0) {
+            vSumValue = bat->vValue_;
+        } else {
+            vSumValue += bat->vValue_;
+        }
     }
   }
   groupVValue_ = vSumValue;

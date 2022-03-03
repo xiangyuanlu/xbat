@@ -49,7 +49,8 @@ private:
     void InitTelemetry();
     void AddTelemetry(string pid, string id, string name, string vtype, string unit,
             function<shared_ptr<Metric>()> getter);
-
+    void AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                                    function<shared_ptr<Metric>()> getter, function<int(string)> setter);
 private:
     float tempMax_;//环境温度阀值上限
     float tempMin_;//环境温度阀值下限

@@ -96,7 +96,12 @@ int Xbus::autoAddress() {
   autoAddrStatus_ = ADDRESSING;
 
   if (sensors_[0]) {
-    sensors_[0]->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
+      sensors_[0]->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
+      this_thread::sleep_for(200ms);
+      if (protocol_ >= V_3_1) {
+          sensors_[0]->SetBaudrate(baudrate_);  //编址前广播设置波特率
+          this_thread::sleep_for(200ms);
+      }
   }
 
   // clean sensor

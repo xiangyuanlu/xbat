@@ -33,11 +33,11 @@ bool GroupThreshold::CheckGroupThreshold() {
 //    if (max_rc_ir < 0 || max_rc_ir > 100) return false;//[0~100]
 //    if (max_t_change < 0.01 || max_t_change > 10) return false;//(0~10]
 
-    if (max_vol >= 0.001 && min_vol >= 0.001 && max_vol <= min_vol) return false;
+    if (max_vol_isValid() && min_vol_isValid() && max_vol <= min_vol) return false;
 
-    if (max_fc_vol >= 0.001&& min_fc_vol >= 0.001 && max_fc_vol <= min_fc_vol) return false;
+    if (max_fc_vol_isValid() && min_fc_vol_isValid() && max_fc_vol <= min_fc_vol) return false;
 
-    if (max_temp >= -100 && max_temp <= 100 && min_temp >= -100 && min_temp <= 100 && max_temp <= min_temp) return false;
+    if (max_temp_isValid() && min_temp_isValid() && max_temp <= min_temp) return false;
 
     return true;
 }

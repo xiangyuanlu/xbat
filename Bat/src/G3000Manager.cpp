@@ -238,7 +238,7 @@ void G3000Manager::MeasureT() {
         }
     }
 
-    if (tempMax_ > -1000) {
+    if (tempMax_ > -100) {
         if (valueT1_ > tempMax_) {
             auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_LARGE, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
@@ -252,7 +252,8 @@ void G3000Manager::MeasureT() {
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_LARGE);
         }
-
+    }
+    if (tempMin_ > -100) {
         if (valueT1_ < tempMin_ && valueT1_ > -9999) {
             auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
@@ -267,7 +268,6 @@ void G3000Manager::MeasureT() {
             AlarmManager::GetInstance().ResAlarm(-1, 2, ALARM_T_ENV_TOO_SMALL);
         }
     }
-
 }
 
 int G3000Manager::SyncTime() {
@@ -324,11 +324,33 @@ void G3000Manager::InitTelemetry() {
         int alarm = AlarmManager::GetInstance().GetAlarmSize();
         alarm = alarm > 0 ? 1 : 0;
         return make_shared<Metric>(alarm, 1); });//snmp 测点
+
+    AddTelemetry(pid, "3_1_0", "环境温度上限", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(tempMax_, 1); },
+            [&](string args) -> int {
+        float fv = atof(args.c_str());
+        if (tempMin_ > -100 && fv < tempMin_) return -1;
+        SetTempThreshold(fv, tempMin_);
+        return 0;
+    });
+    AddTelemetry(pid, "3_2_0", "环境温度下限", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(tempMin_, 1); },
+            [&](string args) -> int {
+        float fv = atof(args.c_str());
+        if (tempMax_ > -100 && fv > tempMax_) return -1;
+        SetTempThreshold(tempMax_, fv);
+        return 0;
+    });
 }
 
 void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype, string unit,
                                 function<shared_ptr<Metric>()> getter) {
     auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter);
+    mpTelemetry_[id] = telem;
+    MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype, string unit,
+                         function<shared_ptr<Metric>()> getter, function<int(string)> setter) {
+    auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter, setter);
     mpTelemetry_[id] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
 }

@@ -28,8 +28,8 @@ const int GROUP_REG_START = 40020;            //分组寄存器开始地址
 const int GROUP_REG_END = 40212;              //分组寄存器结束地址
 const int BAT_REG_START = 40400;              //电池寄存器开始地址
 const int BAT_REG_END = 51520;                //电池寄存器结束地址
-const int GROUP_THRESHOLD_REG_START = 60020;  //告警门限设置起始地址
-const int GROUP_THRESHOLD_REG_END = 60500;    //告警门限设置结束地址
+const int GROUP_THRESHOLD_REG_START = 60020;  //分组告警门限设置起始地址
+const int GROUP_THRESHOLD_REG_END = 60500;    //分组告警门限设置结束地址
 const int GROUP_R_TEST_REG_START = 60600;  //手动测试内阻起始地址
 const int GROUP_R_TEST_REG_END = 60620;    //手动测试内阻结束地址
 
@@ -497,6 +497,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
 
           auto env_d = Xbat::G3000Manager::GetInstance().GetEnvData();
+          auto temp_threshold = Xbat::G3000Manager::GetInstance().GetTempThreshold();
           //获取剩余容量 剩余时间
           auto[capacity, iTime] = GroupManager::GetInstance().GetRemainVolumeAndTime();
           SPDLOG_DEBUG("gateway  rTime:{0}  cap:{1} ", iTime, capacity);
@@ -527,6 +528,12 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
               case 9:  //环境温度2
                 addRespFloatData(std::get<1>(env_d), i);
+                break;
+              case 11: //环境温度上限
+                addRespFloatData(std::get<0>(temp_threshold), i);
+                break;
+              case 13: //环境温度下限
+                addRespFloatData(std::get<1>(temp_threshold), i);
                 break;
               default:
                 rsp[rsp_length++] = 0x00;
@@ -824,13 +831,35 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     case MODBUS_FC_WRITE_MULTIPLE_REGISTERS: {
       int nb = (req[offset + 3] << 8) + req[offset + 4];  //寄存器数量
       int data_count = req[offset + 5];  //写入的字节数
+
+        auto getFloatData = [&](float &fv, int &index) {
+            //  offset=fun 6= 2addr+2nb+1data_len
+            int pos = offset + 6 + (index - address) * 2;
+            uint16_t ut[2];
+            memset((void *)ut, 0, 4);
+            memcpy((void *)ut, req + pos, 4);
+
+            switch (byteModel_) {
+                case 0:
+                    fv = modbus_get_float_abcd(ut);
+                    break;
+                case 1:
+                    fv = modbus_get_float_badc(ut);
+                    break;
+                case 2:
+                    fv = modbus_get_float_cdab(ut);
+                    break;
+                case 3:
+                default:
+                    fv = modbus_get_float_dcba(ut);
+                    break;
+            }
+            index += 2;
+        };
+
       if (nb < 1 || MODBUS_MAX_WRITE_REGISTERS < nb || data_count != nb * 2) {
         rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
-      } else if (address < GROUP_THRESHOLD_REG_START && address >= GROUP_THRESHOLD_REG_END) {
-          rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS, rsp, TRUE);
-      } else {
-          int pos = 0;
-          uint16_t ut[2];
+      } else if (address >= GROUP_THRESHOLD_REG_START && address < GROUP_THRESHOLD_REG_END) {
           map<int, Config::GroupThreshold> groupThreaholds;
           //获取所有下发的阈值信息
           for (int i = address; i < address + nb;) {
@@ -838,74 +867,49 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               if (groupThreaholds.count(gIndex) == 0) {
                   groupThreaholds[gIndex] = Config::ConfigGroup::GetInstance().GetGroupThreshold(gIndex);
               }
-
-              auto getFloatData = [&](float &fv) {
-                  //  offset=fun 6= 2addr+2nb+1data_len
-                  pos = offset + 6 + (i - address) * 2;
-                  memset((void *)ut, 0, 4);
-                  memcpy((void *)ut, req + pos, 4);
-
-                  switch (byteModel_) {
-                      case 0:
-                          fv = modbus_get_float_abcd(ut);
-                          break;
-                      case 1:
-                          fv = modbus_get_float_badc(ut);
-                          break;
-                      case 2:
-                          fv = modbus_get_float_cdab(ut);
-                          break;
-                      case 3:
-                      default:
-                          fv = modbus_get_float_dcba(ut);
-                          break;
-                  }
-                  i += 2;
-
-              };
               int groupRegIdx = i - GROUP_THRESHOLD_REG_START - gIndex * PER_GROUP_THRESHOLD_REG_COUNT;
               switch (groupRegIdx) {
                   case 0:  //组电压上限
-                      getFloatData(groupThreaholds[gIndex].max_vol);
+                      getFloatData(groupThreaholds[gIndex].max_vol, i);
                       break;
                   case 2:  //组电压下限
-                      getFloatData(groupThreaholds[gIndex].min_vol);
+                      getFloatData(groupThreaholds[gIndex].min_vol, i);
                       break;
                   case 4:  //浮充电压上限
-                      getFloatData(groupThreaholds[gIndex].max_fc_vol);
+                      getFloatData(groupThreaholds[gIndex].max_fc_vol, i);
                       break;
                   case 6:  //浮充电压下限
-                      getFloatData(groupThreaholds[gIndex].min_fc_vol);
+                      getFloatData(groupThreaholds[gIndex].min_fc_vol, i);
                       break;
                   case 8:  //均充电压上限
-                      getFloatData(groupThreaholds[gIndex].max_c_vol);
+                      getFloatData(groupThreaholds[gIndex].max_c_vol, i);
                       break;
                   case 10:  //放电电压下限
-                      getFloatData(groupThreaholds[gIndex].min_dc_vol);
+                      getFloatData(groupThreaholds[gIndex].min_dc_vol, i);
                       break;
                   case 12:  //电压均衡度门限
-                      getFloatData(groupThreaholds[gIndex].max_equ_vol);
+                      getFloatData(groupThreaholds[gIndex].max_equ_vol, i);
                       break;
                   case 14:  //电池温度上限
-                      getFloatData(groupThreaholds[gIndex].max_temp);
+                      getFloatData(groupThreaholds[gIndex].max_temp, i);
                       break;
                   case 16:  //电池温度下限
-                      getFloatData(groupThreaholds[gIndex].min_temp);
+                      getFloatData(groupThreaholds[gIndex].min_temp, i);
                       break;
                   case 18:  //充电电流上限
-                      getFloatData(groupThreaholds[gIndex].max_c_cur);
+                      getFloatData(groupThreaholds[gIndex].max_c_cur, i);
                       break;
                   case 20:  //放电电流上限
-                      getFloatData(groupThreaholds[gIndex].max_dc_cur);
+                      getFloatData(groupThreaholds[gIndex].max_dc_cur, i);
                       break;
                   case 22:  //内阻变化率上限
-                      getFloatData(groupThreaholds[gIndex].max_rc_ir);
+                      getFloatData(groupThreaholds[gIndex].max_rc_ir, i);
                       break;
                   case 24:  //内阻均衡度上限
-                      getFloatData(groupThreaholds[gIndex].max_equ_ir);
+                      getFloatData(groupThreaholds[gIndex].max_equ_ir, i);
                       break;
                   case 26:  //温度变化率上限
-                      getFloatData(groupThreaholds[gIndex].max_t_change);
+                      getFloatData(groupThreaholds[gIndex].max_t_change, i);
                       break;
                   default:
                       i += 1;
@@ -938,6 +942,32 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           } else {
               rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
           }
+      } else if (address >= GATEWAY_REG_START && address < GROUP_REG_START) {
+          auto [tempMax, tempMin] = Xbat::G3000Manager::GetInstance().GetTempThreshold();
+          for (int i = address; i < address + nb;) {
+              int regIdx = i - GATEWAY_REG_START;
+              switch (regIdx) {
+                  case 11: //环境温度上限
+                      getFloatData(tempMax, i);
+                      break;
+                  case 13: //环境温度下限
+                      getFloatData(tempMin, i);
+                      break;
+                  default:
+                      i += 1;  //当前寄存器错误，直接退出循环
+                      break;
+              }
+          }
+          if (tempMax > -100 && tempMax > -100 && tempMax < tempMin) {
+              rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
+          } else {
+              Xbat::G3000Manager::GetInstance().SetTempThreshold(tempMax, tempMin);
+              rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
+              memcpy(rsp + rsp_length, req + rsp_length, 4);
+              rsp_length += 4;
+          }
+      } else {
+          rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS, rsp, TRUE);
       }
     } break;
     default:
