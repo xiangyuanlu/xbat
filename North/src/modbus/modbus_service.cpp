@@ -496,8 +496,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         if (address >= GATEWAY_REG_START && address < GROUP_REG_START) {
           SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
 
-          auto env_d = Xbat::G3000Manager::GetInstance().GetEnvData();
-          auto temp_threshold = Xbat::G3000Manager::GetInstance().GetTempThreshold();
+          auto &g3000 = Xbat::G3000Manager::GetInstance();
+          auto env_d = g3000.GetEnvData();
+          auto temp_threshold = g3000.GetTempThreshold();
           //获取剩余容量 剩余时间
           auto[capacity, iTime] = GroupManager::GetInstance().GetRemainVolumeAndTime();
           SPDLOG_DEBUG("gateway  rTime:{0}  cap:{1} ", iTime, capacity);
@@ -534,6 +535,12 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
               case 13: //环境温度下限
                 addRespFloatData(std::get<1>(temp_threshold), i);
+                break;
+              case 15: //环境温度1告警状态
+                addRespInt16Data(g3000.GetTempAlarmStatus(1), i);
+                break;
+              case 16: //环境温度2告警状态
+                addRespInt16Data(g3000.GetTempAlarmStatus(2), i);
                 break;
               default:
                 rsp[rsp_length++] = 0x00;

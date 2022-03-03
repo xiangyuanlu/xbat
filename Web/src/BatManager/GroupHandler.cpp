@@ -603,12 +603,15 @@ void handleGroupThreshold(request& req, response& res) {
 
         auto[t_max, t_min] = G3000Manager::GetInstance().GetTempThreshold();
         int relay = G3000Manager::GetInstance().GetRelayConfig();
+        json nul;
         if (t_max > -100) {
             jsData["t_max"] = t_max;
+        } else {
+            jsData["t_max"] = nul;
+        }
+        if (t_min > -100) {
             jsData["t_min"] = t_min;
         } else {
-            json nul;
-            jsData["t_max"] = nul;
             jsData["t_min"] = nul;
         }
         jsData["relay_alarm"] = relay;

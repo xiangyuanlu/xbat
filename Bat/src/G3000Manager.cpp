@@ -325,6 +325,12 @@ void G3000Manager::InitTelemetry() {
         alarm = alarm > 0 ? 1 : 0;
         return make_shared<Metric>(alarm, 1); });//snmp 测点
 
+    AddTelemetry(pid, "2_5_0", "环境温度1告警状态", "int", "", [&]() -> shared_ptr<Metric> {
+        return make_shared<Metric>(GetTempAlarmStatus(1), 1); });
+
+    AddTelemetry(pid, "2_6_0", "环境温度2告警状态", "int", "", [&]() -> shared_ptr<Metric> {
+        return make_shared<Metric>(GetTempAlarmStatus(2), 1); });
+
     AddTelemetry(pid, "3_1_0", "环境温度上限", "float", "℃", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(tempMax_, 1); },
             [&](string args) -> int {
         float fv = atof(args.c_str());
@@ -339,6 +345,15 @@ void G3000Manager::InitTelemetry() {
         SetTempThreshold(tempMax_, fv);
         return 0;
     });
+}
+
+int G3000Manager::GetTempAlarmStatus(int addr) {
+    int iv = 0;
+    int alarm = AlarmManager::GetInstance().GetAlarmSize(-1, addr, ALARM_T_ENV_TOO_LARGE);
+    iv = alarm > 0 ? 1 : iv;
+    alarm = AlarmManager::GetInstance().GetAlarmSize(-1, addr, ALARM_T_ENV_TOO_SMALL);
+    iv = alarm > 0 ? 2 : iv;
+    return iv;
 }
 
 void G3000Manager::AddTelemetry(string pid, string id, string name, string vtype, string unit,
@@ -359,7 +374,7 @@ void G3000Manager::UpdateMetric(int mod) {
     for (auto tele : mpTelemetry_) {
         std::shared_ptr<Metric> m = nullptr;
         if (mod == 0) {
-            m = tele.second->GetterMetric(valuePushMax_);
+            m = tele.second->GetterMetric(3);
         } else {
             m = tele.second->GetterMetric();
         }
