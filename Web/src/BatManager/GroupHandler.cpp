@@ -1160,7 +1160,7 @@ void handleCaliFile() {
             for (int j = 1; j <= batNum; j++) {
                 auto bat = group->GetBattery(j);
                 if (bat) {
-                    auto[v, t, r, vTime, rTime, rUpdate] = bat->GetMeasureData();
+                    auto[v, t, r, vTime, rTime, rUpdate, tRate] = bat->GetMeasureData();
                     string gStr = to_string(i+1);
                     string vStr = v < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", v, 3);
                     string tStr = t < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", t, 1);

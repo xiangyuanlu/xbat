@@ -42,7 +42,7 @@ class GroupManager {
 
 private:
   shared_ptr<Group> groups_[XBAT_MAX_GROUP_NUM];
-  mutex mtxGroups_;
+//  mutex mtxGroups_;
 };
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象

@@ -186,7 +186,7 @@ int Sensor::MeasureVandT() {
     if (cmd == 0x19) { // 0x19命令才会有温度变化率
       tChangeRate_ = resp->GetInt16(2);
     } else {
-	  tChangeRate_ = ERROR_DATA_VALUE;
+	  tChangeRate_ = INIT_DATA_VALUE;
 	}
   } else {
     SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);

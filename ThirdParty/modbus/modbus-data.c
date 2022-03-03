@@ -231,3 +231,35 @@ void modbus_set_float(float f, uint16_t *dest)
     dest[0] = (uint16_t)i;
     dest[1] = (uint16_t)(i >> 16);
 }
+
+/* Set a uint32_t to 4 bytes for Modbus w/o any conversion (ABCD) */
+void modbus_set_uint32_abcd(uint32_t i, uint16_t *dest)
+{
+    i = htonl(i);
+    dest[0] = (uint16_t)(i >> 16);
+    dest[1] = (uint16_t)i;
+}
+
+/* Set a uint32_t to 4 bytes for Modbus with byte and word swap conversion (DCBA) */
+void modbus_set_uint32_dcba(uint32_t i, uint16_t *dest)
+{
+    i = bswap_32(htonl(i));
+    dest[0] = (uint16_t)(i >> 16);
+    dest[1] = (uint16_t)i;
+}
+
+/* Set a uint32_t to 4 bytes for Modbus with byte swap conversion (BADC) */
+void modbus_set_uint32_badc(uint32_t i, uint16_t *dest)
+{
+    i = htonl(i);
+    dest[0] = (uint16_t)bswap_16(i >> 16);
+    dest[1] = (uint16_t)bswap_16(i & 0xFFFF);
+}
+
+/* Set a uint32_t to 4 bytes for Modbus with word swap conversion (CDAB) */
+void modbus_set_uint32_cdab(uint32_t i, uint16_t *dest)
+{
+    i = htonl(i);
+    dest[0] = (uint16_t)i;
+    dest[1] = (uint16_t)(i >> 16);
+}

@@ -5,6 +5,7 @@
 #define XBAT_MAX_XBUS_NUM 4  //从0开始 最大端口数
 #define XBAT_MAX_BAT_NUM 254  //从1开始 单组最大模块数
 
+#define NOT_SUPPORT_DATA_VALUE -9999 //有定义但由于客观原因无法支持的测点
 #define INIT_DATA_VALUE -99999 //数据初始值
 #define ERROR_DATA_VALUE -99998 //数据采集错误返回值
 

@@ -116,6 +116,8 @@ private:
     unsigned char tempTest_[128];
     int tempLen_ = 0;
     unsigned char sleepStatus = 0;
+    int me_count = 0;
+    int v_arr[256] = {1200};
 
 };
 }

@@ -33,7 +33,7 @@ void GroupManager::RefreshGroupStartBat() {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;
     {
-      std::unique_lock<mutex> lk(mtxGroups_);
+//      std::unique_lock<mutex> lk(mtxGroups_);
       gPtr = groups_[i];
     }
     if (nullptr != gPtr) {
@@ -53,7 +53,7 @@ int GroupManager::AddGroup(int groupId) {
   }
 
   {
-    std::unique_lock<mutex> lk(mtxGroups_);
+//    std::unique_lock<mutex> lk(mtxGroups_);
     if (groups_[groupId] != nullptr) {
       groups_[groupId]->Stop();
       groups_[groupId] = nullptr;
@@ -69,7 +69,7 @@ int GroupManager::AddGroup(int groupId) {
 
 int GroupManager::DelGroup(int groupId) {
   if (groupId >= 0 && groupId < XBAT_MAX_GROUP_NUM) {
-    std::unique_lock<mutex> lk(mtxGroups_);
+//    std::unique_lock<mutex> lk(mtxGroups_);
     if (groups_[groupId] != nullptr) {
       groups_[groupId]->Stop();
       groups_[groupId] = nullptr;
@@ -84,7 +84,7 @@ int GroupManager::DelGroup(int groupId) {
 }
 
 shared_ptr<Group> GroupManager::GetGroup(int id) {
-  std::unique_lock<mutex> lk(mtxGroups_);
+//  std::unique_lock<mutex> lk(mtxGroups_);
   if (id >= 0 && id < XBAT_MAX_GROUP_NUM) {
     return groups_[id];
   }
@@ -92,13 +92,13 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
 }
 
 tuple<float, int> GroupManager::GetRemainVolumeAndTime() {
-  float capacity = -99999.0f;
+  float capacity = -9999.0f;
   int iTime = -9999;
 
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;
     {
-      std::unique_lock<mutex> lk(mtxGroups_);
+//      std::unique_lock<mutex> lk(mtxGroups_);
       gPtr = groups_[i];
     }
     if (gPtr != nullptr) {
@@ -125,7 +125,7 @@ int GroupManager::GetBatCount() {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;
     {
-      std::unique_lock<mutex> lk(mtxGroups_);
+//      std::unique_lock<mutex> lk(mtxGroups_);
       gPtr = groups_[i];
     }
     if (gPtr != nullptr) {
@@ -140,17 +140,17 @@ shared_ptr<Battery> GroupManager::FindBatteryByIdx(int batIdx) {
   int curBatIdx = 0;
 
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-    shared_ptr<Group> gPtr = nullptr;
-    {
-      std::unique_lock<mutex> lk(mtxGroups_);
-      gPtr = groups_[i];
-    }
+    shared_ptr<Group> gPtr = groups_[i];
+//    {
+//      std::unique_lock<mutex> lk(mtxGroups_);
+//      gPtr = groups_[i];
+//    }
     if (gPtr != nullptr) {
       auto groupInfo = gPtr->GetGroupData();
       auto batCount = std::get<0>(groupInfo);
       SPDLOG_DEBUG("find battery index batCount:{0}  curBatIdx:{1}", batCount, curBatIdx);
       // find
-      if (batIdx >= curBatIdx && curBatIdx + batCount >= batIdx) {
+      if (batIdx >= curBatIdx && curBatIdx + batCount > batIdx) {
         int batIdxInGroup = batIdx - curBatIdx;
         SPDLOG_DEBUG("find battery in group:{0} batIdxInGroup:{1}", i, batIdxInGroup);
         return gPtr->GetBattery(batIdxInGroup + 1);  // group中的电池编号从1开始
@@ -165,7 +165,7 @@ void GroupManager::UpdateMetric(int mod) {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;
     {
-      std::unique_lock<mutex> lk(mtxGroups_);
+//      std::unique_lock<mutex> lk(mtxGroups_);
       gPtr = groups_[i];
     }
     if (gPtr != nullptr) {
@@ -190,7 +190,7 @@ int GroupManager::SetSleepStatus(int status, bool isBreak) {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;
     {
-      std::unique_lock<mutex> lk(mtxGroups_);
+//      std::unique_lock<mutex> lk(mtxGroups_);
       gPtr = groups_[i];
     }
     if (gPtr != nullptr) {

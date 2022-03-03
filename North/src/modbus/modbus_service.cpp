@@ -404,11 +404,26 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         regIndex += 1;
     };
 
-    auto addRespInt32Data = [&](int i32v, int &regIndex) {
-        rsp[rsp_length++] = (i32v >> 24) & 0xFF;
-        rsp[rsp_length++] = (i32v >> 16) & 0xFF;
-        rsp[rsp_length++] = (i32v >> 8) & 0xFF;
-        rsp[rsp_length++] = i32v & 0xFF;
+    auto addRespInt32Data = [&](uint32_t i32v, int &regIndex) {
+        uint16_t ut[2];
+        int len = sizeof(uint16_t) * 2;
+        switch (byteModel_) {
+            case 0:
+                modbus_set_uint32_abcd(i32v, ut);
+                break;
+            case 1:
+                modbus_set_uint32_badc(i32v, ut);
+                break;
+            case 2:
+                modbus_set_uint32_cdab(i32v, ut);
+                break;
+            case 3:
+            default:
+                modbus_set_uint32_dcba(i32v, ut);
+                break;
+        }
+        memcpy((void *)(rsp + rsp_length), ut, len);
+        rsp_length += len;
         regIndex += 2;
     };
 
@@ -525,14 +540,14 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           int curBat = -1;
           int bPort = -1;
           int bAddr = -1;
-          tuple<float, float, float, int, int, bool> mData;
+          tuple<float, float, float, int, int, bool, float> mData;
           tuple<float, int, int> rData;
           for (int i = address; i < address + nb;) {
             int batIdx = (i - BAT_REG_START) / PER_BAT_REG_COUNT;
             if (curBat != batIdx) {
               auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
               if (nullptr == bat) {
-                mData = {-9999.0, -9999.0, -9999.0, 0, 0, 0};
+                mData = {-9999.0, -9999.0, -9999.0, 0, 0, 0, -9999.0};
                 rData = {-9999.0, 0, 0};
                 bPort = -1;
                 bAddr = -1;
@@ -569,7 +584,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespFloatData(std::get<1>(mData), i);
                 break;
               case 12:  //温度变化率
-                addRespFloatData(std::get<1>(mData), i);
+                addRespFloatData(std::get<6>(mData), i);
                 break;
               case 14:  //剩余容量
                 addRespFloatData(std::get<0>(rData), i);
@@ -775,7 +790,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
             }
           }
-        } else {
+        } else if (address >= GROUP_R_TEST_REG_START && address < GROUP_R_TEST_REG_END) {  //手动内阻测试
+            for (int i = address; i < address + nb;) {
+                addRespInt16Data(0, i);
+            }
+        }else {
           rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_ADDRESS, rsp, TRUE);
         }
       }
@@ -852,10 +871,10 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   case 2:  //组电压下限
                       getFloatData(groupThreaholds[gIndex].min_vol);
                       break;
-                  case 4:  //浮充上限
+                  case 4:  //浮充电压上限
                       getFloatData(groupThreaholds[gIndex].max_fc_vol);
                       break;
-                  case 6:  //浮充下限
+                  case 6:  //浮充电压下限
                       getFloatData(groupThreaholds[gIndex].min_fc_vol);
                       break;
                   case 8:  //均充电压上限
@@ -867,10 +886,10 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   case 12:  //电压均衡度门限
                       getFloatData(groupThreaholds[gIndex].max_equ_vol);
                       break;
-                  case 14:  //温度上限
+                  case 14:  //电池温度上限
                       getFloatData(groupThreaholds[gIndex].max_temp);
                       break;
-                  case 16:  //温度下限
+                  case 16:  //电池温度下限
                       getFloatData(groupThreaholds[gIndex].min_temp);
                       break;
                   case 18:  //充电电流上限
@@ -879,7 +898,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   case 20:  //放电电流上限
                       getFloatData(groupThreaholds[gIndex].max_dc_cur);
                       break;
-                  case 22:  //电阻变化率上限
+                  case 22:  //内阻变化率上限
                       getFloatData(groupThreaholds[gIndex].max_rc_ir);
                       break;
                   case 24:  //内阻均衡度上限

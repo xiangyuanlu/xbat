@@ -275,7 +275,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 
   serialPort_->Write(req->frm_, req->frmLen_);
   setReq(addr, req);
-  //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   shared_ptr<Response> resp = nullptr;
   if (cmd == 0x11) {
     resp = req->Wait(5000);  //采集内阻时，等待时间较长
@@ -293,7 +293,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 
   serialPort_->Write(req->frm_, req->frmLen_);
   setReq(addr, req);
-  //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   auto resp = req->Wait(500);
   return resp;
 }
@@ -309,7 +309,7 @@ shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     addr = rAddr > iAddr ? rAddr : iAddr;
   }
   setReq(addr, req);
-  //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
+//    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   return req;
 }
 
@@ -385,11 +385,11 @@ void Xbus::recvLoop() {
   int frmLen = 0;
   while (true) {
     int length = serialPort_->Read(buffer, 128);
-    //        if (length < 0 && tempLen_ > 0) {
-    //            length = tempLen_;
-    //            memcpy(buffer, tempTest_, length);
-    //            tempLen_ = 0;
-    //        }
+//        if (length < 0 && tempLen_ > 0) {
+//            length = tempLen_;
+//            memcpy(buffer, tempTest_, length);
+//            tempLen_ = 0;
+//        }
     if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
       std::array<char, 256> rh;
       std::memcpy(rh.data(), buffer, length);
@@ -493,7 +493,7 @@ void Xbus::workLoop() {
       }
       serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
       setReq(reqRealtime_->Address(), reqRealtime_);
-      //            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
+//            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
 
       reqRealtime_->Wait(tWait);
       reqRealtime_ = nullptr;
@@ -628,7 +628,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
   return rc;
 }
 
-// void Xbus::SetRecData(unsigned char *data, int len) {
+//void Xbus::SetRecData(unsigned char *data, int len) {
 //    std::this_thread::sleep_for(100ms);
 //    if (data[1] == 0xFE) {
 //        if (data[3] == 0x01) {//加载启动命令
@@ -677,12 +677,12 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
 //            }
 ////            if (data[3] == 0x12) value = 260+rand()%10;
 //            if (data[3] == 0x12) value = 260+addr;
-//            if (data[3] == 0x13) {
-//                value = 0;
-//                if (me_count > 10) value = -220-rand()%10;
-//                me_count++;
-//            }
-////            if (data[3] == 0x13) value = -100-addr;
+////            if (data[3] == 0x13) {
+////                value = 0;
+////                if (me_count > 10) value = -220-rand()%10;
+////                me_count++;
+////            }
+//            if (data[3] == 0x13) value = 100-addr;
 ////            if (data[3] == 0x14) value = 1000+rand()%100;
 //            if (data[3] == 0x14) value = 1000+addr;
 ////            if (data[3] == 0x16) value = 4500+rand()%10;
@@ -701,22 +701,23 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
 //        case 0x18:
 //        {
 //            unsigned short int valueV;
-//            short int valueT = -260+rand()%10;
-////            short int valueT = -260+addr;
+////            short int valueT = 260+rand()%10;
+//            short int valueT = -260+addr;
 ////            if (data[3] == 0x15) valueV = 1200+rand()%100;
-//            if (data[3] == 0x15) {
-//                if (me_count > 10 && addr < 256) {
-//                    valueV = v_arr[addr]-rand()%3;
-//                    v_arr[addr] = valueV;
-//                } else {
-//                    valueV = 1200+rand()%100;
-//                    if (addr < 256) {
-//                        v_arr[addr] = valueV;
-//                    }
-//                }
-//            }
-//            if (data[3] == 0x18) valueV = 12000+rand()%1000;
-////            if (data[3] == 0x18) valueV = 12000+addr;
+//            if (data[3] == 0x15) valueV = 1200+addr;
+////            if (data[3] == 0x15) {
+////                if (me_count > 10 && addr < 256) {
+////                    valueV = v_arr[addr]-rand()%3;
+////                    v_arr[addr] = valueV;
+////                } else {
+////                    valueV = 1200+rand()%100;
+////                    if (addr < 256) {
+////                        v_arr[addr] = valueV;
+////                    }
+////                }
+////            }
+////            if (data[3] == 0x18) valueV = 12000+rand()%1000;
+//            if (data[3] == 0x18) valueV = 12000+addr;
 //
 //            memcpy(tempTest_, data, 4);
 //            tempTest_[4] = (valueV >> 0) & 0xff;
@@ -727,6 +728,25 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
 //            tempTest_[8] = (crc >> 0) & 0xff;
 //            tempTest_[9] = (crc >> 8) & 0xff;
 //            tempLen_ = 10;
+//            break;
+//        }
+//        case 0x19:
+//        {
+//            unsigned short int valueV = 12000+addr;
+//            short int valueT = -260+addr;
+//            unsigned short int valueTR = 10+addr;
+//
+//            memcpy(tempTest_, data, 6);
+//            tempTest_[4] = (valueV >> 0) & 0xff;
+//            tempTest_[5] = (valueV >> 8) & 0xff;
+//            tempTest_[6] = (valueT >> 0) & 0xff;
+//            tempTest_[7] = (valueT >> 8) & 0xff;
+//            tempTest_[8] = (valueTR >> 0) & 0xff;
+//            tempTest_[9] = (valueTR >> 8) & 0xff;
+//            auto crc = CRC::CheckCRC((unsigned char *) tempTest_, 10);
+//            tempTest_[10] = (crc >> 0) & 0xff;
+//            tempTest_[11] = (crc >> 8) & 0xff;
+//            tempLen_ = 12;
 //            break;
 //        }
 //        case 0x20:

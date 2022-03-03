@@ -56,6 +56,20 @@ class GroupThreshold {
   float max_t_change = -99999;  //温度变化率上限
 
   bool CheckGroupThreshold();
+  bool max_vol_isValid();
+  bool min_vol_isValid();
+  bool max_fc_vol_isValid();
+  bool min_fc_vol_isValid();
+  bool max_c_vol_isValid();
+  bool min_dc_vol_isValid();
+  bool max_equ_vol_isValid();
+  bool max_temp_isValid();
+  bool min_temp_isValid();
+  bool max_c_cur_isValid();
+  bool max_dc_cur_isValid();
+  bool max_rc_ir_isValid();
+  bool max_equ_ir_isValid();
+  bool max_t_change_isValid();
 };
 
 class ConfigGroup : public Config {

@@ -22,7 +22,7 @@ class Battery : public Transfer::Transaction {
 
   int Invalidate(int mod) override;
 
-  tuple<float, float, float, int, int, bool> GetMeasureData();
+  tuple<float, float, float, int, int, bool, float> GetMeasureData();
   tuple<float, int, int> GetRemainData();
   int GetPort();
   int GetAddr();

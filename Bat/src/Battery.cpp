@@ -131,7 +131,7 @@ int Battery::Invalidate(int mod) {
   return 0;
 }
 
-tuple<float, float, float, int, int, bool> Battery::GetMeasureData() {
+tuple<float, float, float, int, int, bool, float> Battery::GetMeasureData() {
   if (vValue_ <= ERROR_DATA_VALUE + 0.1 && tValue_ <= ERROR_DATA_VALUE + 0.1) {
     GetSensor();
   }
@@ -139,10 +139,15 @@ tuple<float, float, float, int, int, bool> Battery::GetMeasureData() {
   if (rValueUpdate_) {
     rValueUpdate_ = false;
   }
-  return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate};
+  return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_};
 }
 
-tuple<float, int, int> Battery::GetRemainData() { return {remainVolume_, remainTime_, soh_}; }
+tuple<float, int, int> Battery::GetRemainData() {
+    if (remainVolume_ > 0) {
+        return {remainVolume_, remainTime_, soh_};
+    }
+    return {NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE};
+}
 
 int Battery::GetPort() { return port_; }
 
@@ -242,7 +247,7 @@ void Battery::InitTelemetry() {
                });
 
   // Alarm北向测点,ID从 2 开始编号
-  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_1", "第" + to_string(batIndex_) + "节电池电压状态", "int", "",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_1", "第" + to_string(batIndex_) + "节电压状态", "int", "",
                [&]() -> shared_ptr<Metric> {
                    int alarmStatus = 0;
                    alarmStatus = v_fc_too_large_ ? 1 : alarmStatus;
@@ -251,7 +256,7 @@ void Battery::InitTelemetry() {
                    alarmStatus = v_discharge_too_small_ ? 4 : alarmStatus;
                    return make_shared<Metric>((int)alarmStatus, 1);
                });
-    AddTelemetry(pid, "2_" + to_string(batIndex_) + "_2", "第" + to_string(batIndex_) + "节电池温度状态", "int", "",
+    AddTelemetry(pid, "2_" + to_string(batIndex_) + "_2", "第" + to_string(batIndex_) + "节温度状态", "int", "",
                  [&]() -> shared_ptr<Metric> {
                      int alarmStatus = 0;
                      alarmStatus = t_too_large_ ? 1 : alarmStatus;
@@ -271,7 +276,7 @@ void Battery::InitTelemetry() {
                [&]() -> shared_ptr<Metric> {
                    return make_shared<Metric>((int)r_change_too_large_, 1);
                });
-  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_6", "第" + to_string(batIndex_) + "温度变化率超限告警", "int", "",
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_6", "第" + to_string(batIndex_) + "节温度变化率超限告警", "int", "",
                [&]() -> shared_ptr<Metric> {
                    return make_shared<Metric>((int)t_change_too_large_, 1);
                });

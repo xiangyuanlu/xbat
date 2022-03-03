@@ -218,16 +218,20 @@ json Group::GetParam() {
   js["next_day"] = groupParam_.r_next_time;
   js["status"] = collectRStatus_;  //内阻采集状态
 
-  string surStr = fmt::format("{:.{}f}", groupParam_.c_cur, 2);  //两位精度
+  string curStr = fmt::format("{:.{}f}", groupParam_.c_cur, 2);  //两位精度
   while (true) {
-    if (surStr[surStr.size() - 1] == '0' || surStr[surStr.size() - 1] == '.') {
-      surStr = surStr.substr(0, surStr.size() - 1);
+    int endPos = curStr.size() - 1;
+    if (curStr[endPos] == '0' ) {
+        curStr = curStr.substr(0, endPos);
+    } else if (curStr[endPos] == '.') {
+        curStr = curStr.substr(0, endPos);
+        break;
     } else {
       break;
     }
   }
 
-  js["condition_for_charge"] = surStr;
+  js["condition_for_charge"] = curStr;
   //    js["condition_for_disCharge"] = groupParam_.dc_cur;
   js["period_dc"] = groupParam_.c_cycle;
   //    js["period_on_disCharge"] = groupParam_.dc_cycle;
@@ -238,59 +242,156 @@ json Group::GetParam() {
 
 void Group::GetThreshold(string& threshold, json* js) {
   if (js != nullptr) {
-    (*js)["group"] = groupIndex_;
-    if (groupThreshold_.max_vol > 0.001) {
-      (*js)["group_v_max"] = UtilString::FloatToString(groupThreshold_.max_vol, 3);
-      (*js)["group_v_min"] = UtilString::FloatToString(groupThreshold_.min_vol, 3);
-      (*js)["v_fc_max"] = UtilString::FloatToString(groupThreshold_.max_fc_vol, 3);
-      (*js)["v_fc_min"] = UtilString::FloatToString(groupThreshold_.min_fc_vol, 3);
-      (*js)["v_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_vol, 3);
-      (*js)["v_discharge_min"] = UtilString::FloatToString(groupThreshold_.min_dc_vol, 3);
-      (*js)["v_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_vol, 3);
-      (*js)["t_max"] = UtilString::FloatToString(groupThreshold_.max_temp, 1);
-      (*js)["t_min"] = UtilString::FloatToString(groupThreshold_.min_temp, 1);
-      (*js)["i_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_cur, 1);
-      (*js)["i_discharge_max"] = UtilString::FloatToString(groupThreshold_.max_dc_cur, 1);
-      (*js)["r_change_max"] = UtilString::FloatToString(groupThreshold_.max_rc_ir, 1);
-      (*js)["r_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_ir, 2);
-      (*js)["t_change_max"] = UtilString::FloatToString(groupThreshold_.max_t_change, 2);
-    } else {
+      (*js)["group"] = groupIndex_;
       json nul;
-      (*js)["group_v_max"] = nul;
-      (*js)["group_v_min"] = nul;
-      (*js)["v_fc_max"] = nul;
-      (*js)["v_fc_min"] = nul;
-      (*js)["v_charge_max"] = nul;
-      (*js)["v_discharge_min"] = nul;
-      (*js)["v_equilibrium_max"] = nul;
-      (*js)["t_max"] = nul;
-      (*js)["t_min"] = nul;
-      (*js)["i_charge_max"] = nul;
-      (*js)["i_discharge_max"] = nul;
-      (*js)["r_change_max"] = nul;
-      (*js)["r_equilibrium_max"] = nul;
-      (*js)["t_change_max"] = nul;
-    }
+
+      //校验值是否符号范围要求
+      if (groupThreshold_.max_vol_isValid()) {
+          (*js)["group_v_max"] = UtilString::FloatToString(groupThreshold_.max_vol, 3);
+      } else {
+          (*js)["group_v_max"] = nul;
+      }
+      if (groupThreshold_.min_vol_isValid()) {
+          (*js)["group_v_min"] = UtilString::FloatToString(groupThreshold_.min_vol, 3);
+      } else {
+          (*js)["group_v_min"] = nul;
+      }
+      if (groupThreshold_.max_fc_vol_isValid()) {
+          (*js)["v_fc_max"] = UtilString::FloatToString(groupThreshold_.max_fc_vol, 3);
+      } else {
+          (*js)["v_fc_max"] = nul;
+      }
+      if (groupThreshold_.min_fc_vol_isValid()) {
+          (*js)["v_fc_min"] = UtilString::FloatToString(groupThreshold_.min_fc_vol, 3);
+      } else {
+          (*js)["v_fc_min"] = nul;
+      }
+      if (groupThreshold_.max_c_vol_isValid()) {
+          (*js)["v_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_vol, 3);
+      } else {
+          (*js)["v_charge_max"] = nul;
+      }
+      if (groupThreshold_.min_dc_vol_isValid()) {
+          (*js)["v_discharge_min"] = UtilString::FloatToString(groupThreshold_.min_dc_vol, 3);
+      } else {
+          (*js)["v_discharge_min"] = nul;
+      }
+      if (groupThreshold_.max_equ_vol_isValid()) {
+          (*js)["v_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_vol, 3);
+      } else {
+          (*js)["v_equilibrium_max"] = nul;
+      }
+      if (groupThreshold_.max_temp_isValid()) {
+          (*js)["t_max"] = UtilString::FloatToString(groupThreshold_.max_temp, 1);
+      } else {
+          (*js)["t_max"] = nul;
+      }
+      if (groupThreshold_.min_temp_isValid()) {
+          (*js)["t_min"] = UtilString::FloatToString(groupThreshold_.min_temp, 1);
+      } else {
+          (*js)["t_min"] = nul;
+      }
+      if (groupThreshold_.max_c_cur_isValid()) {
+          (*js)["i_charge_max"] = UtilString::FloatToString(groupThreshold_.max_c_cur, 1);
+      } else {
+          (*js)["i_charge_max"] = nul;
+      }
+      if (groupThreshold_.max_dc_cur_isValid()) {
+          (*js)["i_discharge_max"] = UtilString::FloatToString(groupThreshold_.max_dc_cur, 1);
+      } else {
+          (*js)["i_discharge_max"] = nul;
+      }
+      if (groupThreshold_.max_rc_ir_isValid()) {
+          (*js)["r_change_max"] = UtilString::FloatToString(groupThreshold_.max_rc_ir, 1);
+      } else {
+          (*js)["r_change_max"] = nul;
+      }
+      if (groupThreshold_.max_equ_ir_isValid()) {
+          (*js)["r_equilibrium_max"] = UtilString::FloatToString(groupThreshold_.max_equ_ir, 2);
+      } else {
+          (*js)["r_equilibrium_max"] = nul;
+      }
+      if (groupThreshold_.max_t_change_isValid()) {
+          (*js)["t_change_max"] = UtilString::FloatToString(groupThreshold_.max_t_change, 2);
+      } else {
+          (*js)["t_change_max"] = nul;
+      }
+
   } else {
     threshold += to_string(groupIndex_ + 1) + ",";
-    if (groupThreshold_.max_vol >= 0) {
-      threshold += UtilString::FloatToString(groupThreshold_.max_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.min_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_fc_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.min_fc_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_c_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.min_dc_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_equ_vol, 3) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_temp, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.min_temp, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + ",";
-      threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + "\n";
-    } else {
-      threshold += ",,,,,,,,,,,,,\n";
-    }
+
+      //校验值是否符号范围要求
+      if (groupThreshold_.max_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.min_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.min_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_fc_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_fc_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.min_fc_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.min_fc_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_c_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_c_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.min_dc_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.min_dc_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_equ_vol_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_equ_vol, 3) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_temp_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_temp, 1) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.min_temp_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.min_temp, 1) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_c_cur_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_dc_cur_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_dc_cur, 1) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_rc_ir_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_rc_ir, 1) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_equ_ir_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + ",";
+      } else {
+          threshold += ",";
+      }
+      if (groupThreshold_.max_t_change_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + "\n";
+      } else {
+          threshold += "\n";
+      }
+
   }
 }
 
@@ -404,7 +505,7 @@ shared_ptr<Battery> Group::GetBattery(int index) {
 }
 
 int Group::SetParam(int r_cycle, int r_time) {
-  std::unique_lock<mutex> lk(mtxGroupConfig_);
+//  std::unique_lock<mutex> lk(mtxGroupConfig_);
   groupParam_.r_cycle = r_cycle;
   groupParam_.r_time = r_time;
   if (r_cycle == 0) {
@@ -421,7 +522,7 @@ int Group::SetParam(int r_cycle, int r_time) {
 }
 
 int Group::SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle, int try_cnt) {
-  std::unique_lock<mutex> lk(mtxGroupConfig_);
+//  std::unique_lock<mutex> lk(mtxGroupConfig_);
   groupParam_.c_cur = c_cur;
   groupParam_.dc_cur = dc_cur;
   groupParam_.c_cycle = c_cycle;
@@ -436,7 +537,7 @@ int Group::SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc
 }
 
 int Group::SetThreshold(Config::GroupThreshold& threshold) {
-  std::unique_lock<mutex> lk(mtxGroupConfig_);
+//  std::unique_lock<mutex> lk(mtxGroupConfig_);
   groupThreshold_ = threshold;
   auto& configGroup = Config::ConfigGroup::GetInstance();
   configGroup.SetGroupThreshold(groupIndex_, threshold);
@@ -444,7 +545,7 @@ int Group::SetThreshold(Config::GroupThreshold& threshold) {
   configGroup.Save();
 
     for (auto tele : mpTelemetry_) {
-        std::shared_ptr<Metric> m = tele.second->GetterMetric();;
+        std::shared_ptr<Metric> m = tele.second->GetterMetric();
         if (m != nullptr && tele.first[0] == '3') {
             MetricManager::GetInstance().AddMetric(m);
         }
@@ -750,7 +851,7 @@ void Group::InitTelemetry() {
                      Config::GroupThreshold threshold = groupThreshold_;
                      return SetThresholdByMetric(args, threshold, threshold.max_equ_ir);
     });
-    AddTelemetry(pid, "3_0_14", "温度变化率上限", "float", "v",
+    AddTelemetry(pid, "3_0_14", "温度变化率上限", "float", "℃/S",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_t_change, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
@@ -951,7 +1052,7 @@ void Group::CalAverage(bool allCal) {
   for (auto bat : batterys_) {
     if (!groupRun_) return;
 
-    auto [v, t, r, vTime, rTime, rUpdate] = bat->GetMeasureData();
+    auto [v, t, r, vTime, rTime, rUpdate, tRate] = bat->GetMeasureData();
 
     if (v > ERROR_DATA_VALUE + 1) {
       if (allCal) {  //计算全部模块
@@ -1078,10 +1179,7 @@ void Group::CheckAlarmByThreshold() {
   auto& aMng = AlarmManager::GetInstance();
 
   // 校验阀值参数,阈值参数在有效范围内才进行检查是否告警和恢复
-  float minVolThreshold = 0.001;
-  float minCurThreshold = 0.01;
-  float minTempThreshold = 0.01;
-  if (groupThreshold_.max_vol > minVolThreshold) {
+  if (groupThreshold_.max_vol_isValid()) {
       if (groupVValue_ > groupThreshold_.max_vol) {  //组电压过高报警
           auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_LARGE, groupVValue_);
           aMng.AddAlarm(alarm);
@@ -1096,7 +1194,7 @@ void Group::CheckAlarmByThreshold() {
   }
 
   //组电压过低报警
-  if (groupThreshold_.min_vol > minVolThreshold) {
+  if (groupThreshold_.min_vol_isValid()) {
       if (groupVValue_ < groupThreshold_.min_vol && groupVValue_ > ERROR_DATA_VALUE + 1) {  //组电压过低告警
           auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_V_GROUP_TOO_SMALL, groupVValue_);
           aMng.AddAlarm(alarm);
@@ -1110,7 +1208,7 @@ void Group::CheckAlarmByThreshold() {
       alarmStatus_[5] = 0;
   }
 
-  if (groupThreshold_.max_c_cur > minCurThreshold && groupIValue_ > groupThreshold_.max_c_cur) {  //充电电流过高告警
+  if (groupThreshold_.max_c_cur_isValid() && groupIValue_ > groupThreshold_.max_c_cur) {  //充电电流过高告警
       auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_CHARGE_TOO_LARGE, groupIValue_);
       aMng.AddAlarm(alarm);
       alarmStatus_[0] = 1;
@@ -1118,7 +1216,7 @@ void Group::CheckAlarmByThreshold() {
       aMng.ResAlarm(groupIndex_, ALARM_I_CHARGE_TOO_LARGE);
       alarmStatus_[0] = 0;
   }
-  if (groupThreshold_.max_dc_cur >minCurThreshold && groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE &&
+  if (groupThreshold_.max_dc_cur_isValid() && groupIValue_ < 0 && groupIValue_ > ERROR_DATA_VALUE &&
       fabs(groupIValue_) > groupThreshold_.max_dc_cur) {  //放电电流过高
       auto alarm = make_shared<AlarmInfo>(-1, 0, groupIndex_, 0, ALARM_I_DISCHARGE_TOO_LARGE, groupIValue_);
       aMng.AddAlarm(alarm);
@@ -1150,7 +1248,7 @@ void Group::CheckAlarmByThreshold() {
     }
 
     if (chargeStatus_ == GROUP_CHARGE) {     //充电
-      if (groupThreshold_.max_c_vol > minVolThreshold && fv > groupThreshold_.max_c_vol) {  //充电电压过大
+      if (groupThreshold_.max_c_vol_isValid() && fv > groupThreshold_.max_c_vol) {  //充电电压过大
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_CHARGE_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, true);
@@ -1159,7 +1257,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, false);
       }
     } else if (chargeStatus_ == GROUP_DISCHARGE) {      //放电
-      if (groupThreshold_.min_dc_vol > minVolThreshold && fv > 0 && fv < groupThreshold_.min_dc_vol) {  //放电电压过小
+      if (groupThreshold_.min_dc_vol_isValid() && fv > 0 && fv < groupThreshold_.min_dc_vol) {  //放电电压过小
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_DISCHARGE_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, true);
@@ -1168,7 +1266,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, false);
       }
     } else {                                  //浮充
-      if (groupThreshold_.max_fc_vol > minVolThreshold && fv > groupThreshold_.max_fc_vol) {  //浮充电压上限
+      if (groupThreshold_.max_fc_vol_isValid() && fv > groupThreshold_.max_fc_vol) {  //浮充电压上限
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_LARGE, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_FC_TOO_LARGE, true);
@@ -1177,7 +1275,7 @@ void Group::CheckAlarmByThreshold() {
         bat->SetAlarm(ALARM_V_FC_TOO_LARGE, false);
       }
 
-      if (groupThreshold_.min_fc_vol > minVolThreshold && fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {  //浮充电压下限
+      if (groupThreshold_.min_fc_vol_isValid() && fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {  //浮充电压下限
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_FC_TOO_SMALL, fv);
         aMng.AddAlarm(alarm);
         bat->SetAlarm(ALARM_V_FC_TOO_SMALL, true);
@@ -1188,8 +1286,8 @@ void Group::CheckAlarmByThreshold() {
     }
 
     // 设置有温度阈值，才进行检查是否告警和恢复
-    if (fabs(groupThreshold_.max_temp - groupThreshold_.min_temp) > minTempThreshold) {
-        if (groupThreshold_.max_temp >= -100 && groupThreshold_.max_temp <= 100) {
+    if (fabs(groupThreshold_.max_temp - groupThreshold_.min_temp) > 0.01) { //旧版本两个默认值都是0，此时是没设置告警的
+        if (groupThreshold_.max_temp_isValid()) {
             //检查温度告警
             if (ft > groupThreshold_.max_temp) {  //温度上限
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_LARGE, ft);
@@ -1199,9 +1297,12 @@ void Group::CheckAlarmByThreshold() {
                 aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
                 bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
             }
+        } else {
+            aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
+            bat->SetAlarm(ALARM_T_BATTERY_TOO_LARGE, false);
         }
 
-        if (groupThreshold_.min_temp >= -100 && groupThreshold_.min_temp <= 100) {
+        if (groupThreshold_.min_temp_isValid()) {
             if (ft < groupThreshold_.min_temp && ft > ERROR_DATA_VALUE) {  //温度下限
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_BATTERY_TOO_SMALL, ft);
                 aMng.AddAlarm(alarm);
@@ -1210,6 +1311,9 @@ void Group::CheckAlarmByThreshold() {
                 aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
                 bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
             }
+        } else {
+            aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_SMALL);
+            bat->SetAlarm(ALARM_T_BATTERY_TOO_SMALL, false);
         }
     } else {
         aMng.ResAlarm(port, addr, ALARM_T_BATTERY_TOO_LARGE);
@@ -1221,7 +1325,7 @@ void Group::CheckAlarmByThreshold() {
     float vEquilibrium = bat->vEquilibrium_;
     float rEquilibrium = bat->rEquilibrium_;
     float rRate = bat->rRate_;
-    if (fr > ERROR_DATA_VALUE + 0.1 && groupThreshold_.max_rc_ir > 0.01) {  //内阻小于0的时候意味着采集内阻值失败，不做检查
+    if (fr > ERROR_DATA_VALUE + 0.1 && groupThreshold_.max_rc_ir_isValid()) {  //内阻小于0的时候意味着采集内阻值失败，不做检查
       //检查电阻变化率告警
       if (rRate > groupThreshold_.max_rc_ir) {
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_CHANGE_TOO_LARGE, rRate);
@@ -1233,7 +1337,7 @@ void Group::CheckAlarmByThreshold() {
       }
 
       //电阻均衡度
-      if (groupThreshold_.max_equ_ir > 0.01 && fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
+      if (groupThreshold_.max_equ_ir_isValid() && fabs(rEquilibrium) > groupThreshold_.max_equ_ir && rEquilibrium > ERROR_DATA_VALUE) {
         auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_R_EQUILIBRIUM_TOO_LARGE,
                                             rEquilibrium);
         aMng.AddAlarm(alarm);
@@ -1246,7 +1350,7 @@ void Group::CheckAlarmByThreshold() {
     }
 
     //检查电压均衡度告警
-    if (groupThreshold_.max_equ_vol > minVolThreshold &&
+    if (groupThreshold_.max_equ_vol_isValid() &&
     fabs(vEquilibrium) > groupThreshold_.max_equ_vol && vEquilibrium > ERROR_DATA_VALUE) {
       auto alarm =
           make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_V_EQUILIBRIUM_TOO_LARGE, vEquilibrium);
@@ -1260,7 +1364,7 @@ void Group::CheckAlarmByThreshold() {
 
     //温度变化率超限告警
     float tRate = bat->tRate_;
-    if (groupThreshold_.max_t_change > minTempThreshold &&
+    if (groupThreshold_.max_t_change_isValid() &&
     fabs(tRate) > groupThreshold_.max_t_change && tRate > ERROR_DATA_VALUE) {
       auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, ALARM_T_CHARGE_TOO_LARGE, tRate);
       aMng.AddAlarm(alarm);
@@ -1287,7 +1391,7 @@ void Group::AverageCalLoop() {
     }
     //        long ts = UtilTime::GetMillisecond();
     std::this_thread::sleep_for(20ms);
-    std::unique_lock<mutex> lk(mtxGroupConfig_);  //避免设置参数时，与当前线程计算相冲突
+//    std::unique_lock<mutex> lk(mtxGroupConfig_);  //避免设置参数时，与当前线程计算相冲突
     CalNextMesTime();
     CalGroupI();
     CalGroupV();
