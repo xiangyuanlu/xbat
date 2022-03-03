@@ -765,97 +765,193 @@ void Group::InitTelemetry() {
   AddTelemetry(pid, "2_0_6", "组电压过低", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[5], 1); });
 
-  auto SetThresholdByMetric = [&] (string &args, Config::GroupThreshold & threshold, float &fv) {
-      fv = atof(args.c_str());
-      if (threshold.CheckGroupThreshold()) {
-          SetThreshold(threshold);
-          return 0;
-      }
-      return -1;
+  auto SaveThresholdConfig = [&] () {
+      auto& configGroup = Config::ConfigGroup::GetInstance();
+      configGroup.SetGroupThreshold(groupIndex_, groupThreshold_);
+      configGroup.FileChange();
+      configGroup.Save();
   };
     AddTelemetry(pid, "3_0_1", "组电压上限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_vol);
+                     threshold.max_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_2", "组电压下限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.min_vol);
+                     threshold.min_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_3", "浮充电压上限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_fc_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_fc_vol);
+                     threshold.max_fc_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_4", "浮充电压下限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_fc_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.min_fc_vol);
+                     threshold.min_fc_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_5", "充电电压上限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_c_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_c_vol);
+                     threshold.max_c_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_6", "放电电压下限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_dc_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.min_dc_vol);
+                     threshold.min_dc_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_7", "电压均衡度门限", "float", "v",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_equ_vol, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_equ_vol);
+                     threshold.max_equ_vol = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_8", "温度上限", "float", "℃",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_temp, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_temp);
+                     threshold.max_temp = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_9", "温度下限", "float", "℃",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.min_temp, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.min_temp);
+                     threshold.min_temp = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_10", "充电电流上限", "float", "A",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_c_cur, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_c_cur);
+                     threshold.max_c_cur = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_11", "放电电流上限", "float", "A",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_dc_cur, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_dc_cur);
+                     threshold.max_dc_cur = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_12", "电阻变化率上限", "float", "%",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_rc_ir, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_rc_ir);
+                     threshold.max_rc_ir = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_13", "内阻均衡度上限", "float", "mΩ",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_equ_ir, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_equ_ir);
+                     threshold.max_equ_ir = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
     AddTelemetry(pid, "3_0_14", "温度变化率上限", "float", "℃/S",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(groupThreshold_.max_t_change, 1); },
                  [&](string args) -> int {
                      Config::GroupThreshold threshold = groupThreshold_;
-                     return SetThresholdByMetric(args, threshold, threshold.max_t_change);
+                     threshold.max_t_change = atof(args.c_str());
+                     if (threshold.CheckGroupThreshold()) {
+                         groupThreshold_ = threshold;
+                         SaveThresholdConfig();
+                         return 0;
+                     } else {
+                         return -1;
+                     }
     });
   AddTelemetry(
       pid, "3_0_15", "手动测试内阻", "int", "", [&]() -> shared_ptr<Metric> { return make_shared<Metric>(0, 1); },

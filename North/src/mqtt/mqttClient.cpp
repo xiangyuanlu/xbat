@@ -118,10 +118,10 @@ void MqttClient::MetricPublish() {
             r->set_attributes(t->Attribute());
             if (t->IsDel() == 1) {
                 teleCount--;
-                cout<<"del:"<<t->ID()<<endl;
+//                cout<<"del:"<<t->ID()<<endl;
                 r->set_deleted(1);
             } else {
-                cout<<t->ID()<<endl;
+//                cout<<t->ID()<<endl;
                 teleCount++;
             }
             num++;
