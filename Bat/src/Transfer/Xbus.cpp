@@ -99,8 +99,18 @@ int Xbus::autoAddress() {
       sensors_[0]->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
       this_thread::sleep_for(200ms);
       if (protocol_ >= V_3_1) {
-          sensors_[0]->SetBaudrate(baudrate_);  //编址前广播设置波特率
-          this_thread::sleep_for(200ms);
+          auto &config = ConfigXbus::GetInstance();
+          int curBaudrate = config.GetBaudrate(portIndex_);
+          //通过循环广播波特率
+          int baudrateArr[4] = {1200, 2400, 4800, 9600};
+          for (int j = 0; j < 4; j++) {
+              serialPort_->SetBaudRate(baudrateArr[j]);
+              this_thread::sleep_for(50ms);
+              sensors_[0]->SetBaudrate(curBaudrate);
+              this_thread::sleep_for(200ms);
+          }
+          serialPort_->SetBaudRate(curBaudrate);
+          this_thread::sleep_for(50ms);
       }
   }
 
@@ -228,6 +238,7 @@ int Xbus::setBaudrate() {
     if (rc != 0) {  //发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
       for (int j = 0; j < 4; j++) {
         serialPort_->SetBaudRate(baudrateArr[j]);
+        this_thread::sleep_for(20ms);
         rc = item.second->SetBaudrate(baudrate_);
         if (rc == 0) break;
       }
@@ -235,6 +246,7 @@ int Xbus::setBaudrate() {
         SPDLOG_ERROR("XBUS{0} setBaudrate error. addr:{1} baudrate:{2} .", portIndex_ + 1, item.first, baudrate_);
       }
       serialPort_->SetBaudRate(curBaudrate);  //发送完之后，重新将波特率修改回来
+      this_thread::sleep_for(20ms);
     }
     if (rc != 0) {
       if (setBaudrateRec_ != "") setBaudrateRec_ += ",";
