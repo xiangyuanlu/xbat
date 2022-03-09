@@ -146,7 +146,10 @@ void WindowManager::messageLoop()
 
                             string curDir = ConfigSystem::GetInstance().CurrentDir();
                             string filePath = curDir + "/Config";
-                            remove(filePath.c_str());
+                            if (remove(filePath.c_str()) != 0) {
+                                string cmd = "rm -rf " + filePath;
+                                system(cmd.c_str());
+                            }
 
                             filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
                             remove(filePath.c_str());
