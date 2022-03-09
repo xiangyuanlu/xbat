@@ -567,7 +567,7 @@ void handleExportThreshold() {
         remove(fileDir.c_str());
     }
 
-    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,充电电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,温度变化率,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度上限\n";
+    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,温度变化率上限,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度门限\n";
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = gMsg.GetGroup(i);
         if (!group) {

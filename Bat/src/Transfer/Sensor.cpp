@@ -645,7 +645,7 @@ float Sensor::GetValueTCR() {  // 3位小数精度
   }
   auto xbus = GetXbus();
   if (xbus->GetProtocol() >= SensorVersion::V_3_1) {  // V4.0+
-    return tChangeRate_ * 0.01;
+    return fabs(tChangeRate_ * 0.01);
   }
   return ERROR_DATA_VALUE;
 }

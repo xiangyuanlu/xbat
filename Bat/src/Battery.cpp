@@ -45,7 +45,7 @@ json Battery::GetInfo() {
 
   auto checkFloatData = [&](const string keyStr, float value, int bit) {
     if (value <= ERROR_DATA_VALUE + 1) {
-      js[keyStr] = nul;
+      js[keyStr] = "NA";
     } else {
       js[keyStr] = Util::UtilString::FloatToString(value, bit);
     }

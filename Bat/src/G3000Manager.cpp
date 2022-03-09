@@ -275,7 +275,7 @@ int G3000Manager::SyncTime() {
     auto& config = ConfigTime::GetInstance();
     auto data = config.GetTimeSyncInfo();
     int auto_status = std::get<3>(data);
-    if (auto_status == 0 && !sync) {
+    if (auto_status == 0) {
         return 0;
     }
     string timeServer = std::get<0>(data);

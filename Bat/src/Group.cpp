@@ -634,11 +634,13 @@ int Group::SetSleepStatus(int status, bool interrupt) {
                 aMng.ResAlarm(port, addr, alarmType);
                 SPDLOG_ERROR("Set Sensor Sleep Status error, port:{0}, addr:{1}, group:{2}, rc:{3}",
                              port, addr, groupIndex_, rc);
+                this_thread::sleep_for(200ms);
                 sleepStatus_ = status;
                 return bat->batIndex_;
             }
         }
     }
+  this_thread::sleep_for(200ms);
   sleepStatus_ = status;
   return 0;
 }

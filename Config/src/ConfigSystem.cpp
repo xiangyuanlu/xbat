@@ -217,15 +217,16 @@ string ConfigSystem::GetAlarmFilePath() {
         path = CurrentDir() + "/Data/AlarmData";
     }
 
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
+
     //旧版本数据路径变更，此处将路径移动到默认路径下
-    if (access(path.c_str(), F_OK) != 0 && access("/xbrother/app/xbat/AlarmData", F_OK) == 0) {
-        string temp = CurrentDir() + "/Data";
-        string cmd = "";
-        if (access(temp.c_str(), F_OK) != 0) {
-            cmd = "mkdir -p " + temp;
-            system(cmd.c_str());
-        }
-        cmd = "mv /xbrother/app/xbat/AlarmData " + temp;
+    if (access("/xbrother/app/xbat/AlarmData", F_OK) == 0) {
+        string cmd = "mv /xbrother/app/xbat/AlarmData/* " + path;
+        system(cmd.c_str());
+        cmd = "rm -rf /xbrother/app/xbat/AlarmData";
         system(cmd.c_str());
     }
 
@@ -255,15 +256,16 @@ string ConfigSystem::GetHistoryFilePath() {
         path = CurrentDir() + "/Data/HistoryData";
     }
 
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
+
     //旧版本数据路径变更，此处将路径移动到默认路径下
-    if (access(path.c_str(), F_OK) != 0 && access("/xbrother/app/xbat/HistoryData", F_OK) == 0) {
-        string temp = CurrentDir() + "/Data";
-        string cmd = "";
-        if (access(temp.c_str(), F_OK) != 0) {
-            cmd = "mkdir -p " + temp;
-            system(cmd.c_str());
-        }
-        cmd = "mv /xbrother/app/xbat/HistoryData " + temp;
+    if (access("/xbrother/app/xbat/HistoryData", F_OK) == 0) {
+        string cmd = "mv /xbrother/app/xbat/HistoryData/* " + path;
+        system(cmd.c_str());
+        cmd = "rm -rf /xbrother/app/xbat/HistoryData";
         system(cmd.c_str());
     }
     return path;
