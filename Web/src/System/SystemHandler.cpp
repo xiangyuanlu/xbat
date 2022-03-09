@@ -256,14 +256,16 @@ void handleOperation(request& req, response& res) {
       std::this_thread::sleep_for(1000ms);
       string curDir = ConfigSystem::GetInstance().CurrentDir();
       string filePath = curDir + "/Config";
-      remove(filePath.c_str());
+      int rc = remove(filePath.c_str());
+        SPDLOG_ERROR("remove Config{0} {1}", rc, filePath.c_str());
 
       filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
-      remove(filePath.c_str());
-
+        rc = remove(filePath.c_str());
+        SPDLOG_ERROR("remove Alarm{0} {1}", rc, filePath.c_str());
       //删除历史数据
       filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
       remove(filePath.c_str());
+        SPDLOG_ERROR("remove History{0} {1}", rc, filePath.c_str());
 
       SPDLOG_ERROR("start restore");
       system("reboot");
