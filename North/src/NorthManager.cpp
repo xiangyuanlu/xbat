@@ -146,15 +146,15 @@ void NorthManager::CheckNorthSleep() {
                 }
                 SPDLOG_INFO("Set Xbus Awaken.");
                 //当处于休眠状态。执行唤醒
-                int rc = groupMgr.SetSleepStatus(0, true);
-                if (rc != 0) {
-                    lastSetSleepTime_ = std::time(nullptr);
-                    groupMgr.SetSleepStatus(1, false);
-                } else {
+                int rc = groupMgr.SetSleepStatus(0, false);
+//                if (rc != 0) {
+//                    lastSetSleepTime_ = std::time(nullptr);
+//                    groupMgr.SetSleepStatus(1, false);
+//                } else {
                     lastSetSleepTime_ = 0;
                     sleepStatus_ = 0;
                     nConfig.SetSleepStatus(sleepStatus_);
-                }
+//                }
             }
 
             continue;

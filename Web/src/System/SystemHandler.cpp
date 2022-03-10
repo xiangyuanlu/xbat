@@ -257,8 +257,7 @@ void handleOperation(request& req, response& res) {
       string curDir = ConfigSystem::GetInstance().CurrentDir();
       string filePath = curDir + "/Config";
       if (remove(filePath.c_str()) != 0) {
-          string cmd = "rm -rf " + filePath;
-          system(cmd.c_str());
+          system(string("rm -rf " + filePath).c_str());
       }
 
       filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
@@ -356,8 +355,8 @@ bool SystemUpdate() {
     return false;
   }
   SPDLOG_DEBUG("upgrade upgradeDir:{0}  curDir:{1}", upgradeDir, curDir);
-  remove(string(curDir + "www").c_str());  //需先删除www，否则软连接创建可能失败
-  remove(string(curDir + "xbat").c_str());
+  system(string("rm -rf " + curDir + "www").c_str());  //需先删除www，否则软连接创建可能失败
+  system(string("rm -rf " + curDir + "xbat").c_str());
   if (versionOld != "") {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
@@ -607,11 +606,11 @@ void handleSystemImport(request& req, response& res) {
   cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
   system(cmd.c_str());
 
-  remove(configPath.c_str());
-  remove(filePath.c_str());
+  system(string("rm -rf " + configPath).c_str());
+  system(string("rm -rf " + filePath).c_str());
 
   string alarmPath = ConfigSystem::GetInstance().GetAlarmFilePath() + "/RealAlarmData";
-  remove(alarmPath.c_str());
+  system(string("rm -rf " + alarmPath).c_str());
   //等待超时再重启
   auto rebootHandler = [&]() {
     // 等待1000ms，足够回复resp给网页的时间

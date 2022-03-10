@@ -95,35 +95,34 @@ int Xbus::autoAddress() {
   SPDLOG_ERROR("XBUS{0} AutoAddress start", portIndex_ + 1);
   autoAddrStatus_ = ADDRESSING;
 
-  if (sensors_[0]) {
-      sensors_[0]->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
-      this_thread::sleep_for(200ms);
-      if (protocol_ >= V_3_1) {
-          auto &config = ConfigXbus::GetInstance();
-          int curBaudrate = config.GetBaudrate(portIndex_);
-          //通过循环广播波特率
-          int baudrateArr[4] = {1200, 2400, 4800, 9600};
-          for (int j = 0; j < 4; j++) {
-              serialPort_->SetBaudRate(baudrateArr[j]);
-              this_thread::sleep_for(50ms);
-              sensors_[0]->SetBaudrate(curBaudrate);
-              this_thread::sleep_for(200ms);
-          }
-          serialPort_->SetBaudRate(curBaudrate);
-          this_thread::sleep_for(50ms);
-      }
-  }
+    // clean sensor
+    rSensorNum_ = 0;
+    iSensorNum_ = 0;
+    vSensorNum_ = 0;
+    {
+        std::unique_lock<mutex> lks(mtxAllSensor_);
+        sensors_.clear();
+        std::unique_lock<mutex> lk(mtxAllReqs_);
+        reqs_.clear();
+    }
 
-  // clean sensor
-  rSensorNum_ = 0;
-  iSensorNum_ = 0;
-  vSensorNum_ = 0;
-  {
-    std::unique_lock<mutex> lks(mtxAllSensor_);
-    sensors_.clear();
-    std::unique_lock<mutex> lk(mtxAllReqs_);
-    reqs_.clear();
-  }
+    auto sPtr = make_shared<Sensor>(portIndex_, 0);
+    sPtr->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
+    this_thread::sleep_for(200ms);
+    if (protocol_ >= V_3_1) {
+        auto &config = ConfigXbus::GetInstance();
+        int curBaudrate = config.GetBaudrate(portIndex_);
+        //通过循环广播波特率
+        int baudrateArr[4] = {1200, 2400, 4800, 9600};
+        for (int j = 0; j < 4; j++) {
+            serialPort_->SetBaudRate(baudrateArr[j]);
+            this_thread::sleep_for(50ms);
+            sPtr->SetBaudrate(curBaudrate);
+            this_thread::sleep_for(200ms);
+        }
+        serialPort_->SetBaudRate(curBaudrate);
+        this_thread::sleep_for(500ms);
+    }
 
   auto &config = ConfigGpio::GetInstance();
   string inGpio = "Xbus" + to_string(portIndex_ + 1) + "_IN";
@@ -497,7 +496,7 @@ void Xbus::workLoop() {
       if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         SPDLOG_TRACE("XBUS{0} Send data {1}", portIndex_ + 1, reqRealtime_->Dump().c_str());
       }
-
+      std::unique_lock<mutex> lk(mtxReq_);
       int tWait = 500;                                                       //根据不同命令等待不同时间
       if (reqRealtime_->frm_[3] == 0x11 || reqRealtime_->frm_[3] == 0x14) {  //内阻采集
         tWait = 5000;
@@ -592,7 +591,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
   int curBaudrate = config.GetBaudrate(portIndex_);  //当前波特率
 
   int rAddr = 0;
-  int iAddr = 0;
+  int iAddr = 0x8000;
   if (type == 0) {
     rAddr = addr;
   } else if (type == 1) {

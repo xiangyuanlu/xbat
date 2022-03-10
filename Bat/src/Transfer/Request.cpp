@@ -71,8 +71,8 @@ Request::Request(int addr, char cmd, float range)
     frm_[1] = (addr >> 0) & 0xff;
     frm_[2] = (addr >> 8) & 0xff;
     frm_[3] = cmd;
-    frm_[4] = (r >> 0) & 0xff;;
-    frm_[5] = (r >> 8) & 0xff;;
+    frm_[4] = (r >> 0) & 0xff;
+    frm_[5] = (r >> 8) & 0xff;
     auto crc = CRC::CheckCRC((unsigned char*)frm_, 6);
     frm_[6] = (crc >> 0) & 0xff;
     frm_[7] = (crc >> 8) & 0xff;
