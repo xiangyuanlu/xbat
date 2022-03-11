@@ -599,47 +599,51 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
   } else {
     iAddr = 0x9000 + addr;
   }
-
-  int rc = 0;
+  int rcAddr = -1;
+  //设置地址
   auto req = QueryAsync(00, 0x35, rAddr, iAddr);
   if (req) {
     auto resp = req->Wait(500);
-    if (resp == nullptr || !(resp->OK())) {
-      SPDLOG_INFO("XBUS{0} SetSensorAddress error, rAddr:{1} iAddr:{2}", portIndex_ + 1, rAddr, iAddr);
-      rc = -1;
+    if (resp != nullptr && resp->OK()) {
+        rcAddr = resp->GetAddr();
+    } else {
+        for (int j = 0; j < 4; j++) {  //发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将发送数据
+            if (baudrateArr[j] == curBaudrate) {
+                continue;
+            }
+            serialPort_->SetBaudRate(baudrateArr[j]);
+            this_thread::sleep_for(20ms);
+            auto req = QueryAsync(00, 0x35, rAddr, iAddr);
+            if (req) {
+                auto resp = req->Wait(500);
+                if (resp != nullptr && resp->OK()) {
+                    rcAddr = resp->GetAddr();
+                    break;
+                }
+            }
+        }
     }
   }
-  if (rc == 0) {
-    serialPort_->SetBaudRate(curBaudrate);
-    return rc;
+  if (rcAddr <= 0) {
+      SPDLOG_INFO("XBUS{0} SetSensorAddress error, rAddr:{1} iAddr:{2}", portIndex_ + 1, rAddr, iAddr);
+      serialPort_->SetBaudRate(curBaudrate);
+      return -1;
   }
 
-  for (int j = 0; j < 4; j++) {  //发送失败，判断为本地波特率与模块不符合，循环修改本地波特率，以不同波特率将信息发送出去
-    if (baudrateArr[j] == curBaudrate) {
-      continue;
-    }
-    serialPort_->SetBaudRate(baudrateArr[j]);
-    auto req = QueryAsync(00, 0x35, rAddr, iAddr);
-    if (req) {
-      auto resp = req->Wait(500);
-      if (resp != nullptr && resp->OK()) {
-        int rcAddr = resp->GetAddr();
-        if (rcAddr > 0 && baudrate > 0 && baudrate != baudrateArr[j]) {
-          //根据波特率判断是否要设置波特率
-          req = QueryAsync(rcAddr, 0xc3, baudrate);
-          if (req) {
-            resp = req->Wait(500);
-            if (resp == nullptr || !(resp->OK())) {
+  int rc = 0;
+  if (baudrate > 0) {
+      //根据波特率判断是否要设置波特率
+      req = QueryAsync(rcAddr, 0xc3, baudrate);
+      if (req) {
+          auto resp = req->Wait(500);
+          if (resp == nullptr || !(resp->OK())) {
               rc = -2;
-            }
-          } else {
-            rc = -3;
           }
-        }
-        break;
+      } else {
+          rc = -3;
       }
-    }
   }
+
   serialPort_->SetBaudRate(curBaudrate);
   return rc;
 }

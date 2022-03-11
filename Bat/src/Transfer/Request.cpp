@@ -51,8 +51,10 @@ Request::Request(int addr, char cmd, int baudrate)
             frm_[4] = 0x03;
             break;
         case 9600:
-        default:
             frm_[4] = 0x04;
+            break;
+        default:
+            frm_[4] = 0x01;
             break;
     }
 
