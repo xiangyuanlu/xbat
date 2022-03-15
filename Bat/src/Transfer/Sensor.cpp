@@ -375,6 +375,7 @@ int Sensor::RestoreI() {
   Restore(0x23);
   Restore(0x24);
   std::this_thread::sleep_for(3100ms);
+  MeasureI(true);
   return 0;
 }
 
@@ -382,6 +383,7 @@ int Sensor::RestoreGV() {
   Restore(0x25);
   Restore(0x26);
   std::this_thread::sleep_for(3100ms);
+  MeasureGV(true);
   return 0;
 }
 

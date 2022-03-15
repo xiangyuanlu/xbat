@@ -98,7 +98,7 @@ bool GroupThreshold::max_equ_ir_isValid() {
     return true;
 }
 bool GroupThreshold::max_t_change_isValid() {
-    if (max_t_change < 0.01 || max_t_change > 10) return false;//(0~10]
+    if (max_t_change < 0.001 || max_t_change > 10) return false;//(0~10]
     return true;
 }
 

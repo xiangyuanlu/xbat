@@ -232,9 +232,7 @@ json Group::GetParam() {
   }
 
   js["condition_for_charge"] = curStr;
-  //    js["condition_for_disCharge"] = groupParam_.dc_cur;
   js["period_dc"] = groupParam_.c_cycle;
-  //    js["period_on_disCharge"] = groupParam_.dc_cycle;
   js["period_fc"] = groupParam_.fc_cycle;
   js["retry_count"] = groupParam_.try_cnt;
   return js;

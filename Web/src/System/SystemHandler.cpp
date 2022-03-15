@@ -261,12 +261,14 @@ void handleOperation(request& req, response& res) {
       }
 
       filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
-      int rc = remove(filePath.c_str());
-      SPDLOG_DEBUG("remove Alarm{0} {1}", rc, filePath.c_str());
+      if (remove(filePath.c_str()) != 0) {
+        system(string("rm -rf " + filePath).c_str());
+      }
       //删除历史数据
       filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
-      remove(filePath.c_str());
-        SPDLOG_DEBUG("remove History{0} {1}", rc, filePath.c_str());
+      if (remove(filePath.c_str()) != 0) {
+          system(string("rm -rf " + filePath).c_str());
+      }
 
       SPDLOG_ERROR("start restore");
       system("reboot");

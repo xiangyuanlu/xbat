@@ -604,13 +604,30 @@ void handleGroupThreshold(request& req, response& res) {
         auto[t_max, t_min] = G3000Manager::GetInstance().GetTempThreshold();
         int relay = G3000Manager::GetInstance().GetRelayConfig();
         json nul;
+
+        auto floatToString = [&](float f) {
+            string str = fmt::format("{:.{}f}", f, 2);  //两位精度
+            while (true) {
+                int endPos = str.size() - 1;
+                if (str[endPos] == '0' ) {
+                    str = str.substr(0, endPos);
+                } else if (str[endPos] == '.') {
+                    str = str.substr(0, endPos);
+                    break;
+                } else {
+                    break;
+                }
+            }
+            return str;
+        };
+
         if (t_max > -100) {
-            jsData["t_max"] = t_max;
+            jsData["t_max"] = floatToString(t_max);
         } else {
             jsData["t_max"] = nul;
         }
         if (t_min > -100) {
-            jsData["t_min"] = t_min;
+            jsData["t_min"] = floatToString(t_min);
         } else {
             jsData["t_min"] = nul;
         }
