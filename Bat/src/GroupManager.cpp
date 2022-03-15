@@ -175,35 +175,60 @@ void GroupManager::UpdateMetric(int mod) {
 }
 
 int GroupManager::SetSleepStatus(int status, bool isBreak) {
-//  XbusManager &xbusManager = XbusManager::GetInstance();
-//  for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-//    auto xbus = xbusManager.GetXbus(i);
-//    if (xbus) {
-//      auto sensor = xbus->GetSensor(0);
-//      if (sensor) {
-//        sensor->SetSleepStatus(status);
-//      }
-//    }
-//  }
-  int rc = 0;
-//  std::this_thread::sleep_for(1000ms);
-  for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-    shared_ptr<Group> gPtr = nullptr;
-    {
-//      std::unique_lock<mutex> lk(mtxGroups_);
-      gPtr = groups_[i];
-    }
-    if (gPtr != nullptr) {
-      rc = gPtr->SetSleepStatus(status, isBreak);
-      if (rc != 0) {
-        SPDLOG_ERROR("SetSleepStatus {0} error, group:{1} code:{2}", status, i, rc);
-        if (isBreak) {
-          break;
+    if (status == 1) { // 设置休眠，先停止采集
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            shared_ptr<Group> gPtr = nullptr;
+            {
+                gPtr = groups_[i];
+            }
+            if (gPtr != nullptr) {
+                gPtr->SetSleepConfig(status);
+            }
         }
-      }
     }
-  }
-  return rc;
+
+    // 广播设置休眠
+    XbusManager &xbusManager = XbusManager::GetInstance();
+    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+        auto xbus = xbusManager.GetXbus(i);
+        if (xbus) {
+            auto sensor = xbus->GetSensor(0);
+            if (sensor) {
+                sensor->SetSleepStatus(status);
+            }
+        }
+    }
+    int rc = 0;
+    std::this_thread::sleep_for(3000ms);
+    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        shared_ptr<Group> gPtr = nullptr;
+        {
+//      std::unique_lock<mutex> lk(mtxGroups_);
+            gPtr = groups_[i];
+        }
+        if (gPtr != nullptr) {
+            rc = gPtr->SetSensorSleepStatus(status, isBreak);
+            if (rc != 0) {
+                SPDLOG_ERROR("SetSleepStatus {0} error, group:{1} code:{2}", status, i, rc);
+                if (isBreak) {
+                    break;
+                }
+            }
+        }
+    }
+
+    if (status == 0) { // 设置唤醒，最后再启动采集
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            shared_ptr<Group> gPtr = nullptr;
+            {
+                gPtr = groups_[i];
+            }
+            if (gPtr != nullptr) {
+                gPtr->SetSleepConfig(status);
+            }
+        }
+    }
+    return rc;
 }
 
 }  // namespace Xbat

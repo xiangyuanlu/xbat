@@ -586,12 +586,7 @@ void Group::SaveAllBatRValue() {
   config.Save();
 }
 
-int Group::SetSleepStatus(int status, bool interrupt) {
-    if (status == sleepStatus_) {
-        return 0;
-    }
-    sleepStatus_ = status == 1 ? status : sleepStatus_;//如果是设置休眠，先改变组状态，停止采集线程
-
+int Group::SetSensorSleepStatus(int status, bool interrupt) {
     auto& aMng = AlarmManager::GetInstance();
     AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
 
@@ -600,46 +595,29 @@ int Group::SetSleepStatus(int status, bool interrupt) {
         int addr = bat->addr_;
         auto sensor = bat->GetSensor();
         if (sensor) {
-            this_thread::sleep_for(20ms);
-            int rc = sensor->SetSleepStatus(status);
-            if (rc != 0) {//设置失败，重试一次
-                this_thread::sleep_for(20ms);
-                rc = sensor->SetSleepStatus(status);
-                //重试后不再检测返回结果，最终由下面的循环读取休眠状态确定是否成功
-                if (rc != 0) {
-                    SPDLOG_ERROR("SetSleepStatus, port:{0}, addr:{1}, group:{2}, rc:{3}",
-                                 port, addr, groupIndex_, rc);
-                }
-            }
-        }
-    }
-
-    this_thread::sleep_for(1000ms);
-    for (auto bat : batterys_) {
-        int port = bat->port_;
-        int addr = bat->addr_;
-        auto sensor = bat->GetSensor();
-        if (sensor) {
             //查询模块休眠状态
             int rc = sensor->GetSleepStatus();
             if (rc < 0) {
-                this_thread::sleep_for(20ms);
+                this_thread::sleep_for(1000ms);
                 rc = sensor->GetSleepStatus();
             }
-            if (rc != status && interrupt) {//如果与设置状态不同
+            if (rc != status) {//如果与设置状态不同，重新设置一次
+                sensor->SetSleepStatus(status);
+                this_thread::sleep_for(3000ms);
+                rc = sensor->GetSleepStatus();//再次获取状态
+            }
+
+            if (rc != status && interrupt) {
                 auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, alarmType, 0);
                 aMng.AddAlarm(alarm);
                 aMng.ResAlarm(port, addr, alarmType);
                 SPDLOG_ERROR("Set Sensor Sleep Status error, port:{0}, addr:{1}, group:{2}, rc:{3}",
                              port, addr, groupIndex_, rc);
                 this_thread::sleep_for(200ms);
-                sleepStatus_ = status;
                 return bat->batIndex_;
             }
         }
     }
-  this_thread::sleep_for(200ms);
-  sleepStatus_ = status;
   return 0;
 }
 

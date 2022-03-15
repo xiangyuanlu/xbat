@@ -58,7 +58,8 @@ class Group : public Transfer::Transaction {
 
   void SaveAllBatRValue();
 
-  int SetSleepStatus(int status, bool interrupt = true);
+  int SetSensorSleepStatus(int status, bool interrupt = true);// 设置模块休眠状态
+  void SetSleepConfig(int status) {sleepStatus_ = status;}; // 修改休眠配置状态，控制采集线程的启停
   int GetStartBat();
   void SetStartBat(int batIdx);
 
