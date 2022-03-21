@@ -475,6 +475,7 @@ void Xbus::recvLoop() {
         }
       }
     }
+    std::this_thread::sleep_for(10ms);
   }
 }
 
