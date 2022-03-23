@@ -63,10 +63,17 @@ json Battery::GetInfo() {
 
   if (remainVolume_ >= 0) {
     js["remain_volume"] = remainVolume_;
-    js["soh"] = soh_;
+  } else if (remainVolume_ > INIT_DATA_VALUE) {
+    js["remain_volume"] = "NA";
   } else {
-    js["remain_volume"] = "-";
-    js["soh"] = "-";
+      js["remain_volume"] = "-";
+  }
+  if (soh_ >= 0) {
+      js["soh"] = soh_;
+  } else if (soh_ > INIT_DATA_VALUE) {
+      js["soh"] = "NA";
+  } else {
+      js["soh"] = "-";
   }
   js["time"] = lastMeasureTime_;
   return js;

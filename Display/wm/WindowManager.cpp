@@ -12,6 +12,7 @@
 #include "FBDevice.h"
 #include <AlarmManager.h>
 #include <ConfigSystem.h>
+#include <ConfigGlobal.h>
 using namespace display::hw;
 using namespace Xbat;
 using namespace Xbat::Config;
@@ -157,6 +158,11 @@ void WindowManager::messageLoop()
 
                             //删除历史数据
                             filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
+                            if (remove(filePath.c_str()) != 0) {
+                                system(string("rm -rf " + filePath).c_str());
+                            }
+
+                            filePath = ConfigGlobal::GetInstance().GetGroupParamFilePath();
                             if (remove(filePath.c_str()) != 0) {
                                 system(string("rm -rf " + filePath).c_str());
                             }

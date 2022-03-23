@@ -270,6 +270,11 @@ void handleOperation(request& req, response& res) {
           system(string("rm -rf " + filePath).c_str());
       }
 
+        filePath = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+        if (remove(filePath.c_str()) != 0) {
+            system(string("rm -rf " + filePath).c_str());
+        }
+
       SPDLOG_ERROR("start restore");
       system("reboot");
     };

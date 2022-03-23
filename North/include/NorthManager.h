@@ -10,6 +10,16 @@ using namespace std;
 namespace Xbat {
 namespace XNorth {
 
+enum NorthSleepConfig {
+    Sleep_Disable,
+    Sleep_Enable
+};
+
+enum NorthSleepStatus {
+    S_Status_Normal,
+    S_Status_Sleep
+};
+
 class NorthManager {
 public:
     static NorthManager &GetInstance();
@@ -45,11 +55,11 @@ private:
 //    mutex mtxConfig_;
     map<std::string, shared_ptr<North>> mpNorth_;
 
-    int sleepConfig_;//是否休眠  0：关闭休眠功能  1：打开休眠功能
+    NorthSleepConfig sleepConfig_;//是否休眠  0：关闭休眠功能  1：打开休眠功能
     uint32_t checkIntervalTime_;//配置休眠时间，当超过该时间没有北向读取时，进行休眠操作
-    int sleepStatus_;//当前休眠状态 0:唤醒 1:休眠
-    uint32_t lastSetSleepTime_;//记录上次设置休眠状态时间，用来计算失败时下一次设置时间
-    uint32_t lastNorthTime_ = 0;//上一次北向请求时间
+    NorthSleepStatus sleepStatus_;//当前休眠状态 0:唤醒 1:休眠
+    std::chrono::time_point<std::chrono::steady_clock> lastSetSleepTime_;//记录上次设置休眠状态时间，用来计算失败时下一次设置时间
+    std::chrono::time_point<std::chrono::steady_clock> lastNorthTime_;//上一次北向请求时间
 };
 }
 }

@@ -364,6 +364,11 @@ void Group::GetThreshold(string& threshold, json* js) {
       } else {
           threshold += ",";
       }
+      if (groupThreshold_.max_t_change_isValid()) {
+          threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + ",";
+      } else {
+          threshold += ",";
+      }
       if (groupThreshold_.max_c_cur_isValid()) {
           threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
       } else {
@@ -380,16 +385,10 @@ void Group::GetThreshold(string& threshold, json* js) {
           threshold += ",";
       }
       if (groupThreshold_.max_equ_ir_isValid()) {
-          threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + ",";
-      } else {
-          threshold += ",";
-      }
-      if (groupThreshold_.max_t_change_isValid()) {
-          threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + "\n";
+          threshold += UtilString::FloatToString(groupThreshold_.max_equ_ir, 2) + "\n";
       } else {
           threshold += "\n";
       }
-
   }
 }
 
@@ -1594,7 +1593,7 @@ void Group::GetBatAllVolumeAndTime() {
     if (fT <= ERROR_DATA_VALUE + 1) {
       bat->GetSensor()->MeasureT(true);  //手动采集温度
       fT = bat->GetSensor()->GetValueT();
-      if (fT <= ERROR_DATA_VALUE + 1) continue;
+      if (fT <= ERROR_DATA_VALUE + 1) fT = 25;// 使用默认温度25进行计算
     }
 
     float fVol = soc_->CountAllVol(groupInfo_.std_cap, load_i, fT);

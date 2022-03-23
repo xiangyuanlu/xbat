@@ -1,6 +1,7 @@
 #pragma once
 #include "Monitor/Telemetry.h"
 #include <cinatra/nlohmann_json.hpp>
+#include <thread>
 
 using json = nlohmann::json;
 using namespace std;
@@ -64,7 +65,7 @@ private:
     float valueT1_;//温度值1
     float valueT2_;//温度值2
 
-    int lastSyncTime_;
+    std::chrono::time_point<std::chrono::steady_clock> lastSyncTime_;
 
     std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
 

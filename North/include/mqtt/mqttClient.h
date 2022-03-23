@@ -20,7 +20,7 @@ public:
 
     int Stop();
 
-    int GetLastNorthTime();
+    std::chrono::time_point<std::chrono::steady_clock> GetLastNorthTime();
 
     void CheckIPWhiteList();
 
@@ -70,7 +70,7 @@ private:
     char buffer_[512 * 1024];
 
     bool sendAllTele_;
-    int lastNorthTime_;
+    std::chrono::time_point<std::chrono::steady_clock> lastNorthTime_;
 };
 
 }

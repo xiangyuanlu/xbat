@@ -37,7 +37,7 @@ public:
 
     int Stop();
 
-    int GetLastNorthTime();
+    std::chrono::time_point<std::chrono::steady_clock> GetLastNorthTime();
 
     void CheckIPWhiteList();
 
@@ -73,7 +73,7 @@ private:
     std::map<int, ModbusPoit> metricMap_Code03_;
     std::map<int, ModbusPoit> metricMap_Code04_;
 
-    int lastNorthTime_;
+    std::chrono::time_point<std::chrono::steady_clock> lastNorthTime_;
     int checkWhiteList_;
 };
 

@@ -31,7 +31,7 @@ G3000Manager::G3000Manager() {
 
     valueT1_ = -99999;
     valueT2_ = -99999;
-    lastSyncTime_ = 0;
+    lastSyncTime_ = std::chrono::steady_clock::now();
 
     valuePushMax_ = ConfigGlobal::GetInstance().GetValuePushMax();
 
@@ -152,7 +152,7 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
         string strCmd = "/usr/bin/ntpdate -b "+ ip+" && hwclock -uw";
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
-        lastSyncTime_ = UtilTime::GetSystemTimeCount();
+        lastSyncTime_ = std::chrono::steady_clock::now();
         if (result.find("offset") != string::npos) {
             tConfig.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
         } else {
@@ -283,11 +283,13 @@ int G3000Manager::SyncTime() {
         return 0;
     }
     int timeSync = std::get<4>(data);
-    if (UtilTime::GetSystemTimeCount() - lastSyncTime_ > timeSync) {
+    auto curTime =  std::chrono::steady_clock::now();
+    auto dataDuration = std::chrono::duration_cast<std::chrono::seconds>(curTime - lastSyncTime_).count();
+    if (dataDuration > timeSync) {
         string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
-        lastSyncTime_ = UtilTime::GetSystemTimeCount();
+        lastSyncTime_ = curTime;
         if (result.find("offset") != string::npos) {
             config.SetTimeSyncUpdate(UtilTime::GetSystemTime(), 1);
         } else {

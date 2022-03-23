@@ -43,7 +43,7 @@ ModbusService::ModbusService(int port, int byteModel) {
   ctx_ = nullptr;
   bThreadRunning_ = true;
   port_ = port;
-  lastNorthTime_ = 0;
+  lastNorthTime_ = std::chrono::steady_clock::now();
   checkWhiteList_ = 0;
 }
 
@@ -55,7 +55,7 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate, std::strin
   com_ = com;
   m_addr = addr;
   baudrate_ = baudrate;
-  lastNorthTime_ = 0;
+  lastNorthTime_ = std::chrono::steady_clock::now();
   checkWhiteList_ = 0;
   port_ = -1;
 }
@@ -335,7 +335,6 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       rc = modbus_receive(&mCtx, buff);
       /* Filtered queries return 0 */
     } while (rc == 0 && bThreadRunning_);
-    lastNorthTime_ = std::time(nullptr);
 
     if (!bThreadRunning_) {
       break;
@@ -344,6 +343,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       if (protocol_ == N_Modbus_TCP) {
         break;
       } else {
+        this_thread::sleep_for(5ms);
         continue;
       }
     }
@@ -352,6 +352,8 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       std::memcpy(rh.data(), buff, rc);
       SPDLOG_TRACE("ModbusService ip={0} rec data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
     }
+
+    if (rc > 0) lastNorthTime_ = std::chrono::steady_clock::now();
 
     //处理接收到的数据并返回
     int rLen = ModbusReply(buff, rc, rsp);
@@ -1000,7 +1002,7 @@ int ModbusService::responseException(sft_t *sft, int exception_code, uint8_t *rs
   return rsp_length;
 }
 
-int ModbusService::GetLastNorthTime() { return lastNorthTime_; }
+std::chrono::time_point<std::chrono::steady_clock> ModbusService::GetLastNorthTime() { return lastNorthTime_; }
 
 void ModbusService::CheckIPWhiteList() { checkWhiteList_ = 0; }
 }  // namespace XNorth

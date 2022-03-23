@@ -1,6 +1,7 @@
 #pragma once
 
 #include <XbatDefine.h>
+#include <thread>
 
 namespace Xbat {
 namespace XNorth {
@@ -10,7 +11,7 @@ public:
 
     virtual int Stop() = 0;
 
-    virtual int GetLastNorthTime() = 0;
+    virtual std::chrono::time_point<std::chrono::steady_clock> GetLastNorthTime() = 0;
 
     virtual void CheckIPWhiteList() {};
 

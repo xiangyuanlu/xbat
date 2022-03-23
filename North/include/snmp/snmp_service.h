@@ -23,7 +23,7 @@ public:
 
     int Stop();
 
-    int GetLastNorthTime();
+    std::chrono::time_point<std::chrono::steady_clock> GetLastNorthTime();
 
 protected:
     void CheckAndProcess();
@@ -48,7 +48,7 @@ private:
     inline string getValue(const unordered_map<string, string> &params, const string &key, const string &default_value);
 
 private:
-    uint32_t lastNorthTime;
+    std::chrono::time_point<std::chrono::steady_clock> lastNorthTime;
     bool m_bRunFlag;
     int m_fdUdpSocket;
     shared_ptr<OidManager> m_pOidMgr;

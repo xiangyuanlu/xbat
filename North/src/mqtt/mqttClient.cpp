@@ -13,7 +13,7 @@ namespace XNorth {
 MqttClient::MqttClient(string cid, string host, int port, string name)
         : mosqpp::mosquittopp(cid.c_str()), port_(port), name_(name) {
     trdMonitor_ = std::thread(&MqttClient::Monitor, this);
-    lastNorthTime_ = std::time(nullptr);
+    lastNorthTime_ = std::chrono::steady_clock::now();
     auto hts = Util::UtilString::splitString(host, ",");
 
     if (hts.size() <= 1) {
@@ -173,7 +173,7 @@ void MqttClient::MetricPublish() {
         if (regOK_ == false) {
             continue;
         }
-        lastNorthTime_ = std::time(nullptr);
+        lastNorthTime_ = std::chrono::steady_clock::now();
 
         if (metrics.empty()) continue;
 
@@ -310,7 +310,7 @@ void MqttClient::CheckIPWhiteList() {
     return;
 }
 
-int MqttClient::GetLastNorthTime() {
+std::chrono::time_point<std::chrono::steady_clock> MqttClient::GetLastNorthTime() {
     return lastNorthTime_;
 }
 

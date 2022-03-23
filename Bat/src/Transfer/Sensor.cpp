@@ -81,7 +81,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
       SPDLOG_ERROR("Measure port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
       return -2;
     }
-    auto resp = req->Wait(time);
+    auto resp = req->Wait(time*2);// 异步读取等待时间延长
     if (resp == nullptr) {
       errorCount_++;
       value = ERROR_DATA_VALUE;
@@ -209,7 +209,7 @@ int Sensor::Cali(int cmd, int caliPoint, float factor) {
         SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;
     }
-    auto resp = req->Wait(500);
+    auto resp = req->Wait(1000);
     if (resp == nullptr) {
         SPDLOG_INFO("Cali port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
         return -3;
@@ -356,7 +356,7 @@ int Sensor::Restore(char cmd) {
         SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;
     }
-    auto resp = req->Wait(500);
+    auto resp = req->Wait(1000);
     if (resp == nullptr) {
         SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
         return -3;
@@ -569,7 +569,7 @@ int Sensor::GetVersion() {
   if (req == nullptr) {
     return -2;
   }
-  auto resp = req->Wait(500);
+  auto resp = req->Wait(1000);
   if (resp == nullptr || !(resp->OK())) {
     return -3;
   }
@@ -591,7 +591,7 @@ int Sensor::SetSensorRange(float range) {
   if (req == nullptr) {
     return -2;
   }
-  auto resp = req->Wait(500);
+  auto resp = req->Wait(1000);
   if (resp == nullptr || !(resp->OK())) {
     return -3;
   }
