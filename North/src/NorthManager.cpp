@@ -150,6 +150,7 @@ void NorthManager::CheckNorthSleep() {
                 sleepStatus_ = S_Status_Normal;
                 nConfig.SetSleepStatus(sleepStatus_);
             }
+            continue;
         }
 
         {
