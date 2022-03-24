@@ -73,14 +73,15 @@ int FirmwareManager::Reload(string filePath) {
 }
 
 
-int FirmwareManager::SetUpgradeSensor(int port, int addr) {
+int FirmwareManager::SetUpgradeSensor(int port, int addr, int type) {
     port_ = port;
     addr_ = addr;
+    sensorType_ = type;
     return 0;
 }
 
-tuple<int, int> FirmwareManager::GetUpgradeSensor() {
-    return {port_, addr_};
+tuple<int, int, int> FirmwareManager::GetUpgradeSensor() {
+    return {port_, addr_, sensorType_};
 }
 
 int FirmwareManager::GetVsersion() {

@@ -455,7 +455,7 @@ void Xbus::recvLoop() {
           SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
           unsigned char ch = frm[1];
-          if (ch == 0xFE) {
+          if (ch == 0xFE || ch == 0xFD) {
             addr = frm[0];
           }
           bool isAck = false;
@@ -507,7 +507,7 @@ void Xbus::workLoop() {
       if (reqRealtime_->frm_[3] == 0x11 || reqRealtime_->frm_[3] == 0x14) {  //内阻采集
         tWait = 5000;
       }
-      if (reqRealtime_->frm_[1] == 0xFE) {  //升级
+      if (reqRealtime_->frm_[1] == 0xFE || reqRealtime_->frm_[1] == 0xFD) {  //升级
         int timeout = 2 * (reqRealtime_->frmLen_ * 10000) / baudrate_;
         if (timeout < 500) timeout = 500;
         if (timeout > 2500) timeout = 2500;

@@ -476,11 +476,12 @@ int Sensor::SetAlarm(char cmd, bool isCheckResp) {
     return 0;
 }
 
-int Sensor::Upgrade() {
+int Sensor::Upgrade(char cmd) {
   auto xbus = GetXbus();
   if (xbus == nullptr) {
     return -1;
   }
+
   int curBaudrate = xbus->GetBaudrate();
   auto sendData = [&](char* buf, int len) {
     SPDLOG_INFO("send data len:{0}", len);
@@ -488,7 +489,7 @@ int Sensor::Upgrade() {
     if (timeout < 500) timeout = 500;
     if (timeout > 2500) timeout = 2500;
 
-    auto req = xbus->QueryAsync(addr_, 0xFE, buf, len);
+    auto req = xbus->QueryAsync(addr_, cmd, buf, len);
 
     if (addr_ == 0) {
       std::this_thread::sleep_for(std::chrono::milliseconds(timeout));
@@ -501,7 +502,7 @@ int Sensor::Upgrade() {
 
       int count = 2;
       while (count > 0) {
-        req = xbus->QueryAsync(addr_, 0xFE, buf, len);
+        req = xbus->QueryAsync(addr_, cmd, buf, len);
         if (req) {
           resp = req->Wait(timeout);
           if (resp != nullptr) {

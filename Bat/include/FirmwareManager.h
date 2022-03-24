@@ -31,6 +31,7 @@ private:
 
     int port_;//记录升级端口号
     int addr_ = -1;//记录升级地址
+    int sensorType_ = 0;//记录升级模块类型
     mutex mutex_;
     list <std::tuple<int, int, int>> resultList_;
 public:
@@ -38,9 +39,9 @@ public:
 
     int Reload(string content);
 
-    int SetUpgradeSensor(int port, int addr);
+    int SetUpgradeSensor(int port, int addr, int type);
 
-    tuple<int, int> GetUpgradeSensor();
+    tuple<int, int, int> GetUpgradeSensor();
 
     int GetVsersion();
 

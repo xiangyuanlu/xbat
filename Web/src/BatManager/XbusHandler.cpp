@@ -491,10 +491,12 @@ void handleUpgrade(request& req, response& res) {
         return;
     }
 
-    if (type == 1) {
-        addr += 0x8000;
-    } else if (type == 2) {
-        addr += 0x9000;
+    if (addr != 0) {
+        if (type == 1) {
+            addr += 0x8000;
+        } else if (type == 2) {
+            addr += 0x9000;
+        }
     }
 
     auto sensor = xbus->GetSensor(addr);
@@ -517,7 +519,15 @@ void handleUpgrade(request& req, response& res) {
         std::this_thread::sleep_for(1000ms);
     }
     xbus->SetXbusStatus(XBUS_UPGRADE);
-    int rc = sensor->Upgrade();
+    int rc = 0;
+    if (type == 0) {
+        rc = sensor->Upgrade(0xFE);
+    } else if (type == 1) {
+        rc = sensor->Upgrade(0xFD);
+    } else {
+        rc = -1;
+    }
+
     if (rc == 0) {
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
@@ -525,7 +535,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = to_string(rc);
         rJson["error_msg"] = "Failed";
     }
-    FirmwareManager::GetInstance().SetUpgradeSensor(port, addr);
+    FirmwareManager::GetInstance().SetUpgradeSensor(port, addr, type);
     xbus->SetXbusStatus(XBUS_FREE);
 
     //将波特率改回原值
@@ -559,7 +569,7 @@ void handleResult(request& req, response& res) {
 
     list<std::tuple<int, int, int>> reList;
     auto& fir = FirmwareManager::GetInstance();
-    auto[port, addr] = fir.GetUpgradeSensor();
+    auto[port, addr, type] = fir.GetUpgradeSensor();
     int version = fir.GetVsersion();
 
     auto xbus = XbusManager::GetInstance().GetXbus(port);
@@ -568,13 +578,24 @@ void handleResult(request& req, response& res) {
         json jsList = json::array();
         int iCount = 1;
 
-        auto sensroNum = xbus->GetSensorNum();
-        int rNum = std::get<0>(sensroNum);
-        for (int i = 1; i <= rNum; i++) {
-            if (addr != 0 && i != addr) {
+        auto sensorNum = xbus->GetSensorNum();
+        int sCount = 0;
+        int sensorStartAddr = 0;
+        if (type == 0) {// 内阻
+            sCount = std::get<0>(sensorNum);
+        } else if (type == 1) {// 组电流
+            sCount = std::get<1>(sensorNum);
+            sensorStartAddr = 0x8000;
+        } else {// 组电压
+            sCount = std::get<2>(sensorNum);
+            sensorStartAddr = 0x9000;
+        }
+
+        for (int i = 1; i <= sCount; i++) {
+            if (addr != 0 && i != addr - sensorStartAddr) {
                 continue;
             }
-            auto sensor = xbus->GetSensor(i);
+            auto sensor = xbus->GetSensor(i + sensorStartAddr);
             if (sensor) {
                 int ver = sensor->GetVersion();
                 json js;
