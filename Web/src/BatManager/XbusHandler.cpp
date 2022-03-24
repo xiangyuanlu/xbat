@@ -698,7 +698,7 @@ void handleSensorVersion(request& req, response& res) {
 
         int iCount = 1;
         for (int i = 1; i <= sCount; i++) {
-            if (addr != 0 && addr-startAddr != i) {
+            if (addr != 0 && addr != i) {
                 continue;
             }
             auto sensor = xbus->GetSensor(i+startAddr);
