@@ -432,7 +432,11 @@ void Xbus::recvLoop() {
         }
       }
       frmLen = 0;
-      std::this_thread::sleep_for(10ms);
+      if (rSensorNum_ == 0) {
+          std::this_thread::sleep_for(100ms);
+      } else {
+          std::this_thread::sleep_for(10ms);
+      }
       continue;
     }
 
@@ -545,7 +549,11 @@ void Xbus::workLoop() {
       }
     }
 
-    std::this_thread::sleep_for(10ms);
+      if (rSensorNum_ == 0) {
+          std::this_thread::sleep_for(100ms);
+      } else {
+          std::this_thread::sleep_for(10ms);
+      }
   }
 }
 

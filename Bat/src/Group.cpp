@@ -1200,18 +1200,20 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     chargeStatus_ = GROUP_DISCHARGE;
     cycle = groupParam_.dc_cycle;
   }
-  if (UtilTime::GetSystemTimeCount() - collectTime_ >= cycle ||
-      collectTime_ > UtilTime::GetSystemTimeCount()) {  //修改时间后，且时间是往前修改，立即更新采集时间
+
+  auto curTime = UtilTime::GetSystemTimeCount();
+  if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
     CalAverage(true);
-    collectTime_ = UtilTime::GetSystemTimeCount();
+    collectTime_ = curTime;
   }
 
+  int groupRCycle = groupParam_.r_cycle * 86400;
   if (groupParam_.r_next_time > 0) {  //开启内阻定期采集
     //修改时间后，且时间是往前修改,导致上次采集时间大于当前时间，重置内阻采集时间
-    if (groupParam_.r_last_time > UtilTime::GetSystemTimeCount()) {
+    if (groupParam_.r_last_time > curTime) {
       groupParam_.r_last_time = 0;
       groupParam_.r_next_time =
-          UtilTime::GetTodayMorningCount() + groupParam_.r_cycle * 24 * 60 * 60 + groupParam_.r_time;
+          UtilTime::GetTodayMorningCount() + groupRCycle + groupParam_.r_time;
       auto& config = ConfigGroup::GetInstance();
       config.SetGroupParam(groupIndex_, groupParam_);
       config.FileChange();
@@ -1220,11 +1222,11 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     }
 
     //更新下一次采集时间
-    if (UtilTime::GetSystemTimeCount() > groupParam_.r_next_time) {
+    if (curTime > groupParam_.r_next_time) {
       if (groupParam_.r_last_time == 0) {
         groupParam_.r_last_time = -1;
       }
-      groupParam_.r_next_time = groupParam_.r_next_time + groupParam_.r_cycle * 24 * 60 * 60;
+      groupParam_.r_next_time = groupParam_.r_next_time + groupRCycle;
       auto& config = ConfigGroup::GetInstance();
       config.SetGroupParam(groupIndex_, groupParam_);
       config.FileChange();
@@ -1233,9 +1235,8 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 
     // MeasureAllR中如果不满足条件可以执行内阻测试，将不会修改r_last_time，线程继续尝试，直至满足条件进行自动内阻测试
     //下一次采集时间和上一次采集时间差值大于一个周期，满足条件启动内阻自动测试
-    if (groupParam_.r_last_time > 0 &&
-        groupParam_.r_next_time - groupParam_.r_last_time > (groupParam_.r_cycle * 24 * 60 * 60)) {
-      if (groupParam_.r_next_time - UtilTime::GetSystemTimeCount() < (groupParam_.r_cycle * 24 * 60 * 60)) {
+    if (groupParam_.r_last_time > 0 && groupParam_.r_next_time - groupParam_.r_last_time > groupRCycle) {
+      if (groupParam_.r_next_time - curTime < groupRCycle) {
         string errMsg;
         MeasureAllR(2, errMsg);
         SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
@@ -1467,7 +1468,7 @@ void Group::AverageCalLoop() {
       continue;
     }
     //        long ts = UtilTime::GetMillisecond();
-    std::this_thread::sleep_for(100ms);
+    std::this_thread::sleep_for(200ms);
 //    std::unique_lock<mutex> lk(mtxGroupConfig_);  //避免设置参数时，与当前线程计算相冲突
     CalNextMesTime();
     CalGroupI();
