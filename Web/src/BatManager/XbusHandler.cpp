@@ -683,30 +683,25 @@ void handleSensorVersion(request& req, response& res) {
     if (xbus) {
         json jsList = json::array();
         auto sensorNum = xbus->GetSensorNum();
-        int startAddr = 1;
-        int endAddr = 0;
-        switch(type) {
-            case 0://内阻模块
-                endAddr = std::get<0>(sensorNum);
-                break;
-            case 1://电流模块
-                startAddr = 0x8001;
-                endAddr = std::get<1>(sensorNum) + 0x8000;
-                break;
-            case 2://电压模块
-                startAddr = 0x9001;
-                endAddr = std::get<2>(sensorNum);
-                break;
-            default:
-                endAddr = 0;
+        int sCount = 0;
+        int startAddr = 0;
+
+        if (type == 0) {// 内阻
+            sCount = std::get<0>(sensorNum);
+        } else if (type == 1) {// 组电流
+            sCount = std::get<1>(sensorNum);
+            startAddr = 0x8000;
+        } else {// 组电压
+            sCount = std::get<2>(sensorNum);
+            startAddr = 0x9000;
         }
 
         int iCount = 1;
-        for (int i = startAddr; i <= endAddr; i++) {
-            if (addr != 0 && addr != i) {
+        for (int i = 1; i <= sCount; i++) {
+            if (addr != 0 && addr-startAddr != i) {
                 continue;
             }
-            auto sensor = xbus->GetSensor(i);
+            auto sensor = xbus->GetSensor(i+startAddr);
             if (sensor) {
                 int version = sensor->GetVersion();
                 json js;
