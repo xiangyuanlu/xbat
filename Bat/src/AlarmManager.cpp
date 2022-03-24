@@ -359,7 +359,7 @@ AlarmManager::AlarmManager() {
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
   FileTool::RemoveFile(realAlarmFile.c_str());
-  //启动采集线程
+  //启动线程
   thread trdWork(&AlarmManager::workLoop, this);
   trdWork.detach();
 }

@@ -151,7 +151,7 @@ void MqttClient::MetricPublish() {
 
     for (;;) {
         if (!running_) break;
-        std::this_thread::sleep_for(5ms);
+        std::this_thread::sleep_for(50ms);
         if (sendAllTele_) {
             sendAllTele_ = false;
             teleCount = 0;

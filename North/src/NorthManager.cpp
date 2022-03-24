@@ -139,7 +139,7 @@ void NorthManager::CheckNorthSleep() {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto &nConfig = ConfigNorth::GetInstance();
     while (true) {
-        this_thread::sleep_for(100ms);
+        this_thread::sleep_for(500ms);
 
         if (sleepConfig_ == Sleep_Disable) {//关闭休眠功能
             if (sleepStatus_ == S_Status_Sleep) {//当前属于休眠状态，执行唤醒

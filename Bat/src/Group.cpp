@@ -1463,11 +1463,11 @@ void Group::AverageCalLoop() {
   std::this_thread::sleep_for(1000ms);
   while (groupRun_) {
     if (sleepStatus_ == 1) {
-      std::this_thread::sleep_for(20ms);
+      std::this_thread::sleep_for(1000ms);
       continue;
     }
     //        long ts = UtilTime::GetMillisecond();
-    std::this_thread::sleep_for(20ms);
+    std::this_thread::sleep_for(100ms);
 //    std::unique_lock<mutex> lk(mtxGroupConfig_);  //避免设置参数时，与当前线程计算相冲突
     CalNextMesTime();
     CalGroupI();

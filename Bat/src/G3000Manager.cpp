@@ -179,7 +179,7 @@ void G3000Manager::workLoop() {
             }
         }
         UpdateMetric(0);
-        std::this_thread::sleep_for(20ms);
+        std::this_thread::sleep_for(1000ms);
     }
 
 }
