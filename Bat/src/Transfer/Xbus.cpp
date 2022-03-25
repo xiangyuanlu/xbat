@@ -455,8 +455,11 @@ void Xbus::recvLoop() {
           SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
           unsigned char ch = frm[1];
-          if (ch == 0xFE || ch == 0xFD) {
+          if (ch == 0xFE) {
             addr = frm[0];
+          } else if (ch == 0xFD) {
+              addr = frm[0];
+              if (addr > 0) addr += 0x8000;
           }
           bool isAck = false;
           auto req0 = getReq(0);
