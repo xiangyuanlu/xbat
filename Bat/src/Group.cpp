@@ -312,7 +312,7 @@ void Group::GetThreshold(string& threshold, json* js) {
       if (groupThreshold_.max_t_change_isValid()) {
           (*js)["t_change_max"] = UtilString::FloatToString(groupThreshold_.max_t_change, 2);
       } else {
-          (*js)["t_change_max"] = nul;
+          (*js)["t_change_max"] = 1;
       }
 
   } else {
