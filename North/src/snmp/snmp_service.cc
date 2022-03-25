@@ -21,7 +21,7 @@ SnmpService::SnmpService(int port, string snmp_version, string snmp_write, strin
         m_bRunFlag(false),
         m_fdUdpSocket(-1),
         m_pOidMgr(make_shared<OidManager>()) {
-    lastNorthTime = std::chrono::steady_clock::now();
+    lastNorthTime = 0;
     initSnmpArgs(port, snmp_version, snmp_write, snmp_read);
     loadMib();
 }
@@ -74,7 +74,7 @@ int SnmpService::Stop() {
 }
 
 
-std::chrono::time_point<std::chrono::steady_clock> SnmpService::GetLastNorthTime() {
+int SnmpService::GetLastNorthTime() {
     return lastNorthTime;
 }
 
@@ -271,7 +271,7 @@ void SnmpService::handleUdpClient() {
         return;
     }
 
-    lastNorthTime = std::chrono::steady_clock::now();
+    lastNorthTime = std::time(nullptr);
     auto recv_msg = ParseMessage(m_argSnmp, recv_buf);
     if (recv_msg == nullptr) {
         SPDLOG_ERROR("snmp parse msg failed(len={0})", rv);
