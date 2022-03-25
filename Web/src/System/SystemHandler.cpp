@@ -584,6 +584,11 @@ void HandleSystemBackup() {
   string cmd = "cp -r " + curPath + "/Config " + downloadPath;
   system(cmd.c_str());
 
+  string filePath = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+    if (access(filePath.c_str(), F_OK) == 0) {
+        system(string("cp -r " + filePath + " " + downloadPath + "/Config").c_str());
+    }
+
   cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
   system(cmd.c_str());
 }
@@ -611,6 +616,13 @@ void handleSystemImport(request& req, response& res) {
   system(cmd.c_str());
 
   cmd = "cp -rf " + curPath + "Config_backup/Config/* " + curPath + "Config";
+  system(cmd.c_str());
+
+  string gFile = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+  if (access(gFile.c_str(), F_OK) != 0) {
+      mkdir(gFile.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+  }
+  cmd = "cp -rf " + curPath + "Config_backup/Config/GroupParamFile/* " + gFile;
   system(cmd.c_str());
 
   system(string("rm -rf " + configPath).c_str());
