@@ -501,7 +501,7 @@ void AlarmManager::ResAlarm(int port, int addr, AlarmType type) {
     }
   }
 
-  if (isFindOtherAlarm) {  //当模块中已经没有其他告警时，下发灭灯命令
+  if (!isFindOtherAlarm) {  //当模块中已经没有其他告警时，下发灭灯命令
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus && addr != 0) {
       auto sensor = xbus->GetSensor(addr);

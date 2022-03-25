@@ -364,11 +364,14 @@ void Group::GetThreshold(string& threshold, json* js) {
       } else {
           threshold += ",";
       }
-      if (groupThreshold_.max_t_change_isValid()) {
-          threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + ",";
-      } else {
-          threshold += ",";
+      if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
+          if (groupThreshold_.max_t_change_isValid()) {
+              threshold += UtilString::FloatToString(groupThreshold_.max_t_change, 2) + ",";
+          } else {
+              threshold += ",";
+          }
       }
+
       if (groupThreshold_.max_c_cur_isValid()) {
           threshold += UtilString::FloatToString(groupThreshold_.max_c_cur, 1) + ",";
       } else {

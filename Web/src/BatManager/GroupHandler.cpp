@@ -567,7 +567,11 @@ void handleExportThreshold() {
         remove(fileDir.c_str());
     }
 
-    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,温度变化率上限,充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度门限\n";
+    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
+    if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
+        content += "温度变化率上限,";
+    }
+    content += "充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度门限\n";
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = gMsg.GetGroup(i);
         if (!group) {
@@ -729,21 +733,27 @@ void handleImportThreshold(request& req, response& res) {
                 return;
             };
 
+            int index = 1;
             GroupThreshold data;
-            checkData(rowFields[1], data.max_vol);
-            checkData(rowFields[2], data.min_vol);
-            checkData(rowFields[3], data.max_fc_vol);
-            checkData(rowFields[4], data.min_fc_vol);
-            checkData(rowFields[5], data.max_c_vol);
-            checkData(rowFields[6], data.min_dc_vol);
-            checkData(rowFields[7], data.max_equ_vol);
-            checkData(rowFields[8], data.max_temp);
-            checkData(rowFields[9], data.min_temp);
-            checkData(rowFields[10], data.max_t_change);
-            checkData(rowFields[11], data.max_c_cur);
-            checkData(rowFields[12], data.max_dc_cur);
-            checkData(rowFields[13], data.max_rc_ir);
-            checkData(rowFields[14], data.max_equ_ir);
+            checkData(rowFields[index++], data.max_vol);
+            checkData(rowFields[index++], data.min_vol);
+            checkData(rowFields[index++], data.max_fc_vol);
+            checkData(rowFields[index++], data.min_fc_vol);
+            checkData(rowFields[index++], data.max_c_vol);
+            checkData(rowFields[index++], data.min_dc_vol);
+            checkData(rowFields[index++], data.max_equ_vol);
+            checkData(rowFields[index++], data.max_temp);
+            checkData(rowFields[index++], data.min_temp);
+            if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
+                checkData(rowFields[index++], data.max_t_change);
+            } else {
+                data.max_t_change = -9999;
+            }
+
+            checkData(rowFields[index++], data.max_c_cur);
+            checkData(rowFields[index++], data.max_dc_cur);
+            checkData(rowFields[index++], data.max_rc_ir);
+            checkData(rowFields[index++], data.max_equ_ir);
 
             CsvParser_destroy_row(row);
 
