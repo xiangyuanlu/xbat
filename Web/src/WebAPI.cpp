@@ -15,7 +15,7 @@ namespace Xbat {
 namespace Web {
 
 WebAPI::WebAPI() {
-    server = std::make_shared<http_server>(std::thread::hardware_concurrency());
+    server = std::make_shared<http_server>(std::thread::hardware_concurrency()+2);
     ConfigGlobal &confGbl = ConfigGlobal::GetInstance();
 
     server->enable_http_cache(false);  // set global cache

@@ -571,7 +571,7 @@ void handleExportThreshold() {
     if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
         content += "温度变化率上限,";
     }
-    content += "充电电流上限,放电电流上限,电阻变化率上限,内阻均衡度门限\n";
+    content += "充电电流上限,放电电流上限,内阻变化率上限,内阻均衡度门限\n";
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = gMsg.GetGroup(i);
         if (!group) {
@@ -660,7 +660,11 @@ void handleGroupThreshold(request& req, response& res) {
             threshold.max_dc_cur = js["i_discharge_max"].get<float>();
             threshold.max_rc_ir = js["r_change_max"].get<float>();
             threshold.max_equ_ir = js["r_equilibrium_max"].get<float>();
-            threshold.max_t_change = js["t_change_max"].get<float>();
+            if (js.find("t_change_max") != js.end()) {
+                threshold.max_t_change = js["t_change_max"].get<float>();
+            } else {
+                threshold.max_t_change = -9999;
+            }
 
             if (threshold.max_vol <= threshold.min_vol || threshold.max_fc_vol <= threshold.min_fc_vol
                 || threshold.max_temp <= threshold.min_temp) {
@@ -1191,17 +1195,16 @@ void handleCaliFile() {
                 auto bat = group->GetBattery(j);
                 if (bat) {
                     auto[v, t, r, vTime, rTime, rUpdate, tRate] = bat->GetMeasureData();
-                    string gStr = to_string(i+1);
                     string vStr = v < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", v, 3);
                     string tStr = t < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", t, 1);
                     string rStr = r < ERROR_DATA_VALUE + 1 ? "-" : fmt::format("{:.{}f}", r, 3);
 
                     string msTime = stamp2time(vTime);
                     string msRTime = stamp2time(rTime);
-
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
-                    content += "XBUS" + to_string(i+1) + "," + gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
+                    string gStr = "XBUS" + to_string(bat->GetPort()+1) + "," + to_string(i+1);
+                    content += gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
+                    content += gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
+                    content += gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
                 }
             }
 

@@ -256,24 +256,28 @@ void handleOperation(request& req, response& res) {
       std::this_thread::sleep_for(1000ms);
       string curDir = ConfigSystem::GetInstance().CurrentDir();
       string filePath = curDir + "/Config";
-      if (remove(filePath.c_str()) != 0) {
-          system(string("rm -rf " + filePath).c_str());
-      }
+        system(string("rm -rf " + filePath).c_str());
+//      if (remove(filePath.c_str()) != 0) {
+//
+//      }
 
       filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
-      if (remove(filePath.c_str()) != 0) {
         system(string("rm -rf " + filePath).c_str());
-      }
+//      if (remove(filePath.c_str()) != 0) {
+//
+//      }
       //删除历史数据
       filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
-      if (remove(filePath.c_str()) != 0) {
-          system(string("rm -rf " + filePath).c_str());
-      }
+        system(string("rm -rf " + filePath).c_str());
+//      if (remove(filePath.c_str()) != 0) {
+//
+//      }
 
         filePath = ConfigGlobal::GetInstance().GetGroupParamFilePath();
-        if (remove(filePath.c_str()) != 0) {
-            system(string("rm -rf " + filePath).c_str());
-        }
+        system(string("rm -rf " + filePath).c_str());
+//        if (remove(filePath.c_str()) != 0) {
+//
+//        }
 
       SPDLOG_ERROR("start restore");
       system("reboot");
