@@ -110,7 +110,16 @@ json G3000Manager::GetSystemInfo() {
     json js;
     auto& sConfig = ConfigSystem::GetInstance();
     js["model"] = sConfig.GetSystemModel();
-    js["fw_version"] = sConfig.GetSystemVersion();
+//    js["fw_version"] = sConfig.GetSystemVersion();
+    if (fw_version_ == "") {
+        fw_version_ = Exec::Run("cat /opt/hw_ver.log | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'");  //硬件版本
+        if (fw_version_.find("v") != string::npos) {
+            fw_version_ = fw_version_.substr(fw_version_.find("v"));
+        } else {
+            fw_version_ = "V1.0.7";
+        }
+    }
+    js["fw_version"] = fw_version_;
     js["sys_version"] = tag_name;
     js["time"] = UtilTime::GetSystemTime();
     return js;

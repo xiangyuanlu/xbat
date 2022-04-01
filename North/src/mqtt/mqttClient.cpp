@@ -73,6 +73,7 @@ MqttClient::~MqttClient() {
 
 void MqttClient::Monitor() {
     int errNum = 0;
+    int reConnectNum = 0;
     while (running_) {
         if (hosts_.size() <= 1) {
             return;
@@ -80,10 +81,12 @@ void MqttClient::Monitor() {
         std::this_thread::sleep_for(500ms);
         if (connectStatus_) {
             errNum = 0;
+            reConnectNum = 0;
         } else {
             errNum++;
+            reConnectNum++;
         }
-        if (errNum > 60) {  // 30 seconds
+        if (errNum > 2 * 30) {  // 30 seconds
 
             if (hostIndex_ >= (hosts_.size() - 1)) {
                 hostIndex_ = 0;
@@ -92,6 +95,10 @@ void MqttClient::Monitor() {
             }
 
             SPDLOG_ERROR("mqtt reinitialise");
+
+            int fdSock = socket();
+            if (fdSock >= 0) close(fdSock);
+            disconnect();
             reinitialise(sn_.c_str(), true);
             username_pw_set("register", password_.c_str());
             loop_start();
@@ -99,6 +106,13 @@ void MqttClient::Monitor() {
             regOK_ = false;
             connect_async(hosts_[hostIndex_].c_str(), port_, 10);
             errNum = 0;
+
+            if (reConnectNum > 7200) {  //一小时重连不上，重启进程
+                SPDLOG_ERROR("mqtt disconnect too long,reboot myself!");
+                std::this_thread::sleep_for(30s);
+                reConnectNum = 0;
+//                exit(0);
+            }
         }
     }
 }

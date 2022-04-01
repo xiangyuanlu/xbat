@@ -70,6 +70,7 @@ private:
     std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;//北向测点
 
     int valuePushMax_;//周期推送时间
+    string fw_version_  = "";
 };
 
 }
