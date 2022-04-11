@@ -11,7 +11,6 @@ void handleLogin(request& req, response& res) {
     json rJs;
     string account = "";
     string password = "";
-//    auto host = req.get_header_value("host");
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
@@ -29,8 +28,6 @@ void handleLogin(request& req, response& res) {
         }
 
         auto session = res.start_session();
-        session->set_data("id", string("1"));
-        session->set_max_age(3600);
         rJs["error_code"] = "00";
         rJs["error_msg"] = "Succeed";
 
@@ -51,22 +48,12 @@ void handleLogin(request& req, response& res) {
 }
 
 void handleLogout(request& req, response& res) {
-    string sessionStr = "";
-    auto sv = req.body();
-    string bodyStr = string(sv.begin(), sv.end());
-    if (bodyStr != "") {
-        json body = json::parse(bodyStr.c_str());
-        if (body.find("session") != body.end()) {
-            body["session"].get_to(sessionStr);
-            auto ptr = session_manager::get().get_session(sessionStr);
-            auto session = ptr.lock();
-            if (session != nullptr) {
-                session->remove();
-                session_manager::get().check_expire();
-            }
-        }
+    auto ptr = req.get_session();
+    auto session = ptr.lock();
+    if (session != nullptr) {
+        session->remove();
+        session_manager::get().check_expire();
     }
-
     json rJs;
     rJs["error_code"] = "00";
     rJs["error_msg"] = "Succeed";
@@ -105,7 +92,7 @@ void handleChangePassword(request& req, response& res) {
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, log_user{});
-    server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, check_host{}, log_user{});
-    server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_host{}, log_user{});
+    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, log_req{});
+    server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, log_req{});
+    server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_req{}, log_req{});
 }

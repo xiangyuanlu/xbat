@@ -661,33 +661,23 @@ void handleSystemCancel(request& req, response& res) {
 }
 
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
-  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
-                                           log_user{});  //白名单功能
-  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{},
-                                      log_user{});                                          //网络配置
-  server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold);  //设置环境温度阀值
-  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
-                                      log_user{});  //北向处理
+  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_req{}, log_req{});  //白名单功能
+  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_req{}, log_req{});                                          //网络配置
+  server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, log_req{});  //设置环境温度阀值
+  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_req{}, log_req{});  //北向处理
 
-  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},
-                                 log_user{});  //重启or重置系统
-  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},
-                                 log_user{});  //系统升级文件上传
-  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},
-                                      log_user{});  //执行系统升级
-  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},
-                                log_user{});  //取消系统升级
-  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{},
-                                      log_user{});  //获取or设置系统时间
-  server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});  //设置时间同步
-  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo);  //获取系统信息
-  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},
-                                      log_user{});  //获取设置继电器开闭
+  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_req{}, log_req{});  //重启or重置系统
+  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_req{}, log_req{});  //系统升级文件上传
+  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_req{}, log_req{});  //执行系统升级
+  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_req{}, log_req{});  //取消系统升级
+  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_req{}, log_req{});  //获取or设置系统时间
+  server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_req{}, log_req{});  //设置时间同步
+  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, log_req{});  //获取系统信息
+  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_req{}, log_req{});  //获取设置继电器开闭
 
-  server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData);  //获取环境数据
+  server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData, log_req{});  //获取环境数据
 
-  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},
-                                      log_user{});                                                        //睡眠设置
-  server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
-  server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
+  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_req{}, log_req{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, log_req{});            //日志等级
+  server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_req{}, log_req{});  //系统备份导入
 }
