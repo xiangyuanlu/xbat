@@ -70,7 +70,6 @@ target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
 find_package(spdlog REQUIRED)
 
-
 add_subdirectory(Config)
 add_subdirectory(Resource)
 add_subdirectory(Util)
