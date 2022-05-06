@@ -1,67 +1,68 @@
 #pragma once
 #include <ConfigSystem.h>
 #include <spdlog/spdlog.h>
+
 #include <cinatra.hpp>
+#include <cinatra/nlohmann_json.hpp>
 
 using namespace cinatra;
+using json = nlohmann::json;
 
 struct check_req {
-    bool before(request &req, response &res) {
-        string host = req.get_conn<cinatra::SSL>()->remote_address();
-        host = host.substr(0, host.find(":"));
-        if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
-            res.set_status(status_type::not_found);
-            return false;
-        }
+  bool before(request &req, response &res) {
+    string host = req.get_conn<cinatra::SSL>()->remote_address();
+    host = host.substr(0, host.find(":"));
+    if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
+      res.set_status(status_type::not_found);
+      return false;
+    }
 
-        auto ptr = req.get_session();
-        auto session = ptr.lock();
-        if (session == nullptr ) {
-            json rJs;
-            rJs["error_code"] = "401";
-            rJs["error_msg"] = "unauthorized";
-            res.set_status_and_content(status_type::unauthorized, rJs.dump(), req_content_type::json);
-            return false;
-        }
-        return true;
+    auto ptr = req.get_session();
+    auto session = ptr.lock();
+    if (session == nullptr) {
+      json rJs;
+      rJs["error_code"] = "401";
+      rJs["error_msg"] = "unauthorized";
+      res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
+      return false;
     }
-    bool after(request &req, response &res) {
-        return true;
-    }
+    return true;
+  }
+  bool after(request &req, response &res) { return true; }
 };
 
 struct check_host {
-    bool before(request &req, response &res) {
-        string host = req.get_conn<cinatra::SSL>()->remote_address();
-        host = host.substr(0, host.find(":"));
-        if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
-            res.set_status(status_type::not_found);
-            return false;
-        }
-        return true;
+  bool before(request &req, response &res) {
+    string host = req.get_conn<cinatra::SSL>()->remote_address();
+    host = host.substr(0, host.find(":"));
+    if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
+      res.set_status(status_type::not_found);
+      return false;
     }
-    bool after(request &req, response &res) {
-        return true;
-    }
+    return true;
+  }
+  bool after(request &req, response &res) { return true; }
 };
 
 struct log_req {
-    bool before(request &req, response &res) { return true; }
-    bool after(request &req, response &res) {
-        if (req.get_method() != "GET") {
-            string host = req.get_conn<cinatra::SSL>()->remote_address();
-            host = host.substr(0, host.find(":"));
-            auto body = req.body();
-            if (body.size() > 256) {
-                SPDLOG_LOGGER_INFO(spdlog::get("user_op"), "host:{0} method:{1} url:{2} status:{3}",
-                                   host, req.get_method(), req.get_url(), res.get_status());
-            } else {
-                SPDLOG_LOGGER_INFO(spdlog::get("user_op"), "host:{0} method:{1} url:{2} body:{3} status:{4}",
-                                   host, req.get_method(), req.get_url(), req.body(), res.get_status());
-            }
-        }
-        return true;
+  bool before(request &req, response &res) { return true; }
+  bool after(request &req, response &res) {
+    if (req.get_method() != "GET") {
+      string host = req.get_conn<cinatra::SSL>()->remote_address();
+      host = host.substr(0, host.find(":"));
+      auto body = req.body();
+      if (body.size() > 256) {
+        SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
+                           "host:{0} method:{1} url:{2} status:{3}", host,
+                           req.get_method(), req.get_url(), res.get_status());
+      } else {
+        SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
+                           "host:{0} method:{1} url:{2} body:{3} status:{4}",
+                           host, req.get_method(), req.get_url(), req.body(),
+                           res.get_status());
+      }
     }
+    return true;
+  }
 };
-
-
