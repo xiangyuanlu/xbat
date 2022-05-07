@@ -13,8 +13,8 @@ public:
 public:
     bool ChangePassword(string &usrName, string &oldPassword,
                         string &newPassword);
-
-    bool Login(string &usrName, string &password);
+    //0 success -1 failed -2 track
+    int Login(string &usrName, string &password);
 
     bool LoginCheck(string &psmd5);
 

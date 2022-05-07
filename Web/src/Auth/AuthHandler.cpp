@@ -14,6 +14,7 @@ void handleLogin(request& req, response& res) {
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
+    int confRet = -1;
     do {
         try {
             body["account"].get_to(account);
@@ -23,7 +24,8 @@ void handleLogin(request& req, response& res) {
         }
 
         ConfigAuth& confAuth = ConfigAuth::GetInstance();
-        if (!confAuth.Login(account, password)) {
+        confRet = confAuth.Login(account, password);
+        if (0 != confRet) {
             break;
         }
 
@@ -41,10 +43,15 @@ void handleLogin(request& req, response& res) {
                                    req_content_type::json);
         return;
     } while (false);
-    rJs["error_code"] = "99";
-    rJs["error_msg"] = "登录失败，用户名或密码错误";
-    res.set_status_and_content(status_type::ok, rJs.dump(),
-                               req_content_type::json);
+    if (-2 == confRet) {
+        rJs["error_code"] = "98";
+        rJs["error_msg"] = "密码错误次数过多，请2分钟后再尝试登录";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    }else{
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "登录失败，用户名或密码错误";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    }
 }
 
 void handleLogout(request& req, response& res) {

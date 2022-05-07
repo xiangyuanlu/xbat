@@ -1,5 +1,6 @@
 
 #include <ConfigAuth.h>
+#include <spdlog/spdlog.h>
 
 namespace Xbat {
 namespace Config {
@@ -32,12 +33,39 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
     return false;
 }
 
-bool ConfigAuth::Login(string &usrName, string &password) {
+int ConfigAuth::Login(string &usrName, string &password) {
+  int ret = -1;
+  int buteFlag = tableToml_["auth"]["bruteForce"].value_or(0);
+
+  static int tlast = std::time(0);
+  static int tryTimes = 0;
+
     if (tableToml_["auth"]["account"].value_or("admin") == usrName &&
         tableToml_["auth"]["password"].value_or("admin123") == password) {
-        return true;
+        ret = 0;
     }
-    return false;
+
+  if (buteFlag) {
+    int tnow = std::time(0);
+
+    if ((tnow - tlast) < 120) {
+      if (tryTimes > 4) {
+        ret = -2;
+      }
+    } else {
+      tryTimes = 0;
+    }
+
+    if (-1 == ret) {
+      tryTimes++;
+      tlast = tnow;
+    }
+    if (0 == ret) {
+      tryTimes = 0;
+    }
+  }
+
+  return ret;
 }
 
 bool ConfigAuth::LoginCheck(string &psmd5) {
