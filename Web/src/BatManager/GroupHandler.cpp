@@ -1383,7 +1383,7 @@ void handleCaliFileImport(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
+void InitGroupManager(std::shared_ptr<cinatra::http_ssl_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList, check_req{});//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_req{}, log_req{});//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam, check_req{}, log_req{});//电池组 - 导入放电参数

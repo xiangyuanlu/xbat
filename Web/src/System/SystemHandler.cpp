@@ -660,7 +660,7 @@ void handleSystemCancel(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
-void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
+void InitSystemHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_req{}, log_req{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_req{}, log_req{});                                          //网络配置
   server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, log_req{});  //设置环境温度阀值

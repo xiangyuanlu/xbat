@@ -1060,7 +1060,7 @@ void handleSetSleep(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
+void InitXbusHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList, check_req{});//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_req{}, log_req{});//端口 - 自动编址
     server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList, check_req{});//查询内阻模块编号列表

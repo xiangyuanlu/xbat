@@ -116,7 +116,7 @@ void HandleExportAlarm(request& req, response& res) {
     aMng.GetHistoryAlarm(group, time_start, time_end, fileDir);
 }
 
-void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {
+void InitAlarmHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/latest", handleAlarmLatest, check_req{});//实时告警 - 获取（包括所有，和过滤）
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/history", handleAlarmHistory, check_req{});//历史告警 - 根据时间过滤
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime, check_req{}, log_req{});//告警亮灯时长设置
