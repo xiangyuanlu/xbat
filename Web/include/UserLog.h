@@ -16,6 +16,17 @@ struct check_req {
       res.set_status(status_type::not_found);
       return false;
     }
+    //CRSF跨站伪造请求
+    auto referer = req. get_header_value("Referer");
+    auto headerHost = req. get_header_value("Host");
+    if(!referer.empty()){
+      if(headerHost.empty()){
+        return false;
+      }
+      if(std::string_view::npos == referer.find(headerHost)){
+        return false;
+      }
+    }
 
     auto ptr = req.get_session();
     auto session = ptr.lock();
