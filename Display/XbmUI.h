@@ -107,6 +107,18 @@ private:
     Window *wNetSetResult;
     widget::Label *lNetSetResult;
 
+    ////leve6 修改密码
+    Window *wChangePasswd;
+    ListBox *lbChangePasswd;
+    // lv6 新IP输入
+    Window *wNewPasswd;
+    TextEdit *teNewPasswd;
+    widget::Label *lNewPasswd;
+    std::string passwd;
+
+    Window *wChangePasswdResult;
+    widget::Label *lChangePasswdResult;
+
     string ipaddress="192.168.005.249";
     string netmask="255.255.255.000";
     string gateway="192.168.005.001";
