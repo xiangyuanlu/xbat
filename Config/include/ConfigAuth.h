@@ -2,7 +2,7 @@
 #pragma once
 
 #include <Config.h>
-
+#include <unordered_map>
 namespace Xbat {
 namespace Config {
 
@@ -26,6 +26,9 @@ private:
     ConfigAuth(const ConfigAuth &) = delete;
 
     ConfigAuth &operator=(const ConfigAuth &) = delete;
+    void SaveAuthors(const std::string& cipherAuthor);
+    std::string path_;
+    std::unordered_map<std::string, std::string> authors_;
 };
 }
 }
