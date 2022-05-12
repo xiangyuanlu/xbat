@@ -7,6 +7,7 @@
 #include <AlarmManager.h>
 #include <UtilString.h>
 #include <ConfigSystem.h>
+#include <ConfigAuth.h>
 #include <UtilTime.h>
 
 using namespace Xbat;
@@ -201,17 +202,10 @@ XbmUI::XbmUI()
     this->lNetSetResult = new widget::Label(this->wNetSetResult, 0,8, 128, 16);
     this->wNetSetResult->AddWidget(this->lNetSetResult);
 
-    //修改密码菜单
-    this->wChangePasswd = wm->CreateWindow("ChangePasswd");
-    this->wChangePasswd->SetParent(this->wMain);
-    this->lbChangePasswd = new ListBox(this->wChangePasswd, 0, 0, 128, 32, true);
-    this->lbChangePasswd->AddItem((char *)"修改密码");
-    this->lbChangePasswd->AddEventHandler(this);
-    this->wChangePasswd->AddWidget(this->lbChangePasswd);
     //设置新秘密
     /////////////////////////////////////
     this->wNewPasswd = wm->CreateWindow("NewPassword");
-    this->wNewPasswd->SetParent(this->wChangePasswd);
+    this->wNewPasswd->SetParent(this->wMain);
     this->teNewPasswd = new TextEdit(this->wNewPasswd, 0, 15, 128, 16);
     this->teNewPasswd->SetTipMessage((char *)"  ");
     this->teNewPasswd->SetMaxInputLength(6);
@@ -223,12 +217,12 @@ XbmUI::XbmUI()
     this->wNewPasswd->AddWidget(this->lNewPasswd);
 
     this->wChangePasswdResult= wm->CreateWindow("NewPasswordResult");
-    this->wChangePasswdResult->SetParent(this->wChangePasswd);
+    this->wChangePasswdResult->SetParent(this->wNewPasswd);
     this->lChangePasswdResult = new widget::Label(this->wChangePasswdResult, 0,8, 128, 16);
     this->wChangePasswdResult->AddWidget(this->lChangePasswdResult);
 
     timeCount = UtilTime::GetSystemTimeCount();
-
+    passwdStore_ = ConfigAuth::GetInstance().GetLcdPasswd();
 }
 
 
@@ -310,7 +304,7 @@ void XbmUI::OnItemSelected(Widget *w, int index)
             break;
         case 5:
             this->menuLevel = 6;
-            this->lPasswd->SetText("请输入密码");
+            this->lPasswd->SetText("请输入旧密码");
             this->tePasswd->ClearText();
             this->wPasswd->Show();
             break;
@@ -342,7 +336,7 @@ void XbmUI::OnItemSelected(Widget *w, int index)
             break;
         }
     }
-    else if (w == this->lbChangePasswd) 
+    else if (w == this->lNewPasswd) 
     {
         this->wNewPasswd->Show();
     }
@@ -467,7 +461,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
 
     if (w == this->tePasswd) //密码确认输入
     {
-        if (!strcmp(txt, "4321"))
+        if (!strcmp(txt, passwdStore_.c_str()))
         {
             switch (this->menuLevel)
             {
@@ -492,7 +486,8 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
                 break;
             case 6:
                 //修改密码
-                this->wChangePasswd->Show();
+                this->wNewPasswd->Show();
+                this->teNewPasswd->ClearText();
                 break;
             default:
                 break;
@@ -772,6 +767,8 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         lNetSetResult->SetText("白名单重置成功");
         wNetSetResult->Show();
     }else if(w==teNewPasswd) {
+        passwdStore_ = std::string(txt);
+        ConfigAuth::GetInstance().SetLcdPasswd(passwdStore_);
         lChangePasswdResult->SetText("密码修改成功");
         wChangePasswdResult->Show();
     }

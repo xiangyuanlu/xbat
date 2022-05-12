@@ -107,14 +107,13 @@ private:
     Window *wNetSetResult;
     widget::Label *lNetSetResult;
 
-    ////leve6 修改密码
-    Window *wChangePasswd;
-    ListBox *lbChangePasswd;
     // lv6 新IP输入
     Window *wNewPasswd;
     TextEdit *teNewPasswd;
     widget::Label *lNewPasswd;
-    std::string passwd;
+
+    std::string authPath_;
+    std::string passwdStore_;
 
     Window *wChangePasswdResult;
     widget::Label *lChangePasswdResult;
