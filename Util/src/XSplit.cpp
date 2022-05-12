@@ -30,12 +30,14 @@ void SplitStringToMap(const std::string &src, const std::string &first, const st
 }
 
 void SplitMapToString(std::string &src, const std::string &first, const std::string &second, std::unordered_map<std::string, std::string> &mapv) {
+  src = "";
   for(auto &kv : mapv){
     src += kv.first;
     src += second;
     src += kv.second;
     src += first;
   }
+  src.pop_back();
 }
 
 std::string GetDeviceIDByResourceID(const std::string resource_id) {
