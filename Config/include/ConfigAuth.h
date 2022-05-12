@@ -30,6 +30,7 @@ private:
 
     ConfigAuth &operator=(const ConfigAuth &) = delete;
     void SaveAuthors(const std::string& cipherAuthor);
+    std::string AddLen(std::string clearTxt);
     std::string path_;
     std::unordered_map<std::string, std::string> authors_;
 };

@@ -35,17 +35,25 @@ ConfigAuth::ConfigAuth() {
     //读到加密认证数据
     if(!cipherAuth.empty()){
       clearAuth = Util::DesEcbDecrypt( cipherAuth);
+      SPDLOG_ERROR("--- read clear auth:{0}", clearAuth);
+
+      char buf[2];
+      memset(buf, 0, 2);
+      memcpy(buf, clearAuth.c_str(), 2);
+      int len = (buf[0]) | (buf[1] << 8);
+      clearAuth = clearAuth.substr(2, len);
     }
 
     //没有读到密码数据，使用默认密钥，并给出错误日志
     if(clearAuth.empty()){
       clearAuth = "WebAccount=admin;WebPasswd=admin123;LcdPasswd=4321";
-      cipherAuth = Util::DesEcbEncrypt(clearAuth);
-      SPDLOG_ERROR("path : {0} no auth.data", path_);
+      std::string fullStr = AddLen(clearAuth);
+      cipherAuth = Util::DesEcbEncrypt(fullStr);
       SaveAuthors(cipherAuth);
     }
-    SPDLOG_TRACE("auth info clear : {0}", clearAuth);
+    SPDLOG_DEBUG("auth info clear : {0}", clearAuth);
     Util::SplitStringToMap(clearAuth,  ";", "=", authors_);
+
     infile.close();
 
 }
@@ -70,6 +78,20 @@ void ConfigAuth::SaveAuthors(const std::string& cipherAuthor){
     }  
 }
 
+std::string ConfigAuth::AddLen(std::string clearStr){
+  char buf[2];
+  memset(buf, 0, 2);
+  int len = clearStr.length();
+  SPDLOG_ERROR("len = {0}",len);
+  buf[0] = (len >> 0) & 0xff;
+  buf[1] = (len >> 8) & 0xff;
+  std::string lenStr = buf;
+  lenStr.resize(2);
+  std::string retStr = lenStr + clearStr;
+
+  return retStr;
+}
+
 std::string ConfigAuth::GetLcdPasswd(){
   std::string pwd = LCD_PWD_DEFAULT;
   if(authors_.count(LCD_PASSWD)){
@@ -82,7 +104,8 @@ void ConfigAuth::SetLcdPasswd(std::string newPwd){
     authors_[LCD_PASSWD] = newPwd;
     std::string clearStr = "";
     Util::SplitMapToString(clearStr, ";", "=", authors_);
-    std::string cipherStr = Util::DesEcbEncrypt(clearStr);
+    std::string fullStr = AddLen(clearStr);
+    std::string cipherStr = Util::DesEcbEncrypt(fullStr);
     SaveAuthors(cipherStr);
 }
 
@@ -107,7 +130,8 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
 
     std::string clearStr = "";
     Util::SplitMapToString(clearStr, ";", "=", authors_);
-    std::string cipherStr = Util::DesEcbEncrypt(clearStr);
+    std::string fullStr = AddLen(clearStr);
+    std::string cipherStr = Util::DesEcbEncrypt(fullStr);
     SaveAuthors(cipherStr);
     return true;
   }
