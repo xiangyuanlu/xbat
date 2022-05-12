@@ -6,7 +6,7 @@
 
 namespace Xbat {
 namespace Util {
-  static std::string DES_ECB_KEY = "1234567";
+  static std::string DES_ECB_KEY = "07559213";
 
   std::string DesEcbEncrypt( std::string &clearTxt){
     std::string cipherTxt;
@@ -35,11 +35,12 @@ namespace Util {
     }
 
     if(0 != clearTxt.length() %8){
-      int cur = clearTxt.length() / 8 * 8;
+      int cur = (clearTxt.length() / 8) * 8;
       int left = clearTxt.length() - cur;
       memset(inputTxt, 0, 8);
       memcpy(inputTxt, clearTxt.c_str()+cur, left);
       DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_ENCRYPT);
+      memcpy(tmp,outputTxt, 8);
       for(int j=0; j<8; j++){
         vecCipher.push_back(tmp[j]);
       }
@@ -83,6 +84,7 @@ namespace Util {
       memset(inputTxt, 0, 8);
       memcpy(inputTxt, cipherTxt.c_str()+cur, left);
       DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_DECRYPT);
+      memcpy(tmp,outputTxt, 8);
       for(int j=0; j<8; j++){
         vecClear.push_back(tmp[j]);
       }
