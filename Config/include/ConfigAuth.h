@@ -18,6 +18,9 @@ public:
 
     bool LoginCheck(string &psmd5);
 
+    std::string GetLcdPasswd();
+    void SetLcdPasswd(std::string newPwd);
+
 private:
     ConfigAuth();
 

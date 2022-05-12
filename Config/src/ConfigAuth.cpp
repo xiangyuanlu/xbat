@@ -14,6 +14,7 @@ const std::string WEB_PASSWD = "WebPasswd";
 const std::string LCD_PASSWD = "LcdPasswd";
 const std::string WEB_ACC_DEFAULT = "admin";
 const std::string WEB_PWD_DEFAULT = "admin123";
+const std::string LCD_PWD_DEFAULT = "4321";
 
 ConfigAuth::ConfigAuth() {
     path_ = CurrentDir() + "/Config/auth.data";
@@ -27,8 +28,10 @@ ConfigAuth::ConfigAuth() {
         istreambuf_iterator<char> begin(infile);
         istreambuf_iterator<char> end;
         std::string readAuth(begin, end);
+        cipherAuth = readAuth;
       }
     }
+
     //读到加密认证数据
     if(!cipherAuth.empty()){
       clearAuth = Util::DesEcbDecrypt( cipherAuth);
@@ -36,16 +39,15 @@ ConfigAuth::ConfigAuth() {
 
     //没有读到密码数据，使用默认密钥，并给出错误日志
     if(clearAuth.empty()){
-      clearAuth = "WebAccount=admin;WebPasswd=admin123;LcdPasswd=1234";
+      clearAuth = "WebAccount=admin;WebPasswd=admin123;LcdPasswd=4321";
       cipherAuth = Util::DesEcbEncrypt(clearAuth);
-      SPDLOG_ERROR("Auth.data do not exist, will use default account");
-      //TODO ERROR——LOG
+      SPDLOG_ERROR("path : {0} no auth.data", path_);
+      SaveAuthors(cipherAuth);
     }
-
+    SPDLOG_TRACE("auth info clear : {0}", clearAuth);
     Util::SplitStringToMap(clearAuth,  ";", "=", authors_);
     infile.close();
 
-    SaveAuthors(cipherAuth);
 }
 
 ConfigAuth::~ConfigAuth() {}
@@ -68,6 +70,21 @@ void ConfigAuth::SaveAuthors(const std::string& cipherAuthor){
     }  
 }
 
+std::string ConfigAuth::GetLcdPasswd(){
+  std::string pwd = LCD_PWD_DEFAULT;
+  if(authors_.count(LCD_PASSWD)){
+    pwd = authors_[LCD_PASSWD];
+  }
+  return pwd;
+}
+
+void ConfigAuth::SetLcdPasswd(std::string newPwd){
+    authors_[LCD_PASSWD] = newPwd;
+    std::string clearStr = "";
+    Util::SplitMapToString(clearStr, ";", "=", authors_);
+    std::string cipherStr = Util::DesEcbEncrypt(clearStr);
+    SaveAuthors(cipherStr);
+}
 
 bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
