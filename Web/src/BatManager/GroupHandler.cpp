@@ -365,6 +365,16 @@ void handleImportParam(request& req, response& res) {
     }
 
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+
+        if("xlsx" != file_type){
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != xlsx";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
 
@@ -702,6 +712,17 @@ void handleImportThreshold(request& req, response& res) {
     }
 
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+
+        if("csv" != file_type){
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != csv";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& gMsg = GroupManager::GetInstance();
@@ -1230,6 +1251,16 @@ void handleCaliFileImport(request& req, response& res) {
     }
 
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+
+        if("csv" != file_type){
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != csv";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     int successNum = 0;//校准成功数量

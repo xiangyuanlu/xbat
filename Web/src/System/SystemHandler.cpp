@@ -301,6 +301,16 @@ void handleUpdateFile(request& req, response& res) {
     }
 
     for (auto& file : files) {
+      std::string full_file = file.get_file_path();
+      auto type_pos = full_file.find_last_of(".");
+      std::string file_type = full_file.substr(type_pos+1);
+
+      if("tgz" != file_type){
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+      }
       rename(file.get_file_path().c_str(), filePath.c_str());
     }
 
