@@ -27,6 +27,11 @@ struct check_req {
         return false;
       }
     }
+    //防目录遍历
+    auto url = string(req.get_url());
+    if (url.find("..") != string::npos) {
+      return false;
+    }
 
     auto ptr = req.get_session();
     auto session = ptr.lock();
