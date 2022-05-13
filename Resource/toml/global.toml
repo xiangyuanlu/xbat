@@ -8,8 +8,9 @@ file_size = 1048576 #1MB
 dump_path = "/xbrother/data/dump"
 
 [web]
-port = 80
+port = 443
 upload_path = "/xbrother/data/upload"
+bruteForce = 1
 
 
 [watchdog]
