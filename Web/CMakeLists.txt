@@ -21,6 +21,7 @@ target_link_libraries(
         bat
         north
         resource_csv
+        resource_ssl
         asio
         ssl
         cinatra
