@@ -56,6 +56,9 @@ ConfigAuth::ConfigAuth() {
 
     infile.close();
 
+    PeelFile("global.toml");
+    fullPath_ = CurrentDir() + "/Config/global.toml";
+    tableToml_ = toml::parse_file(fullPath_);
 }
 
 ConfigAuth::~ConfigAuth() {}
@@ -140,7 +143,7 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
 
 int ConfigAuth::Login(string &usrName, string &password) {
   int ret = -1;
-  int buteFlag = tableToml_["auth"]["bruteForce"].value_or(0);
+  int buteFlag = tableToml_["web"]["bruteForce"].value_or(0);
 
   static int tlast = std::time(0);
   static int tryTimes = 0;
