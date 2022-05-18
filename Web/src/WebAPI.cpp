@@ -119,6 +119,11 @@ WebAPI::WebAPI() {
 
     //下载文件根据不同url，先生成对应文件
     auto url = string(req.get_url());
+
+    if (url.find("..") != string::npos || url.find("/etc") != string::npos || url.find("passwd") != string::npos) {
+      return false;
+    }
+
     if (url.find("alarm_threshold.csv") != string::npos) {
       handleExportThreshold();
     }
