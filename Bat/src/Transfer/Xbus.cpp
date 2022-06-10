@@ -651,6 +651,84 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
   return rc;
 }
 
+int Xbus::SetSleepStatus(SensorSleepStatus status, bool isBreak) {
+    if (rSensorNum_ == 0) { // 没有内阻模块，直接返回成功
+        return 0;
+    }
+    SPDLOG_ERROR("Xbus{0} SetSleepStatus status={1} isBread={2}", portIndex_+1, status, isBreak);
+    if (protocol_ <= V_3_1) {
+        auto sensor = GetSensor(0);
+        if (sensor) {
+            sensor->SetSleepStatus(status);
+        }
+        std::this_thread::sleep_for(3000ms);
+
+        for (int i=1; i<=rSensorNum_; i++) {
+            auto sensor = GetSensor(i);
+            if (sensor) {
+                if (sensor->GetGroup() < 0) {//未分配组的模块不做检查
+                    continue;
+                }
+                //查询模块休眠状态
+                int rc = sensor->GetSleepStatus();
+                if (rc < 0) {
+                    this_thread::sleep_for(1000ms);
+                    rc = sensor->GetSleepStatus();
+                }
+                if (rc != status) {//如果与设置状态不同，重新设置一次
+                    sensor->SetSleepStatus(status);
+                    this_thread::sleep_for(3000ms);
+                    rc = sensor->GetSleepStatus();//再次获取状态
+                }
+
+                if (rc != status && isBreak) {
+                    return sensor->addr_;
+                }
+            }
+        }
+    } else {
+        for (int i=1; i<=rSensorNum_; i++) {
+            auto sensor = GetSensor(i);
+            if (sensor) {
+                if (sensor->GetGroup() < 0) {//未分配组的模块不做检查
+                    continue;
+                }
+                int rc = sensor->SetSleepStatus(status);
+                if (status == SENSOR_SLEEP ) {
+                    if (rc != 0) {// 如果是下发命令休眠，根据返回值判断是否下发成功，重试一次
+                        rc = sensor->SetSleepStatus(status);
+                    }
+                    if (rc != 0 && isBreak) {
+                        return sensor->addr_;
+                    }
+                }
+            }
+        }
+        if (status == SENSOR_AWAKEN) {// 如果是下发命令唤醒，根据状态查询判断是否下发成功，重试一次
+            this_thread::sleep_for(3000ms);
+            for (int i=1; i<=rSensorNum_; i++) {
+                auto sensor = GetSensor(i);
+                if (sensor) {
+                    if (sensor->GetGroup() < 0) {//未分配组的模块不做检查
+                        continue;
+                    }
+                    int rc = sensor->GetSleepStatus();
+                    if (rc != status) {
+                       sensor->SetSleepStatus(status);
+                        this_thread::sleep_for(3000ms);
+                        rc = sensor->GetSleepStatus();
+                        if (rc != status  && isBreak) {
+                            return sensor->addr_;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return 0;
+}
+
 //void Xbus::SetRecData(unsigned char *data, int len) {
 //    std::this_thread::sleep_for(100ms);
 //    if (data[1] == 0xFE) {

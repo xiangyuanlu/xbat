@@ -61,14 +61,6 @@ int NorthManager::GetSleepStatus() {
     return sleepStatus_;
 }
 
-//int NorthManager::SetSleepStatus(int status) {
-//    std::unique_lock<mutex> lk(mtxConfig_);
-//    lastSetSleepTime_ = std::time(nullptr);
-//    sleepStatus_ = status;
-//    ConfigNorth::GetInstance().SetSleepStatus(sleepStatus_);
-//    return 0;
-//}
-
 int NorthManager::StartNorth(string name) {
     StopNorth(name);
     std::this_thread::sleep_for(200ms);
@@ -145,7 +137,7 @@ void NorthManager::CheckNorthSleep() {
             if (sleepStatus_ == S_Status_Sleep) {//当前属于休眠状态，执行唤醒
                 SPDLOG_INFO("Set Xbus Awaken.");
                 //当处于休眠状态。执行唤醒
-                groupMgr.SetSleepStatus(0, false);
+                groupMgr.SetSleepStatus(SensorSleepStatus::SENSOR_AWAKEN, false);
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = S_Status_Normal;
                 nConfig.SetSleepStatus(sleepStatus_);
@@ -171,10 +163,9 @@ void NorthManager::CheckNorthSleep() {
         curTime - lastSetSleepTime_ > checkIntervalTime_*60) {//当前状态为唤醒状态，且长时间没采集数据，设置全部模块休眠
             SPDLOG_ERROR("Set Xbus Sleep.");
             //当前状态处于唤醒状态，执行休眠
-            int rc = groupMgr.SetSleepStatus(1, true);
+            int rc = groupMgr.SetSleepStatus(SensorSleepStatus::SENSOR_SLEEP, true);
             if (rc != 0) {//执行失败，将全部模块唤醒
                 lastSetSleepTime_ = std::time(nullptr);
-                groupMgr.SetSleepStatus(0, false);
                 SPDLOG_ERROR("Set Xbus Sleep Failed.");
             } else {
                 lastSetSleepTime_ = 0;
@@ -189,10 +180,9 @@ void NorthManager::CheckNorthSleep() {
                 curTime - lastSetSleepTime_ > checkIntervalTime_*60) {
             SPDLOG_ERROR("Set Xbus Awaken.");
             //当处于休眠状态，且收到采集。执行唤醒
-            int rc = groupMgr.SetSleepStatus(0, true);
+            int rc = groupMgr.SetSleepStatus(SensorSleepStatus::SENSOR_AWAKEN, true);
             if (rc != 0) {
                 lastSetSleepTime_ = std::time(nullptr);
-                groupMgr.SetSleepStatus(1, false);
                 SPDLOG_ERROR("Set Xbus Awaken Failed.");
             } else {
                 lastSetSleepTime_ = 0;

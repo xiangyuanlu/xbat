@@ -176,7 +176,7 @@ int Sensor::MeasureVandT() {
   if (protocol == SensorVersion::V_3_0) {
     cmd = 0x18;
   }
-  if (protocol == SensorVersion::V_3_1) {
+  if (protocol >= SensorVersion::V_3_1) {
     cmd = 0x19;
   }
   auto resp = xbus->Query(addr_, cmd);
@@ -400,10 +400,10 @@ int Sensor::SetBaudrate(int baudrate) {
   return 0;
 }
 
-int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
+int Sensor::SetSleepStatus(SensorSleepStatus status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
     auto xbus =GetXbus();
     char cmd = 0xB6;
-    if (status) {
+    if (status == SENSOR_SLEEP) {
         cmd = 0xB5;
     }
     auto req = xbus->QueryAsync(addr_, cmd);
@@ -412,7 +412,7 @@ int Sensor::SetSleepStatus(int status) {//1:get into deep-sleep mode   0:exit fr
         return -1;
     }
 
-    if (status == 0) {//设置唤醒指令时，模块不回复信息，此处不再等待
+    if (status == SENSOR_AWAKEN || addr_ == 0) {//设置唤醒指令或者广播指令时，无回复信息，此处不再等待
         std::this_thread::sleep_for(50ms);
         return 0;
     }

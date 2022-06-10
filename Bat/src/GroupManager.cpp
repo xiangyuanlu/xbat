@@ -174,61 +174,97 @@ void GroupManager::UpdateMetric(int mod) {
   }
 }
 
-int GroupManager::SetSleepStatus(int status, bool isBreak) {
-    if (status == 1) { // 设置休眠，先停止采集
+int GroupManager::SetSleepStatus(SensorSleepStatus status, bool isRoolback) {
+    if (status == SensorSleepStatus::SENSOR_SLEEP) { // 设置休眠，先停止采集
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-            shared_ptr<Group> gPtr = nullptr;
-            {
-                gPtr = groups_[i];
-            }
-            if (gPtr != nullptr) {
-                gPtr->SetSleepConfig(status);
+            if (groups_[i] != nullptr) {
+                groups_[i]->SetSleepConfig(status);
             }
         }
     }
 
-    // 广播设置休眠
-    XbusManager &xbusManager = XbusManager::GetInstance();
-    for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
-        auto xbus = xbusManager.GetXbus(i);
-        if (xbus) {
-            auto sensor = xbus->GetSensor(0);
-            if (sensor) {
-                sensor->SetSleepStatus(status);
+    auto setSleepStatus = [&] (SensorSleepStatus s, bool isBreak) {
+        XbusManager &xbusManager = XbusManager::GetInstance();
+
+        int rcArr[XBAT_MAX_XBUS_NUM];
+        for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+            rcArr[i] = -1;
+            auto setSleepThread = [&] (int index) {
+                auto xbus = xbusManager.GetXbus(index);
+                if (xbus) {
+                    rcArr[index] = xbus->SetSleepStatus(s, isBreak);
+                    SPDLOG_ERROR("Thread{0} SetSleepStatus rc={1}", index, rcArr[index]);
+                } else {
+                    rcArr[index] = 0;
+                }
+            };
+            thread th(setSleepThread, i);
+            th.detach();
+        }
+
+        int port = 0;// 设置失败的模块端口
+        int addr = 0;// 设置失败的模块地址
+        while (true) {
+            this_thread::sleep_for(100ms);
+            int cnt = 0;
+            for (int i = 0; i < XBAT_MAX_XBUS_NUM; i++) {
+                if (rcArr[i] >= 0) {
+                    cnt++;
+                    if (rcArr[i] > 0 && addr == 0) {
+                        port = i;
+                        addr = rcArr[i];
+                    }
+                }
+            }
+            if (cnt == XBAT_MAX_XBUS_NUM) {
+                break;
             }
         }
-    }
-    int rc = 0;
-    std::this_thread::sleep_for(3000ms);
-    for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-        shared_ptr<Group> gPtr = nullptr;
-        {
-//      std::unique_lock<mutex> lk(mtxGroups_);
-            gPtr = groups_[i];
+        if (addr > 0) {
+            auto xbus = xbusManager.GetXbus(port);
+            if (xbus) {
+                int groupId = xbus->GetSensor(addr)->GetGroup();
+                auto group = GetGroup(groupId);
+                if (group) {
+                    int batIndex = group->GetBatteryIndex(port, addr);
+                    if (batIndex > 0) {
+                        AlarmType alarmType = s == SensorSleepStatus::SENSOR_AWAKEN ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
+                        auto alarm = make_shared<AlarmInfo>(port, addr, groupId, batIndex, alarmType, 0);
+                        auto& aMng = AlarmManager::GetInstance();
+                        aMng.AddAlarm(alarm);
+                        aMng.ResAlarm(port, addr, alarmType);
+                    }
+                }
+                SPDLOG_ERROR("Set Sensor Sleep Status error, port:{0}, addr:{1}, group:{2}", port, addr, groupId);
+            }
         }
-        if (gPtr != nullptr) {
-            rc = gPtr->SetSensorSleepStatus(status, isBreak);
-            if (rc != 0) {
-                SPDLOG_ERROR("SetSleepStatus {0} error, group:{1} code:{2}", status, i, rc);
-                if (isBreak) {
-                    break;
+        return addr;
+    };
+
+    int addr = setSleepStatus(status, isRoolback);
+    SPDLOG_ERROR("SetSleepStatus status={0}", status);
+    if (addr > 0 && isRoolback) { //还原设置
+        auto s = status == SensorSleepStatus::SENSOR_AWAKEN ? SensorSleepStatus::SENSOR_SLEEP : SensorSleepStatus::SENSOR_AWAKEN;
+        setSleepStatus(s, !isRoolback);
+        SPDLOG_ERROR("SetSleepStatus status={0}", s);
+        if (status == SensorSleepStatus::SENSOR_SLEEP) { // 前面设置了休眠，此处恢复采集
+            for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+                if (groups_[i] != nullptr) {
+                    groups_[i]->SetSleepConfig(s);
                 }
             }
         }
+        return addr;
     }
 
-    if (status == 0) { // 设置唤醒，最后再启动采集
+    if (status == SensorSleepStatus::SENSOR_AWAKEN) { // 设置唤醒，最后再启动采集
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-            shared_ptr<Group> gPtr = nullptr;
-            {
-                gPtr = groups_[i];
-            }
-            if (gPtr != nullptr) {
-                gPtr->SetSleepConfig(status);
+            if (groups_[i] != nullptr) {
+                groups_[i]->SetSleepConfig(status);
             }
         }
     }
-    return rc;
+    return 0;
 }
 
 }  // namespace Xbat

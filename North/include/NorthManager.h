@@ -16,8 +16,8 @@ enum NorthSleepConfig {
 };
 
 enum NorthSleepStatus {
-    S_Status_Normal,
-    S_Status_Sleep
+    S_Status_Normal,//南向采集正常
+    S_Status_Sleep //南向采集休眠
 };
 
 class NorthManager {
@@ -38,7 +38,6 @@ private:
 public:
     int SetSleepConfig(int status, int time);
     int GetSleepStatus();
-//    int SetSleepStatus(int status);
 
     int StartNorth(string name);
 

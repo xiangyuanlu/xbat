@@ -34,6 +34,7 @@ class Group : public Transfer::Transaction {
   int GetRCollectStatus() { return collectRStatus_; };  //获取内阻测试状态
 
   shared_ptr<Battery> GetBattery(int index);  //获取指定内阻模块对象
+  int GetBatteryIndex(int port, int addr);  //获取指定端口和地址码的内阻模块对象在该组中的编号
 
   int SetParam(int r_cycle, int r_time);  //设置内阻采集周期和时间
   int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle,
@@ -58,8 +59,7 @@ class Group : public Transfer::Transaction {
 
   void SaveAllBatRValue();
 
-  int SetSensorSleepStatus(int status, bool interrupt = true);// 设置模块休眠状态
-  void SetSleepConfig(int status) {sleepStatus_ = status;}; // 修改休眠配置状态，控制采集线程的启停
+  void SetSleepConfig(SensorSleepStatus status) {sleepStatus_ = status;}; // 修改休眠配置状态，控制采集线程的启停
   int GetStartBat();
   void SetStartBat(int batIdx);
 
@@ -86,7 +86,7 @@ class Group : public Transfer::Transaction {
   int collectTime_;     //采集时间
                         //    int collectRtime_;//手动采集内阻时间
   int collectRStatus_;  //内阻状态（0-未测试，1-手动测试，2-自动测试）
-  int sleepStatus_;     //休眠状态 0:激活 1:唤醒
+  SensorSleepStatus sleepStatus_;     //休眠状态 0:激活 1:唤醒
 
   int remainVolume_;          //剩余放电容量
   int remainTime_;            //剩余放电时间

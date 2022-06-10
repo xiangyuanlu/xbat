@@ -24,7 +24,7 @@ class GroupManager {
   GroupManager &operator=(const GroupManager &) = delete;
 
  public:
-  int SetSleepStatus(int status, bool isBreak);
+  int SetSleepStatus(SensorSleepStatus status, bool isBreak);
   //每组有起始电池号，该函数用于刷新起始电池号
   void RefreshGroupStartBat();
   int AddGroup(int groupId);

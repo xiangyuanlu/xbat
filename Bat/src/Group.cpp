@@ -37,7 +37,7 @@ Group::Group(int index) : groupIndex_(index) {
 
   collectTime_ = UtilTime::GetSystemTimeCount();
 
-  sleepStatus_ = ConfigNorth::GetInstance().GetSleepStatus();
+  sleepStatus_ = (SensorSleepStatus)ConfigNorth::GetInstance().GetSleepStatus();
 
   valuePushMax_ = ConfigGlobal::GetInstance().GetValuePushMax();
   int batNum = config.GetGroupBatNum(groupIndex_);
@@ -509,6 +509,15 @@ shared_ptr<Battery> Group::GetBattery(int index) {
   return nullptr;
 }
 
+int Group::GetBatteryIndex(int port, int addr) {
+    for (auto bat : batterys_) {
+        if (bat->port_ == port && bat->addr_ == addr) {
+            return bat->batIndex_;
+        }
+    }
+    return 0;
+}
+
 int Group::SetParam(int r_cycle, int r_time) {
 //  std::unique_lock<mutex> lk(mtxGroupConfig_);
   groupParam_.r_cycle = r_cycle;
@@ -591,41 +600,6 @@ void Group::SaveAllBatRValue() {
   }
   config.FileChange();
   config.Save();
-}
-
-int Group::SetSensorSleepStatus(int status, bool interrupt) {
-    auto& aMng = AlarmManager::GetInstance();
-    AlarmType alarmType = status == 0 ? ALARM_SENSOR_AWAKEN_FAIL :ALARM_SENSOR_SLEEP_FAIL;
-
-    for (auto bat : batterys_) {
-        int port = bat->port_;
-        int addr = bat->addr_;
-        auto sensor = bat->GetSensor();
-        if (sensor) {
-            //查询模块休眠状态
-            int rc = sensor->GetSleepStatus();
-            if (rc < 0) {
-                this_thread::sleep_for(1000ms);
-                rc = sensor->GetSleepStatus();
-            }
-            if (rc != status) {//如果与设置状态不同，重新设置一次
-                sensor->SetSleepStatus(status);
-                this_thread::sleep_for(3000ms);
-                rc = sensor->GetSleepStatus();//再次获取状态
-            }
-
-            if (rc != status && interrupt) {
-                auto alarm = make_shared<AlarmInfo>(port, addr, groupIndex_, bat->batIndex_, alarmType, 0);
-                aMng.AddAlarm(alarm);
-                aMng.ResAlarm(port, addr, alarmType);
-                SPDLOG_ERROR("Set Sensor Sleep Status error, port:{0}, addr:{1}, group:{2}, rc:{3}",
-                             port, addr, groupIndex_, rc);
-                this_thread::sleep_for(200ms);
-                return bat->batIndex_;
-            }
-        }
-    }
-  return 0;
 }
 
 int Group::GetStartBat() { return startBat; }
@@ -969,7 +943,7 @@ int Group::MeasureAllR(int isAuto, string& errMsg) {
     errMsg = "正在内阻测试中，采集失败";
     return -1;
   }
-  if (sleepStatus_ == 1) {
+  if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
     errMsg = "休眠状态中，采集失败";
     return -2;
   }
@@ -1192,7 +1166,7 @@ void Group::CalAverage(bool allCal) {
 }
 
 bool Group::CalNextMesTime() {  //计算下次采集时间
-  if (sleepStatus_ == 1) {
+  if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
     return false;  //休眠状态，不更时间
   }
   //计算下一次采集时间，根据不同状态
@@ -1471,7 +1445,7 @@ void Group::AverageCalLoop() {
 
   std::this_thread::sleep_for(1000ms);
   while (groupRun_) {
-    if (sleepStatus_ == 1) {
+    if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
       std::this_thread::sleep_for(1000ms);
       continue;
     }
@@ -1569,7 +1543,7 @@ void Group::HistoryLoop() {
 }
 
 tuple<int, int, int> Group::GetCollectionParam() {
-    if (sleepStatus_ == 0) {
+    if (sleepStatus_ == SensorSleepStatus::SENSOR_AWAKEN) {
         return {collectTime_, groupParam_.try_cnt, groupParam_.r_last_time};
     }
     return {0, 0, 0};//休眠状态，不进行采集

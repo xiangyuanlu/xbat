@@ -7,6 +7,9 @@
 
 using namespace Xbat::Transfer;
 namespace Xbat {
+
+enum SensorSleepStatus { SENSOR_AWAKEN, SENSOR_SLEEP };
+
 namespace Transfer {
 
 class Xbus;
@@ -49,7 +52,7 @@ public:
     int RestoreI();
     int RestoreGV();
 
-    int SetSleepStatus(int status);
+    int SetSleepStatus(SensorSleepStatus status);
     int GetSleepStatus();
 
     int GetLastMsTime();

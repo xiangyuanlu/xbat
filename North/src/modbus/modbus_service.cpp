@@ -475,6 +475,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 } else {
                   addRespInt16Data(mt->ValueInt(), i);
                 }
+              } else {
+                  addRespInt16Data(-9999, i);
               }
             }
           } else {

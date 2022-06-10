@@ -982,7 +982,7 @@ void handleSensorSleep(request& req, response& res) {
             json jsData;
             auto sensor = xbus->GetSensor(addr);
             if (sensor) {
-                int rc = sensor->SetSleepStatus(status);
+                int rc = sensor->SetSleepStatus((SensorSleepStatus)status);
                 jsData["status"] = rc;
             }
             rJson["data"] = jsData;
@@ -1028,7 +1028,7 @@ void handleSetXbusSleep(request& req, response& res) {
         json jsData;
         auto sensor = xbus->GetSensor(0);
         if (sensor) {
-            sensor->SetSleepStatus(status);//广播设置休眠状态
+            sensor->SetSleepStatus((SensorSleepStatus)status);//广播设置休眠状态
         }
 
         for (int addr = 1; addr <= XBAT_MAX_BAT_NUM; addr++) {
@@ -1040,7 +1040,7 @@ void handleSetXbusSleep(request& req, response& res) {
             //查询模块休眠状态
             int rc = sensor->GetSleepStatus();
             if (rc != status) {//如果与需设置状态不同，则下发指令进行设置
-                sensor->SetSleepStatus(status);
+                sensor->SetSleepStatus((SensorSleepStatus)status);
             }
         }
     }

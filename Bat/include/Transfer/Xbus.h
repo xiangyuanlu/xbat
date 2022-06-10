@@ -33,6 +33,7 @@ enum SensorVersion { // 采集模块版本
     V_2_2, // V2.2
     V_3_0, // V3.0
     V_3_1, // V3.1
+    V_3_2, // V3.2
 };
 
 class Xbus {
@@ -52,7 +53,7 @@ public:
     SensorVersion GetProtocol();
     int SetProtocol(SensorVersion protocol);
     int ExcAutoAddress();
-    int SetSleep();
+    int SetSleepStatus(SensorSleepStatus status, bool isBreak);
 
     shared_ptr<Response> Query(int addr, int cmd);
     shared_ptr<Response> Query(int addr, int cmd, int baudrate);
