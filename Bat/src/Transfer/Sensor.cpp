@@ -413,7 +413,7 @@ int Sensor::SetSleepStatus(SensorSleepStatus status) {//1:get into deep-sleep mo
     }
 
     if (status == SENSOR_AWAKEN || addr_ == 0) {//设置唤醒指令或者广播指令时，无回复信息，此处不再等待
-        std::this_thread::sleep_for(50ms);
+        std::this_thread::sleep_for(100ms);
         return 0;
     }
 

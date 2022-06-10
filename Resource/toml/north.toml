@@ -2,8 +2,8 @@ AllProtocolEnable = false
 CurProtocol = "Modbus-TCP"
 
 [Sleep]
-configStatus = 0
-sleepStatus = 0
+configStatus = 0 #是否启动休眠功能
+sleepStatus = 0 #弃用
 time = 30
 
 
