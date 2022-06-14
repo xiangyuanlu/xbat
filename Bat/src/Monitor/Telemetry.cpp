@@ -8,8 +8,8 @@ using namespace std;
 using json = nlohmann::json;
 namespace Xbat {
 
-Telemetry::Telemetry(string pid, string id, string name)
-    : pid_(pid), id_(id), name_(name) {
+Telemetry::Telemetry(string pid, string id, string name, std::function<std::shared_ptr<Metric>()> getter)
+    : pid_(pid), id_(id), name_(name), getter_(getter) {
   attrMod_ = 0;
 }
 
@@ -90,6 +90,9 @@ string Telemetry::Attribute() {
     json js;
     js["name"] = name_;
     js["ci_type"] = "2";
+    if (brdType_.empty() == false) {
+      js["device_type"] = brdType_;
+    }
     js["event_rules"] = json::array();
     return js.dump();
   } else if (attrMod_ == 1) {

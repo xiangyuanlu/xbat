@@ -311,7 +311,11 @@ int G3000Manager::SyncTime() {
 
 void G3000Manager::InitTelemetry() {
     string pid = "0_" + to_string(XBAT_MAX_GROUP_NUM+1);
-    auto telem = std::make_shared<Telemetry>("project_root", pid, "XBM-G3000");
+    auto telem = std::make_shared<Telemetry>("project_root", pid, "XBM-G3000",
+                                             [&]() -> shared_ptr<Metric> {
+                                                 return make_shared<Metric>(1);
+                                             });
+    telem->SetBordType("2.4.9.1.1.3.8");
     mpTelemetry_[pid] = telem;
     MetricManager::GetInstance().AddTelemetry(telem);
 

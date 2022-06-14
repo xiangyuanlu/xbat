@@ -10,7 +10,7 @@ namespace Xbat {
 
 class Telemetry {
  public:
-  Telemetry(std::string pid, std::string id, std::string name);
+  Telemetry(std::string pid, std::string id, std::string name, std::function<std::shared_ptr<Metric>()> getter);
   Telemetry(std::string pid, std::string id, std::string name,
             std::string vType, std::string unit,
             std::function<std::shared_ptr<Metric>()> getter);
@@ -30,10 +30,13 @@ class Telemetry {
   void SetName(std::string tName);
   void SetDel();
 
+  void SetBordType(const std::string type) { brdType_ = type; }
+
  private:
   std::string id_;    //标准化id
   std::string pid_;   //父节点id
   std::string name_;  //测点名称
+  std::string brdType_ = "";
 
   int attrMod_;        //测点类型 0:根节点 1:读测点  2:写测点
   std::string vType_;  //测点值类型

@@ -688,8 +688,13 @@ int Group::Invalidate(int mod) {
 void Group::InitTelemetry() {
   string pid = "project_root";
   auto telem =
-      std::make_shared<Telemetry>(pid, "0_" + to_string(groupIndex_ + 1), "Bat-Group" + to_string(groupIndex_ + 1));
+      std::make_shared<Telemetry>(pid, "0_" + to_string(groupIndex_ + 1), "Bat-Group" + to_string(groupIndex_ + 1),
+              [&]() -> shared_ptr<Metric> {
+                  return make_shared<Metric>(1);
+      });
+  telem->SetBordType("2.4.9.1.1.3.7");
   mpTelemetry_["0_" + to_string(groupIndex_ + 1)] = telem;
+
   MetricManager::GetInstance().AddTelemetry(telem);  //跟节点
 
   pid = "0_" + to_string(groupIndex_ + 1);

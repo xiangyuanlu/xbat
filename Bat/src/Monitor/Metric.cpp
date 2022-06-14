@@ -18,14 +18,16 @@ Metric::Metric(int val, int state) : state_(state) {
     time_ = std::time(nullptr);
 }
 
-Metric::Metric(int state) : state_(state) { time_ = std::time(nullptr); }
+Metric::Metric(int state) : state_(state) { time_ = std::time(nullptr); valType_ = 2;}
 
 
 string Metric::ValueTxt() {
-    if (valType_) {
+    if (valType_ == 1) {
         std::stringstream ss;
         ss << fixed << setprecision(3) << val_.floatVal;
         return ss.str();
+    } else if (valType_ == 2) {
+        return "";
     }
     return to_string(val_.intVal);
 }

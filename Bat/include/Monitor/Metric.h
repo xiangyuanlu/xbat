@@ -8,7 +8,7 @@ class Metric {
 
 private:
     std::string id_;
-    char valType_; //0:int 1:float
+    char valType_; //0:int 1:float 2:string
     union val {
         int intVal;
         float floatVal;
