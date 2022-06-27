@@ -171,6 +171,8 @@ set( CONF "
 #define OPENSSL_NO_TLS1
 #define OPENSSL_NO_TLS1_1
 #define OPENSSL_NO_SSL3
+#define OPENSSL_NO_DES
+#define OPENSSL_NO_WEAK_SSL_CIPHERS
 ${CONF}" )
 file( WRITE ${PROJECT_BINARY_DIR}/opensslconf.h.cmake "${CONF}" )
 
