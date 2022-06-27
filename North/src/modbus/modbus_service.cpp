@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "spdlog/fmt/bin_to_hex.h"
+#include <Network.h>
 
 using namespace std;
 using defer = std::shared_ptr<void>;
@@ -67,7 +68,9 @@ int ModbusService::Start() {
   InitMobusRegister();
   if (protocol_ == N_Modbus_TCP) {
     socket_ = -1;
-    ctx_ = modbus_new_tcp("0.0.0.0", port_);
+    auto data = Xbat::Util::Network::GetNetWork();
+    auto ipaddress= Xbat::Util::Network::IpFormat(std::get<0>(data));
+    ctx_ = modbus_new_tcp(ipaddress.c_str(), port_);
     socket_ = modbus_tcp_listen(ctx_, 3);
     if (socket_ < 0 || ctx_ == nullptr) {
       SPDLOG_ERROR("modbus_tcp_listen error, port:{0}", port_);
