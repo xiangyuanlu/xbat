@@ -7,6 +7,7 @@
 #include <cmrc/cmrc.hpp>
 #include <fstream>
 
+#include <Network.h>
 
 namespace Xbat {
 namespace Config {
@@ -45,7 +46,9 @@ string ConfigGlobal::GetWebPort() {
 }
 
 string ConfigGlobal::GetWebIP() {
-    return tableToml_["web"]["ip"].value_or("0.0.0.0");
+    auto data = Xbat::Util::Network::GetNetWork();
+    auto ipaddress= Xbat::Util::Network::IpFormat(std::get<0>(data));
+    return tableToml_["web"]["ip"].value_or(ipaddress);
 }
 
 string ConfigGlobal::GetWWWPath() {

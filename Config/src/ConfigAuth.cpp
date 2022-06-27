@@ -15,6 +15,7 @@ const std::string LCD_PASSWD = "LcdPasswd";
 const std::string WEB_ACC_DEFAULT = "admin";
 const std::string WEB_PWD_DEFAULT = "admin123";
 const std::string LCD_PWD_DEFAULT = "4321";
+const int AUTH_SIZE = 256;
 
 ConfigAuth::ConfigAuth() {
     path_ = CurrentDir() + "/Config/auth.data";
@@ -29,29 +30,37 @@ ConfigAuth::ConfigAuth() {
         istreambuf_iterator<char> end;
         std::string readAuth(begin, end);
         cipherAuth = readAuth;
+        infile.close();
       }
     }
 
     //读到加密认证数据
     if(!cipherAuth.empty()){
-      clearAuth = Util::DesEcbDecrypt( cipherAuth);
-      SPDLOG_ERROR("--- read clear auth:{0}", clearAuth);
+      unsigned char ciphertext[AUTH_SIZE];
+      unsigned char plaintext[AUTH_SIZE];
+      memset(ciphertext, 0, AUTH_SIZE);
+      memset(plaintext, 0,AUTH_SIZE);
+
+      int ciphertext_len = cipherAuth.size();
+      memcpy(ciphertext, cipherAuth.c_str(), ciphertext_len);
+      int plain_len = Util::aes_decrypt(ciphertext, ciphertext_len, plaintext);
 
       char buf[2];
       memset(buf, 0, 2);
-      memcpy(buf, clearAuth.c_str(), 2);
+      memcpy(buf, plaintext, 2);
       int len = (buf[0]) | (buf[1] << 8);
-      clearAuth = clearAuth.substr(2, len);
+      std::string plainstr(plaintext+2, plaintext+ 2 + len);
+
+      clearAuth = plainstr;
     }
 
     //没有读到密码数据，使用默认密钥，并给出错误日志
     if(clearAuth.empty()){
       clearAuth = "WebAccount=admin;WebPasswd=admin123;LcdPasswd=4321";
       std::string fullStr = AddLen(clearAuth);
-      cipherAuth = Util::DesEcbEncrypt(fullStr);
-      SaveAuthors(cipherAuth);
+      EncryptSaveAuthors(fullStr);
     }
-    SPDLOG_DEBUG("auth info clear : {0}", clearAuth);
+    // SPDLOG_DEBUG("auth info clear : {0}", clearAuth);
     Util::SplitStringToMap(clearAuth,  ";", "=", authors_);
 
     infile.close();
@@ -81,11 +90,34 @@ void ConfigAuth::SaveAuthors(const std::string& cipherAuthor){
     }  
 }
 
+void ConfigAuth::EncryptSaveAuthors(const std::string& plain){
+  unsigned char plaintext[AUTH_SIZE];
+  memset(plaintext, 0, AUTH_SIZE);
+  unsigned char ciphertext[AUTH_SIZE];
+  memset(ciphertext, 0, AUTH_SIZE);
+
+  int plainlen = plain.size();
+  memcpy(plaintext,plain.c_str(),plainlen);
+  int cipher_len = Util::aes_encrypt(plaintext,plainlen,ciphertext);
+  std::string cipherstr(ciphertext, ciphertext+cipher_len);
+
+    ofstream osf;
+    osf.open(path_);
+    if(osf){
+      ofstream outFile(path_, ios::out);
+      if(outFile.is_open()){
+        outFile.clear();
+        outFile << cipherstr;
+        outFile.close();
+      }
+    }
+}
+
+
 std::string ConfigAuth::AddLen(std::string clearStr){
   char buf[2];
   memset(buf, 0, 2);
   int len = clearStr.length();
-  SPDLOG_ERROR("len = {0}",len);
   buf[0] = (len >> 0) & 0xff;
   buf[1] = (len >> 8) & 0xff;
   std::string lenStr = buf;
@@ -108,8 +140,7 @@ void ConfigAuth::SetLcdPasswd(std::string newPwd){
     std::string clearStr = "";
     Util::SplitMapToString(clearStr, ";", "=", authors_);
     std::string fullStr = AddLen(clearStr);
-    std::string cipherStr = Util::DesEcbEncrypt(fullStr);
-    SaveAuthors(cipherStr);
+    EncryptSaveAuthors(fullStr);
 }
 
 bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
@@ -125,7 +156,7 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
     pwdStore = authors_[WEB_PASSWD];
   }
 
-  if(accStore == usrName && pwdStore == oldPassword){
+  if(accStore == usrName && pwdStore == oldPassword && pwdStore != newPassword){
     authors_[WEB_PASSWD] = newPassword;
     if(newPassword.empty()){
       return false;
@@ -134,8 +165,7 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
     std::string clearStr = "";
     Util::SplitMapToString(clearStr, ";", "=", authors_);
     std::string fullStr = AddLen(clearStr);
-    std::string cipherStr = Util::DesEcbEncrypt(fullStr);
-    SaveAuthors(cipherStr);
+    EncryptSaveAuthors(fullStr);
     return true;
   }
   return false;

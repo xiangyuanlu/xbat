@@ -1,100 +1,63 @@
 #include "SslTools.h"
-#include <openssl/des.h>
-#include <openssl/sha.h>
+// #include <openssl/sha.h>
+#include <openssl/conf.h>
+#include <openssl/aes.h>
+// #include <openssl/err.h>
 #include<string.h>
 #include<vector>
 
 namespace Xbat {
 namespace Util {
-  static std::string DES_ECB_KEY = "07559213";
+  //aes
+  static unsigned char *key = (unsigned char *)"0755xbrotherxbatchenmingzhongdashuaibi";
+  static unsigned char *iv = (unsigned char *)"0755xbrotherxbatchen";
 
-  std::string DesEcbEncrypt( std::string &clearTxt){
-    std::string cipherTxt;
-    DES_cblock keyEncrypt;
-    memset(keyEncrypt, 0, 8);
+  int aes_encrypt(unsigned char *plaintext, int plaintext_len, unsigned char *ciphertext){
+    EVP_CIPHER_CTX *ctx;
+    int len;
+    int ciphertext_len;
 
-    int keyLen = (DES_ECB_KEY.length() <= 8) ? DES_ECB_KEY.length():8;
-    memcpy(keyEncrypt, DES_ECB_KEY.c_str(), keyLen);
-
-    DES_key_schedule keySchedule;
-    DES_set_key_unchecked(&keyEncrypt, &keySchedule);
-
-    const_DES_cblock inputTxt;
-    DES_cblock outputTxt;
-    std::vector<unsigned char> vecCipher;
-    unsigned char tmp[8];
-
-    for(int i=0; i< clearTxt.length()/ 8; i++){
-      memcpy(inputTxt, clearTxt.c_str()+i*8, 8);
-      DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_ENCRYPT);
-      memcpy(tmp,outputTxt, 8);
-
-      for(int j=0; j<8; j++){
-        vecCipher.push_back(tmp[j]);
-      }
-    }
-
-    if(0 != clearTxt.length() %8){
-      int cur = (clearTxt.length() / 8) * 8;
-      int left = clearTxt.length() - cur;
-      memset(inputTxt, 0, 8);
-      memcpy(inputTxt, clearTxt.c_str()+cur, left);
-      DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_ENCRYPT);
-      memcpy(tmp,outputTxt, 8);
-      for(int j=0; j<8; j++){
-        vecCipher.push_back(tmp[j]);
-      }
-    }
-
-    cipherTxt.clear();
-    cipherTxt.assign(vecCipher.begin(), vecCipher.end() );
-
-    return cipherTxt;
+    // if(!(ctx = EVP_CIPHER_CTX_new())){
+    //   return -1;
+    // }
+    // if(1 != EVP_EncryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv)){
+    //   return -2;
+    // }
+    // if(1 != EVP_EncryptUpdate(ctx, ciphertext, &len, plaintext, plaintext_len)){
+    //   return -3;
+    // }
+    // ciphertext_len = len;
+    // if(1 != EVP_EncryptFinal_ex(ctx, ciphertext + len, &len)){
+    //   return -4;
+    // }
+    // ciphertext_len += len;
+    // EVP_CIPHER_CTX_free(ctx);
+    return ciphertext_len;
   }
 
-	std::string DesEcbDecrypt( std::string &cipherTxt){
-    std::string clearTxt;
-    DES_cblock keyEncrypt;
-    memset(keyEncrypt, 0, 8);
+int aes_decrypt(unsigned char *ciphertext, int ciphertext_len, unsigned char *plaintext){
+    EVP_CIPHER_CTX *ctx;
+    int len;
+    int plaintext_len;
 
-    int keyLen = (DES_ECB_KEY.length() <= 8) ? DES_ECB_KEY.length():8;
-    memcpy(keyEncrypt, DES_ECB_KEY.c_str(), keyLen);
+    // if(!(ctx = EVP_CIPHER_CTX_new())){
+    //   return -1;
+    // }
+    // if(1 != EVP_DecryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv)){
+    //   return -2;
+    // }
+    // if(1 != EVP_DecryptUpdate(ctx, plaintext, &len, ciphertext, ciphertext_len)){
+    //   return -3;
+    // }
+    // plaintext_len = len;
+    // if(1 != EVP_DecryptFinal_ex(ctx, plaintext + len, &len)){
+    //   return -4;
+    // }
+    // plaintext_len += len;
 
-    DES_key_schedule keySchedule;
-    DES_set_key_unchecked(&keyEncrypt, &keySchedule);
-
-    const_DES_cblock inputTxt;
-    DES_cblock outputTxt;
-    std::vector<unsigned char> vecClear;
-    unsigned char tmp[8];
-
-    for(int i=0; i< cipherTxt.length()/ 8; i++){
-      memcpy(inputTxt, cipherTxt.c_str()+i*8, 8);
-      DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_DECRYPT);
-      memcpy(tmp,outputTxt, 8);
-
-      for(int j=0; j<8; j++){
-        vecClear.push_back(tmp[j]);
-      }
-    }
-
-    if(0 != cipherTxt.length() %8){
-      int cur = cipherTxt.length() / 8 * 8;
-      int left = cipherTxt.length() - cur;
-      memset(inputTxt, 0, 8);
-      memcpy(inputTxt, cipherTxt.c_str()+cur, left);
-      DES_ecb_encrypt(&inputTxt, &outputTxt, &keySchedule, DES_DECRYPT);
-      memcpy(tmp,outputTxt, 8);
-      for(int j=0; j<8; j++){
-        vecClear.push_back(tmp[j]);
-      }
-    }
-
-    clearTxt.clear();
-    clearTxt.assign(vecClear.begin(), vecClear.end() );
-
-    return clearTxt;
-  }
+    // EVP_CIPHER_CTX_free(ctx);
+    return plaintext_len;
+}
 
 }  // namespace util
 }  // namespace xbrother
