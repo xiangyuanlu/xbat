@@ -4,7 +4,7 @@
 #include <thread>
 #include <ConfigNorth.h>
 #include <modbus/modbus_service.h>
-#include <snmp/snmp_service.h>
+// #include <snmp/snmp_service.h>
 #include <mqtt/mqttClient.h>
 #include <GroupManager.h>
 #include <HwAgent.h>
@@ -100,12 +100,6 @@ int NorthManager::StartNorth(string name) {
         north->Start();
         std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_Modbus_RTU] = north;
-    } else if (name == N_SNMP) {
-        auto[port, snmp_version, snmp_write, snmp_read] = nConfig.GetSnmpInfo();
-        auto north = make_shared<SnmpService>(port, snmp_version, snmp_write, snmp_read);
-        north->Start();
-        std::unique_lock<mutex> lk(mtxNorth_);
-        mpNorth_[N_SNMP] = north;
     } else {
         SPDLOG_ERROR("Can not start north {0}", name.c_str());
         return -1;
@@ -113,7 +107,13 @@ int NorthManager::StartNorth(string name) {
     SPDLOG_ERROR("Start north {0}", name.c_str());
     return 0;
 }
-
+//  else if (name == N_SNMP) {
+//         auto[port, snmp_version, snmp_write, snmp_read] = nConfig.GetSnmpInfo();
+//         auto north = make_shared<SnmpService>(port, snmp_version, snmp_write, snmp_read);
+//         north->Start();
+//         std::unique_lock<mutex> lk(mtxNorth_);
+//         mpNorth_[N_SNMP] = north;
+//     }
 
 int NorthManager::StopNorth(string name) {
     std::unique_lock<mutex> lk(mtxNorth_);
