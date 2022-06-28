@@ -13,7 +13,6 @@ cmrc_add_resource_library(
         "toml/group.toml"
         "toml/north.toml"
         "toml/xbus.toml"
-        "toml/auth.toml"
         "toml/time.toml"
         "toml/system.toml"
         "toml/gpio.toml"
