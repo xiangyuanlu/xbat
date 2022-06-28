@@ -68,16 +68,12 @@ struct log_req {
       string host = req.get_conn<cinatra::SSL>()->remote_address();
       host = host.substr(0, host.find(":"));
       auto body = req.body();
-      if (body.size() > 256) {
-        SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
-                           "host:{0} method:{1} url:{2} status:{3}", host,
-                           req.get_method(), req.get_url(), res.get_status());
-      } else {
-        SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
-                           "host:{0} method:{1} url:{2} body:{3} status:{4}",
-                           host, req.get_method(), req.get_url(), req.body(),
-                           res.get_status());
-      }
+
+      auto err_msg = res.get_err_msg();
+      SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
+                          "host:{0} method:{1} url:{2} status:{3} result:{4}", host,
+                          req.get_method(), req.get_url(), res.get_status(), err_msg);
+//      if (body.size() > 256) ;
     }
     return true;
   }
