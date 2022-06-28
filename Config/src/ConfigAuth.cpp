@@ -56,7 +56,10 @@ ConfigAuth::ConfigAuth() {
 
     //没有读到密码数据，使用默认密钥，并给出错误日志
     if(clearAuth.empty()){
-      clearAuth = "WebAccount=admin;WebPasswd=admin123;LcdPasswd=4321";
+      clearAuth = WEB_ACCOUNT +"=" + WEB_ACC_DEFAULT+";";
+      clearAuth += WEB_PASSWD +"=" + WEB_PWD_DEFAULT+";";
+      clearAuth += LCD_PASSWD +"=" + LCD_PWD_DEFAULT;
+
       std::string fullStr = AddLen(clearAuth);
       EncryptSaveAuthors(fullStr);
     }
@@ -190,10 +193,6 @@ int ConfigAuth::Login(string &usrName, string &password) {
     if (accStore == usrName && pwdStore == password) {
         ret = 0;
     }
-    // if (tableToml_["auth"]["account"].value_or("admin") == usrName &&
-    //     tableToml_["auth"]["password"].value_or("admin123") == password) {
-    //     ret = 0;
-    // }
 
   if (buteFlag) {
     int tnow = std::time(0);
