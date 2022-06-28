@@ -16,6 +16,7 @@
 #include <G3000Manager.h>
 #include <ConfigSOC.h>
 #include <NorthManager.h>
+#include <sys/stat.h>
 
 CMRC_DECLARE(csv);
 
@@ -369,10 +370,13 @@ void handleImportParam(request& req, response& res) {
         auto type_pos = full_file.find_last_of(".");
         std::string file_type = full_file.substr(type_pos+1);
 
-        if("xlsx" != file_type){
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("xlsx" != file_type || s_info.st_size >= 1024*1024){
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "upgrade file type != xlsx";
+            rJson["error_msg"] = "upgrade file type != xlsx or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -716,10 +720,13 @@ void handleImportThreshold(request& req, response& res) {
         auto type_pos = full_file.find_last_of(".");
         std::string file_type = full_file.substr(type_pos+1);
 
-        if("csv" != file_type){
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("csv" != file_type || s_info.st_size >= 1024*1024) {
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "upgrade file type != csv";
+            rJson["error_msg"] = "upgrade file type != csv or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
             return;
         }
 
@@ -1254,11 +1261,13 @@ void handleCaliFileImport(request& req, response& res) {
         std::string full_file = file.get_file_path();
         auto type_pos = full_file.find_last_of(".");
         std::string file_type = full_file.substr(type_pos+1);
-
-        if("csv" != file_type){
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("csv" != file_type || s_info.st_size >= 1024*1024) {
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "upgrade file type != csv";
+            rJson["error_msg"] = "upgrade file type != csv or file bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());

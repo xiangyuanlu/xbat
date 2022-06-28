@@ -8,7 +8,7 @@
 #include <System/SystemHandler.h>
 #include <UserLog.h>
 #include <spdlog/spdlog.h>
-
+#include <sys/stat.h>
 #include <cinatra/nlohmann_json.hpp>
 
 using namespace nlohmann;
@@ -305,10 +305,14 @@ void handleUpdateFile(request& req, response& res) {
       auto type_pos = full_file.find_last_of(".");
       std::string file_type = full_file.substr(type_pos+1);
 
-      if("tgz" != file_type){
+      struct stat s_info;
+      stat(full_file.c_str(), &s_info);
+
+      if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
         rJs["error_code"] = "99";
-        rJs["error_msg"] = "Failed";
+        rJs["error_msg"] = "Failed file type not tgz or too large";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        ::remove(full_file.c_str());
         return;
       }
       rename(file.get_file_path().c_str(), filePath.c_str());
@@ -619,6 +623,19 @@ void handleSystemImport(request& req, response& res) {
   }
 
   for (auto& file : files) {
+      std::string full_file = file.get_file_path();
+      auto type_pos = full_file.find_last_of(".");
+      std::string file_type = full_file.substr(type_pos+1);
+      struct stat s_info;
+      stat(full_file.c_str(), &s_info);
+      if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        remove(full_file.c_str());
+        return;
+      }
+
     rename(file.get_file_path().c_str(), filePath.c_str());
   }
 
