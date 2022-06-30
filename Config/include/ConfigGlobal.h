@@ -19,6 +19,8 @@ public:
 
     string GetLogDir();
 
+    string GetDbsDir();
+
     int GetLogLevel();
 
     int GetLogSize();

@@ -41,6 +41,10 @@ string ConfigGlobal::GetLogDir() {
     return tableToml_["log"]["path"].value_or("/xbrother/data/log");
 }
 
+string ConfigGlobal::GetDbsDir() {
+    return tableToml_["dbs"]["sqlite"].value_or("/xbrother/data/xtsdb");
+}
+
 string ConfigGlobal::GetWebPort() {
     return to_string(tableToml_["web"]["port"].value_or(80));
 }

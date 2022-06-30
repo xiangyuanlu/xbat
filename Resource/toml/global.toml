@@ -17,3 +17,6 @@ bruteForce = 1
 mode = 3 #3:hard&soft ,2:soft only, 1:hard only
 period = 10 #second
 app = "/xbrother/app/xbat/xbat"
+
+[dbs]
+path = "/xbrother/data/xtsdb"
