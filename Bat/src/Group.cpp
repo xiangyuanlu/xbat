@@ -9,6 +9,9 @@
 #include <UtilString.h>
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
+#include <thread>
+#include <unistd.h>
+#include <fcntl.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;

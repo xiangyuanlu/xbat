@@ -5,6 +5,8 @@
 #include <XSplit.h>
 #include <fstream>
 #include <iostream>
+#include <unistd.h>
+#include <fcntl.h>
 
 namespace Xbat {
 namespace Config {
