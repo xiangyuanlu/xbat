@@ -5,7 +5,7 @@
 //初始化配置模块->初始化日志模块->初始化告警模块->初始化组管理模块->初始化Xbm管理模块->初始化web模块
 //->初始化LCD模块->初始化北向模块
 
-#include <breakpad/client/linux/handler/exception_handler.h>
+// #include <breakpad/client/linux/handler/exception_handler.h>
 #include <fcntl.h>
 #include <getopt.h>
 #include <linux/input.h>
@@ -38,31 +38,51 @@ using namespace std;
 using namespace Xbat::Config;
 int lockfd = -1;
 // 写完minidump后的回调函数
-static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
-                         void* context, bool succeeded) {
-    printf("Dump path: %s\n", descriptor.path());
-    if (lockfd > 0) {
-        ::close(lockfd);
+// static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
+//                          void* context, bool succeeded) {
+//     printf("Dump path: %s\n", descriptor.path());
+//     if (lockfd > 0) {
+//         ::close(lockfd);
+//     }
+//     return succeeded;
+// }
+
+std::string CurrentDir() {
+    char buffer[128];
+    int i;
+    int rslt = readlink("/proc/self/exe", buffer, 128);
+    if (rslt < 0 || (rslt >= 128)) {
+        return nullptr;
     }
-    return succeeded;
+    buffer[rslt] = '\0';
+    for (i = rslt; i >= 0; i--) {
+        if (buffer[i] == '/') {
+            buffer[i + 1] = '\0';
+            break;
+        }
+    }
+
+    return string(buffer);
 }
 
 int watchdog() {
     char line[1024 * 10];
     // file lock
-    const char* lockName = "/var/lock/watchdog.lock";
-    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    string cur_path = CurrentDir() + ".lock/";
+    if (access(cur_path.c_str(), F_OK) != 0) {
+        mkdir(cur_path.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    std::string lockName = cur_path + "watchdog.lock";
+    lockfd = open(lockName.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (-1 == lockfd) {
-        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        fprintf(stderr, "Error opening lock file %s\n", lockName.c_str());
         return EXIT_FAILURE;
     }
-
     if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
-        fprintf(stderr, "Error locking file %s\n", lockName);
+        fprintf(stderr, "Error locking file %s\n", lockName.c_str());
         ::close(lockfd);
         return EXIT_FAILURE;
     }
-
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
 
     auto max_size = confGbl.GetLogSize();
@@ -74,7 +94,6 @@ int watchdog() {
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
     spdlog::set_level(static_cast<spdlog::level::level_enum>(1));
     spdlog::flush_on(static_cast<spdlog::level::level_enum>(1));
-
     SPDLOG_INFO("---watchdog start---");
     std::ifstream fsUptime("/proc/uptime");
 
@@ -94,7 +113,6 @@ int watchdog() {
         int timeout = confGbl.GetWtdPeriod();
         ioctl(fdWtd, WDIOC_SETTIMEOUT, &timeout);
     }
-
     pid_t appPid = -1;
     std::string appName = confGbl.GetWtdApp();
     std::string procFile;
@@ -303,15 +321,19 @@ int main(int argc, char** argv) {
     }
 
     // file lock
-    const char* lockName = "/var/lock/xbat.lock";
-    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    string cur_path = CurrentDir() + ".lock/";
+    if (access(cur_path.c_str(), F_OK) != 0) {
+        mkdir(cur_path.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    std::string xb_lk = cur_path + "xbat.lock";
+    lockfd = open(xb_lk.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (-1 == lockfd) {
-        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        fprintf(stderr, "Error opening lock file %s\n", xb_lk.c_str());
         return EXIT_FAILURE;
     }
 
     if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
-        fprintf(stderr, "Error locking file %s\n", lockName);
+        fprintf(stderr, "Error locking file %s\n", xb_lk.c_str());
         ::close(lockfd);
         return EXIT_FAILURE;
     }
@@ -321,8 +343,8 @@ int main(int argc, char** argv) {
     system(("mkdir -p " + dumpDir).c_str());
 
     // 初始化ExceptionHandler
-    google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
-    google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
+    // google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
+    // google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
 
     auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
                                               confGbl.GetLogSize(), confGbl.GetLogFileNum());
