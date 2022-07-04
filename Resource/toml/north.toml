@@ -14,7 +14,7 @@ name = ""
 id = ""
 
 [Modbus-TCP]
-port = 502
+port = 1502
 byteModel = 1 # 0:CDAB 1:DCBA 2:ABCD 3:BADC
 
 [Modbus-RTU]

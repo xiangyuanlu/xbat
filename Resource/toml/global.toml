@@ -8,7 +8,7 @@ file_size = 1048576 #1MB
 dump_path = "/xbrother/data/dump"
 
 [web]
-port = 443
+port = 1443
 upload_path = "/xbrother/data/upload"
 bruteForce = 1
 

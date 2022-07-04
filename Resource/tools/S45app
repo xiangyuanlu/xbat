@@ -1,0 +1,20 @@
+#!/bin/sh
+#
+# Start xbat
+#
+
+case "$1" in
+ start)
+	echo "Starting xbat..."
+	chmod 660 /dev/watchdog
+	start-stop-daemon --start -c xbrother --exec /xbrother/app/xbat/xbat -- --watchdog > /dev/null &
+	# xbrother /xbrother/app/xbat/xbat --watchdog > /dev/null &
+	;;
+  stop)
+;;
+  restart|reload)
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
