@@ -14,6 +14,8 @@
 #include <sys/socket.h>
 
 #include <thread>
+#include <unistd.h>
+#include <fcntl.h>
 
 #include "spdlog/fmt/bin_to_hex.h"
 #include <Network.h>
@@ -64,12 +66,12 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate, std::strin
 ModbusService::~ModbusService() {}
 
 int ModbusService::Start() {
-  SPDLOG_ERROR("{0} Start", protocol_.c_str());
+  SPDLOG_TRACE("{0} Start", protocol_.c_str());
   InitMobusRegister();
   if (protocol_ == N_Modbus_TCP) {
     socket_ = -1;
     auto data = Xbat::Util::Network::GetNetWork();
-    auto ipaddress= Xbat::Util::Network::IpFormat(std::get<0>(data));
+    auto ipaddress = std::get<0>(data);
     ctx_ = modbus_new_tcp(ipaddress.c_str(), port_);
     socket_ = modbus_tcp_listen(ctx_, 3);
     if (socket_ < 0 || ctx_ == nullptr) {
@@ -554,7 +556,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 break;
             }
           }
-        } else if (address >= BAT_REG_START && address < BAT_REG_END) {
+        }  else if (address >= BAT_REG_START && address < BAT_REG_END) {
           SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
           int curBat = -1;
           int bPort = -1;

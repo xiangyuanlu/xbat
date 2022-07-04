@@ -51,7 +51,7 @@ string ConfigGlobal::GetWebPort() {
 
 string ConfigGlobal::GetWebIP() {
     auto data = Xbat::Util::Network::GetNetWork();
-    auto ipaddress= Xbat::Util::Network::IpFormat(std::get<0>(data));
+    auto ipaddress= std::get<0>(data);
     return tableToml_["web"]["ip"].value_or(ipaddress);
 }
 
