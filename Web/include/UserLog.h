@@ -69,10 +69,20 @@ struct log_req {
       host = host.substr(0, host.find(":"));
       auto body = req.body();
 
+      std::string filename = "";
+      auto& files = req.get_upload_files();
+      for (auto& file : files) {
+        std::string full_file = file.get_file_path();
+        auto name_pos = full_file.find_last_of("/");
+        std::string file_n = full_file.substr(name_pos+1);
+        filename += file_n;
+        filename += ";";
+      }
+
       auto err_msg = res.get_err_msg();
       SPDLOG_LOGGER_INFO(spdlog::get("user_op"),
-                          "host:{0} method:{1} url:{2} status:{3} result:{4}", host,
-                          req.get_method(), req.get_url(), res.get_status(), err_msg);
+                          "host:{0} method:{1} url:{2} resource:{3} status:{4} result:{5}", host,
+                          req.get_method(), req.get_url(),filename ,res.get_status(), err_msg);
 //      if (body.size() > 256) ;
     }
     return true;
