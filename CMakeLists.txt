@@ -42,10 +42,6 @@ configure_file(
         @ONLY
 )
 
-find_package(PkgConfig REQUIRED)
-pkg_search_module(PKG_BREAKPAD REQUIRED  "breakpad")
-
-
 target_sources(${TARGET_NAME} PRIVATE main.cpp)
 
 target_include_directories(
@@ -67,8 +63,8 @@ message(("${PKG_BREAKPAD_INCLUDE_DIRS}"))
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
-
-find_package(spdlog REQUIRED)
+set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
+include(spdlog)
 
 add_subdirectory(Config)
 add_subdirectory(Resource)
@@ -81,4 +77,4 @@ add_subdirectory(DbConfig)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread)
+target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig pthread spdlog)
