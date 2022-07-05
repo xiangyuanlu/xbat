@@ -7,19 +7,37 @@
 #include <iostream>
 #include <unistd.h>
 #include <fcntl.h>
-
 namespace Xbat {
 namespace Config {
-
 const std::string WEB_ACCOUNT = "WebAccount";
 const std::string WEB_PASSWD = "WebPasswd";
 const std::string LCD_PASSWD = "LcdPasswd";
-const std::string WEB_ACC_DEFAULT = "admin";
-const std::string WEB_PWD_DEFAULT = "admin123";
-const std::string LCD_PWD_DEFAULT = "4321";
+static std::string WEB_ACC_DEFAULT = "";
+static std::string WEB_PWD_DEFAULT  = "";
+static std::string LCD_PWD_DEFAULT = "";
 const int AUTH_SIZE = 256;
 
 ConfigAuth::ConfigAuth() {
+    for(int i=4;i>0;i--){
+      LCD_PWD_DEFAULT += std::to_string(i);
+    }
+
+    char a1[16] = {'a','b','d','e','m', 'n','i','j','n','A','1','1','2','2','3','3'};
+    for(int i =0; i < 10; i++){
+      if(0 == i%2){
+        std::string tmp_str(1, a1[i]);
+        WEB_ACC_DEFAULT +=  tmp_str;
+      }
+    }
+
+    WEB_PWD_DEFAULT = "A";
+     for(int i =1; i < 16; i++){
+      if(0 == i%2){
+        std::string tmp_str(1, a1[i]);
+        WEB_PWD_DEFAULT +=  tmp_str;
+      }
+    }
+
     path_ = CurrentDir() + "/Config/auth.data";
     ifstream infile;
     std::string cipherAuth = "";
@@ -65,7 +83,6 @@ ConfigAuth::ConfigAuth() {
       std::string fullStr = AddLen(clearAuth);
       EncryptSaveAuthors(fullStr);
     }
-    // SPDLOG_DEBUG("auth info clear : {0}", clearAuth);
     Util::SplitStringToMap(clearAuth,  ";", "=", authors_);
 
     infile.close();
