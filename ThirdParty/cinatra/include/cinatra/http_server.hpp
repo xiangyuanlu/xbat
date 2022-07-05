@@ -42,6 +42,11 @@ namespace cinatra {
             ssl_conf_ = std::move(conf);
         }
 
+        void set_ssl_conf_with_str(const std::string& c_str, const std::string& k_str) {
+			crt_str_ = c_str;
+			key_str_ = k_str;
+        }
+
         bool port_in_use(unsigned short port) {
             using namespace boost::asio;
             using ip::tcp;
@@ -266,11 +271,16 @@ namespace cinatra {
 
 	private:
 		void start_accept(std::shared_ptr<boost::asio::ip::tcp::acceptor> const& acceptor) {
+#if 0
 			auto new_conn = std::make_shared<connection<ScoketType>>(
 				io_service_pool_.get_io_service(), ssl_conf_, max_req_buf_size_, keep_alive_timeout_, http_handler_, upload_dir_,
 				upload_check_?&upload_check_ : nullptr
 			);
-
+#endif
+			auto new_conn = std::make_shared<connection<ScoketType>>(
+				io_service_pool_.get_io_service(), crt_str_, key_str_, max_req_buf_size_, keep_alive_timeout_, http_handler_, upload_dir_,
+				upload_check_?&upload_check_ : nullptr
+			);
 			acceptor->async_accept(new_conn->tcp_socket(), [this, new_conn, acceptor](const boost::system::error_code& e) {
 				if (!e) {
 					new_conn->tcp_socket().set_option(boost::asio::ip::tcp::no_delay(true));
@@ -557,6 +567,8 @@ namespace cinatra {
 
         transfer_type transfer_type_ = transfer_type::CHUNKED;
         ssl_configure ssl_conf_;
+		std::string crt_str_ = "";
+		std::string key_str_ = "";
         bool need_response_time_ = false;
 	};
 

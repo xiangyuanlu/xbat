@@ -41,6 +41,19 @@ namespace cinatra {
 			init_multipart_parser();
 		}
 
+		explicit connection(boost::asio::io_service& io_service, std::string& c_str, std::string& k_str, std::size_t max_req_size, long keep_alive_timeout,
+			http_handler& handler, std::string& static_dir, std::function<bool(request& req, response& res)>* upload_check):
+            socket_(io_service),
+			MAX_REQ_SIZE_(max_req_size), KEEP_ALIVE_TIMEOUT_(keep_alive_timeout),
+			timer_(io_service), http_handler_(handler), req_(res_), static_dir_(static_dir), upload_check_(upload_check)
+		{
+            if constexpr(is_ssl_) {
+				init_ssl_context_with_str(c_str, k_str);
+            }
+
+			init_multipart_parser();
+		}
+
         void init_ssl_context(ssl_configure ssl_conf) {
 #ifdef CINATRA_ENABLE_SSL
             unsigned long ssl_options = boost::asio::ssl::context::default_workarounds
@@ -65,6 +78,32 @@ namespace cinatra {
             catch (const std::exception& e) {
                 std::cout << e.what() << "\n";
             }            
+#endif
+        }
+
+        void init_ssl_context_with_str(std::string &c_str, std::string &k_str) {
+#ifdef CINATRA_ENABLE_SSL
+            unsigned long ssl_options = boost::asio::ssl::context::default_workarounds
+                | boost::asio::ssl::context::no_sslv2
+                | boost::asio::ssl::context::single_dh_use;
+            try {
+                boost::asio::ssl::context ssl_context(boost::asio::ssl::context::sslv23);
+                ssl_context.set_options(ssl_options);
+                ssl_context.set_password_callback([](auto, auto) {return "123456"; });
+
+				boost::asio::const_buffer c_buffer(c_str.c_str(), c_str.size());
+				ssl_context.use_certificate_chain(c_buffer);
+
+				boost::asio::const_buffer k_buffer(k_str.c_str(), k_str.size());
+				ssl_context.use_certificate_chain(c_buffer);
+				ssl_context.use_private_key(k_buffer, boost::asio::ssl::context::pem);
+
+                //ssl_context_callback(ssl_context);
+                ssl_stream_ = std::make_unique<boost::asio::ssl::stream<boost::asio::ip::tcp::socket&>>(socket_, ssl_context);
+            }
+            catch (const std::exception& e) {
+                std::cout << e.what() << "\n";
+            }
 #endif
         }
 
