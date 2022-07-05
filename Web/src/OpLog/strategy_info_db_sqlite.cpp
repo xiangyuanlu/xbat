@@ -129,17 +129,7 @@ int StrategyInfoDBSqlite::GetStrategyList(const GetStrategyListReq *request, Get
 
   int rc = 0;
   if (stmt_get_list_ == NULL) {
-    std::string sql =
-        "SELECT name,create_timestamp,run_timestamp,run_status,error_msg,enable FROM strategy ORDER BY create_timestamp DESC LIMIT (?) OFFSET (?)";
-    rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_get_list_, NULL);
-    if (rc != SQLITE_OK) {
-      if (stmt_get_list_ != NULL) {
-        sqlite3_finalize(stmt_get_list_);
-        stmt_get_list_ = NULL;
-      }
-      Error("sqlite3_prepare_v2 sql:{} failed.", sql.c_str());
-      return SQLITE_EXEC_ERROR;
-    }
+
   }
   sqlite3_reset(stmt_get_list_);
 

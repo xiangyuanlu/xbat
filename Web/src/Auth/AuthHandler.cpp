@@ -1,6 +1,8 @@
 #include <Auth/AuthHandler.h>
 #include <ConfigAuth.h>
 #include <UserLog.h>
+#include <OpLog/OpLog.h>
+#include <spdlog/spdlog.h>
 
 #include <cinatra/nlohmann_json.hpp>
 
@@ -14,6 +16,10 @@ void handleLogin(request& req, response& res) {
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
+
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     int confRet = -1;
     do {
         try {
@@ -41,16 +47,29 @@ void handleLogin(request& req, response& res) {
         rJs["data"] = data;
         res.set_status_and_content(status_type::ok, rJs.dump(),
                                    req_content_type::json);
+
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "登录", r_addr,
+                                  "系统登录", "成功", "");
+        S_OpLogResult op_rs;
+        int op_counters = 0;
+        OpLog::GetInstance().GetOpLog(op_rs, "", "", "", "", "", "", 0, 0, op_counters);
+        SPDLOG_TRACE("oplog after get log count:{0}", op_counters);
         return;
     } while (false);
     if (-2 == confRet) {
         rJs["error_code"] = "98";
         rJs["error_msg"] = "密码错误次数过多，请2分钟后再尝试登录";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "登录", r_addr,
+                                  "登录失败：密码错误次数过多", "失败", "");
+
     }else{
         rJs["error_code"] = "99";
         rJs["error_msg"] = "登录失败，用户名或密码错误";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "登录", r_addr,
+                                  "登录失败：用户名或密码错误", "失败", "");
+
     }
 }
 
@@ -67,6 +86,11 @@ void handleLogout(request& req, response& res) {
 
     res.set_status_and_content(status_type::ok, rJs.dump(),
                                req_content_type::json);
+
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "系统配置", "注销", r_addr,
+                                  "用户注销成功", "成功", "");
 }
 
 void handleChangePassword(request& req, response& res) {
@@ -86,16 +110,23 @@ void handleChangePassword(request& req, response& res) {
     body["old_password"].get_to(old_password);
     body["new_password"].get_to(new_password);
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     ConfigAuth& confAuth = ConfigAuth::GetInstance();
     if (!confAuth.ChangePassword(account, old_password, new_password)) {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "修改密码失败";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败", "失败", "");
         return;
     }
     rJs["error_code"] = "00";
     rJs["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码成功", "成功", "");
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_ssl_server> server) {
