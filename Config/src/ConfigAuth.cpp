@@ -22,7 +22,7 @@ ConfigAuth::ConfigAuth() {
       LCD_PWD_DEFAULT += std::to_string(i);
     }
 
-    char a1[16] = {'a','b','d','e','m', 'n','i','j','n','A','1','1','2','2','3','3'};
+    char a1[18] = {'a','b','d','e','m', 'n','i','j','n','A','@','#','1','1','2','2','3','3'};
     for(int i =0; i < 10; i++){
       if(0 == i%2){
         std::string tmp_str(1, a1[i]);
@@ -31,7 +31,7 @@ ConfigAuth::ConfigAuth() {
     }
 
     WEB_PWD_DEFAULT = "A";
-     for(int i =1; i < 16; i++){
+     for(int i =1; i < 18; i++){
       if(0 == i%2){
         std::string tmp_str(1, a1[i]);
         WEB_PWD_DEFAULT +=  tmp_str;
