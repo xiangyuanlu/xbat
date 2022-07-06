@@ -90,6 +90,8 @@ int watchdog() {
     auto max_fd = confGbl.GetWtdMaxFd();
     auto logger = spdlog::rotating_logger_mt(
             "watchdog", confGbl.GetLogDir() + "/watchdog.log", max_size, max_files);
+    std::string log_f = confGbl.GetLogDir() + "/watchdog.log";
+    chmod(log_f.c_str(), 0640);
     spdlog::set_default_logger(logger);
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
     spdlog::set_level(static_cast<spdlog::level::level_enum>(1));
@@ -339,15 +341,17 @@ int main(int argc, char** argv) {
     }
 
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
-    std::string dumpDir = confGbl.GetDumpPath();
-    system(("mkdir -p " + dumpDir).c_str());
 
+    // std::string dumpDir = confGbl.GetDumpPath();
+    // system(("mkdir -p " + dumpDir).c_str());
     // 初始化ExceptionHandler
     // google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
     // google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
 
     auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
                                               confGbl.GetLogSize(), confGbl.GetLogFileNum());
+    std::string log_f = confGbl.GetLogDir() + "/xbat.log";
+    chmod(log_f.c_str(), 0640);
     spdlog::set_default_logger(logger);
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
 
@@ -357,6 +361,8 @@ int main(int argc, char** argv) {
 
     auto oplog = spdlog::rotating_logger_mt(
             "user_op", confGbl.GetLogDir() + "/user_op.log", confGbl.GetLogSize(), 3);
+    log_f = confGbl.GetLogDir() + "/xbat.log";
+    chmod(log_f.c_str(), 0640);
     oplog->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
     oplog->set_level(static_cast<spdlog::level::level_enum>(2));
     oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
