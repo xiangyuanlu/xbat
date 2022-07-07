@@ -10,6 +10,7 @@
 #include <spdlog/spdlog.h>
 #include <sys/stat.h>
 #include <cinatra/nlohmann_json.hpp>
+#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -240,6 +241,9 @@ void handleOperation(request& req, response& res) {
   string bodyStr = string(body.begin(), body.end());
   json js = json::parse(bodyStr.c_str());
   int action = js["action"].get<int>();
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+
   if (action == 0) {
     //等待超时再重启
     auto rebootHandler = [&]() {
@@ -250,6 +254,8 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
+    OpLog::GetInstance().WriteOpLog("admin", "系统配置", "重启", r_addr,
+                                  "系统重启", "成功", "");
   } else {
     auto rebootHandler = [&]() {
       // 等待1000ms，足够回复resp给网页的时间
@@ -285,7 +291,8 @@ void handleOperation(request& req, response& res) {
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
   }
-
+  OpLog::GetInstance().WriteOpLog("admin", "系统配置", "重启", r_addr,
+                                  "系统重启", "成功", "");
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -665,7 +672,7 @@ void handleSystemImport(request& req, response& res) {
   auto rebootHandler = [&]() {
     // 等待1000ms，足够回复resp给网页的时间
     std::this_thread::sleep_for(2000ms);
-    SPDLOG_ERROR("start reboot");
+    SPDLOG_TRACE("start reboot");
     system("reboot");
   };
   std::thread rebootThread(rebootHandler);
@@ -685,6 +692,79 @@ void handleSystemCancel(request& req, response& res) {
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void handleSystemOpRecord(request& req, response& res) {
+  json rJson;
+  auto body = req.body();
+  string bodyStr = string(body.begin(), body.end());
+  json js = json::parse(bodyStr.c_str());
+  auto js_page = js["page"];
+  int page_number = js_page["number"];
+  int page_size = js_page["size"];
+
+  std::string where_desc = "";
+  std::string where_t_gt = "";
+  std::string where_t_lt = "";
+  std::string where_user = "";
+
+  json js_where_terms = js["where"][0]["terms"];
+  int where_term_c = js_where_terms.size();
+  for(int i = 0; i< where_term_c; i++){
+    std::string field_v = js_where_terms[i]["field"];
+    std::string op_v = js_where_terms[i]["operator"];
+    std::string value_v = js_where_terms[i]["value"];
+
+    if (field_v == "desc") {
+            where_desc = value_v;
+    } else if (field_v == "time") {
+        if (op_v == "gt") {
+            where_t_gt = value_v;
+        } else if (op_v == "lt") {
+            where_t_lt = value_v;
+        }
+    } else if (field_v == "user") {
+        where_user = value_v;
+    } else {
+        continue;
+    }
+  }
+
+  std::string sort_field = js["sorts"][0]["field"];
+  std::string sort_type = js["sorts"][0]["type"];
+
+  SPDLOG_TRACE(" handle op log number:{0} size:{1} gt:{2} lt:{3} field:{4} type:{5}", page_number, page_size, where_t_gt, where_t_lt, sort_field, sort_type);
+
+  S_OpLogResult log_result;
+  int res_count = 0;
+  OpLog::GetInstance().GetOpLog(log_result, where_user, where_t_gt, where_t_lt, where_desc, sort_field, sort_type, page_number, page_size, res_count);
+  int log_count = log_result.id.size();
+  auto res_arr = json::array();
+
+  SPDLOG_TRACE(" log_return:{0} log_count:{1}",res_count,log_count);
+  for(int i=0; i<log_count; i++){
+    json js_obj;
+    js_obj["id"] = log_result.id[i];
+    js_obj["user"] = log_result.user[i];
+    js_obj["module"] = log_result.module[i];
+    js_obj["type"] = log_result.type[i];
+    js_obj["ip"] = log_result.ip[i];
+    js_obj["desc"] = log_result.desc[i];
+    js_obj["result"] = log_result.result[i];
+    js_obj["time"] = log_result.time[i];
+    res_arr.push_back(js_obj);
+  }
+
+  rJson["records"] = res_arr;
+  json rsp_page;
+  rsp_page["size"] = 20;
+  rsp_page["number"] = page_number;
+  rsp_page["total"] = res_count;
+  rJson["page"] = rsp_page;
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
 void InitSystemHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
@@ -707,4 +787,6 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_req{}, log_req{});                                                        //睡眠设置
   server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, log_req{});            //日志等级
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_req{}, log_req{});  //系统备份导入
+
+  server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_req{}, log_req{});  //日志审计
 }
