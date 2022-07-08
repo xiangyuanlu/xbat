@@ -9,6 +9,7 @@
 #include <GroupManager.h>
 #include <NorthManager.h>
 #include <sys/stat.h>
+#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -425,6 +426,10 @@ void handleSetSensor(request& req, response& res) {
 
 void handleFirmware(request &req, response &res) {
     json rJs;
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
+
     if (req.get_content_type() == content_type::multipart) {
         auto &files = req.get_upload_files();
         string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/firmware.bin";
@@ -444,6 +449,8 @@ void handleFirmware(request &req, response &res) {
                 rJs["error_msg"] = "upgrade file type != bin or size > 1M";
                 res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
                 ::remove(full_file.c_str());
+                OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
+                                  "升级文件", "失败，文件太大或非bin", "");
                 return;
             }
             rename( file.get_file_path().c_str(), filePath.c_str());
@@ -453,6 +460,8 @@ void handleFirmware(request &req, response &res) {
             rJs["error_code"] = "99";
             rJs["error_msg"] = "upgrade file cannot access";
             res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
+                                  "升级文件", "失败，文件不可读", "");
             return;
         }
 
@@ -464,13 +473,17 @@ void handleFirmware(request &req, response &res) {
         } else {
             rJs["error_code"] = to_string(rc);
             rJs["error_msg"] = "upgrade file check fail.";
+            op_str = "失败";
         }
     } else {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed";
+        op_str = "失败";
     }
 
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
+                                  "升级文件", op_str, "");
 }
 
 void handleUpgrade(request& req, response& res) {
@@ -482,11 +495,17 @@ void handleUpgrade(request& req, response& res) {
     int32_t type = js["type"].get<int32_t>();
     int32_t addr = js["addr"].get<int32_t>();
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus == nullptr) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
+                                  "升级", "失败，端口错误", "");
         return;
     }
 
@@ -495,6 +514,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Protocol < 2, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr, "升级", "失败，协议过低", "");
         return;
     }
 
@@ -503,6 +523,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Xbus BUSY, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr, "升级", "失败，xbus忙", "");
         return;
     }
 
@@ -519,6 +540,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "addr error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr, "升级", "失败，add错误", "");
         return;
     }
 
@@ -549,6 +571,7 @@ void handleUpgrade(request& req, response& res) {
     } else {
         rJson["error_code"] = to_string(rc);
         rJson["error_msg"] = "Failed";
+        op_str = "失败";
     }
     FirmwareManager::GetInstance().SetUpgradeSensor(port, addr, type);
     xbus->SetXbusStatus(XBUS_FREE);
@@ -563,6 +586,7 @@ void handleUpgrade(request& req, response& res) {
 //        std::this_thread::sleep_for(1000ms);
 //    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr, "升级", op_str, "");
 }
 
 void handleResult(request& req, response& res) {

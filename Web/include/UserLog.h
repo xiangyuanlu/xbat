@@ -33,16 +33,16 @@ struct check_req {
       return false;
     }
 
-    auto ptr = req.get_session();
-    auto session = ptr.lock();
-    if (session == nullptr) {
-      json rJs;
-      rJs["error_code"] = "401";
-      rJs["error_msg"] = "unauthorized";
-      res.set_status_and_content(status_type::unauthorized, rJs.dump(),
-                                 req_content_type::json);
-      return false;
-    }
+    // auto ptr = req.get_session();
+    // auto session = ptr.lock();
+    // if (session == nullptr) {
+    //   json rJs;
+    //   rJs["error_code"] = "401";
+    //   rJs["error_msg"] = "unauthorized";
+    //   res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+    //                              req_content_type::json);
+    //   return false;
+    // }
     return true;
   }
   bool after(request &req, response &res) { return true; }

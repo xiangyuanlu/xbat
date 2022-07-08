@@ -17,6 +17,7 @@
 #include <ConfigSOC.h>
 #include <NorthManager.h>
 #include <sys/stat.h>
+#include <OpLog/OpLog.h>
 
 CMRC_DECLARE(csv);
 
@@ -356,6 +357,9 @@ void handleGroup(request& req, response& res) {
 //参数导入
 void handleImportParam(request& req, response& res) {
     json rJson;
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
     //0--解析出参数和参数文件
     auto &files = req.get_upload_files();
     string vol_std = req.get_multipart_value_by_key1("vol_std");
@@ -377,6 +381,8 @@ void handleImportParam(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != xlsx or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败，文件太大或非xlsx", "");
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -386,6 +392,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败，无容量或电流", "");
         return;
     }
     float fV = atof(vol_std.c_str());//标称容量
@@ -395,6 +403,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败，无容量或电流", "");
         return;
     }
 
@@ -412,6 +422,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = eStr;
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败", "");
         return;
     }
 
@@ -421,6 +433,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "校验失败，无法计算出放电容量";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败，无法计算放电容量", "");
         return;
     }
 
@@ -428,12 +442,16 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "校验失败，放电容量与标准容量相差超出30%";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "失败，放电容量与标准差距过大", "");
         return;
     }
 
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "成功", "");
 }
 
 //参数导出
@@ -708,6 +726,8 @@ void handleGroupThreshold(request& req, response& res) {
 
 void handleImportThreshold(request& req, response& res) {
     json rJson;
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/alarm_threshold.csv";
@@ -727,6 +747,8 @@ void handleImportThreshold(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != csv or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
+                                  "参数导入", "失败", "");
             return;
         }
 
@@ -801,6 +823,7 @@ void handleImportThreshold(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "参数导入", "成功", "");
 }
 
 //获取全部组的实时数据概览
@@ -1249,7 +1272,9 @@ void handleCaliFile() {
 
 void handleCaliFileImport(request& req, response& res) {
     json rJson;
-
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
     //保存文件
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
@@ -1268,6 +1293,7 @@ void handleCaliFileImport(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != csv or file bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入", "失败，文件过大或非csv", "");
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -1408,6 +1434,7 @@ void handleCaliFileImport(request& req, response& res) {
     } else {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Failed";
+        op_str = "失败";
     }
 
 
@@ -1421,6 +1448,8 @@ void handleCaliFileImport(request& req, response& res) {
 
     rJson["data"] = data;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入", op_str, "");
+
 }
 
 void InitGroupManager(std::shared_ptr<cinatra::http_ssl_server> server) {

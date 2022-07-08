@@ -57,14 +57,20 @@ void handleWhitelist(request& req, response& res) {
     rc = config.DelWhiteList(start_ip, end_ip);
   }
 
+  std::string op_rst = "成功";
   if (rc == 0) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
   } else {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
+    op_rst = "失败";
   }
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  OpLog::GetInstance().WriteOpLog("admin", "网络配置", "IP白名单", r_addr,
+                                  "配置白名单", op_rst, "");
 }
 
 void handleNetWork(request& req, response& res) {
@@ -113,12 +119,16 @@ void handleTempThreshold(request& req, response& res) {
   auto body = req.body();
   string bodyStr = string(body.begin(), body.end());
   json js = json::parse(bodyStr.c_str());
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
 
   float t_max = js["t_max"].get<float>();
   float t_min = js["t_min"].get<float>();
   if (t_min >= t_max) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
+    OpLog::GetInstance().WriteOpLog("admin", "工程配置", "阈值设置", r_addr,
+                                  "设置环境温度阈值", "失败", "");
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
     return;
   }
@@ -129,6 +139,8 @@ void handleTempThreshold(request& req, response& res) {
 
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
+  OpLog::GetInstance().WriteOpLog("admin", "工程配置", "阈值设置", r_addr,
+                                  "设置环境温度阈值", "成功", "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -232,6 +244,12 @@ void handleNorth(request& req, response& res) {
   }
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
+  if (req.get_method() != "GET") {
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "南北向配置", "北向通信", r_addr,
+                                  "设置", "成功", "");
+  }
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -254,8 +272,8 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
-    OpLog::GetInstance().WriteOpLog("admin", "系统配置", "重启", r_addr,
-                                  "系统重启", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "系统管理", "重启系统", r_addr,
+                                  "重启", "成功", "");
   } else {
     auto rebootHandler = [&]() {
       // 等待1000ms，足够回复resp给网页的时间
@@ -290,9 +308,10 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
+    OpLog::GetInstance().WriteOpLog("admin", "系统管理", "还原", r_addr,
+                                  "系统还原", "成功", "");
   }
-  OpLog::GetInstance().WriteOpLog("admin", "系统配置", "重启", r_addr,
-                                  "系统重启", "成功", "");
+
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -300,6 +319,10 @@ void handleOperation(request& req, response& res) {
 
 void handleUpdateFile(request& req, response& res) {
   json rJs;
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  std::string op_res = "成功";
+
   if (req.get_content_type() == content_type::multipart) {
     auto& files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
@@ -318,6 +341,8 @@ void handleUpdateFile(request& req, response& res) {
       if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed file type not tgz or too large";
+        OpLog::GetInstance().WriteOpLog("admin", "系统管理", "升级", r_addr,
+                                  "升级升级", "失败，文件太大或非tgz", "");
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         ::remove(full_file.c_str());
         return;
@@ -337,8 +362,10 @@ void handleUpdateFile(request& req, response& res) {
   } else {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
+    op_res = "失败";
   }
-
+  OpLog::GetInstance().WriteOpLog("admin", "系统管理  ", "升级", r_addr,
+                                  "升级", op_res, "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -411,6 +438,9 @@ bool SystemUpdate() {
 
 void handleSystemUpdate(request& req, response& res) {
   json rJs;
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+
   if (req.get_method() == "POST") {
     handleUpdateFile(req, res);
   }
@@ -419,11 +449,15 @@ void handleSystemUpdate(request& req, response& res) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "系统管理", "升级", r_addr,
+                                  "系统升级", "失败", "");
     return;
   }
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Okay";
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+  OpLog::GetInstance().WriteOpLog("admin", "系统管理", "升级", r_addr,
+                                  "系统升级", "成功", "");
 }
 
 void handleTime(request& req, response& res) {
@@ -444,6 +478,13 @@ void handleTime(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+  if (req.get_method() != "GET"){
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "工程配置", "设置", r_addr,
+                                    "设置系统时间", "成功", "");
+  }
 }
 
 void handleSystemInfo(request& req, response& res) {
@@ -465,16 +506,24 @@ void handleTimeSync(request& req, response& res) {
   bool auto_update = js["auto_update"].get<bool>();
   bool now_update = js["now_update"].get<bool>();
   int ret = G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+  std::string op_res = "成功";
   if (ret == 0) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
   } else {
     rJson["error_code"] = "1";
     rJson["error_msg"] = "Failed";
+    op_res = "失败";
   }
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+ 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "工程配置", "设置", r_addr,
+                                    "系统时间同步", op_res, "");
+
 }
 
 void handleRelay(request& req, response& res) {
@@ -620,6 +669,8 @@ void HandleSystemBackup() {
 
 void handleSystemImport(request& req, response& res) {
   json rJson;
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
 
   auto& files = req.get_upload_files();
   string curPath = ConfigGlobal::GetInstance().CurrentDir();
@@ -640,6 +691,8 @@ void handleSystemImport(request& req, response& res) {
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         remove(full_file.c_str());
+        OpLog::GetInstance().WriteOpLog("admin", "系统管理", "还原", r_addr,
+                                    "系统还原", "失败", "");
         return;
       }
 
@@ -681,6 +734,8 @@ void handleSystemImport(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  OpLog::GetInstance().WriteOpLog("admin", "系统管理", "还原", r_addr,
+                                    "系统还原", "成功", "");
 }
 
 void handleSystemCancel(request& req, response& res) {
