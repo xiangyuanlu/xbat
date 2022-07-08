@@ -423,8 +423,8 @@ bool SystemUpdate() {
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 
-  system(string(curDir + versionNew + "/xbat --script").c_str());
-
+  system(string("."+ curDir + versionNew + "/install.sh").c_str());
+  SPDLOG_DEBUG("upgrade after install shell:{0}  ", "."+ curDir + versionNew + "/install.sh");
   //等待超时再重启
   auto rebootHandler = [&]() {
     std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
