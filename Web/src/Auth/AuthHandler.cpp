@@ -43,7 +43,7 @@ void handleLogin(request& req, response& res) {
         data["id"] = "1";
         data["name"] = "系统管理员";
         data["account"] = "admin";
-        data["session"] = session->get_id();
+        // data["session"] = session->get_id();
         rJs["data"] = data;
         res.set_status_and_content(status_type::ok, rJs.dump(),
                                    req_content_type::json);
