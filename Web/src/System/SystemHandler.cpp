@@ -794,6 +794,7 @@ void handleSystemOpRecord(request& req, response& res) {
   int res_count = 0;
   OpLog::GetInstance().GetOpLog(log_result, where_user, where_t_gt, where_t_lt, where_desc, sort_field, sort_type, page_number, page_size, res_count);
   int log_count = log_result.id.size();
+  json js_data;
   auto res_arr = json::array();
 
   SPDLOG_TRACE(" log_return:{0} log_count:{1}",res_count,log_count);
@@ -810,13 +811,14 @@ void handleSystemOpRecord(request& req, response& res) {
     res_arr.push_back(js_obj);
   }
 
-  rJson["records"] = res_arr;
+  js_data["records"] = res_arr;
   json rsp_page;
   rsp_page["size"] = 20;
   rsp_page["number"] = page_number;
   rsp_page["total"] = res_count;
-  rJson["page"] = rsp_page;
+  js_data["page"] = rsp_page;
 
+  rJson["data"] = js_data;
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
