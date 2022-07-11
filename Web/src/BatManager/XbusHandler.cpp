@@ -1115,7 +1115,7 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
     server->set_http_handler<GET>("/api/v3/upgrade/result", handleResult, check_req{});//查询模块升级结果
     server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList, check_req{});//获取端口下模块模块列表
     server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion, check_req{});//查询模块版本
-    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus, check_req{});//获取自动编址和内阻测试状态列表
+    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_req{}, log_req{});//模块休眠设置、查询(自检用)
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_req{}, log_req{});//校准
     server->set_http_handler<POST>("/api/v3/test/setxbussleep", handleSetXbusSleep, check_req{}, log_req{});//设置模块唤醒、休眠(自检用)

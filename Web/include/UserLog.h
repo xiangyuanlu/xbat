@@ -33,16 +33,25 @@ struct check_req {
       return false;
     }
 
-    // auto ptr = req.get_session();
-    // auto session = ptr.lock();
-    // if (session == nullptr) {
-    //   json rJs;
-    //   rJs["error_code"] = "401";
-    //   rJs["error_msg"] = "unauthorized";
-    //   res.set_status_and_content(status_type::unauthorized, rJs.dump(),
-    //                              req_content_type::json);
-    //   return false;
-    // }
+    static std::time_t t_last = std::time(0);
+    std::time_t t_now = std::time(0);
+    bool t_out = false;
+    if (t_now - t_last > 300 ){
+      t_out = true;
+    }
+    t_last = t_now;
+
+    auto ptr = req.get_session();
+    auto session = ptr.lock();
+    if (session == nullptr || t_out) {
+      json rJs;
+      rJs["error_code"] = "401";
+      rJs["error_msg"] = "unauthorized";
+      res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
+      return false;
+    }
+
     return true;
   }
   bool after(request &req, response &res) { return true; }
