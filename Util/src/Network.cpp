@@ -49,6 +49,7 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
     //使设置生效
     auto setnetworkHandler = [=](string t_ip, string t_mask, string t_gw) {
         string cur_gw = std::get<2>(GetNetWork());
+        string old_ip = std::get<0>(GetNetWork());
         UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
         string cmd = "/sbin/ifconfig eth0 " + t_ip + " netmask " + t_mask;
         Exec::Run(cmd);
@@ -64,6 +65,11 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
             Exec::Run(cmd);
         }
         Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
+
+        string set_cmd = "sed -i /ListenAddress/s/"+old_ip+"/"+t_ip + "/g" + "/etc/ssh/sshd_config";
+        Exec::Run(set_cmd);
+        string ssh_restart = "/etc/init.d/ssh restart";
+        Exec::Run(set_cmd);
     };
     std::thread tThread(setnetworkHandler, ip, mask, gateway);
     tThread.detach();
