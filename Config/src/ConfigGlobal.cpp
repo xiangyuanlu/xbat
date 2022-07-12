@@ -96,5 +96,8 @@ int ConfigGlobal::GetValuePushMax() {
     return tableToml_["valuePush"]["maxTime"].value_or(300);
 }
 
+int ConfigGlobal::GetWebTimeout(){
+    tableToml_["web"]["timeout_sec"].value_or(600);
+}
 }
 }

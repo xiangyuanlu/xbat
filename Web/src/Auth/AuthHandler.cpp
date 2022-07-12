@@ -130,7 +130,7 @@ void handleChangePassword(request& req, response& res) {
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_ssl_server> server) {
-    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, log_req{});
+    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, check_req{},log_req{});
     server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, log_req{});
     server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_req{}, log_req{});
 }

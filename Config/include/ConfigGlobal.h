@@ -40,6 +40,8 @@ public:
     string GetGroupParamFilePath();
 
     int GetValuePushMax();
+
+    int GetWebTimeout();
 private:
     ConfigGlobal();
 

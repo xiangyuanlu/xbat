@@ -11,6 +11,7 @@ dump_path = "/xbrother/data/dump"
 port = 1443
 upload_path = "/xbrother/data/upload"
 bruteForce = 1
+timeout_sec = 600
 
 
 [watchdog]

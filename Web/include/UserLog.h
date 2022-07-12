@@ -4,6 +4,7 @@
 
 #include <cinatra.hpp>
 #include <cinatra/nlohmann_json.hpp>
+#include <ConfigGlobal.h>
 
 using namespace cinatra;
 using json = nlohmann::json;
@@ -32,11 +33,11 @@ struct check_req {
     if (url.find("..") != string::npos) {
       return false;
     }
-
+    int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
     static std::time_t t_last = std::time(0);
     std::time_t t_now = std::time(0);
     bool t_out = false;
-    if (t_now - t_last > 300 ){
+    if (t_now - t_last > t_cfg ){
       t_out = true;
     }
     t_last = t_now;
