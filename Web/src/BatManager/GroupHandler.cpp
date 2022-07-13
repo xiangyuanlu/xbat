@@ -213,6 +213,10 @@ void handleAddGroup(request& req, response& res) {
             }
 
             string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+            //如果没有group配置文件路径，要先创建
+            if (access(paramFileDir.c_str(), F_OK) != 0) {
+                mkdir(paramFileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+            }
             paramFileDir += "Group" + to_string(groupId) + ".xlsx";
 
             string cmd = "mv " + filePath + " " + paramFileDir;
