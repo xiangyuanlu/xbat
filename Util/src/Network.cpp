@@ -68,8 +68,8 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
 
         string set_cmd = "sed -i /ListenAddress/s/"+old_ip+"/"+t_ip + "/g" + "/etc/ssh/sshd_config";
         Exec::Run(set_cmd);
-        string ssh_restart = "/etc/init.d/ssh restart";
-        Exec::Run(set_cmd);
+        // string ssh_restart = "/etc/init.d/ssh restart";
+        Exec::Run("reboot");
     };
     std::thread tThread(setnetworkHandler, ip, mask, gateway);
     tThread.detach();
