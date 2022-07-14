@@ -114,9 +114,18 @@ void handleChangePassword(request& req, response& res) {
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     ConfigAuth& confAuth = ConfigAuth::GetInstance();
-    if (!confAuth.ChangePassword(account, old_password, new_password)) {
-        rJs["error_code"] = "99";
+    int ch_ret = confAuth.ChangePassword(account, old_password, new_password);
+
+    if (-2 == ch_ret) {
+        rJs["error_code"] = "98";
         rJs["error_msg"] = "修改密码失败";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败：密码错误次数过多", "失败", "");
+        return;
+    }else if(-1 == ch_ret){
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "密码错误次数过多，请2分钟后再尝试登录";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
                                   "修改密码失败", "失败", "");
@@ -130,7 +139,7 @@ void handleChangePassword(request& req, response& res) {
 }
 
 void InitAuth(std::shared_ptr<cinatra::http_ssl_server> server) {
-    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{}, check_req{},log_req{});
+    server->set_http_handler<POST>("/api/v2/auth/login", handleLogin, check_host{},check_req{},log_req{});
     server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, log_req{});
     server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_req{}, log_req{});
 }

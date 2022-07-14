@@ -11,7 +11,8 @@ public:
     static ConfigAuth &GetInstance();
 
 public:
-    bool ChangePassword(string &usrName, string &oldPassword,
+    //0 success -1 failed -2 track
+    int ChangePassword(string &usrName, string &oldPassword,
                         string &newPassword);
     //0 success -1 failed -2 track
     int Login(string &usrName, string &password);

@@ -165,8 +165,12 @@ void ConfigAuth::SetLcdPasswd(std::string newPwd){
     EncryptSaveAuthors(fullStr);
 }
 
-bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
+int ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
+  int ret = -1;
+  int buteFlag = tableToml_["web"]["bruteForce"].value_or(0);
+  static int tlast = std::time(0);
+  static int tryTimes = 0;
 
   std::string accStore = WEB_ACC_DEFAULT;
   std::string pwdStore = WEB_PWD_DEFAULT;
@@ -181,16 +185,38 @@ bool ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
   if(accStore == usrName && pwdStore == oldPassword && pwdStore != newPassword){
     authors_[WEB_PASSWD] = newPassword;
     if(newPassword.empty()){
-      return false;
+      ret = -1;
+      // return false;
+    }else{
+      std::string clearStr = "";
+      Util::SplitMapToString(clearStr, ";", "=", authors_);
+      std::string fullStr = AddLen(clearStr);
+      EncryptSaveAuthors(fullStr);
+      ret = 0;
+    }
+    // return true;
+  }
+  if (buteFlag) {
+    int tnow = std::time(0);
+
+    if ((tnow - tlast) < 120) {
+      if (tryTimes > 4) {
+        ret = -2;
+      }
+    } else {
+      tryTimes = 0;
     }
 
-    std::string clearStr = "";
-    Util::SplitMapToString(clearStr, ";", "=", authors_);
-    std::string fullStr = AddLen(clearStr);
-    EncryptSaveAuthors(fullStr);
-    return true;
+    if (-1 == ret) {
+      tryTimes++;
+      tlast = tnow;
+    }
+    if (0 == ret) {
+      tryTimes = 0;
+    }
   }
-  return false;
+
+  return ret;
 }
 
 int ConfigAuth::Login(string &usrName, string &password) {
