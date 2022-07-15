@@ -836,7 +836,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_req{}, log_req{});  //取消系统升级
   server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_req{}, log_req{});  //获取or设置系统时间
   server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_req{}, log_req{});  //设置时间同步
-  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, log_req{});  //获取系统信息
+  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, check_req{}, log_req{});  //获取系统信息
   server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_req{}, log_req{});  //获取设置继电器开闭
 
   server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData, log_req{});  //获取环境数据
