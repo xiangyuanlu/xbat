@@ -32,7 +32,7 @@ tuple<string, string, string, string> Network::GetNetWork() {
     }
 
     string mac = Exec::Run("ifconfig eth0 | grep HWaddr | awk -F ' ' '{print $5}'");
-    string mask = Exec::Run("ifconfig eth0 | grep inet | awk -F ':' '{print $4}'");
+    string mask = Exec::Run("ifconfig eth0 | grep -w inet | awk -F ':' '{print $4}'");
     return {ip, mask, gateway, mac};
 }
 
@@ -48,27 +48,28 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
 
     //使设置生效
     auto setnetworkHandler = [=](string t_ip, string t_mask, string t_gw) {
-        string cur_gw = std::get<2>(GetNetWork());
-        string old_ip = std::get<0>(GetNetWork());
+        // string cur_gw = std::get<2>(GetNetWork());
+        // string old_ip = std::get<0>(GetNetWork());
+        // UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
+        // string cmd = "/sbin/ifconfig eth0 " + t_ip + " netmask " + t_mask;
+        // Exec::Run(cmd);
+
+        // if (cur_gw.compare(t_gw.c_str()) != 0) {
+        //     cmd = "/sbin/route add default gw " + t_gw + " dev eth0";
+        //     Exec::Run(cmd);
+        //     cmd = "/sbin/route del default gw " + cur_gw;
+        //     Exec::Run(cmd);
+        // } else {
+        //     cmd = "[ x`/sbin/route -n | grep " + t_gw + " | awk '{print $1}'` != x ] || /sbin/route add default gw " +
+        //           t_gw + " dev eth0";
+        //     Exec::Run(cmd);
+        // }
         UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
-        string cmd = "/sbin/ifconfig eth0 " + t_ip + " netmask " + t_mask;
-        Exec::Run(cmd);
-
-        if (cur_gw.compare(t_gw.c_str()) != 0) {
-            cmd = "/sbin/route add default gw " + t_gw + " dev eth0";
-            Exec::Run(cmd);
-            cmd = "/sbin/route del default gw " + cur_gw;
-            Exec::Run(cmd);
-        } else {
-            cmd = "[ x`/sbin/route -n | grep " + t_gw + " | awk '{print $1}'` != x ] || /sbin/route add default gw " +
-                  t_gw + " dev eth0";
-            Exec::Run(cmd);
-        }
         Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
-
-        string set_cmd = "sed -i /ListenAddress/s/"+old_ip+"/"+t_ip + "/g" + "/etc/ssh/sshd_config";
+        string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + t_ip + "' /etc/ssh/sshd_config";
         Exec::Run(set_cmd);
-        // string ssh_restart = "/etc/init.d/ssh restart";
+        system("sync");
+        UtilTime::msleep(1000);
         Exec::Run("reboot");
     };
     std::thread tThread(setnetworkHandler, ip, mask, gateway);
