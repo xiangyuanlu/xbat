@@ -34,11 +34,6 @@ struct check_req {
       return false;
     }
 
-    //登录时，直接返回，session未建立，不能检查session的有效性。
-    if (url.find("login") != string::npos) {
-      return true;
-    }
-
     int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
     static std::time_t t_last = std::time(0);
     std::time_t t_now = std::time(0);
@@ -47,6 +42,11 @@ struct check_req {
       t_out = true;
     }
     t_last = t_now;
+
+    //登录时，直接返回，session未建立，不能检查session的有效性。
+    if (url.find("login") != string::npos) {
+      return true;
+    }
 
     auto ptr = req.get_session();
     auto session = ptr.lock();
