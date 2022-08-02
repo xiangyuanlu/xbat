@@ -382,7 +382,7 @@ void handleImportParam(request& req, response& res) {
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
             OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败，文件太大或非xlsx", "");
+                                  "参数导入group_param.xlsx", "失败，文件太大或非xlsx", "");
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -393,7 +393,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败，无容量或电流", "");
+                                  "参数导入group_param.xlsx", "失败，无容量或电流", "");
         return;
     }
     float fV = atof(vol_std.c_str());//标称容量
@@ -404,7 +404,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败，无容量或电流", "");
+                                  "参数导入group_param.xlsx", "失败，无容量或电流", "");
         return;
     }
 
@@ -423,7 +423,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_msg"] = eStr;
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败", "");
+                                  "参数导入group_param.xlsx", "失败", "");
         return;
     }
 
@@ -434,7 +434,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_msg"] = "校验失败，无法计算出放电容量";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败，无法计算放电容量", "");
+                                  "参数导入group_param.xlsx", "失败，无法计算放电容量", "");
         return;
     }
 
@@ -443,7 +443,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_msg"] = "校验失败，放电容量与标准容量相差超出30%";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
-                                  "参数导入", "失败，放电容量与标准差距过大", "");
+                                  "参数导入group_param.xlsx", "失败，放电容量与标准差距过大", "");
         return;
     }
 
@@ -748,7 +748,7 @@ void handleImportThreshold(request& req, response& res) {
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
             OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
-                                  "参数导入", "失败", "");
+                                  "参数导入alarm_threshold.csv", "失败", "");
             return;
         }
 
@@ -1293,7 +1293,7 @@ void handleCaliFileImport(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != csv or file bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
-            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入", "失败，文件过大或非csv", "");
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入sensor_cali.csv", "失败，文件过大或非csv", "");
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -1448,7 +1448,7 @@ void handleCaliFileImport(request& req, response& res) {
 
     rJson["data"] = data;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入", op_str, "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入sensor_cali.csv", op_str, "");
 
 }
 

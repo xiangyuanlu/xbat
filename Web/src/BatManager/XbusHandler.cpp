@@ -450,7 +450,7 @@ void handleFirmware(request &req, response &res) {
                 res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
                 ::remove(full_file.c_str());
                 OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
-                                  "升级文件", "失败，文件太大或非bin", "");
+                                  "升级文件firmware.bin", "失败，文件太大或非bin", "");
                 return;
             }
             rename( file.get_file_path().c_str(), filePath.c_str());
@@ -461,7 +461,7 @@ void handleFirmware(request &req, response &res) {
             rJs["error_msg"] = "upgrade file cannot access";
             res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
             OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
-                                  "升级文件", "失败，文件不可读", "");
+                                  "升级文件firmware.bin", "失败，文件不可读", "");
             return;
         }
 
@@ -483,7 +483,7 @@ void handleFirmware(request &req, response &res) {
 
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
     OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块升级", r_addr,
-                                  "升级文件", op_str, "");
+                                  "升级文件firmware.bin", op_str, "");
 }
 
 void handleUpgrade(request& req, response& res) {

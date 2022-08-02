@@ -342,7 +342,7 @@ void handleUpdateFile(request& req, response& res) {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed file type not tgz or too large";
         OpLog::GetInstance().WriteOpLog("admin", "系统管理", "升级", r_addr,
-                                  "升级升级", "失败，文件太大或非tgz", "");
+                                  "升级upgrade.tgz", "失败，文件太大或非tgz", "");
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         ::remove(full_file.c_str());
         return;
@@ -365,7 +365,7 @@ void handleUpdateFile(request& req, response& res) {
     op_res = "失败";
   }
   OpLog::GetInstance().WriteOpLog("admin", "系统管理  ", "升级", r_addr,
-                                  "升级", op_res, "");
+                                  "升级upgrade.tgz", op_res, "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
