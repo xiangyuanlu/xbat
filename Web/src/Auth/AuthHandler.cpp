@@ -117,9 +117,10 @@ void handleChangePassword(request& req, response& res) {
     int ch_ret = confAuth.ChangePassword(account, old_password, new_password);
 
     if (-2 == ch_ret) {
-        rJs["error_code"] = "98";
-        rJs["error_msg"] = "密码错误次数过多，请2分钟后再尝试登录";
-        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        rJs["error_code"] = "401";
+        rJs["error_msg"] = "unauthorized";
+        res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
         OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
                                   "修改密码失败：密码错误次数过多", "失败", "");
         return;
