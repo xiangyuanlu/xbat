@@ -34,14 +34,17 @@ struct check_req {
       return false;
     }
 
+    bool t_out = false;
     int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
     static std::time_t t_last = std::time(0);
     std::time_t t_now = std::time(0);
-    bool t_out = false;
     if (t_now - t_last > t_cfg ){
       t_out = true;
     }
-    t_last = t_now;
+    //目前 test_status和system_info用于web自动调用，以便跳转至登录页面，调用逻辑前端实现。
+    if (url.find("test_status") == string::npos && url.find("system_info") == string::npos) {
+      t_last = t_now;
+    }
 
     //登录时，直接返回，session未建立，不能检查session的有效性。
     if (url.find("login") != string::npos) {
