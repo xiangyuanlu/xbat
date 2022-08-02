@@ -85,6 +85,11 @@ void Network::ResetNetWork() {
     content += "gateway 192.168.5.1\n";
     Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
 
+    string r_ip = "192.168.5.249";
+    string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + r_ip + "' /etc/ssh/sshd_config";
+    Exec::Run(set_cmd);
+    system("sync");
+
     return;
 }
 
