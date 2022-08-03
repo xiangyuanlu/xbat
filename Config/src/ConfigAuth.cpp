@@ -214,6 +214,12 @@ int ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
     if (0 == ret) {
       tryTimes = 0;
     }
+
+    if(-2 == ret) {
+      change_failed_too_many_ = true;
+    }else{
+      change_failed_too_many_ = false;
+    }
   }
 
   return ret;
@@ -241,7 +247,11 @@ int ConfigAuth::Login(string &usrName, string &password) {
 
   if (buteFlag) {
     int tnow = std::time(0);
-
+    if(true == change_failed_too_many_){
+      tlast = tnow;
+      tryTimes = 5;
+      change_failed_too_many_ = false;
+    }
     if ((tnow - tlast) < 120) {
       if (tryTimes > 4) {
         ret = -2;

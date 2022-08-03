@@ -35,6 +35,7 @@ private:
     std::string AddLen(std::string clearTxt);
     std::string path_;
     std::unordered_map<std::string, std::string> authors_;
+    bool change_failed_too_many_ = false;
 };
 }
 }
