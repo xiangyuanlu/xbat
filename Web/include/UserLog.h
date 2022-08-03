@@ -41,8 +41,8 @@ struct check_req {
     if (t_now - t_last > t_cfg ){
       t_out = true;
     }
-    //目前 test_status和system_info用于web自动调用，以便跳转至登录页面，调用逻辑前端实现。
-    if (url.find("test_status") == string::npos && url.find("system_info") == string::npos) {
+    //目前 test_status用于web自动调用，以便跳转至登录页面，调用逻辑前端实现，因此不更新超时时间
+    if (url.find("test_status") == string::npos) {
       t_last = t_now;
     }
 
