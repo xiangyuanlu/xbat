@@ -735,6 +735,15 @@ void handleImportThreshold(request& req, response& res) {
         ::remove(filePath.c_str());
     }
 
+    if(files.empty()){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "upgrade file do not exist";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
+                                  "参数导入alarm_threshold.csv", "失败", "");
+        return;
+    }
+
     for (auto &file : files) {
         std::string full_file = file.get_file_path();
         auto type_pos = full_file.find_last_of(".");
