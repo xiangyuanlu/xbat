@@ -655,7 +655,6 @@ int Xbus::SetSleepStatus(SensorSleepStatus status, bool isBreak) {
     if (rSensorNum_ == 0) { // 没有内阻模块，直接返回成功
         return 0;
     }
-    SPDLOG_ERROR("Xbus{0} SetSleepStatus status={1} isBread={2}", portIndex_+1, status, isBreak);
     if (protocol_ <= V_3_1) {
         auto sensor = GetSensor(0);
         if (sensor) {
@@ -690,7 +689,7 @@ int Xbus::SetSleepStatus(SensorSleepStatus status, bool isBreak) {
         for (int i=1; i<=rSensorNum_; i++) {
             auto sensor = GetSensor(i);
             if (sensor) {
-                if (sensor->GetGroup() < 0) {//未分配组的模块不做检查
+                if (sensor->addr_ > 32768 || sensor->GetGroup() < 0) {//未分配组的模块不做检查, 0x8000地址开始为电压电流，不需要休眠。
                     continue;
                 }
                 int rc = sensor->SetSleepStatus(status);
@@ -709,7 +708,7 @@ int Xbus::SetSleepStatus(SensorSleepStatus status, bool isBreak) {
             for (int i=1; i<=rSensorNum_; i++) {
                 auto sensor = GetSensor(i);
                 if (sensor) {
-                    if (sensor->GetGroup() < 0) {//未分配组的模块不做检查
+                    if (sensor->addr_ > 32768 || sensor->GetGroup() < 0) {//未分配组的模块不做检查
                         continue;
                     }
                     int rc = sensor->GetSleepStatus();
