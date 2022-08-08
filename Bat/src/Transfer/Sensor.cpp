@@ -741,8 +741,8 @@ int Sensor::DO() {
           if (Measure(cmd, 500, iValue, false) == 0) {
               break;
           }
-          iValue_ = iValue;
         }
+        iValue_ = iValue;
     } else if (addr_ > 0 && addr_ < 0x8000) {
       if (protocol < SensorVersion::V_2_2) {
         while (cnt++ < tryCnt) {
