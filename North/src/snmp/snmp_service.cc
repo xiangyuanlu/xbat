@@ -154,8 +154,8 @@ bool SnmpService::loadMib() {
     CsvParser_getFields(header);
 
     CsvRow *row;
-
-    m_pOidMgr->Reserve(1200);
+    //support 50 bats per group, so  need about 2800
+    m_pOidMgr->Reserve(2800);
     int iCount = 1;
     while ((row = CsvParser_getRow(csvparser))) {
         iCount++;
