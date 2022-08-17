@@ -107,7 +107,7 @@ int Xbus::autoAddress() {
     }
 
     auto sPtr = make_shared<Sensor>(portIndex_, 0);
-    sPtr->SetAlarm(0xB0);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块
+    sPtr->SetAlarm(0xB0,false);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块，广播关灯，不需要回包
     this_thread::sleep_for(200ms);
     if (protocol_ >= V_3_1) {
         auto &config = ConfigXbus::GetInstance();
@@ -211,7 +211,7 @@ int Xbus::autoAddress() {
   }
 
   if (autoAddrStatus_ == ADDRESSED_OK && (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0)) {
-    sensors_[0]->SetAlarm(0xB0);  //编址完成后清除所有模块告警灯
+    sensors_[0]->SetAlarm(0xB0, false);  //编址完成后清除所有模块告警灯
   }
   auto &xbusConfig = ConfigXbus::GetInstance();
   xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
