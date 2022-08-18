@@ -198,7 +198,7 @@ int OidManager::GetOidNextIndex(asn_ber *oid) {
     //二分法 TODO
     int index = -1;
     int left = 0;
-    int right = m_iOidCount - 1;
+    int right = m_vctOidInfoPtr.size() - 1;
     int n;
     int res = 0;
     while (true) {
@@ -222,11 +222,11 @@ int OidManager::GetOidNextIndex(asn_ber *oid) {
         }
     }
 
-    return index >= m_iOidCount ? -1 : index;
+    return index >= m_vctOidInfoPtr.size() ? -1 : index;
 }
 
 int OidManager::GetVarBindSize(int index) {
-    if (index < 0 || index >= m_iOidCount) {
+    if (index < 0 || index >= m_vctOidInfoPtr.size()) {
         return 0;
     }
     int total = m_vctOidInfoPtr[index]->oid->value->ber_len() + m_vctOidInfoPtr[index]->oid_buf.size();
@@ -258,7 +258,7 @@ int OidManager::GetOidValue(int index, std::vector<cbyte> &buf) {
 
     int var_bind_len;
     VarBind *var_bind_ptr = nullptr;
-    if (index < 0 || index >= m_iOidCount) {
+    if (index < 0 || index >= m_vctOidInfoPtr.size()) {
         SPDLOG_ERROR("GetOidValue, index illegal({0})", index);
         return ERROR_BLD_OID;
     }
@@ -318,7 +318,7 @@ void OidManager::Sort() {
              return a->oid->oid->len < b->oid->oid->len;
          });
 
-    for (int i = 0; i < m_iOidCount; ++i) {
+    for (int i = 0; i < m_vctOidInfoPtr.size() ; ++i) {
         addOidIndex(i, m_vctOidInfoPtr[i]->oid->oid);
     }
 }
