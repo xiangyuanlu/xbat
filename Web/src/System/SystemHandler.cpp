@@ -156,6 +156,12 @@ void handleNorth(request& req, response& res) {
       jsData["slave_addr"] = std::get<0>(data);
       jsData["baudrate"] = std::get<1>(data);
       jsData["data_format"] = std::get<2>(data);
+    } else if (protocol == N_Modbus_RTU_S) {
+      jsData["type"] = 1;
+      auto data = nConfig.GetModbusRtuSInfo();
+      jsData["slave_addr"] = std::get<0>(data);
+      jsData["baudrate"] = std::get<1>(data);
+      jsData["data_format"] = std::get<2>(data);
     } else {
       jsData["type"] = 0;
       auto data = nConfig.GetSnmpInfo();
@@ -210,6 +216,19 @@ void handleNorth(request& req, response& res) {
       }
       nConfig.SetCurProtocol(protocol);
       nConfig.SetModbusRtuInfo(slave_addr, baudrate);
+    } else if (protocol == N_Modbus_RTU_S) {
+      int32_t slave_addr = js["slave_addr"].get<int32_t>();
+      int32_t baudrate = js["baudrate"].get<int32_t>();
+      if (curPro == protocol) {
+        auto curConfig = nConfig.GetModbusRtuSInfo();
+        int cur_addr = std::get<0>(curConfig);
+        int cur_baudrate = std::get<1>(curConfig);
+        if (cur_addr == slave_addr && cur_baudrate == baudrate) {
+          isStart = false;
+        }
+      }
+      nConfig.SetCurProtocol(protocol);
+      nConfig.SetModbusRtuSInfo(slave_addr, baudrate);
     } else {
       int32_t port = js["port"].get<int32_t>();
       string snmp_read = js["snmp_read"].get<string>();

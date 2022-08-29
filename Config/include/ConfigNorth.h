@@ -28,6 +28,10 @@ public:
 
     int SetModbusRtuInfo(int addr, int baudrate);
 
+    tuple<int, int, string, string, int> GetModbusRtuSInfo();
+
+    int SetModbusRtuSInfo(int addr, int baudrate);
+
     tuple<int, string, string, string> GetSnmpInfo();
 
     int SetSnmpInfo(int port, string snmp_write, string snmp_read);

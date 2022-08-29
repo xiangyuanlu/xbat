@@ -98,7 +98,14 @@ int NorthManager::StartNorth(string name) {
         north->Start();
         std::unique_lock<mutex> lk(mtxNorth_);
         mpNorth_[N_SNMP] = north;
-    } else {
+    }else if (name == N_Modbus_RTU_S) {
+        auto[slave_addr, baudrate, data_format, com, byteModel] = nConfig.GetModbusRtuSInfo();
+        auto north = make_shared<ModbusService>(slave_addr, com, baudrate, data_format, byteModel, true);
+        north->Start();
+        std::unique_lock<mutex> lk(mtxNorth_);
+        mpNorth_[N_Modbus_RTU_S] = north;
+    }
+     else {
         SPDLOG_ERROR("Can not start north {0}", name.c_str());
         return -1;
     }

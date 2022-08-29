@@ -27,9 +27,9 @@ public:
 class ModbusService : public North {
 public:
     ModbusService(int port, int byteModel);//port 监听端口号， byteModel：浮点数字节顺序 0:CDAB 1:DCBA 2:ABCD 3:BADC
-
+    //param special refers reg_addr = [group, addr], otherwise reg_addr = addr
     ModbusService(int addr, std::string com, int baudrate,
-            std::string dataFormat, int byteModel);
+            std::string dataFormat, int byteModel, bool special = false);
 
     ~ModbusService();
 

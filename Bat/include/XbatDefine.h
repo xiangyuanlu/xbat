@@ -11,6 +11,6 @@
 
 const std::string N_Modbus_TCP = "Modbus-TCP";
 const std::string N_Modbus_RTU = "Modbus-RTU";
+const std::string N_Modbus_RTU_S = "Modbus-RTU-S";    //special case, actual_addr = [group addr]
 const std::string N_SNMP = "SNMP";
 const std::string N_MQTT = "MQTT";
-

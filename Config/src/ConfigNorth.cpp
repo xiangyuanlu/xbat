@@ -94,6 +94,30 @@ int ConfigNorth::SetModbusRtuInfo(int addr, int baudrate) {
     return 0;
 }
 
+tuple<int, int, string, string, int> ConfigNorth::GetModbusRtuSInfo() {
+    int slave_addr = tableToml_[N_Modbus_RTU_S]["slave_addr"].value_or(1);
+    int baudrate = tableToml_[N_Modbus_RTU_S]["baudrate"].value_or(9600);
+    string data_format = tableToml_[N_Modbus_RTU_S]["data_format"].value_or("8、N、1");
+    string com = tableToml_[N_Modbus_RTU_S]["com"].value_or("/dev/ttyS2");
+    int byteModel = tableToml_[N_Modbus_RTU_S]["byteModel"].value_or(1);
+    return {slave_addr, baudrate, data_format, com, byteModel};
+}
+
+int ConfigNorth::SetModbusRtuSInfo(int addr, int baudrate) {
+    std::unique_lock<mutex> lk(mtxFile_);
+    auto info = tableToml_[N_Modbus_RTU_S].as_table();
+    if (info) {
+        info->insert_or_assign("slave_addr", addr);
+        info->insert_or_assign("baudrate", baudrate);
+    } else {
+        toml::table tb;
+        tb.insert_or_assign("slave_addr", addr);
+        tb.insert_or_assign("baudrate", baudrate);
+        tableToml_.insert_or_assign(N_Modbus_RTU_S, tb);
+    }
+    return 0;
+}
+
 tuple<int, string, string, string> ConfigNorth::GetSnmpInfo() {
     int port = tableToml_[N_SNMP]["port"].value_or(161);
     string snmp_version = tableToml_[N_SNMP]["snmp_version"].value_or("SNMPv2c");

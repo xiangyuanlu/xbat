@@ -47,8 +47,12 @@ ModbusService::ModbusService(int port, int byteModel) {
   checkWhiteList_ = 0;
 }
 
-ModbusService::ModbusService(int addr, std::string com, int baudrate, std::string dataFormat, int byteModel) {
-  protocol_ = N_Modbus_RTU;
+ModbusService::ModbusService(int addr, std::string com, int baudrate, std::string dataFormat, int byteModel, bool special) {
+  if(true == special) {
+    protocol_ = N_Modbus_RTU_S;
+  }else{
+    protocol_ = N_Modbus_RTU;
+  }
   byteModel_ = byteModel;
   ctx_ = nullptr;
   bThreadRunning_ = true;
@@ -77,7 +81,7 @@ int ModbusService::Start() {
     auto acpHandler = [&]() { this->TcpAccept(); };
     thread th(acpHandler);
     th.detach();
-  } else if (protocol_ == N_Modbus_RTU) {
+  } else if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
     ctx_ = modbus_new_rtu(com_.c_str(), baudrate_, 'N', 8, 1);
     modbus_set_slave(ctx_, m_addr);
     int rc = modbus_connect(ctx_);
@@ -96,7 +100,7 @@ int ModbusService::Start() {
 }
 
 int ModbusService::Stop() {
-  SPDLOG_ERROR("~ModbusService start.");
+  SPDLOG_DEBUG("-ModbusService stop.");
   bThreadRunning_ = false;
   //停止线程
   for (int i = 0; i < 30; i++) {
@@ -114,14 +118,14 @@ int ModbusService::Stop() {
   }
 
   //释放
-  if (protocol_ == N_Modbus_RTU) {
+  if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
     modbus_close(ctx_);
   }
 
   modbus_free(ctx_);
 
   ctx_ = nullptr;
-  SPDLOG_ERROR("~ModbusService end.");
+  SPDLOG_DEBUG("~ModbusService end.");
 
   return 0;
 }
@@ -358,7 +362,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     //处理接收到的数据并返回
     int rLen = ModbusReply(buff, rc, rsp);
     if (rLen) {
-      if (protocol_ == N_Modbus_RTU) {
+      if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
         write(mCtx.s, rsp, rLen);
       } else {
         send(mCtx.s, (const char *)rsp, rLen, MSG_NOSIGNAL);
@@ -396,7 +400,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
   sft.function = function;
   sft.t_id = ctx_->backend->prepare_response_tid(req, &req_length);
 
-  if (protocol_ == N_Modbus_RTU && slave == MODBUS_BROADCAST_ADDRESS) {
+  if ((protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) && slave == MODBUS_BROADCAST_ADDRESS) {
     return 0;  //广播且不是本地址数据，不做处理
   }
 
@@ -456,6 +460,12 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
   /* Data are flushed on illegal number of values errors. */
   switch (function) {
     case MODBUS_FC_READ_HOLDING_REGISTERS: {
+    //电信定制功能，slave的低4位表示组号，每组的addr固定，所以address要考虑组号偏移。
+      if(protocol_ == N_Modbus_RTU_S){
+        int group = req[offset - 1] & 0x0f;
+        address += (group -1) * 1537;    //1537 reg count per group
+        SPDLOG_TRACE("Modbus_RTU_S decode group:{0}  address:{1}", group, address);
+      }
       int nb = (req[offset + 3] << 8) + req[offset + 4];  //取寄存器数量
       if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
         rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
