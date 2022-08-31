@@ -5,6 +5,7 @@
 #include <spdlog/spdlog.h>
 
 #include <cinatra/nlohmann_json.hpp>
+#include <regex>
 
 using namespace nlohmann;
 using namespace Xbat::Config;
@@ -112,6 +113,17 @@ void handleChangePassword(request& req, response& res) {
 
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
+
+    bool pwd_pat_match  = std::regex_match(new_password, std::regex("^(?![\\d]+$)(?![a-z]+$)(?![A-Z]+$)(?![!@#$%^&*()_=+|;:<.>/? ]+$)[\\da-zA-z!@#$%^&*()_=+|;:<.>/? ]{8,16}$"));
+    if(!pwd_pat_match) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "新密码安全强度不够,请重新设置,包含大写字母,小写字母,数字,特殊字符";
+        res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败：密码强度不够", "失败", "");
+        return;
+    }
 
     ConfigAuth& confAuth = ConfigAuth::GetInstance();
     int ch_ret = confAuth.ChangePassword(account, old_password, new_password);
