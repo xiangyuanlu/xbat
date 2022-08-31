@@ -101,6 +101,7 @@ struct _modbus {
     struct timeval indication_timeout;
     const modbus_backend_t *backend;
     void *backend_data;
+    uint8_t slave_mask;
 };
 
 void _modbus_init_common(modbus_t *ctx);

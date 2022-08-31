@@ -1578,6 +1578,7 @@ void _modbus_init_common(modbus_t *ctx)
 
     ctx->indication_timeout.tv_sec = 0;
     ctx->indication_timeout.tv_usec = 0;
+    ctx->slave_mask = 0xff;
 }
 
 /* Define the slave number */

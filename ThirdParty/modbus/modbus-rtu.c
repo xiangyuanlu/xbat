@@ -361,8 +361,10 @@ static int _modbus_rtu_check_integrity(modbus_t *ctx, uint8_t *msg,
 {
     uint16_t crc_calculated;
     uint16_t crc_received;
-    int slave = msg[0];
-
+    int slave = msg[0] & ctx->slave_mask;
+    if(0xf0 == ctx->slave_mask){
+        slave = slave >> 4;
+    }
     /* Filter on the Modbus unit identifier (slave) in RTU mode to avoid useless
      * CRC computing. */
     if (slave != ctx->slave && slave != MODBUS_BROADCAST_ADDRESS) {

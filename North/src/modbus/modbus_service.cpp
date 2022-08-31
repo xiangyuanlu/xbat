@@ -83,6 +83,9 @@ int ModbusService::Start() {
     th.detach();
   } else if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
     ctx_ = modbus_new_rtu(com_.c_str(), baudrate_, 'N', 8, 1);
+    if(N_Modbus_RTU_S == protocol_) {
+      ctx_->slave_mask = 0xf0;
+    }
     modbus_set_slave(ctx_, m_addr);
     int rc = modbus_connect(ctx_);
     if (rc == -1) {
