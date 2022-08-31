@@ -48,6 +48,7 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
 
     //使设置生效
     auto setnetworkHandler = [=](string t_ip, string t_mask, string t_gw) {
+        //ifconfig修改网络,针对root用户可以满足要求,但针对xbrother用户,并没有执行ifconfig的权限.
         // string cur_gw = std::get<2>(GetNetWork());
         // string old_ip = std::get<0>(GetNetWork());
         // UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
@@ -66,8 +67,9 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
         // }
         UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
         Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
-        string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + t_ip + "' /etc/ssh/sshd_config";
-        Exec::Run(set_cmd);
+        //由于xbrother的权限问题,目前不再支持ssh登录,但不排除该功能的后续启用.
+        // string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + t_ip + "' /etc/ssh/sshd_config";
+        // Exec::Run(set_cmd);
         system("sync");
         UtilTime::msleep(1000);
         Exec::Run("reboot");
