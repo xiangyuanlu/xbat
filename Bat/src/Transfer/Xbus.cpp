@@ -22,7 +22,7 @@ namespace Xbat {
 namespace Transfer {
 
 Xbus::Xbus(int index) : portIndex_(index) {
-  SPDLOG_DEBUG("Xbus Init port:{0}", portIndex_);
+  SPDLOG_DEBUG("XBUS Init port:{0}", portIndex_);
 
   auto &config = ConfigXbus::GetInstance();
   auto sNum = config.GetSensorCount(index);
@@ -44,7 +44,7 @@ Xbus::Xbus(int index) : portIndex_(index) {
   baudrate_ = config.GetBaudrate(index);
   serialPort_->SetBaudRate(baudrate_);
   if (serialPort_->Open() < 0) {
-    SPDLOG_ERROR("Xbus{0} open serial fail.", portIndex_ + 1);
+    SPDLOG_ERROR("XBUS{0} open serial fail.", portIndex_ + 1);
   }
 
   //内阻模块从1开始，地址0的为发布广播指令使用
@@ -304,7 +304,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
 shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
   auto req = make_shared<Request>(addr, cmd, baudrate);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-    SPDLOG_TRACE("Xbus{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+    SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
@@ -317,7 +317,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
 shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
   auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-    SPDLOG_TRACE("Xbus{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+    SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
