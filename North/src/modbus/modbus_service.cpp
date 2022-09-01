@@ -402,9 +402,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
   sft.slave = slave;
   sft.function = function;
   sft.t_id = ctx_->backend->prepare_response_tid(req, &req_length);
-
-  if ((protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) && slave == MODBUS_BROADCAST_ADDRESS) {
-    return 0;  //广播且不是本地址数据，不做处理
+  if(N_Modbus_RTU == protocol_ && MODBUS_BROADCAST_ADDRESS == slave){
+    return 0;
+  }
+  if(N_Modbus_RTU_S == protocol_ && MODBUS_BROADCAST_ADDRESS == ( slave & 0x00f0)){
+    return 0;
   }
 
     auto addRespInt16Data = [&](int iv, int &regIndex) {
