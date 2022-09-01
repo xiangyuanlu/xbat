@@ -24,7 +24,7 @@ NorthManager::NorthManager() {
         StartNorth(N_MQTT);
         StartNorth(N_Modbus_TCP);
         StartNorth(N_Modbus_RTU);
-        StartNorth(N_SNMP);
+//        StartNorth(N_SNMP);
     }
 
     lastSetSleepTime_ = 0;
