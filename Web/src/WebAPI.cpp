@@ -48,7 +48,7 @@ WebAPI::WebAPI() {
     //init sqlite.db first
     std::string db_dir = confGbl.GetDbsDir();
     if (access(db_dir.c_str(), F_OK) != 0) {
-        mkdir(db_dir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(db_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     std::string db_path = db_dir+"/sqlite.db";
     OpLog::GetInstance().Init(db_path);
@@ -67,7 +67,15 @@ WebAPI::WebAPI() {
     server->set_cache_max_age(86400);
 
     server->set_static_dir(confGbl.GetWWWPath());
-    server->set_upload_dir(confGbl.GetUploadPath());
+
+    std::string up_dir = confGbl.GetUploadPath();
+    server->set_upload_dir(up_dir);
+    //return 0 if dir exist
+    if (access(up_dir.c_str(), F_OK) != 0) {
+        mkdir(up_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+    }else{
+        chmod(up_dir.c_str(), 0640);
+    }
 
     server->set_download_check([](request &req, response &res) -> bool {
     string host = req.get_conn<cinatra::SSL>()->remote_address();
