@@ -90,16 +90,22 @@ void handleNetWork(request& req, response& res) {
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
     try {
       string ip = js["ip"].get<string>();
       string mask = js["mask"].get<string>();
       string gateway = js["gateway"].get<string>();
       bRet = Network::SetNetwork(ip, mask, gateway);
+      OpLog::GetInstance().WriteOpLog("admin", "网络配置", "配置网络", r_addr,
+                                  "配置网络", "成功", "");
     } catch (const std::exception& e) {
       json rJson;
       rJson["error_code"] = "99";
       rJson["error_msg"] = "Add failed, param error";
       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      OpLog::GetInstance().WriteOpLog("admin", "网络配置", "配置网络", r_addr,
+                                  "配置网络", "失败", "");
       return;
     }
   }
@@ -422,8 +428,9 @@ bool SystemUpdate() {
   system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
-
+  system(string("chmod 550 "+ curDir + versionNew + "/install.sh").c_str());
   system(string("."+ curDir + versionNew + "/install.sh").c_str());
+
   SPDLOG_DEBUG("upgrade after install shell:{0}  ", "."+ curDir + versionNew + "/install.sh");
   //等待超时再重启
   auto rebootHandler = [&]() {
@@ -665,6 +672,9 @@ void HandleSystemBackup() {
 
   cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
   system(cmd.c_str());
+
+  OpLog::GetInstance().WriteOpLog("admin", "系统管理", "备份", "",
+                                    "备份下载", "成功", "");
 }
 
 void handleSystemImport(request& req, response& res) {
