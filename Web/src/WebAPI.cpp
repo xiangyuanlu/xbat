@@ -69,13 +69,12 @@ WebAPI::WebAPI() {
     server->set_static_dir(confGbl.GetWWWPath());
 
     std::string up_dir = confGbl.GetUploadPath();
-    server->set_upload_dir(up_dir);
-    //return 0 if dir exist
     if (access(up_dir.c_str(), F_OK) != 0) {
         mkdir(up_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }else{
-        chmod(up_dir.c_str(), 0640);
+        chmod(up_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
+    server->set_upload_dir(up_dir);
 
     server->set_download_check([](request &req, response &res) -> bool {
     string host = req.get_conn<cinatra::SSL>()->remote_address();
