@@ -1343,8 +1343,12 @@ void handleCaliFileImport(request& req, response& res) {
         while (row = CsvParser_getRow(csvparser)) {
             rowIndex++;
             const char **rowFields = CsvParser_getFields(row);
+            int fieldCount = CsvParser_getNumFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
+                break;
+            }
+            if(fieldCount < 8){
                 break;
             }
             if (rowFields[1] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
@@ -1355,6 +1359,9 @@ void handleCaliFileImport(request& req, response& res) {
             }
 
             int groupId = atoi(rowFields[1]) -1; //导入时组号要减1 导出时端口号要加1
+            if(-1 == groupId) {
+                break;
+            }
 
             int index = atoi(rowFields[3]);
             if (index > 255 || index <= 0) {
@@ -1454,7 +1461,7 @@ void handleCaliFileImport(request& req, response& res) {
         rJson["error_msg"] = "Succeed";
     } else {
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "Failed";
+        rJson["error_msg"] = "Failed, csv file illegal";
         op_str = "失败";
     }
 
