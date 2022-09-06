@@ -764,6 +764,7 @@ void handleImportThreshold(request& req, response& res) {
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& gMsg = GroupManager::GetInstance();
+    bool file_legal = true;
     do {
         CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
         if (csvparser == nullptr) {
@@ -779,6 +780,7 @@ void handleImportThreshold(request& req, response& res) {
         int groupId = -1;
         while ((row = CsvParser_getRow(csvparser))) {
             const char **rowFields = CsvParser_getFields(row);
+            int rowCount = CsvParser_getNumFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
                 break;
@@ -788,6 +790,10 @@ void handleImportThreshold(request& req, response& res) {
                 break;
             }
             groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
+            if(-1 == groupId || rowCount < 15){ //必须有至少15列,才可以保证对rowFields的读取不越界
+                file_legal = false;
+                break;
+            }
             auto checkData = [&](const char *c, float &f) {
                 if (c == nullptr || strlen(c) == 0 || strlen(c) > 8) {
                     return;
@@ -828,11 +834,17 @@ void handleImportThreshold(request& req, response& res) {
 
         CsvParser_destroy(csvparser);
     } while (false);
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
+    std::string opStr = "成功";
+    if(false == file_legal){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "csv file is not legal";
+        opStr = "失败";
+    }else{
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "参数导入", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "参数导入", opStr, "");
 }
 
 //获取全部组的实时数据概览
