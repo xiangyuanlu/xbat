@@ -24,7 +24,7 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
   vEquilibrium_ = INIT_DATA_VALUE;
   rEquilibrium_ = INIT_DATA_VALUE;
   rRate_ = INIT_DATA_VALUE;
-
+  tRate_ = 0.0;
   remainVolume_ = INIT_DATA_VALUE;
   remainTime_ = INIT_DATA_VALUE;
   soh_ = INIT_DATA_VALUE;
