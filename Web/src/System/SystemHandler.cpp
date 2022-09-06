@@ -651,7 +651,7 @@ void handleLog(request& req, response& res) {
   }
 }
 
-void HandleSystemBackup() {
+void HandleSystemBackup(request& req, response& res) {
   string curPath = ConfigGlobal::GetInstance().CurrentDir();
   string downloadPath = curPath + "/www/download/";
   if (access(downloadPath.c_str(), F_OK) != 0) {
@@ -661,7 +661,9 @@ void HandleSystemBackup() {
   if (access(fileDir.c_str(), F_OK) == 0) {
     remove(fileDir.c_str());
   }
-
+  if(nullptr == req.get_session().lock()){
+    return;
+  }
   string cmd = "cp -r " + curPath + "/Config " + downloadPath;
   system(cmd.c_str());
 
@@ -673,7 +675,9 @@ void HandleSystemBackup() {
   cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
   system(cmd.c_str());
 
-  OpLog::GetInstance().WriteOpLog("admin", "系统管理", "备份", "",
+  string host = req.get_conn<cinatra::SSL>()->remote_address();
+  host = host.substr(0, host.find(":"));
+  OpLog::GetInstance().WriteOpLog("admin", "系统管理", "备份", host,
                                     "备份下载", "成功", "");
 }
 

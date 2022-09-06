@@ -52,7 +52,6 @@ WebAPI::WebAPI() {
     }
     std::string db_path = db_dir+"/sqlite.db";
     OpLog::GetInstance().Init(db_path);
-    SPDLOG_TRACE("------sqlite db file:{0}", db_path);
 
     auto fs = cmrc::ssl::get_filesystem();
     auto cfgSsl = fs.open("ssl/server.crt");
@@ -98,7 +97,7 @@ WebAPI::WebAPI() {
       handleCaliFile();
     }
     if (url.find("system_backup.tgz") != string::npos) {
-      HandleSystemBackup();
+      HandleSystemBackup(req, res);
     }
     if (url.find("history_alarm.csv") != string::npos) {
       HandleExportAlarm(req, res);
