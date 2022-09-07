@@ -426,11 +426,13 @@ bool SystemUpdate() {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
   system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+  system(string("chmod 550 "+ curDir + versionNew + "/xbat").c_str());
+  system(string("chmod 750 "+ curDir + versionNew + "/www").c_str());
+  system(string("chmod 750 "+ curDir + versionNew + "/tools").c_str());
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
   system(string("chmod 550 "+ curDir + versionNew + "/install.sh").c_str());
   system(string("."+ curDir + versionNew + "/install.sh").c_str());
-
   SPDLOG_DEBUG("upgrade after install shell:{0}  ", "."+ curDir + versionNew + "/install.sh");
   //等待超时再重启
   auto rebootHandler = [&]() {
