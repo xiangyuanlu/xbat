@@ -68,8 +68,8 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
         UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
         Exec::Run("echo \"" + content + "\" > /etc/network/interfaces");
         //由于xbrother的权限问题,目前不再支持ssh登录,但不排除该功能的后续启用.
-        // string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + t_ip + "' /etc/ssh/sshd_config";
-        // Exec::Run(set_cmd);
+        string set_cmd = "sed -i '/^ListenAddress/cListenAddress " + t_ip + "' /etc/ssh/sshd_config";
+        Exec::Run(set_cmd);
         system("sync");
         UtilTime::msleep(1000);
         Exec::Run("reboot");
