@@ -325,6 +325,7 @@ int main(int argc, char** argv) {
     string cur_path = CurrentDir() + ".lock/";
     if (access(cur_path.c_str(), F_OK) != 0) {
         mkdir(cur_path.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        chmod(cur_path.c_str(), 0750);
     }
     std::string xb_lk = cur_path + "xbat.lock";
     lockfd = open(xb_lk.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0666);

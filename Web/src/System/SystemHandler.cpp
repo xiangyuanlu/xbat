@@ -426,14 +426,17 @@ bool SystemUpdate() {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
   system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+  chmod((curDir + versionNew).c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+  chmod((curDir + versionNew + "/www").c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+  chmod((curDir + versionNew + "/tools").c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
   system(string("chmod 550 "+ curDir + versionNew + "/xbat").c_str());
-  system(string("chmod 750 "+ curDir + versionNew + "/www").c_str());
-  system(string("chmod 750 "+ curDir + versionNew + "/tools").c_str());
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
+  system(string("cp " + curDir + versionNew + "/tools " + curDir + "tools").c_str());
   system(string("chmod 550 "+ curDir + versionNew + "/install.sh").c_str());
   system(string("."+ curDir + versionNew + "/install.sh").c_str());
-  SPDLOG_DEBUG("upgrade after install shell:{0}  ", "."+ curDir + versionNew + "/install.sh");
+  system(string("rm -rf " + curDir + "tools").c_str());
+  SPDLOG_DEBUG(" upgrade after install shell:{0}  ", "."+ curDir + versionNew + "/install.sh");
   //等待超时再重启
   auto rebootHandler = [&]() {
     std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间

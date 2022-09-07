@@ -1,6 +1,7 @@
 #include <ConfigSystem.h>
 #include <UtilTime.h>
 #include <unistd.h>
+#include <sys/stat.h>
 
 using namespace Xbat::Util;
 
@@ -220,6 +221,8 @@ string ConfigSystem::GetAlarmFilePath() {
     if (access(path.c_str(), F_OK) != 0) {
         string cmd = "mkdir -p " + path;
         system(cmd.c_str());
+        chmod(path.c_str(), 0750);
+        chmod((CurrentDir() + "/Data").c_str(), 0750);
     }
 
     //旧版本数据路径变更，此处将路径移动到默认路径下
@@ -259,6 +262,8 @@ string ConfigSystem::GetHistoryFilePath() {
     if (access(path.c_str(), F_OK) != 0) {
         string cmd = "mkdir -p " + path;
         system(cmd.c_str());
+        chmod(path.c_str(), 0750);
+        chmod((CurrentDir() + "/Data").c_str(), 0750);
     }
 
     //旧版本数据路径变更，此处将路径移动到默认路径下
