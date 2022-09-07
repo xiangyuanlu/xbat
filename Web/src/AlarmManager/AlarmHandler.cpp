@@ -2,6 +2,7 @@
 #include <AlarmManager.h>
 #include <UserLog.h>
 #include <ConfigSystem.h>
+#include <OpLog/OpLog.h>
 
 #include <cinatra/nlohmann_json.hpp>
 using namespace nlohmann;
@@ -112,8 +113,16 @@ void HandleExportAlarm(request& req, response& res) {
         remove(fileDir.c_str());
     }
 
+    if(nullptr == req.get_session().lock()){
+        return;
+    }
+
     auto& aMng = AlarmManager::GetInstance();
     aMng.GetHistoryAlarm(group, time_start, time_end, fileDir);
+
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "告警查询", "历史告警", r_addr, "导出", "成功", "");
 }
 
 void InitAlarmHandler(std::shared_ptr<cinatra::http_ssl_server> server) {

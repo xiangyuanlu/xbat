@@ -467,7 +467,9 @@ void handleExportParam(request& req, response& res) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()){
+        return ;
+    }
     if (gId < 0 || gId >= XBAT_MAX_GROUP_NUM) {
         return;
     }
@@ -494,6 +496,9 @@ void handleExportParam(request& req, response& res) {
 
     string cmd = "cp " + paramFile + " " + fileDir;
     system(cmd.c_str());
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"SOC参数导出", "成功", "");
 }
 
 //获取端口下有哪些组ID
@@ -586,7 +591,7 @@ void handleGroupCollectH(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleExportThreshold() {
+void handleExportThreshold(request& req, response& res) {
     auto& gMsg = GroupManager::GetInstance();
     string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
 
@@ -598,7 +603,9 @@ void handleExportThreshold() {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()) {
+        return;
+    }
     string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
     if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
         content += "温度变化率上限,";
@@ -618,6 +625,11 @@ void handleExportThreshold() {
         ::close(fd);
         system("sync");
     }
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
+                                  "参数导出", "成功", "");
 }
 
 void handleGroupThreshold(request& req, response& res) {
@@ -1088,6 +1100,11 @@ void HandleExportHistory(request& req, response& res) {
         remove(fileDir.c_str());
     }
 
+    if(nullptr == req.get_session().lock()){
+        return;
+    }
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
     string context = "";
 
     auto SaveFile = [&] () {
@@ -1108,6 +1125,7 @@ void HandleExportHistory(request& req, response& res) {
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "Param group_list error";
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                OpLog::GetInstance().WriteOpLog("admin", "历史数据", "历史数据", r_addr, "导出", "失败", "");
                 return;
             }
             vector <string> vStr;
@@ -1165,6 +1183,7 @@ void HandleExportHistory(request& req, response& res) {
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "Param bat_list error";
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                OpLog::GetInstance().WriteOpLog("admin", "历史数据", "历史数据", r_addr, "导出", "失败", "");
                 return;
             }
 
@@ -1232,11 +1251,13 @@ void HandleExportHistory(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = "Param error";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "历史数据", "历史数据", r_addr, "导出", "失败", "");
             return;
     }
+    OpLog::GetInstance().WriteOpLog("admin", "历史数据", "历史数据", r_addr, "导出", "成功", "");
 }
 
-void handleCaliFile() {
+void handleCaliFile(request& req, response& res) {
     string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
@@ -1246,7 +1267,9 @@ void handleCaliFile() {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()){
+        return ;
+    }
     auto stamp2time = [=] (int ts) {
         time_t tick = (time_t) (ts);
         struct tm tm;
@@ -1289,6 +1312,10 @@ void handleCaliFile() {
         ::close(fd);
         system("sync");
     }
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "导入参数", "成功", "");
+
 }
 
 void handleCaliFileImport(request& req, response& res) {

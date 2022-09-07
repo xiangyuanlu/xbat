@@ -91,10 +91,10 @@ WebAPI::WebAPI() {
     }
 
     if (url.find("alarm_threshold.csv") != string::npos) {
-      handleExportThreshold();
+      handleExportThreshold(req, res);
     }
     if (url.find("sensor_cali.csv") != string::npos) {
-      handleCaliFile();
+      handleCaliFile(req, res);
     }
     if (url.find("system_backup.tgz") != string::npos) {
       HandleSystemBackup(req, res);
