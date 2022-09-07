@@ -7,6 +7,7 @@
 #include <iostream>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 namespace Xbat {
 namespace Config {
 const std::string WEB_ACCOUNT = "WebAccount";
@@ -132,6 +133,7 @@ void ConfigAuth::EncryptSaveAuthors(const std::string& plain){
         outFile << cipherstr;
         outFile.close();
       }
+      chmod(path_.c_str(), 0640);
     }
 }
 
