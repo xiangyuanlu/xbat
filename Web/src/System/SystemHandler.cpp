@@ -550,9 +550,13 @@ void handleRelay(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     bool relay = js["relay"].get<bool>();
     gMng.SetRelayStatus(relay);
+    std::string op_str = "继电器常开触点状态断开";
+    if(relay){
+      op_str = "继电器常开触点状态闭合";
+    }
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "继电器常开触点状态设置", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, op_str, "成功", "");
   }
 
   rJson["error_code"] = "00";
@@ -607,10 +611,13 @@ void handleSleepConfig(request& req, response& res) {
     nConfig.FileChange();
     nConfig.Save();
     NorthManager::GetInstance().SetSleepConfig(status, time);
-
+    std::string op_str = "休眠模式打开";
+    if (0 == status) {
+      std::string op_str = "休眠模式关闭";
+    }
     string host = req.get_conn<cinatra::SSL>()->remote_address();
     host = host.substr(0, host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集参数配置", host,"休眠模式设置", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集参数配置", host,op_str, "成功", "");
   }
 
   rJson["error_code"] = "00";
