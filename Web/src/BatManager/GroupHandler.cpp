@@ -446,7 +446,7 @@ void handleExportParam(request& req, response& res) {
     string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
 
     if (access(fileDir.c_str(), F_OK) != 0) {
-        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     fileDir += "group_param.xlsx";
     if (access(fileDir.c_str(), F_OK) == 0) {
@@ -459,7 +459,7 @@ void handleExportParam(request& req, response& res) {
 
     string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
     if (access(paramFileDir.c_str(), F_OK) != 0) {
-        mkdir(paramFileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(paramFileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
 
     string paramFile =  paramFileDir + "Group" + to_string(gId) + ".xlsx";
@@ -576,7 +576,7 @@ void handleExportThreshold(const std::string&lg) {
     string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
 
     if (access(fileDir.c_str(), F_OK) != 0) {
-        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     fileDir += "alarm_threshold.csv";
 
@@ -1108,7 +1108,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
 
     if (access(fileDir.c_str(), F_OK) != 0) {
-        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     fileDir += "history_data.csv";
     if (access(fileDir.c_str(), F_OK) == 0) {
@@ -1270,7 +1270,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
 void handleCaliFile(const std::string&lg) {
     string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
     if (access(fileDir.c_str(), F_OK) != 0) {
-        mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     fileDir += "sensor_cali.csv";
 

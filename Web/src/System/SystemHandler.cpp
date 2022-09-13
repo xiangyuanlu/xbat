@@ -494,6 +494,9 @@ void handleRelay(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     bool relay = js["relay"].get<bool>();
     gMng.SetRelayStatus(relay);
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "继电器常开触点状态设置", "成功", "");
   }
 
   rJson["error_code"] = "00";
@@ -648,7 +651,7 @@ void handleSystemImport(request& req, response& res) {
 
   string gFile = ConfigGlobal::GetInstance().GetGroupParamFilePath();
   if (access(gFile.c_str(), F_OK) != 0) {
-      mkdir(gFile.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+      mkdir(gFile.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
   }
   cmd = "cp -rf " + curPath + "Config_backup/Config/GroupParamFile/* " + gFile;
   system(cmd.c_str());
