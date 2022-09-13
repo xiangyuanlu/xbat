@@ -114,7 +114,7 @@ void handleChangePassword(request& req, response& res) {
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
-    bool pwd_pat_match  = std::regex_match(new_password, std::regex("^(?![\\d]+$)(?![a-z]+$)(?![A-Z]+$)(?![!@#$%^&*()_=+|;:<.>/? ]+$)[\\da-zA-z!@#$%^&*()_=+|;:<.>/? ]{8,16}$"));
+    bool pwd_pat_match  = std::regex_match(new_password, std::regex("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[!@#$%^&*()_=+|;:<.>/? ])[A-Za-z\\d!@#$%^&*()_=+|;:<.>/? ]{8,16}"));
     if(!pwd_pat_match) {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "新密码安全强度不够,请重新设置,包含大写字母,小写字母,数字,特殊字符";
