@@ -44,6 +44,8 @@ void handleAutoAddr(request& req, response& res) {
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
     int32_t port = js["port"].get<int32_t>();
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     //遍历组，当存在组进行内阻测试时，不进行自动编址
     auto& gMng = GroupManager::GetInstance();
@@ -54,6 +56,7 @@ void handleAutoAddr(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = "内阻测试中";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr, "重新编址", "失败，内组测试中无法编址", "");
             return;
         }
     }
@@ -62,6 +65,7 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "休眠状态下，无法编址";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr, "重新编址", "失败，休眠状态无法编址", "");
         return;
     }
 
@@ -72,6 +76,7 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port invalid";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr, "重新编址", "失败，端口无效", "");
         return;
     }
     int rc = xbus->ExcAutoAddress();
@@ -99,6 +104,7 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr, "重新编址", "成功", "");
         return;
     }
 
@@ -109,6 +115,7 @@ void handleAutoAddr(request& req, response& res) {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = msg;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr, "重新编址", "失败,xbus忙", "");
     return;
     //编址中，无法再进行编址  内阻测试中，无法进行编址  波特率设置中，无法进行编址 端口忙，无法进行编址
     //直接编址并先返回已经启动自动编址
@@ -310,6 +317,9 @@ void handleTest(request& req, response& res) {
     int32_t addr = js["sensor_index"].get<int32_t>();
     int32_t cmd_type = js["cmd_type"].get<int32_t>();
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus == nullptr) {
         rJson["error_code"] = "99";
@@ -363,6 +373,7 @@ void handleTest(request& req, response& res) {
 
         }
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "手动测试", "失败，温度过高或测试过频繁", "");
         return;
     }
 
@@ -371,6 +382,7 @@ void handleTest(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "手动测试", "成功", "");
 }
 
 void handleClearAlarm(request& req, response& res) {
@@ -394,6 +406,10 @@ void handleClearAlarm(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "清除传感器告警", "成功", "");
 }
 
 void handleSetSensor(request& req, response& res) {
@@ -406,6 +422,9 @@ void handleSetSensor(request& req, response& res) {
     int32_t baudrate = js["baudrate"].get<int32_t>();
     int32_t index = js["index"].get<int32_t>();
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     int rc = 1;
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus) {
@@ -414,14 +433,14 @@ void handleSetSensor(request& req, response& res) {
             rJson["error_code"] = "00";
             rJson["error_msg"] = "Succeed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "单模块信息修改", "成功", "");
             return;
         }
     }
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-
-
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "单模块信息修改", "失败", "");
 }
 
 void handleFirmware(request &req, response &res) {
@@ -785,11 +804,15 @@ void handleSensorCali(request& req, response& res) {
         caliValue = js["value"].get<float>();
     }
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus == nullptr) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "校准", "失败", "");
     }
 
     string errMsg = "";
@@ -824,6 +847,7 @@ void handleSensorCali(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = errMsg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "校准", errMsg, "");
             return;
         }
     }
@@ -942,6 +966,7 @@ void handleSensorCali(request& req, response& res) {
         }
         rJson["error_code"] = to_string(rc);
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "校准", "失败,校准间隔过短或温度过高", "");
         return;
     }
 
@@ -962,6 +987,7 @@ void handleSensorCali(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "校准", "成功", "");
 }
 
 void handleTestStatus(request& req, response& res) {

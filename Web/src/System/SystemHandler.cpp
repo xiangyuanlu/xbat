@@ -133,8 +133,7 @@ void handleTempThreshold(request& req, response& res) {
   if (t_min >= t_max) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
-    OpLog::GetInstance().WriteOpLog("admin", "工程配置", "阈值设置", r_addr,
-                                  "设置环境温度阈值", "失败", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "设置环境温度阈值", "失败", "");
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
     return;
   }
@@ -145,8 +144,7 @@ void handleTempThreshold(request& req, response& res) {
 
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
-  OpLog::GetInstance().WriteOpLog("admin", "工程配置", "阈值设置", r_addr,
-                                  "设置环境温度阈值", "成功", "");
+  OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "设置环境温度阈值", "成功", "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -557,6 +555,10 @@ void handleRelay(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+  string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "继电器常开触点状态设置", "成功", "");
 }
 
 void handleEnvData(request& req, response& res) {
@@ -606,6 +608,10 @@ void handleSleepConfig(request& req, response& res) {
     nConfig.FileChange();
     nConfig.Save();
     NorthManager::GetInstance().SetSleepConfig(status, time);
+
+    string host = req.get_conn<cinatra::SSL>()->remote_address();
+    host = host.substr(0, host.find(":"));
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集参数配置", host,"休眠模式设置", "成功", "");
   }
 
   rJson["error_code"] = "00";

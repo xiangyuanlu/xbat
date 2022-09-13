@@ -61,6 +61,9 @@ void handleAddGroup(request& req, response& res) {
     int v_port_index = 0;
     int v_index = 0;
 
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     list<tuple<int, int, int>> portBatList;
     try {
         groupId = js["group"].get<int>();
@@ -149,6 +152,7 @@ void handleAddGroup(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = msg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,msg, "失败", "");
             return;
         }
 
@@ -157,6 +161,7 @@ void handleAddGroup(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Add failed, param error";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"参数错误","失败", "");
         return;
     }
 
@@ -211,6 +216,7 @@ void handleAddGroup(request& req, response& res) {
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = errMsg;
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,errMsg, "失败", "");
                 return;
             }
 
@@ -316,6 +322,7 @@ void handleAddGroup(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"添加或编辑分组","成功", "");
 }
 
 void handleGroup(request& req, response& res) {
@@ -348,6 +355,10 @@ void handleGroup(request& req, response& res) {
         GroupManager& groupMgr = GroupManager::GetInstance();
         groupMgr.DelGroup(groupId);
         AlarmManager::GetInstance().DelAlarm(groupId);
+
+        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        std::string r_addr = r_host.substr(0, r_host.find(":"));
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"删除电池分组","成功", "");
     }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -548,6 +559,9 @@ void handleGroupCollectR(request& req, response& res) {
             int32_t plan_time = js["plan_time"].get<int32_t>();
             group->SetParam(plan_period, plan_time);
         }
+        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        std::string r_addr = r_host.substr(0, r_host.find(":"));
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"内阻测试_编辑", "成功", "");
     }
 
     rJson["error_code"] = "00";
@@ -584,6 +598,9 @@ void handleGroupCollectH(request& req, response& res) {
             int32_t try_cnt = js["retry_count"].get<int32_t>();
             group->SetParam(c_cur, dc_cur, c_cycle, fc_cycle, dc_cycle, try_cnt);
         }
+        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        std::string r_addr = r_host.substr(0, r_host.find(":"));
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块分组", r_addr,"高级设置_编辑", "成功", "");
     }
 
     rJson["error_code"] = "00";
@@ -628,8 +645,7 @@ void handleExportThreshold(request& req, response& res) {
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
-                                  "参数导出", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "参数导出", "成功", "");
 }
 
 void handleGroupThreshold(request& req, response& res) {
@@ -948,6 +964,8 @@ void handleGroupRTest(request& req, response& res) {
 //        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 //        return;
 //    }
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
@@ -963,6 +981,8 @@ void handleGroupRTest(request& req, response& res) {
             rJson["error_code"] = to_string(rc);
             rJson["error_msg"] = errMsg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集参数配置", r_addr, "手动测试", errMsg, "");
+
         }
     }
 
@@ -970,6 +990,7 @@ void handleGroupRTest(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集参数配置", r_addr, "手动测试", "成功", "");
 }
 
 void handleGroupBatList(request& req, response& res) {
@@ -1308,13 +1329,13 @@ void handleCaliFile(request& req, response& res) {
 
     int fd = open(fileDir.c_str(), O_RDWR | O_CREAT, 0660);
     if (fd >= 0) {
-        write(fd, content.c_str(), content.size());
+    write(fd, content.c_str(), content.size());
         ::close(fd);
         system("sync");
     }
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "导入参数", "成功", "");
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导出", "成功", "");
 
 }
 
