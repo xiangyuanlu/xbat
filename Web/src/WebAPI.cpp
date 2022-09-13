@@ -52,7 +52,9 @@ WebAPI::WebAPI() {
     }
     std::string db_path = db_dir+"/sqlite.db";
     OpLog::GetInstance().Init(db_path);
-
+    if (access(db_path.c_str(), F_OK) == 0) {
+        chmod(db_path.c_str(), 0640);
+    }
     auto fs = cmrc::ssl::get_filesystem();
     auto cfgSsl = fs.open("ssl/server.crt");
     std::string crt_str = cfgSsl.cbegin();
