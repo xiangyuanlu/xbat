@@ -125,6 +125,16 @@ void handleChangePassword(request& req, response& res) {
         return;
     }
 
+    if(old_password == new_password) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "新密码和旧密码一样,请重新设置";
+        res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败：新旧密码一样", "失败", "");
+        return;
+    }
+
     ConfigAuth& confAuth = ConfigAuth::GetInstance();
     int ch_ret = confAuth.ChangePassword(account, old_password, new_password);
 
