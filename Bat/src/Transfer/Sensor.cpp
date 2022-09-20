@@ -453,17 +453,20 @@ int Sensor::SetAlarm(char cmd, bool isCheckResp) {
   if (xbus == nullptr) {
     return -1;
   }
-  //set alarm要同步操作，否则在autoaddress执行过程中，不会执行异步请求
-  auto rsq = xbus->Query(addr_, cmd);
-  if (isCheckResp) {
-    if (rsq == nullptr) {
-        SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
-        return -2;
-    } else if (!(rsq->OK())) {
-        SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp not OK", port_, addr_);
-        return -3;
-    }
+
+  auto req = xbus->QueryAsync(addr_, cmd);
+  if (req == nullptr) {
+    SPDLOG_INFO("SetAlarm port:{0} addr:{1} req null", port_, addr_);
+    return -2;
   }
+  if (isCheckResp) {
+      auto resp = req->Wait(3000);
+      if (resp == nullptr) {
+          SPDLOG_INFO("SetAlarm port:{0} addr:{1} resp null", port_, addr_);
+          return -3;
+      }
+  }
+
     if (cmd == 0xB0) {
         alarmLigthStatus_ = 0;
     } else {
