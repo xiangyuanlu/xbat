@@ -13,6 +13,7 @@ GroupManager::GroupManager() {
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     if (config.GetGroupId(i) >= 0) {
       groups_[i] = make_shared<Group>(i);
+      groups_[i]->Start();
       SPDLOG_DEBUG("add group{0}", i);
     } else {
       groups_[i] = nullptr;
