@@ -13,12 +13,6 @@ struct check_host {
         if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) == 0) {
             return true;
         }
-        //防目录遍历
-        auto url = string(req.get_url());
-        if (url.find("..") != string::npos || url.find("passwd") != string::npos|| url.find("shadow") != string::npos) {
-            return false;
-        }
-
         return false;
     }
     bool after(request &req, response &res) { return true; }
