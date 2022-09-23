@@ -58,6 +58,14 @@ WebAPI::WebAPI() {
 
     server->set_http_handler<GET>("/", [](request &req, response &res) { res.redirect("/index.html"); });
 
+    server->set_validate(1024*1024, [](request &req) -> bool{
+        auto url = string(req.get_url());
+        if (url.find("..") != string::npos || url.find("passwd") != string::npos|| url.find("shadow") != string::npos) {
+            return false;
+        }
+      return true;
+    });
+
     InitAuth(server);
     InitXbusHandler(server);
     InitGroupManager(server);
