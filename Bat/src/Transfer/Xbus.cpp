@@ -116,6 +116,14 @@ int Xbus::autoAddress() {
         int baudrateArr[4] = {1200, 2400, 4800, 9600};
         for (int j = 0; j < 4; j++) {
             serialPort_->SetBaudRate(baudrateArr[j]);
+            auto sensor = GetSensor(0);
+            if (sensor) {
+              sensor->SetSleepStatus(SENSOR_AWAKEN);
+              std::this_thread::sleep_for(1000ms);
+              sensor->SetSleepStatus(SENSOR_AWAKEN);
+              std::this_thread::sleep_for(1000ms);
+              SPDLOG_TRACE("Sensor");
+            }
             this_thread::sleep_for(50ms);
             sPtr->SetBaudrate(curBaudrate);
             this_thread::sleep_for(200ms);
