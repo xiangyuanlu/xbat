@@ -252,7 +252,21 @@ void Battery::InitTelemetry() {
                [&]() -> shared_ptr<Metric> {
                    return make_shared<Metric>(soh_, 1);
                });
-
+  // 电压均衡度
+  AddTelemetry(pid, "1_" + to_string(batIndex_) + "_7", "第" + to_string(batIndex_) + "节电压均衡度", "float", "%",
+               [&]() -> shared_ptr<Metric> {
+                   return make_shared<Metric>(vEquilibrium_, 1);
+               });
+    // 内阻变化率
+  AddTelemetry(pid, "1_" + to_string(batIndex_) + "_8", "第" + to_string(batIndex_) + "节内阻变化率", "float", "%",
+               [&]() -> shared_ptr<Metric> {
+                   return make_shared<Metric>(rRate_, 1);
+               });
+    // 内阻均衡度
+  AddTelemetry(pid, "1_" + to_string(batIndex_) + "_9", "第" + to_string(batIndex_) + "节内阻均衡度", "float", "%",
+               [&]() -> shared_ptr<Metric> {
+                   return make_shared<Metric>(rEquilibrium_, 1);
+               });
   // Alarm北向测点,ID从 2 开始编号
   AddTelemetry(pid, "2_" + to_string(batIndex_) + "_1", "第" + to_string(batIndex_) + "节电压状态", "int", "",
                [&]() -> shared_ptr<Metric> {
