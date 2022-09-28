@@ -221,12 +221,15 @@ int Xbus::autoAddress() {
   if (autoAddrStatus_ == ADDRESSED_OK && (rSensorNum_ > 0 || iSensorNum_ > 0 || vSensorNum_ > 0)) {
     sensors_[0]->SetAlarm(0xB0, false);  //编址完成后清除所有模块告警灯
   }
+  //如果编址后没有识别到任何模块,则编址失败.
+  if(0 == rSensorNum_ && 0 == iSensorNum_ && 0 == vSensorNum_){
+    autoAddrStatus_ = ADDRESSED_FAIL;
+  }
   auto &xbusConfig = ConfigXbus::GetInstance();
   xbusConfig.SetSeneorCount(portIndex_, rSensorNum_, iSensorNum_, vSensorNum_);
   xbusConfig.FileChange();
   xbusConfig.Save();
-  SPDLOG_ERROR("XBUS{0} AutoAddress end, rNum:{1} iNum:{2} vNum:{3}", portIndex_ + 1, rSensorNum_, iSensorNum_,
-               vSensorNum_);
+  SPDLOG_TRACE("XBUS{0} AutoAddress end, rNum:{1} iNum:{2} vNum:{3}", portIndex_ + 1, rSensorNum_, iSensorNum_, vSensorNum_);
   return 0;
 }
 
