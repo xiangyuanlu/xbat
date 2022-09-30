@@ -406,6 +406,24 @@ void handleSetSensor(request& req, response& res) {
 
     int rc = 1;
     auto xbus = XbusManager::GetInstance().GetXbus(port);
+    if((1000 == type || 1001 ==type) && xbus){
+        auto sensor = xbus->GetSensor(index);
+        if(0 == index){
+            sensor = make_shared <Sensor>(port, 0);
+        }
+        if(sensor){
+            if(1000 == type){
+                sensor->SetSleepStatusSync(SENSOR_AWAKEN);
+            }else{
+                sensor->SetSleepStatusSync(SENSOR_SLEEP);
+            }
+            rJson["error_code"] = "000";
+            rJson["error_msg"] = "Set port index sleep or weak Succeed";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        }
+        return;
+    }
+
     if (xbus) {
         rc = xbus->SetSensorAddress(type, index, baudrate);
         if (rc == 0) {
@@ -418,8 +436,6 @@ void handleSetSensor(request& req, response& res) {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-
-
 }
 
 void handleFirmware(request &req, response &res) {
