@@ -35,6 +35,7 @@ public:
 
     int SetBaudrate(int baudrate);
     int SetAlarm(char cmd, bool isCheckResp = true);
+    int SetAlarmSync(char cmd, bool isCheckResp = true);
     int Upgrade(char cmd);
     int GetVersion();
     int SetSensorRange(float range);

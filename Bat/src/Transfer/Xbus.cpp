@@ -107,8 +107,8 @@ int Xbus::autoAddress() {
     }
 
     auto b_sensor = make_unique <Sensor>(portIndex_, 0);
-    b_sensor->SetAlarm(0xB0,false);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块，广播关灯，不需要回包
-    this_thread::sleep_for(200ms);
+    b_sensor->SetAlarmSync(0xB0,false);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块，广播关灯，不需要回包
+    this_thread::sleep_for(1000ms);
     if (protocol_ >= V_3_1) {
         auto &config = ConfigXbus::GetInstance();
         int curBaudrate = config.GetBaudrate(portIndex_);

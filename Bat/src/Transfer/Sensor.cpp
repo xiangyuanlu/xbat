@@ -497,6 +497,27 @@ int Sensor::SetAlarm(char cmd, bool isCheckResp) {
     return 0;
 }
 
+int Sensor::SetAlarmSync(char cmd, bool isCheckResp) {
+  auto xbus = GetXbus();
+  if (xbus == nullptr) {
+    return -1;
+  }
+
+  auto rsp = xbus->Query(addr_, cmd);
+  if (rsp == nullptr) {
+    SPDLOG_INFO("SetAlarmSync port:{0} addr:{1} rso null", port_, addr_);
+    return -2;
+  }
+
+    if (cmd == 0xB0) {
+        alarmLigthStatus_ = 0;
+    } else {
+        alarmLigthStatus_ = 1;
+        alarmLigthTime_ = UtilTime::GetSystemTimeCount();
+    }
+    return 0;
+}
+
 int Sensor::Upgrade(char cmd) {
   auto xbus = GetXbus();
   if (xbus == nullptr) {
