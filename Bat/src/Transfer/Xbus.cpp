@@ -92,7 +92,7 @@ int Xbus::ExcAutoAddress() {
 }
 
 int Xbus::autoAddress() {
-  SPDLOG_ERROR("XBUS{0} AutoAddress start", portIndex_ + 1);
+  SPDLOG_ERROR("XBUS{0} AutoAddress start protocol_:{1}", portIndex_ + 1, protocol_);
   autoAddrStatus_ = ADDRESSING;
 
     // clean sensor
@@ -106,30 +106,33 @@ int Xbus::autoAddress() {
         reqs_.clear();
     }
 
-    auto sPtr = make_shared<Sensor>(portIndex_, 0);
-    sPtr->SetAlarm(0xB0,false);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块，广播关灯，不需要回包
+    auto b_sensor = make_unique <Sensor>(portIndex_, 0);
+    b_sensor->SetAlarm(0xB0,false);  //编址前清除所有模块告警灯，编址失败后可以检查编到哪个模块，广播关灯，不需要回包
     this_thread::sleep_for(200ms);
     if (protocol_ >= V_3_1) {
         auto &config = ConfigXbus::GetInstance();
         int curBaudrate = config.GetBaudrate(portIndex_);
+
         //通过循环广播波特率
         int baudrateArr[4] = {1200, 2400, 4800, 9600};
+
         for (int j = 0; j < 4; j++) {
             serialPort_->SetBaudRate(baudrateArr[j]);
-            auto sensor = GetSensor(0);
-            if (sensor) {
-              sensor->SetSleepStatus(SENSOR_AWAKEN);
-              std::this_thread::sleep_for(1000ms);
-              sensor->SetSleepStatus(SENSOR_AWAKEN);
-              std::this_thread::sleep_for(1000ms);
-              SPDLOG_TRACE("Sensor");
-            }
             this_thread::sleep_for(50ms);
-            sPtr->SetBaudrate(curBaudrate);
+            b_sensor->SetSleepStatusSync(SENSOR_AWAKEN);
+            std::this_thread::sleep_for(1000ms);
+            b_sensor->SetSleepStatusSync(SENSOR_AWAKEN);
+            std::this_thread::sleep_for(1000ms);
+        }
+        this_thread::sleep_for(5000ms);
+
+        for (int j = 0; j < 4; j++) {
+            this_thread::sleep_for(50ms);
+            serialPort_->SetBaudRate(baudrateArr[j]);
+            b_sensor->SetBaudrate(curBaudrate);
             this_thread::sleep_for(200ms);
         }
         serialPort_->SetBaudRate(curBaudrate);
-        this_thread::sleep_for(500ms);
     }
 
   auto &config = ConfigGpio::GetInstance();
