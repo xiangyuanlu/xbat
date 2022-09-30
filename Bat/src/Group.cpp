@@ -1573,14 +1573,22 @@ void Group::GetBatAllVolumeAndTime() {
 
   int iRemainTime = 0;
   for (auto bat : batterys_) {
+    if(nullptr == bat) {
+      continue;
+    }
     if (bat->allDischargeTime_ <= 0) {  //没有完全放电记录，使用导入数据进行计算
       bat->allDischargeTime_ = soc_->GetDischargeTime();
     }
 
     float fT = bat->tValue_;
     if (fT <= ERROR_DATA_VALUE + 1) {
-      bat->GetSensor()->MeasureT(true);  //手动采集温度
-      fT = bat->GetSensor()->GetValueT();
+      auto sensor = bat->GetSensor();
+      if(nullptr != sensor) {
+        sensor->MeasureT(true);  //手动采集温度
+        fT = sensor->GetValueT();
+      }else{
+        SPDLOG_ERROR("sensor of bat port:{0} addr:{1} is null, check xbus.toml and group.toml", bat->GetPort(), bat->GetAddr());
+      }
       if (fT <= ERROR_DATA_VALUE + 1) fT = 25;// 使用默认温度25进行计算
     }
 
