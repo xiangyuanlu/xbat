@@ -53,6 +53,7 @@ public:
     int RestoreGV();
 
     int SetSleepStatus(SensorSleepStatus status);
+    int SetSleepStatusSync(SensorSleepStatus status);
     int GetSleepStatus();
 
     int GetLastMsTime();

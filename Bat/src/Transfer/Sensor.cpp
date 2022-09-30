@@ -429,6 +429,27 @@ int Sensor::SetSleepStatus(SensorSleepStatus status) {//1:get into deep-sleep mo
     return 0;
 }
 
+int Sensor::SetSleepStatusSync(SensorSleepStatus status) {//1:get into deep-sleep mode   0:exit from deep-sleep mode
+    auto xbus =GetXbus();
+    char cmd = 0xB6;
+    if (status == SENSOR_SLEEP) {
+        cmd = 0xB5;
+    }
+
+    auto rsp = xbus->Query(addr_, cmd);
+    if (status == SENSOR_AWAKEN || addr_ == 0) {//设置唤醒指令或者广播指令时，无回复信息，此处不再等待
+        std::this_thread::sleep_for(100ms);
+        return 0;
+    }
+
+    if (rsp == nullptr) {
+        SPDLOG_INFO("SetSleepStatusSync port:{0} addr:{1} status{2} rsp null", port_, addr_, status);
+        return -1;
+    }
+
+    return 0;
+}
+
 int Sensor::GetSleepStatus() {//返回值0 唤醒    1休眠
     auto xbus =GetXbus();
     auto req = xbus->QueryAsync(addr_, 0xB7);
@@ -570,8 +591,14 @@ int Sensor::GetVersion() {
   if (req == nullptr) {
     return -2;
   }
-  auto resp = req->Wait(1000);
+  auto resp = req->Wait(2000);
+
   if (resp == nullptr || !(resp->OK())) {
+    if(nullptr == resp){
+      SPDLOG_ERROR("XBUS{0} get version addr:{1} rsp null", port_+1, addr_);
+    }else{
+      SPDLOG_ERROR("XBUS{0} get version addr:{1} rsp not ok", port_+1, addr_);
+    }
     return -3;
   }
   int version = resp->GetUint16(0);
