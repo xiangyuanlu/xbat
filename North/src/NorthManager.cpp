@@ -148,6 +148,7 @@ void NorthManager::CheckNorthSleep() {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = S_Status_Normal;
                 nConfig.SetSleepStatus(sleepStatus_);
+                lastNorthTime_ = std::time(nullptr);
             }
             continue;
         }
