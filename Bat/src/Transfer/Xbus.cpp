@@ -125,10 +125,12 @@ int Xbus::autoAddress() {
             std::this_thread::sleep_for(1000ms);
         }
         this_thread::sleep_for(5000ms);
-
+        //关键参数,设置两次
         for (int j = 0; j < 4; j++) {
             this_thread::sleep_for(50ms);
             serialPort_->SetBaudRate(baudrateArr[j]);
+            b_sensor->SetBaudrate(curBaudrate);
+            this_thread::sleep_for(250ms);
             b_sensor->SetBaudrate(curBaudrate);
             this_thread::sleep_for(200ms);
         }
