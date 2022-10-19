@@ -466,13 +466,14 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
   switch (function) {
     case MODBUS_FC_READ_HOLDING_REGISTERS: {
     //电信定制功能，slave的低4位表示组号，每组的addr固定，所以address要考虑组号偏移。
+      int rut_s_group = 1;
       if(protocol_ == N_Modbus_RTU_S){
-        int group = req[offset - 1] & 0x0f;
-        address += (group -1) * 1537;    //1537 reg count per group
-        SPDLOG_TRACE("Modbus_RTU_S decode group:{0}  address:{1}", group, address);
+        rut_s_group = req[offset - 1] & 0x0f;
+        address += (rut_s_group -1) * 1537;    //1537 reg count per group
+        SPDLOG_TRACE("Modbus_RTU_S decode group:{0}  address:{1}", rut_s_group, address);
       }
       int nb = (req[offset + 3] << 8) + req[offset + 4];  //取寄存器数量
-      if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb) {
+      if (nb < 1 || MODBUS_MAX_READ_REGISTERS < nb || 0 == rut_s_group) {
         rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
       } else {
         rsp_length = ctx_->backend->build_response_basis(&sft, rsp);
