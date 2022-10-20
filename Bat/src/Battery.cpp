@@ -156,6 +156,10 @@ tuple<float, int, int> Battery::GetRemainData() {
     return {NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE};
 }
 
+tuple<float, float, float, float> Battery::GetCalcData(){
+    return{vEquilibrium_, fRBase_, rRate_, rEquilibrium_};
+}
+
 int Battery::GetPort() { return port_; }
 
 int Battery::GetAddr() { return addr_; }
