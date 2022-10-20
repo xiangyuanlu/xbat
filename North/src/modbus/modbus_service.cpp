@@ -62,6 +62,7 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate, std::strin
   lastNorthTime_ = 0;
   checkWhiteList_ = 0;
   port_ = -1;
+  thRecvHandle = 0;
 }
 
 ModbusService::~ModbusService() {}
@@ -95,6 +96,7 @@ int ModbusService::Start() {
     }
     auto recHandler = [&](modbus_t *ctx) { this->ReceiveData(ctx, ""); };
     std::thread th(recHandler, ctx_);
+    thRecvHandle = th.native_handle();
     th.detach();
   }
 
@@ -122,12 +124,16 @@ int ModbusService::Stop() {
 
   //释放
   if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
+    //保证上一个接收线程退出.
+    if(thRecvHandle > 0){
+      int rt = pthread_cancel(thRecvHandle);
+      SPDLOG_TRACE("~ModbusService ReceiveData thread cancel ret:{0}", rt);
+    }
     modbus_close(ctx_);
+    modbus_free(ctx_);
+    ctx_ = nullptr;
   }
 
-  modbus_free(ctx_);
-
-  ctx_ = nullptr;
   SPDLOG_DEBUG("~ModbusService end.");
 
   return 0;

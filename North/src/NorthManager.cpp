@@ -63,7 +63,7 @@ int NorthManager::GetSleepStatus() {
 
 int NorthManager::StartNorth(string name) {
     StopNorth(name);
-    std::this_thread::sleep_for(200ms);
+    std::this_thread::sleep_for(500ms); //留下足够时间让北向接口stop
 
     auto &nConfig = ConfigNorth::GetInstance();
     if (name == N_MQTT) {

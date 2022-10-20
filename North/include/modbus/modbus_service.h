@@ -67,7 +67,8 @@ private:
 
     std::atomic<int> threadRunning_{0};
     std::list<int> socketList_;
-    bool bThreadRunning_;
+    std::atomic<bool> bThreadRunning_;
+    pthread_t thRecvHandle = 0;
 
     modbus_t *ctx_;
     std::map<int, ModbusPoit> metricMap_Code03_;
