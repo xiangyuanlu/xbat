@@ -37,6 +37,15 @@ const int PER_BAT_REG_COUNT = 20;              //每个电池的信息，需要�
 const int PER_GRP_REG_COUNT = 12;              //每个电池组的组信息，所需的寄存器个数
 const int PER_GROUP_THRESHOLD_REG_COUNT = 30;  //每个组告警设置
 
+//需要添加新的测点,启用亲的reg段,都是双闭区间
+const int GATEWAY_ENHANCE_REG_START = 1;          //网关寄存器开始地址
+const int GATEWAY_ENHANCE_REG_END = 17;
+const int GROUP_ENHANCE_REG_START = 40;          //组寄存器开始地址
+const int GROUP_ENHANCE_REG_END = 229;
+const int BAT_ENHANCE_REG_START = 400;              //电池寄存器开始地址
+const int BAT_ENHANCE_REG_END = 17040;    //400 + 26*640
+const int PER_ENHANCE_BAT_REG_COUNT = 26;
+
 ModbusService::ModbusService(int port, int byteModel) {
   protocol_ = N_Modbus_TCP;
   byteModel_ = byteModel;
@@ -100,7 +109,7 @@ int ModbusService::Start() {
     th.detach();
   }
 
-  SPDLOG_INFO("InitModbus successed, protocol:{0} ", protocol_.c_str());
+  SPDLOG_INFO("InitModbus successed, protocol:{0} thRecvHandle:{1}", protocol_.c_str(), thRecvHandle);
   return 0;
 }
 
@@ -108,7 +117,7 @@ int ModbusService::Stop() {
   SPDLOG_DEBUG("-ModbusService stop.");
   bThreadRunning_ = false;
   //停止线程
-  for (int i = 0; i < 30; i++) {
+  for (int i = 0; i < 50; i++) {
     std::this_thread::sleep_for(100ms);
     if (threadRunning_.load() <= 0) {
       break;
@@ -124,14 +133,14 @@ int ModbusService::Stop() {
 
   //释放
   if (protocol_ == N_Modbus_RTU || protocol_ == N_Modbus_RTU_S) {
-    //保证上一个接收线程退出.
-    if(thRecvHandle > 0){
-      int rt = pthread_cancel(thRecvHandle);
-      SPDLOG_TRACE("~ModbusService ReceiveData thread cancel ret:{0}", rt);
-    }
     modbus_close(ctx_);
     modbus_free(ctx_);
     ctx_ = nullptr;
+    //保证上一个接收线程退出.
+    if(thRecvHandle > 0){
+      int rt = pthread_cancel(thRecvHandle);
+      SPDLOG_TRACE("~ModbusService ReceiveData thread cancel ret:{0}  thRecvHandle:{1}", rt, thRecvHandle);
+    }
   }
 
   SPDLOG_DEBUG("~ModbusService end.");
@@ -332,7 +341,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
   defer _(nullptr, std::bind([&] { threadRunning_--; }));
 
   modbus_t mCtx = *ctx;
-  SPDLOG_ERROR("ModbusService ReceiveData thread start, ip{0} s={1}", ip.c_str(), mCtx.s);
+  SPDLOG_INFO("ModbusService ReceiveData thread start, ip:{0} slave:{1}  slave_mask:{2}", ip.c_str(), mCtx.slave, mCtx.slave_mask);
 
   int rc;
   uint8_t buff[260];
@@ -363,11 +372,11 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
     if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
       std::array<char, 256> rh;
       std::memcpy(rh.data(), buff, rc);
-      SPDLOG_TRACE("ModbusService ip={0} rec data {1:n}", ip.c_str(), spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+      SPDLOG_TRACE("ModbusService ip={0} slave={1} slave_mask={2} rec data {3:n}", ip.c_str(), mCtx.slave, mCtx.slave_mask, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
     }
 
     if (rc > 0) lastNorthTime_ = std::time(nullptr);
-
+    memset(rsp, 0, 260);
     //处理接收到的数据并返回
     int rLen = ModbusReply(buff, rc, rsp);
     if (rLen) {
@@ -389,7 +398,7 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
   }
   shutdown(mCtx.s, SHUT_RDWR);
   close(mCtx.s);
-  SPDLOG_ERROR("ModbusService ReceiveData thread stop, ip{0} s={1}", ip.c_str(), mCtx.s);
+  SPDLOG_INFO("ModbusService ReceiveData thread stop, ip{0} slave:{1} slave_mask:{2}", ip.c_str(), mCtx.slave, mCtx.slave_mask);
 }
 
 int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp) {
@@ -519,7 +528,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         int alarm = 0;
         int alarm_flag = 0;
         //电池测点地址范围
-        if (address >= GATEWAY_REG_START && address < GROUP_REG_START) {
+        if ((address >= GATEWAY_REG_START && address < GROUP_REG_START) ||
+            (address >= GATEWAY_ENHANCE_REG_START && address <= GATEWAY_ENHANCE_REG_END)) {
           SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
 
           auto &g3000 = Xbat::G3000Manager::GetInstance();
@@ -528,9 +538,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           //获取剩余容量 剩余时间
           auto[capacity, iTime] = GroupManager::GetInstance().GetRemainVolumeAndTime();
           SPDLOG_DEBUG("gateway  rTime:{0}  cap:{1} ", iTime, capacity);
-
+          int regIdx = -1;
           for (int i = address; i < address + nb;) {
-            int regIdx = i - GATEWAY_REG_START;
+            regIdx = (i < GATEWAY_REG_START )? (i-GATEWAY_ENHANCE_REG_START) :(i - GATEWAY_REG_START);
             switch (regIdx) {
               case 0:  //版本号
                 addRespInt16Data(31, i);
@@ -569,43 +579,47 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespInt16Data(g3000.GetTempAlarmStatus(2), i);
                 break;
               default:
-                rsp[rsp_length++] = 0x00;
-                rsp[rsp_length++] = 0x00;
+                rsp_length += 2;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
             }
           }
-        } else if (address >= BAT_REG_START && address < BAT_REG_END) {
+        } else if ((address >= BAT_REG_START && address < BAT_REG_END) ||
+                    (address >= BAT_ENHANCE_REG_START && address < BAT_ENHANCE_REG_END) ) {
           SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
           int curBat = -1;
           int bPort = -1;
           int bAddr = -1;
           tuple<float, float, float, int, int, bool, float> mData;
           tuple<float, int, int> rData;
+          tuple<float, float, float, float> cData;
+          int batIdx = 0;
+          int regIdx = -1;
           for (int i = address; i < address + nb;) {
-            int batIdx = (i - BAT_REG_START) / PER_BAT_REG_COUNT;
+            batIdx = (i < BAT_REG_START)?((i - BAT_ENHANCE_REG_START) / PER_ENHANCE_BAT_REG_COUNT):((i - BAT_REG_START) / PER_BAT_REG_COUNT);
             if (curBat != batIdx) {
               auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
               if (nullptr == bat) {
                 mData = {-9999.0, -9999.0, -9999.0, 0, 0, 0, -9999.0};
                 rData = {-9999.0, 0, 0};
+                cData = {-9999.0, -9999.0, -9999.0, -9999.0};
                 bPort = -1;
                 bAddr = -1;
               } else {
                 mData = bat->GetMeasureData();
                 rData = bat->GetRemainData();
+                cData = bat->GetCalcData();
                 bPort = bat->GetPort();
                 bAddr = bat->GetAddr();
                 SPDLOG_DEBUG("battery read  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
                              std::get<1>(mData), std::get<2>(mData));
-                SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3} ", batIdx, std::get<0>(rData),
-                             std::get<1>(rData), std::get<2>(rData));
+                SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3}  vEq:{4}  rRate:{5}  rEq:{6}",
+                      batIdx, std::get<0>(rData),std::get<1>(rData), std::get<2>(rData), std::get<0>(cData), std::get<2>(cData), std::get<3>(cData));
               }
 
               curBat = batIdx;
             }
-
-            int regIdx = i - BAT_REG_START - batIdx * PER_BAT_REG_COUNT;
+            regIdx = (i < BAT_REG_START)?(i - BAT_ENHANCE_REG_START - batIdx * PER_ENHANCE_BAT_REG_COUNT):(i - BAT_REG_START- batIdx * PER_BAT_REG_COUNT);
             switch (regIdx) {
               case 0:  //电压测量时间
               case 8:  //温度测量时间
@@ -676,22 +690,47 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 i16v = i16v | (alarm_flag << 4);
                 addRespInt16Data(i16v, i);
                 break;
+              case 20:  //电压均衡度
+                if(i > BAT_REG_START){    //not enhance, act as default
+                  rsp_length += 2;
+                  i += 1;  //当前寄存器错误，直接退出循环
+                }else{
+                  addRespFloatData(std::get<0>(cData), i);
+                }
+                break;
+              case 22:  //内阻变化率
+                if(i > BAT_REG_START){    //not enhance, act as default
+                  rsp_length += 2;
+                  i += 1;  //当前寄存器错误，直接退出循环
+                }else{
+                  addRespFloatData(std::get<2>(cData), i);
+                }
+                break;
+              case 24:  //内阻均衡度
+                if(i > BAT_REG_START){    //not enhance, act as default
+                  rsp_length += 2;
+                  i += 1;  //当前寄存器错误，直接退出循环
+                }else{
+                  addRespFloatData(std::get<3>(cData), i);
+                }
+                break;
               default:
-                rsp[rsp_length++] = 0x00;
-                rsp[rsp_length++] = 0x00;
+                rsp_length += 2;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
             }
           }
-        } else if (address >= GROUP_REG_START && address < GROUP_REG_END) {  //电池组
+        } else if ((address >= GROUP_REG_START && address < GROUP_REG_END) ||
+                    (address >= GROUP_ENHANCE_REG_START && address <= GROUP_ENHANCE_REG_END)) {  //电池组
           int curGroup = -1;
           tuple<int, float, float, int, int, int> gData;
           tuple<int, float, float, int, int, int> gAlarm;
           int batStartIndex = 0;
+          int gIdx = 0;
+          int regIdx = -1;
           for (int i = address; i < address + nb;) {
             //  add - 组寄存器起始地址 / 组寄存器个数
-            int gIdx = (i - GROUP_REG_START) / PER_GRP_REG_COUNT;
-
+            gIdx = (i < GROUP_REG_START) ? ((i - GROUP_ENHANCE_REG_START) / PER_GRP_REG_COUNT) :((i - GROUP_REG_START) / PER_GRP_REG_COUNT);
             if (curGroup != gIdx) {
               auto grp = GroupManager::GetInstance().GetGroup(gIdx);
               if (nullptr != grp) {
@@ -708,7 +747,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               curGroup = gIdx;
             }
 
-            int regIdx = i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT;
+            regIdx = (i < GROUP_REG_START)?( i - GROUP_ENHANCE_REG_START - gIdx * PER_GRP_REG_COUNT):( i - GROUP_REG_START - gIdx * PER_GRP_REG_COUNT);
             switch (regIdx) {
               case 0:  //分组开始电池号
                 addRespInt16Data(batStartIndex, i);
@@ -758,7 +797,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespInt16Data(i16v, i);
                 break;
               default:
-                rsp[rsp_length++] = 0x00;
+                rsp_length += 2;
                 rsp[rsp_length++] = 0x00;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
@@ -824,8 +863,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   addRespFloatData(g_threshold.max_t_change, i);
                 break;
               default:
-                rsp[rsp_length++] = 0x00;
-                rsp[rsp_length++] = 0x00;
+                rsp_length += 2;
                 i += 1;  //当前寄存器错误，直接退出循环
                 break;
             }
