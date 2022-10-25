@@ -77,7 +77,7 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate, std::strin
 ModbusService::~ModbusService() {}
 
 int ModbusService::Start() {
-  SPDLOG_ERROR("{0} Start", protocol_.c_str());
+  SPDLOG_INFO("{0} Start", protocol_.c_str());
   InitMobusRegister();
   if (protocol_ == N_Modbus_TCP) {
     socket_ = -1;

@@ -109,7 +109,7 @@ int NorthManager::StartNorth(string name) {
         SPDLOG_ERROR("Can not start north {0}", name.c_str());
         return -1;
     }
-    SPDLOG_ERROR("Start north {0}", name.c_str());
+    SPDLOG_INFO("Start north {0}", name.c_str());
     return 0;
 }
 
