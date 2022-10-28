@@ -195,7 +195,6 @@ int Sensor::MeasureVandT() {
     tChangeRate_ = ERROR_DATA_VALUE;
     return -2;
   }
-
   return 0;
 }
 
@@ -769,6 +768,7 @@ int Sensor::DO() {
     return 0;
   }
   auto [cTime, tryCnt, rTime] = group->GetCollectionParam();  //采集时间、重试次数、内阻测试时间
+  float std_v = group->GetStdV();
   int cnt = 0;
   auto protocol = GetXbus()->GetProtocol();
   if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
@@ -802,7 +802,10 @@ int Sensor::DO() {
         }
       } else {
         while (cnt++ < tryCnt) {
-          if (MeasureVandT() == 0) break;
+          //检查范围,在tryCnt范围内,剔除跳变的数据点,要考虑放大系数.电压范围为(0.5std, 1.5std),温度范围(0,60)
+          if ((MeasureVandT() == 0) &&
+              ( (500*std_v < vValue_) && (vValue_ < 1500*std_v)) &&
+              ( (0 < tValue_)&& (tValue_ < 800))) break;
         }
       }
     }

@@ -62,6 +62,7 @@ class Group : public Transfer::Transaction {
   void SetSleepConfig(SensorSleepStatus status) {sleepStatus_ = status;}; // 修改休眠配置状态，控制采集线程的启停
   int GetStartBat();
   void SetStartBat(int batIdx);
+  float GetStdV();
 
  private:
   void InitTelemetry();
