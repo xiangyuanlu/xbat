@@ -299,7 +299,7 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
     };
 
     auto AddBatData = [&] (int group, int bat, int time, float value) {
-        int id = group << 4 | bat;
+        int id = (group << 16) | bat;
         for (auto &d : dataMap) {
             if (d.first == time ) {
                 d.second.insert(make_pair(id, value));

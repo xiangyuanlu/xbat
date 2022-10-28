@@ -1131,7 +1131,7 @@ void HandleExportHistory(request& req, response& res) {
                 context += UtilTime::TimestampToString((time_t)t, 0);
                 for (auto &p : spotList) {
                     context += ",";
-                    int id = p.first << 4 | p.second;
+                    int id = (p.first << 16) | p.second;
                     auto r = m.second.find(id);
                     if (r != m.second.end() && r->second > ERROR_DATA_VALUE+1) {
                         switch (type) {
