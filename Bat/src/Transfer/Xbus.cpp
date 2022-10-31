@@ -462,7 +462,7 @@ void Xbus::recvLoop() {
       if (frmLen >= sizeof(frm)) {
         frmLen = 0;
       }
-
+    }
       if (frmLen >= 5) {
         auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
         auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
@@ -498,7 +498,6 @@ void Xbus::recvLoop() {
           frmLen = 0;
         }
       }
-    }
     std::this_thread::sleep_for(5ms);
   }
 }
