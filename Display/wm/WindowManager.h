@@ -8,6 +8,7 @@
 #include <mutex>
 
 #include <stdio.h>
+#include <atomic>
 
 #include "../hw/DisplayDevice.h"
 
@@ -47,6 +48,9 @@ private:
     DisplayDevice *dispDev = nullptr;
     std::thread msgLoopThread;
     std::thread tmrLoopThread;
+    std::thread resetLoopThread;
+    void rebootHandle(std::atomic< int> &isReboot);
+    void resetButtonLoop();
 };
 
 } // namespace wm
