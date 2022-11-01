@@ -180,17 +180,24 @@ void G3000Manager::workLoop() {
     while (true) {
         MeasureT();
         SyncTime();
-        if (relayConfig_) {
-            if (AlarmManager::GetInstance().GetAlarmSize()) {
+
+        if (AlarmManager::GetInstance().GetAlarmSize()){
+            if (relayConfig_) {
                 SetRelayStatus(1);
-            } else {
+            }
+            auto& gpio = ConfigGpio::GetInstance();
+            gpio.OUT("Alarm_173", 0);
+        }else{
+            if (relayConfig_) {
                 SetRelayStatus(0);
             }
+            auto& gpio = ConfigGpio::GetInstance();
+            gpio.OUT("Alarm_173", 1);
         }
+
         UpdateMetric(0);
         std::this_thread::sleep_for(1000ms);
     }
-
 }
 
 void G3000Manager::OpenDevFile() {
