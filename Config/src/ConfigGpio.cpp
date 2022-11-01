@@ -21,6 +21,9 @@ ConfigGpio::ConfigGpio() {
             }
         }
     }
+    //B21版本支持173 GPIO,为了避免升级带来的手动操作,此处进习加固处理
+    if(gpios.count("Alarm_173") == 0)
+        gpios["Alarm_173"] = make_shared<Util::Gpio>("Alarm_173", "out", 173);
 }
 ConfigGpio::~ConfigGpio() {}
 
