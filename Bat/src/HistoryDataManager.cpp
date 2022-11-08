@@ -201,7 +201,9 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                         {
                             float value;
                             memcpy(&value, pFileBase + file_offset, sizeof(float));
-                            value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                            if(value <= ERROR_DATA_VALUE){
+                                    break;
+                            }
                             str = "\""  + groupStr + "|" + fmt::format("{:.{}f}", value, 3);
                             break;
                         }
@@ -210,7 +212,9 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                             float value;
                             int offset = file_offset + sizeof(float);
                             memcpy(&value, pFileBase + offset, sizeof(float));
-                            value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                            if(value <= ERROR_DATA_VALUE){
+                                    break;
+                            }
                             str = "\"" + groupStr + "|" + fmt::format("{:.{}f}", value, 2);
                             break;
                         }
@@ -220,7 +224,9 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                                 float value;
                                 int offset = file_offset + sizeof(float) * (2 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                if(value <= ERROR_DATA_VALUE){
+                                    break;
+                                }
                                 str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 3);
                             }
@@ -232,7 +238,9 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                                 float value;
                                 int offset = file_offset + sizeof(float) * (4 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                if(value <= ERROR_DATA_VALUE){
+                                    break;
+                                }
                                 str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 2);
                             }
@@ -244,7 +252,9 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
                                 float value;
                                 int offset = file_offset + sizeof(float) * (3 + (p.second - 1) * 3);
                                 memcpy(&value, pFileBase + offset, sizeof(float));
-                                value = value > ERROR_DATA_VALUE+1 ? value : 0;
+                                if(value <= ERROR_DATA_VALUE){
+                                    break;
+                                }
                                 str = "\"" + groupStr + "|" + to_string(p.second) + "|";
                                 str += fmt::format("{:.{}f}", value, 1);
                             }
