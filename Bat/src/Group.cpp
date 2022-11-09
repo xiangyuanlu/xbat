@@ -1553,7 +1553,7 @@ void Group::HistoryLoop() {
 
 tuple<int, int, int> Group::GetCollectionParam() {
     if (sleepStatus_ == SensorSleepStatus::SENSOR_AWAKEN) {
-        return {collectTime_, groupParam_.try_cnt, groupParam_.r_last_time};
+        return {collectTime_, groupParam_.try_cnt + 1, groupParam_.r_last_time};
     }
     return {0, 0, 0};//休眠状态，不进行采集
 }
