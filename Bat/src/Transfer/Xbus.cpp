@@ -160,7 +160,7 @@ int Xbus::autoAddress() {
 
     shared_ptr<Request> req = Query(0, 0x30, rSensorNum_, iSensorNum_ + 0x8000);  // XBUS_AddrAutoSetting
     if (first && protocol_ >= V_2_2) {
-      std::this_thread::sleep_for(200ms);
+      std::this_thread::sleep_for(250ms);
       config.OUT(outGpio, GPIO_HIGH);
       first = false;
       SPDLOG_ERROR("XBUS{0} WriteGpio GPIO_HIGH end.", portIndex_ + 1);
