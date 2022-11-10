@@ -498,7 +498,6 @@ void Xbus::recvLoop() {
           frmLen = 0;
         }
       }
-    std::this_thread::sleep_for(5ms);
   }
 }
 
