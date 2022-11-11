@@ -957,7 +957,7 @@ void handleTestStatus(request& req, response& res) {
         }
     }
     if (status == XBUS_ADDR) {
-        data["status"] = 1;
+        data["status"] = 0;     //支持4条bus同时编址,返回值从1改为0
     } else if (status == XBUS_RTEST) {
         data["status"] = 2;
     } else {
