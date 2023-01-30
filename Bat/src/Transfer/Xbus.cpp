@@ -461,6 +461,7 @@ void Xbus::recvLoop() {
 
       if (frmLen >= sizeof(frm)) {
         frmLen = 0;
+        break;
       }
     }
       if (frmLen >= 5) {
@@ -495,8 +496,8 @@ void Xbus::recvLoop() {
           if (!isAck) {
             SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, addr);
           }
-          frmLen = 0;
         }
+        frmLen = 0;
       }
   }
 }
