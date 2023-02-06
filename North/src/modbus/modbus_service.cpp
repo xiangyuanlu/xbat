@@ -169,29 +169,43 @@ void ModbusService::InitMobusRegister() {
   int addr = 1;
   //添加网关测点
   string gStr = to_string(XBAT_MAX_GROUP_NUM + 1);
-  addMetric("0_" + gStr + "_1_1_0", addr, E_FLOAT, "");
-  addr += 2;                                               //电池容量
+  // addMetric("0_" + gStr + "_1_1_0", addr, E_FLOAT, "");
+  // addr += 2;                                               //电池容量
+  addMetric("0_" + gStr + "_1_1_0", addr++, E_FLOAT_L, "");
+  addMetric("0_" + gStr + "_1_1_0", addr++, E_FLOAT_H, "");
+
   addMetric("0_" + gStr + "_1_2_0", addr++, E_INT16, "");  //剩余时间
   addMetric("0_" + gStr + "_2_1_0", addr++, E_INT16,
             "");  //电池巡检仪故障 0:正常 1:故障
   addMetric("0_" + gStr + "_2_2_0", addr++, E_INT16,
             "");  //继电器状态 0:断开 1:闭合
-  addMetric("0_" + gStr + "_1_3_0", addr, E_FLOAT, "");
-  addr += 2;  //环境温度1
-  addMetric("0_" + gStr + "_1_4_0", addr, E_FLOAT, "");
-  addr += 2;  //环境温度1
+  // addMetric("0_" + gStr + "_1_3_0", addr, E_FLOAT, "");
+  // addr += 2;  //环境温度1
+  addMetric("0_" + gStr + "_1_3_0", addr++, E_FLOAT_L, "");
+  addMetric("0_" + gStr + "_1_3_0", addr++, E_FLOAT_H, "");
+
+  // addMetric("0_" + gStr + "_1_4_0", addr, E_FLOAT, "");
+  // addr += 2;  //环境温度1
+  addMetric("0_" + gStr + "_1_4_0", addr++, E_FLOAT_L, "");
+  addMetric("0_" + gStr + "_1_4_0", addr++, E_FLOAT_H, "");
 
   //添加组测点
   for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
     gStr = "0_" + to_string(i);
     addMetric(gStr, addr++, E_INT16, to_string(i));   //组号
     addMetric(gStr + "_1_0_1", addr++, E_INT16, "");  //内阻模块数量
-    addMetric(gStr + "_1_0_2", addr, E_FLOAT, "");
-    addr += 2;  //组电压
-    addMetric(gStr + "_1_0_3", addr, E_FLOAT, "");
-    addr += 2;  //组电流
-    addMetric(gStr + "_1_0_4", addr, E_FLOAT, "");
-    addr += 2;                                        //剩余容量
+    // addMetric(gStr + "_1_0_2", addr, E_FLOAT, "");
+    // addr += 2;  //组电压
+    addMetric(gStr + "_1_0_2", addr++, E_FLOAT_L, "");
+    addMetric(gStr + "_1_0_2", addr++, E_FLOAT_H, "");
+    // addMetric(gStr + "_1_0_3", addr, E_FLOAT, "");
+    // addr += 2;  //组电流
+    addMetric(gStr + "_1_0_3", addr++, E_FLOAT_L, "");
+    addMetric(gStr + "_1_0_3", addr++, E_FLOAT_H, "");
+    // addMetric(gStr + "_1_0_4", addr, E_FLOAT, "");
+    // addr += 2;                                        //剩余容量
+    addMetric(gStr + "_1_0_4", addr++, E_FLOAT_L, "");
+    addMetric(gStr + "_1_0_4", addr++, E_FLOAT_H, "");
     addMetric(gStr + "_1_0_5", addr++, E_INT16, "");  //剩余时间
     addMetric(gStr + "_2_0_1", addr++, E_INT16,
               "");  //充电电流过高 0:正常 1:报警
@@ -202,12 +216,21 @@ void ModbusService::InitMobusRegister() {
 
     //添加电池模块测点
     for (int j = 1; j <= XBAT_MAX_BAT_NUM; j++) {
-      addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, "");
-      addr += 2;  //电压
-      addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, "");
-      addr += 2;  //内阻
-      addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, "");
-      addr += 2;  //温度
+      // addMetric(gStr + "_1_" + to_string(j) + "_1", addr, E_FLOAT, "");
+      // addr += 2;  //电压
+      addMetric(gStr + "_1_" + to_string(j) + "_1", addr++, E_FLOAT_L, "");
+      addMetric(gStr + "_1_" + to_string(j) + "_1", addr++, E_FLOAT_H, "");
+
+      // addMetric(gStr + "_1_" + to_string(j) + "_2", addr, E_FLOAT, "");
+      // addr += 2;  //内阻
+      addMetric(gStr + "_1_" + to_string(j) + "_2", addr++, E_FLOAT_L, "");
+      addMetric(gStr + "_1_" + to_string(j) + "_2", addr++, E_FLOAT_H, "");
+      // addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, "");
+      // addr += 2;  //温度
+      // addMetric(gStr + "_1_" + to_string(j) + "_3", addr, E_FLOAT, "");
+      // addr += 2;  //温度
+      addMetric(gStr + "_1_" + to_string(j) + "_3", addr++, E_FLOAT_L, "");
+      addMetric(gStr + "_1_" + to_string(j) + "_3", addr++, E_FLOAT_H, "");
     }
   }
 //
@@ -453,7 +476,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         regIndex += 2;
     };
 
-    auto addRespFloatData = [&](float fv, int &regIndex) {
+    auto addRespFloatData = [&](float fv, int &regIndex, E_POIT_TYPE fType = E_FLOAT) {
         uint16_t ut[2];
         int len = sizeof(uint16_t) * 2;
         switch (byteModel_) {
@@ -471,9 +494,19 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 modbus_set_float_dcba(fv, ut);
                 break;
         }
-        memcpy((void *)(rsp + rsp_length), ut, len);
-        rsp_length += len;
-        regIndex += 2;
+        if(E_FLOAT_L == fType){
+          memcpy((void *)(rsp + rsp_length), ut, len/2);
+          rsp_length += len/2;
+          regIndex += 1;
+        }else if(E_FLOAT_H == fType){
+          memcpy((void *)(rsp + rsp_length), ut+1, len/2);
+          rsp_length += len/2;
+          regIndex += 1;
+        }else{
+          memcpy((void *)(rsp + rsp_length), ut, len);
+          rsp_length += len;
+          regIndex += 2;
+        }
     };
 
   SPDLOG_DEBUG("ModbusReply fun:{0}  address:{1}", function, address);
@@ -501,9 +534,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             } else {  //查找对应测点值
               auto mt = mMng.GetMetric(mp->second.resource_id);
               if (mt) {
-                if (mp->second.type == E_FLOAT) {
-                  addRespFloatData(mt->ValueFloat(), i);
-                } else {
+                if (E_FLOAT_L == mp->second.type) {
+                  addRespFloatData(mt->ValueFloat(), i, E_FLOAT_L);
+                }else if (E_FLOAT_H == mp->second.type) {
+                  addRespFloatData(mt->ValueFloat(), i, E_FLOAT_H);
+                }else {
                   addRespInt16Data(mt->ValueInt(), i);
                 }
               } else {

@@ -15,6 +15,10 @@ enum E_POIT_TYPE {
     E_INT16 = 0,
     E_INT32 = 1,
     E_FLOAT = 2,
+    E_INT32_H = 3,
+    E_INT32_L = 4,
+    E_FLOAT_H = 5,
+    E_FLOAT_L = 6,
 };
 
 class ModbusPoit {
