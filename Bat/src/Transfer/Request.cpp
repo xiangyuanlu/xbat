@@ -123,14 +123,15 @@ Request::Request(int addr, char cmd, int cp, float factor)
     frm_[1] = (addr >> 0) & 0xff;
     frm_[2] = (addr >> 8) & 0xff;
     frm_[3] = cmd;
-    if (cp == 0) {
-        frm_[4] = 0xff;
-        frm_[5] = 0xff;
-        frm_[6] = 0x00;
-        frm_[7] = 0x00;
-        frm_[8] = 0x80;
-        frm_[9] = 0x3f;
-    } else {
+    //2v,cp = 0, cannot cali
+    // if (cp == 0) {
+    //     frm_[4] = 0xff;
+    //     frm_[5] = 0xff;
+    //     frm_[6] = 0x00;
+    //     frm_[7] = 0x00;
+    //     frm_[8] = 0x80;
+    //     frm_[9] = 0x3f;
+    // } else {
         unsigned int data = *(unsigned int *)&factor;
 
         frm_[4] = (cp >> 0) & 0xff;
@@ -139,7 +140,7 @@ Request::Request(int addr, char cmd, int cp, float factor)
         frm_[7] = (data & 0x0000ff00)>> 8;
         frm_[8] = (data & 0x00ff0000)>> 16;
         frm_[9] = (data & 0xff000000)>> 24;
-    }
+    // }
 
     auto crc = CRC::CheckCRC((unsigned char*)frm_, 10);
     frm_[10] = (crc >> 0) & 0xff;
