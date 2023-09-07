@@ -831,6 +831,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
 
                 addRespInt16Data(i16v, i);
                 break;
+              case 10:  //分组充放电状态
+                addRespInt16Data(std::get<3>(gData), i);
+                break;
               default:
                 rsp_length += 2;
                 rsp[rsp_length++] = 0x00;
