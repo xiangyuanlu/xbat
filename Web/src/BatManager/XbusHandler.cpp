@@ -1,6 +1,7 @@
 #include <BatManager/XbusHandler.h>
 #include <Transfer/XbusManager.h>
 #include <ConfigGlobal.h>
+#include <ConfigLanguage.h>
 #include <FirmwareManager.h>
 #include <cinatra/nlohmann_json.hpp>
 #include <UtilString.h>
@@ -43,6 +44,12 @@ void handleAutoAddr(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     int32_t port = js["port"].get<int32_t>();
 
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    std::string r_testing = language.Get(lg, "R_TESTING");
+    std::string m_sleeping = language.Get(lg, "SLEEPING_NO_ADDRESSING");
+
     //遍历组，当存在组进行内阻测试时，不进行自动编址
     auto& gMng = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
@@ -50,7 +57,7 @@ void handleAutoAddr(request& req, response& res) {
         if (gPtr && gPtr->ContainPort(port) && gPtr->GetRCollectStatus() != 0) {
             json rJson;
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "内阻测试中";
+            rJson["error_msg"] = r_testing;     //"内阻测试中";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
         }
@@ -58,7 +65,7 @@ void handleAutoAddr(request& req, response& res) {
     if ( NorthManager::GetInstance().GetSleepStatus() != 0) {
         json rJson;
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "休眠状态下，无法编址";
+        rJson["error_msg"] = m_sleeping;        //"休眠状态下，无法编址";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
@@ -211,9 +218,14 @@ void handleXbusConfig(request& req, response& res) {
         rJson["data"] = jsData;
     } else {
         if (NorthManager::GetInstance().GetSleepStatus() != 0) {
+            auto lgv = req.get_header_value("Accept-language");
+            std::string lg = {lgv.begin(), lgv.end()};
+            auto& language = ConfigLanguage::GetInstance();
+            std::string s_f = language.Get(lg, "SLEEPING_SOUTH_SET_F");
+
             json rJson;
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "休眠状态下，南向设置失败";
+            rJson["error_msg"] = s_f;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
         }
@@ -352,12 +364,18 @@ void handleTest(request& req, response& res) {
         }
     }
 
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    std::string r_test_f = language.Get(lg, "R_TEST_F") +" "+ language.Get(lg, "T_TOO_HIGH_OR_FREQUENTLY");
+    std::string m_test_f = language.Get(lg, "MANUAL_TEST_F") ;
+
     if (rc != 0 || value <= ERROR_DATA_VALUE + 1) {
         rJson["error_code"] = to_string(rc);
         if (rc == -9) {
-            rJson["error_msg"] = "模块温度过高或测试频繁，内阻测试失败";
+            rJson["error_msg"] = r_test_f;      //"模块温度过高或测试频繁，内阻测试失败";
         } else {
-            rJson["error_msg"] = "手动测试失败";
+            rJson["error_msg"] = m_test_f;      //"手动测试失败";
 
         }
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -769,27 +787,31 @@ void handleSensorCali(request& req, response& res) {
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
     }
 
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+
     string errMsg = "";
     if (sensor_type == 0) {//内阻校准，对值进行限制
         switch (cmd_type) {
             case 0:
             {
                 if (caliValue <= 0 || caliValue >= 60) {
-                    errMsg = "请输入0~60之内的值进行校准";
+                    errMsg = language.Get(lg, "PLEAST_INPUT") +"0-60" + language.Get(lg, "RANGE_CALI") ;//"请输入0~60之内的值进行校准";
                 }
                 break;
             }
             case 1:
             {
                 if (caliValue <= 0 || caliValue >= 100) {
-                    errMsg = "请输入0~100之内的值进行校准";
+                    errMsg =language.Get(lg, "PLEAST_INPUT") +"0-100" + language.Get(lg, "RANGE_CALI") ;// "请输入0~100之内的值进行校准";
                 }
                 break;
             }
             case 2:
             {
                 if (caliValue <= -100 || caliValue >= 100) {
-                    errMsg = "请输入-100~100之内的值进行校准";
+                    errMsg = language.Get(lg, "PLEAST_INPUT") +"-100-100" + language.Get(lg, "RANGE_CALI") ;//"请输入-100~100之内的值进行校准";
                 }
                 break;
             }
@@ -913,7 +935,10 @@ void handleSensorCali(request& req, response& res) {
     }
     if ((rc != 0 || rtValue <= ERROR_DATA_VALUE+1) && addr != 0) {
         if (sensor_type == 0 && cmd_type == 1 && rc >= -2) {
-            rJson["error_msg"] = "内阻校准时间间隔过短或温度过高，请稍后再试";
+            auto lgv = req.get_header_value("Accept-language");
+            std::string lg = {lgv.begin(), lgv.end()};
+            auto& language = ConfigLanguage::GetInstance();
+            rJson["error_msg"] = language.Get(lg, "INTERVAL_SHORT_OR_TMP_HIGH_TYR_LATER");//"内阻校准时间间隔过短或温度过高，请稍后再试";
         } else {
             rJson["error_msg"] = "Failed";
         }

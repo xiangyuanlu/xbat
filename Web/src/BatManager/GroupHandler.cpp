@@ -868,6 +868,8 @@ void handleGroupRTest(request& req, response& res) {
 //        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 //        return;
 //    }
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
 
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
@@ -877,7 +879,7 @@ void handleGroupRTest(request& req, response& res) {
     auto groupPtr = groupMgr.GetGroup(groupId);
     if (groupPtr) {
         string errMsg = "";
-        int rc = groupPtr->MeasureAllR(1, errMsg);
+        int rc = groupPtr->MeasureAllR(1, errMsg,true,lg);
         if (rc != 0) {
             json rJson;
             rJson["error_code"] = to_string(rc);
