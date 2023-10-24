@@ -17,6 +17,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigSystem.cpp"
         "src/ConfigNorth.cpp"
         "src/ConfigSOC.cpp"
+        "src/ConfigLanguage.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
