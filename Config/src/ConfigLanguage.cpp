@@ -1,7 +1,8 @@
 
 #include <ConfigLanguage.h>
-#include <vector>
 #include <set>
+#include <spdlog/spdlog.h>
+
 namespace Xbat {
 namespace Config {
 
@@ -14,29 +15,13 @@ ConfigLanguage::ConfigLanguage() {
 ConfigLanguage::~ConfigLanguage() {}
 
 ConfigLanguage &ConfigLanguage::GetInstance() {
-    static ConfigLanguage cfgLanguage;
-    return cfgLanguage;
+    static ConfigLanguage cfg;
+    return cfg;
 }
 
 string ConfigLanguage::GetLanguage(){
     return tableToml_["language"]["selected"].value_or("zh-CN");
 }
-
-
-// toml::table* ConfigGroup::GetGroupTable(int groupId) {
-//   toml::array* groupArr = tableToml_["bat_group"].as_array();
-//   if (!groupArr) {
-//     return nullptr;
-//   }
-
-//   for (toml::node& elem : *groupArr) {
-//     auto group = elem.as_table();
-//     if ((*group)["id"].value_or(-1) == groupId) {
-//       return group;
-//     }
-//   }
-//   return nullptr;
-// }
 
 bool ConfigLanguage:: SetLanguage(const string &l){
     std::set<std::string> lgA;
@@ -47,7 +32,7 @@ bool ConfigLanguage:: SetLanguage(const string &l){
 
     for (toml::node& elem : *lgArr) {
         std::string lge = elem.as_string()->get();
-        lgA.insert(l);
+        lgA.insert(lge);
     }
 
     if(lgA.count(l) == 0) {
@@ -56,9 +41,10 @@ bool ConfigLanguage:: SetLanguage(const string &l){
 
     auto info = tableToml_["language"].as_table();
     if (info) {
+        SPDLOG_ERROR("aaa find language table");
         info->insert_or_assign("selected", l);
-
     } else {
+        SPDLOG_ERROR("aaa create language table");
         toml::table tb;
         tb.insert_or_assign("selected", l);
         tableToml_.insert_or_assign("language", tb);

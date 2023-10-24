@@ -1,6 +1,7 @@
 #include <ConfigGlobal.h>
 #include <ConfigNorth.h>
 #include <ConfigSystem.h>
+#include <ConfigLanguage.h>
 #include <Exec.h>
 #include <G3000Manager.h>
 #include <Network.h>
@@ -679,6 +680,36 @@ void handleSystemCancel(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
+void handleLcdLanguage(request& req, response& res) {
+  json rJson;
+    auto& nConfig = ConfigLanguage::GetInstance();
+  if (req.get_method() == "GET") {
+    auto lg = nConfig.GetLanguage();
+    json js;
+    js["language"] = lg;
+    rJson["data"] = js;
+  } else {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    string lg = js["language"].get<string>();
+
+    auto rt =  nConfig.SetLanguage(lg);
+    if (false == rt) {
+      rJson["error_code"] = "1";
+      rJson["error_msg"] = "Failed";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
+    }else{
+    nConfig.FileChange();
+    nConfig.Save();
+    }
+  }
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
@@ -709,4 +740,5 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
                                       log_user{});                                                        //睡眠设置
   server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
+  server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage);                                                        //睡眠设置
 }
