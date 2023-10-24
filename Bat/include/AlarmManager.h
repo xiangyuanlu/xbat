@@ -50,9 +50,9 @@ class AlarmInfo {
             float value);
   ~AlarmInfo();
   char GetAlarmCmd();
-  std::string GetContent();
+  std::string GetContent(const std::string &lg = "zh-CN");
   std::tuple<std::string, std::string> GetAlarmData();  // LCD 显示使用
-  std::string GetName();
+  std::string GetName(const std::string &lg = "zh-CN");
   int GetSensorType();
   int GetInfoToChar(char* buf);
 
@@ -81,14 +81,14 @@ class AlarmManager {
   static AlarmManager& GetInstance();
 
   //获取实时告警数据，返回json
-  json GetRealTimeAlarm(int group, int size, int num);
+  json GetRealTimeAlarm(int group, int size, int num,const std::string& lg = "zh-CN");
   //获取实时数据，返回结构体，用于LED显示
   void GetRealTimeAlarm(int group,
                         std::list<std::shared_ptr<AlarmInfo>>& alarmList);
   //获取历史告警数据，返回json
-  json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num);
+  json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num, const std::string& lg = "zh-CN");
   //导出历史告警数据
-  void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath);
+  void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath, const std::string &lg = "zh-CN");
   //获取实时告警数，用于判断网关是否处于告警状态和LED显示网关当前告警数量
   int GetAlarmSize() { return realAlarmList_.size(); };
   //获取指定告警类型的实时告警数量

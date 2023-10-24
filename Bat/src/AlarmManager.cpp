@@ -6,6 +6,7 @@
 #include <UtilTime.h>
 #include <XbatDefine.h>
 #include <spdlog/spdlog.h>
+#include <ConfigLanguage.h>
 
 #include <thread>
 
@@ -94,80 +95,98 @@ char AlarmInfo::GetAlarmCmd() {
   }
 }
 
-std::string AlarmInfo::GetContent() {
+std::string AlarmInfo::GetContent(const std::string &lg) {
   string content = "";
+  auto &language = ConfigLanguage::GetInstance();
   switch (alarmType_) {
     case ALARM_R_CHANGE_TOO_LARGE:
-      content = "内阻变化率过大,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "%";
+      //content = "内阻变化率过大,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "%";
+      content = language.Get(lg,"R_CHANGE_RATE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "%";
       break;
     case ALARM_R_EQUILIBRIUM_TOO_LARGE:
-      content = "内阻均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
+      //content = "内阻均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
+      content = language.Get(lg,"R_IMBLANCE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
       break;
-
     // 0x20 电压告警
     case ALARM_V_FC_TOO_LARGE:  //浮充电压过大
-      content = "浮充电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      //content = "浮充电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_FLOAT_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_FC_TOO_SMALL:  //浮充电压过小
-      content = "浮充电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      //content = "浮充电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_FLOAT_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_CHARGE_TOO_LARGE:  //充电电压过大
-      content = "充电电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+//      content = "充电电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_CHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_DISCHARGE_TOO_SMALL:  //放电电压过小
-      content = "放电电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_DISCHARGE_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      //content = "放电电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_EQUILIBRIUM_TOO_LARGE:  //电压均衡度过大
-      content = "电压均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      //content = "电压均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_IMBLANCE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_LARGE:  //组电压过大
-      content = "组电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      //content = "组电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"GV_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_SMALL:  //组电压过小
-      content = "组电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      // content = "组电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"GV_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
-      content = "电池温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      // content = "电池温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"BAT_TEMP_H")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_BATTERY_TOO_SMALL:
-      content = "电池温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      //content = "电池温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"BAT_TEMP_L")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_CHARGE_TOO_LARGE:
-      content = "电池温度变化率过高,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
+      // content = "电池温度变化率过高,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
+      content = language.Get(lg,"BAT_TEMP_CHANGE_RATE_H")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
       break;
-
       // 0x60 电流告警
     case ALARM_I_CHARGE_TOO_LARGE:
-      content = "充电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
+      // content = "充电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
+      content = language.Get(lg,"I_CHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
     case ALARM_I_DISCHARGE_TOO_LARGE:
-      content = "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
+      // content = "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
+      content = language.Get(lg,"I_DISCHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
-
     case ALARM_SENSOR_SLEEP_FAIL:
-      content += "模块休眠失败";
+      // content += "模块休眠失败";
+      content += language.Get(lg,"MOD_SLEEP_F");
       break;
     case ALARM_SENSOR_AWAKEN_FAIL:
-      content += "模块唤醒失败";
+      // content += "模块唤醒失败";
+      content += language.Get(lg,"MOD_WAKE_F");
       break;
-
       /*---以下属于系统类告警----*/
     case ALARM_T_ENV_TOO_LARGE:
-      content = "环境温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      // content = "环境温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"ENV_TEMP_H")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_ENV_TOO_SMALL:
-      content = "环境温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      // content = "环境温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"ENV_TEMP_L")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_BAT_COMMUNICATION_EXCEPTION:
-      content = "模块通讯异常";
+      // content = "模块通讯异常";
+      content = language.Get(lg,"MOD_COMM_F");
       break;
     case ALARM_BAT_MEASURE_FAIL:
-      content = "模块与传感器连接故障";
+      // content = "模块与传感器连接故障";
+      content = language.Get(lg,"MOD_CONN_F");
       break;
     case ALARM_PORT_COMMUNICATION_EXCEPTION:
-      content = "XBUS" + to_string(port_ + 1) + ": 端口通讯异常";
+      // content = "XBUS" + to_string(port_ + 1) + ": 端口通讯异常";
+      content = "XBUS" + to_string(port_ + 1) + ": " + language.Get(lg,"SERIAL_COMM_F");
       break;
     default:
       break;
@@ -178,105 +197,125 @@ std::string AlarmInfo::GetContent() {
 std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
   string sName = "";
   string sValue = "";
+  auto &language = ConfigLanguage::GetInstance();
   switch (alarmType_) {
     case ALARM_R_CHANGE_TOO_LARGE:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻内阻变化率过大";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻内阻变化率过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_)  + language.Get("R_CHANGE_RATE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 1) + "%";
       return {sName, sValue};
     case ALARM_R_EQUILIBRIUM_TOO_LARGE:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻均衡度过大";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻均衡度过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("R_IMBLANCE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 2) + "mΩ";
       return {sName, sValue};
 
       // 0x20 电压告警
     case ALARM_V_FC_TOO_LARGE:  //浮充电压过大
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "浮充电压过大";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "浮充电压过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("V_FLOAT_EX");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_FC_TOO_SMALL:  //浮充电压过小
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "浮充电压过小";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "浮充电压过小";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("V_FLOAT_IN");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_CHARGE_TOO_LARGE:  //充电电压过大
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "充电电压过大";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "充电电压过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("V_CHARGE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_DISCHARGE_TOO_SMALL:  //放电电压过小
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "放电电压过小";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "放电电压过小";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("V_DISCHARGE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_EQUILIBRIUM_TOO_LARGE:  //电压均衡度过大
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电压均衡度过大";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电压均衡度过大";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("V_IMBLANCE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_GROUP_TOO_LARGE:  //组电压过大
-      sName = to_string(group_ + 1) + "组电压过大";
+      // sName = to_string(group_ + 1) + "组电压过大";
+      sName = to_string(group_ + 1) + language.Get("GV_EX");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
     case ALARM_V_GROUP_TOO_SMALL:  //组电压过小
-      sName = to_string(group_ + 1) + "组电压过小";
+      // sName = to_string(group_ + 1) + "组电压过小";
+      sName = to_string(group_ + 1) + language.Get("GV_IN");
       sValue = UtilString::FloatToString(alarmValue_, 3) + "V";
       return {sName, sValue};
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过高";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过高";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("BAT_TEMP_H");
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
       return {sName, sValue};
     case ALARM_T_BATTERY_TOO_SMALL:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过低";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度过低";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("BAT_TEMP_L");
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
       return {sName, sValue};
     case ALARM_T_CHARGE_TOO_LARGE:
-      sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度变化率过高";
+      // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "电池温度变化率过高";
+      sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("BAT_TEMP_CHANGE_RATE_H");
       sValue = UtilString::FloatToString(alarmValue_, 2) + "℃/S";
       return {sName, sValue};
 
       // 0x60 电流告警
     case ALARM_I_CHARGE_TOO_LARGE:
-      sName = to_string(group_ + 1) + "充电电流过大";
+      // sName = to_string(group_ + 1) + "充电电流过大";
+      sName = to_string(group_ + 1) + language.Get("I_CHARGE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 2) + "A";
       return {sName, sValue};
     case ALARM_I_DISCHARGE_TOO_LARGE:
-      sName = to_string(group_ + 1) + "放电电流过大";
+      // sName = to_string(group_ + 1) + "放电电流过大";
+      sName = to_string(group_ + 1) + language.Get("I_DISCHARGE_EX");
       sValue = UtilString::FloatToString(alarmValue_, 2) + "A";
       return {sName, sValue};
 
       /*---以下属于系统类告警----*/
     case ALARM_T_ENV_TOO_LARGE:
-      sName = "环境温度-" + to_string(sIndex_) + "环境温度过高";
+      // sName = "环境温度-" + to_string(sIndex_) + "环境温度过高";
+      sName = language.Get("ENV_TEMP") + "-" + to_string(sIndex_) + language.Get("ENV_TEMP_H");
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
       return {sName, sValue};
     case ALARM_T_ENV_TOO_SMALL:
-      sName = "环境温度-" + to_string(sIndex_) + "环境温度过低";
+      // sName = "环境温度-" + to_string(sIndex_) + "环境温度过低";
+      sName = language.Get("ENV_TEMP") + "-" + to_string(sIndex_) + language.Get("ENV_TEMP_L");
       sValue = UtilString::FloatToString(alarmValue_, 1) + "℃";
       return {sName, sValue};
 
     case ALARM_BAT_COMMUNICATION_EXCEPTION:
       if (addr_ > 0x9000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块通讯异常";
-
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + language.Get("V") + language.Get("MOD_COMM_F");
       } else if (addr_ > 0x8000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块通讯异常";
-
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + language.Get("I") + language.Get("MOD_COMM_F");
       } else {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块通讯异常";
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块通讯异常";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("R") + language.Get("MOD_COMM_F");
       }
       return {sName, sValue};
 
     case ALARM_BAT_MEASURE_FAIL:
       if (addr_ > 0x9000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块与传感器连接故障";
-
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + "电压模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x9000) + language.Get("V") + language.Get("MOD_CONN_F");
       } else if (addr_ > 0x8000) {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块与传感器连接故障";
-
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + "电流模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_ - 0x8000) + language.Get("I") + language.Get("MOD_CONN_F");
       } else {
-        sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块与传感器连接故障";
+        // sName = to_string(group_ + 1) + "-" + to_string(addr_) + "内阻模块与传感器连接故障";
+        sName = to_string(group_ + 1) + "-" + to_string(addr_) + language.Get("R") + language.Get("MOD_CONN_F");
       }
       return {sName, sValue};
     case ALARM_PORT_COMMUNICATION_EXCEPTION:
-      sName = "端口" + to_string(port_ + 1) + "端口通讯异常";
+      // sName = "端口" + to_string(port_ + 1) + "端口通讯异常";
+      sName = language.Get("PORT") + to_string(port_ + 1) + language.Get("PORT") + language.Get("COMM_F");
       return {sName, sValue};
     default:
       break;
@@ -284,18 +323,23 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
   return {"", ""};
 }
 
-std::string AlarmInfo::GetName() {
+std::string AlarmInfo::GetName(const std::string &lg) {
   string name = "";
+    auto &language = ConfigLanguage::GetInstance();
   if (addr_ > 0x9000) {
-    name = "电压" + to_string(addr_ - 0x9000);
+    // name = "电压" + to_string(addr_ - 0x9000);
+    name = language.Get(lg,"V") + to_string(addr_ - 0x9000);
   } else if (addr_ > 0x8000) {
-    name = "电流" + to_string(addr_ - 0x8000);
+    // name = "电流" + to_string(addr_ - 0x8000);
+    name = language.Get(lg,"I") + to_string(addr_ - 0x8000);
   } else if (addr_ > 0) {
-    name = "内阻" + to_string(sIndex_);
+    // name = "内阻" + to_string(sIndex_);
+    name = language.Get(lg,"R") + to_string(sIndex_);
   }
 
   if (alarmType_ == ALARM_T_ENV_TOO_LARGE || alarmType_ == ALARM_T_ENV_TOO_SMALL) {
-    name = "环境温度-" + to_string(addr_);
+    // name = "环境温度-" + to_string(addr_);
+    name = language.Get(lg,"ENV_TEMP") + "-TRIGGER_V_COLON" + to_string(addr_);
   } else if (alarmType_ == ALARM_PORT_COMMUNICATION_EXCEPTION) {
     name = "XBUS" + to_string(port_ + 1);
   }
@@ -580,7 +624,7 @@ int AlarmManager::SetAlarmSensorLigth(int status) {
   return 0;
 }
 
-json AlarmManager::GetRealTimeAlarm(int group, int size, int num) {
+json AlarmManager::GetRealTimeAlarm(int group, int size, int num, const std::string & lg) {
   json jsData;
   json jsList = json::array();
 
@@ -602,7 +646,7 @@ json AlarmManager::GetRealTimeAlarm(int group, int size, int num) {
     json js;
     js["id"] = iCount;
     js["sensor_address"] = alarm->sIndex_;
-    js["alarm_content"] = alarm->GetContent();
+    js["alarm_content"] = alarm->GetContent(lg);
     js["alarm_status"] = alarm->restoreTime_ > 0 ? 0 : 1;
     js["alarm_time"] = alarm->alarmTime_;
     js["alarm_recover_time"] = alarm->restoreTime_;
@@ -614,7 +658,7 @@ json AlarmManager::GetRealTimeAlarm(int group, int size, int num) {
     }
     if (alarm->addr_ > 0) {
       js["sensor_type"] = alarm->GetSensorType();
-      js["addr_num"] = alarm->GetName();
+      js["addr_num"] = alarm->GetName(lg);
     }
     jsList.push_back(js);
   }
@@ -637,7 +681,7 @@ void AlarmManager::GetRealTimeAlarm(
 }
 
 json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
-                                   int num) {
+                                   int num, const std::string& lg) {
   json jsData;
   json jsList = json::array();
 
@@ -720,8 +764,8 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
     js["id"] = index;
     js["port"] = alarm->port_;
     js["group"] = alarm->group_;
-    js["addr_num"] = alarm->GetName();
-    js["alarm_content"] = alarm->GetContent();
+    js["addr_num"] = alarm->GetName(lg);
+    js["alarm_content"] = alarm->GetContent(lg);
     js["alarm_status"] = alarm->restoreTime_ > 0 ? 0 : 1;
     js["alarm_time"] = alarm->alarmTime_;
     js["alarm_recover_time"] = alarm->restoreTime_;
@@ -733,13 +777,14 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
 }
 
 void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
-                                   std::string filePath) {
+                                   std::string filePath, const std::string& lg) {
   list<shared_ptr<AlarmInfo>> history;
   //从文件读取告警记录
   OSFile file;
   string historyAlarmFile =
       ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
   file.OpenNormal(historyAlarmFile.c_str(), false);
+  auto &language = ConfigLanguage::GetInstance();
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
     char buf[32768] = {0};  // 32k
@@ -798,8 +843,8 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     }
   }
 
-  string content =
-      "序号,电池组号,模块地址编号,告警内容,告警时间,恢复时间,当前状态\n";
+  // string content = "序号,电池组号,模块地址编号,告警内容,告警时间,恢复时间,当前状态\n";
+  string content = language.Get(lg,"ALARM_HEAD") ;
   int iCount = 0;
   history.sort(sortRestoreTime);
   for (auto alarm : history) {
@@ -808,7 +853,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     if (alarm->group_ < XBAT_MAX_GROUP_NUM) {
       sGroup = to_string(alarm->group_ + 1);
     }
-    string info = alarm->GetContent();
+    string info = alarm->GetContent(lg);
     auto s = info.find(",");
     if (s != string::npos) {
       info.replace(s, 1, " ");
@@ -816,7 +861,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     content += to_string(iCount) + "," + sGroup + "," + alarm->GetName() + "," + info + ",";
     content += UtilTime::TimestampToString((time_t)alarm->alarmTime_, 0) + ",";
     content += UtilTime::TimestampToString((time_t)alarm->restoreTime_, 0) + ",";
-    content += alarm->restoreTime_ > 0 ? "恢复正常" : "告警";
+    content += alarm->restoreTime_ > 0 ? language.Get(lg, "R_NORMAL") : language.Get(lg, "ALARM");
     content += "\n";
 
     if (content.size() > 65536) {  // 64k

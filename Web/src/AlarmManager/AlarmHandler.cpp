@@ -2,6 +2,7 @@
 #include <AlarmManager.h>
 #include <UserLog.h>
 #include <ConfigSystem.h>
+#include <spdlog/spdlog.h>
 
 #include <cinatra/nlohmann_json.hpp>
 using namespace nlohmann;
@@ -13,6 +14,8 @@ void handleAlarmLatest(request& req, response& res) {
     int32_t number = req.get_query_value<int32_t>("number");
     int32_t size = req.get_query_value<int32_t>("size");
     int32_t group = req.get_query_value<int32_t>("group");
+
+    auto lg = req.get_header_value("Accept-language");
 
     json rJson;
     auto& aMng = AlarmManager::GetInstance();
@@ -42,8 +45,14 @@ void handleAlarmHistory(request& req, response& res) {
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
+
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    SPDLOG_ERROR("hhh lg:{0}", lg);
+
     auto& aMng = AlarmManager::GetInstance();
-    rJson["data"] = aMng.GetHistoryAlarm(group, time_start, time_end, size, number);
+    rJson["data"] = aMng.GetHistoryAlarm(group, time_start, time_end, size, number, lg);
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
