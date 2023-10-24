@@ -9,6 +9,7 @@
 #include <UtilString.h>
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
+#include <ConfigLanguage.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -947,20 +948,36 @@ void Group::AddTelemetry(string pid, string id, string name, string vtype, strin
   MetricManager::GetInstance().AddTelemetry(telem);
 }
 
-int Group::MeasureAllR(int isAuto, string& errMsg) {
+int Group::MeasureAllR(int isAuto, string& errMsg, const bool web, const string &lg) {
+  auto &language = ConfigLanguage::GetInstance();
   if (collectRStatus_ != 0) {
-    errMsg = "正在内阻测试中，采集失败";
+    // errMsg = "正在内阻测试中，采集失败";
+    if(true == web){
+      errMsg = language.Get(lg,"R_MEASUREING") + language.Get(lg, "COLLECT_F");
+    }else{
+      errMsg = language.Get("R_MEASUREING") + language.Get("COLLECT_F");
+    }
     return -1;
   }
   if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
-    errMsg = "休眠状态中，采集失败";
+    // errMsg = "休眠状态中，采集失败";
+    if(true == web){
+      errMsg = language.Get(lg,"SLEEPING") + language.Get(lg,"COLLECT_F");
+    }else{
+      errMsg = language.Get("SLEEPING") + language.Get("COLLECT_F");
+    }
     return -2;
   }
   int curTime = UtilTime::GetSystemTimeCount();
   if (curTime - groupParam_.r_last_time < 120) {
     SPDLOG_ERROR("MeasureAllR error CurTime:{0} lastTime:{1} count:{2}", curTime, groupParam_.r_last_time,
                  curTime - groupParam_.r_last_time);
-    errMsg = "距离上一次采集时间小于120s，采集失败";
+    // errMsg = "距离上一次采集时间小于120s，采集失败";
+    if(true == web){
+      errMsg = language.Get(lg,"TIME_SLOT_TOO_SMALL") + language.Get(lg, "COLLECT_F");
+    }else{
+      errMsg = language.Get("TIME_SLOT_TOO_SMALL") + language.Get("COLLECT_F");
+    }
     return -3;
   }
   auto& aMng = AlarmManager::GetInstance();
@@ -968,18 +985,33 @@ int Group::MeasureAllR(int isAuto, string& errMsg) {
     if (!groupRun_) return -4;
 
     if (bat->tValue_ > 40) {
-      errMsg = "模块温度大于40℃，采集失败";
+      // errMsg = "模块温度大于40℃，采集失败";
+      if(true == web){
+        errMsg = language.Get(lg, "MOD_TEMP_H") + language.Get(lg, "COLLECT_F");
+      }else{
+        errMsg = language.Get("MOD_TEMP_H") + language.Get("COLLECT_F");
+      }
       return -5;
     }
 
     if (aMng.GetAlarmSize(bat->port_, bat->addr_, ALARM_T_BATTERY_TOO_LARGE) > 0 ||
         aMng.GetAlarmSize(bat->port_, bat->addr_, ALARM_T_BATTERY_TOO_SMALL) > 0) {
-      errMsg = "模块温度告警，采集失败";
+      // errMsg = "模块温度告警，采集失败";
+      if(true == web){
+        errMsg = language.Get(lg,"MOD_TEMP_ALARM") + language.Get(lg,"COLLECT_F");
+      }else{
+        errMsg = language.Get("MOD_TEMP_ALARM") + language.Get("COLLECT_F");
+      }
       return -6;
     }
   }
   if (chargeStatus_ != GROUP_FULLCHARGE) {  //非放电状态
-    errMsg = "非浮充状态，采集失败";
+    // errMsg = "非浮充状态，采集失败";
+      if(true == web){
+        errMsg = language.Get(lg,"NOT_FLOAT_CHARGE") + language.Get(lg,"COLLECT_F");
+      }else{
+        errMsg = language.Get("NOT_FLOAT_CHARGE") + language.Get("COLLECT_F");
+      }
     return -7;
   }
 

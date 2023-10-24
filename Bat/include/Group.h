@@ -48,7 +48,7 @@ class Group : public Transfer::Transaction {
 
   bool ContainPort(int port);  //判断是否有属于指定端口的传感器
 
-  int MeasureAllR(int isAuto, string &errMsg);  //全部内阻测试 isAuto:1手动测试  2:自动测试
+  int MeasureAllR(int isAuto, string &errMsg, const bool web=0, const string &lg="zh-CN");  //全部内阻测试 isAuto:1手动测试  2:自动测试
 
   void HistoryLoop();     //线程：存储历史数据，计算剩余容量、时间等
   void AverageCalLoop();  //线程：计算均值和组电池、电压等
