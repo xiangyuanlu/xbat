@@ -37,10 +37,9 @@ WebAPI::WebAPI() {
         //下载文件根据不同url，先生成对应文件
         auto url = string(req.get_url());
 
-        std::string lg = std::string( req.get_query_value("language"));
-        SPDLOG_DEBUG("download url:{0}, lg:{1}", url, lg);
         if (url.find("alarm_threshold.csv") != string::npos) {
-            handleExportThreshold();
+            std::string lg = std::string( req.get_query_value("language"));
+            handleExportThreshold(lg);
         }
         if (url.find("sensor_cali.csv") != string::npos) {
             handleCaliFile();
@@ -49,12 +48,15 @@ WebAPI::WebAPI() {
             HandleSystemBackup();
         }
         if (url.find("history_alarm.csv") != string::npos) {
+            std::string lg = std::string( req.get_query_value("language"));
             HandleExportAlarm(req, res, lg);
         }
         if (url.find("history_data.csv") != string::npos) {
+            std::string lg = std::string( req.get_query_value("language"));
             HandleExportHistory(req, res, lg);
         }
         if (url.find("group_param.xlsx") != string::npos) {
+            std::string lg = std::string( req.get_query_value("language"));
             handleExportParam(req, res);
         }
         return true;

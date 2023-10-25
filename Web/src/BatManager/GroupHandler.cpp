@@ -559,7 +559,7 @@ void handleGroupCollectH(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleExportThreshold() {
+void handleExportThreshold(const std::string&lg) {
     auto& gMsg = GroupManager::GetInstance();
     string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
 
@@ -571,12 +571,16 @@ void handleExportThreshold() {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
+    //string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
+    auto &language = ConfigLanguage::GetInstance();
+    string content = language.Get(lg, "G_ALARM_THRESHOLD_A");
 
-    string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
     if (XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1) {
-        content += "温度变化率上限,";
+        // content += "温度变化率上限,";
+        content += language.Get(lg, "G_ALARM_THRESHOLD_B");
     }
-    content += "充电电流上限,放电电流上限,内阻变化率上限,内阻均衡度门限\n";
+    // content += "充电电流上限,放电电流上限,内阻变化率上限,内阻均衡度门限\n";
+    content += language.Get(lg, "G_ALARM_THRESHOLD_C");
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = gMsg.GetGroup(i);
         if (!group) {
