@@ -91,7 +91,7 @@ void handleAlarmLighting(request& req, response& res) {
 }
 
 
-void HandleExportAlarm(request& req, response& res) {
+void HandleExportAlarm(request& req, response& res, const std::string&lg) {
     int32_t group = req.get_query_value<int32_t>("group");
 
     int32_t time_start = 0;
@@ -121,7 +121,7 @@ void HandleExportAlarm(request& req, response& res) {
     }
 
     auto& aMng = AlarmManager::GetInstance();
-    aMng.GetHistoryAlarm(group, time_start, time_end, fileDir);
+    aMng.GetHistoryAlarm(group, time_start, time_end, fileDir,lg);
 }
 
 void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {

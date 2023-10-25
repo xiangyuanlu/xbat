@@ -7,6 +7,7 @@
 #include <ConfigSystem.h>
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
+#include <spdlog/spdlog.h>
 
 using namespace nlohmann;
 using namespace Xbat::Config;
@@ -35,6 +36,19 @@ WebAPI::WebAPI() {
 
         //下载文件根据不同url，先生成对应文件
         auto url = string(req.get_url());
+
+        std::string lg = "zh-CN";
+        const std::string LGFLAG = "language=";
+        auto lg_s = url.find("language=");
+        if (lg_s != string::npos){
+            auto lg_e = url.find("&", lg_s);
+            if (lg_e != string::npos){
+                lg = url.substr(lg_s + LGFLAG.length(), lg_e -lg_s - LGFLAG.length());
+            }else{
+                lg = url.substr(lg_s + LGFLAG.length());
+            }
+        }
+        SPDLOG_DEBUG("download url:{0}, language:{1}", url, lg);
         if (url.find("alarm_threshold.csv") != string::npos) {
             handleExportThreshold();
         }
@@ -45,10 +59,10 @@ WebAPI::WebAPI() {
             HandleSystemBackup();
         }
         if (url.find("history_alarm.csv") != string::npos) {
-            HandleExportAlarm(req, res);
+            HandleExportAlarm(req, res, lg);
         }
         if (url.find("history_data.csv") != string::npos) {
-            HandleExportHistory(req, res);
+            HandleExportHistory(req, res, lg);
         }
         if (url.find("group_param.xlsx") != string::npos) {
             handleExportParam(req, res);

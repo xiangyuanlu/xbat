@@ -16,6 +16,7 @@
 #include <G3000Manager.h>
 #include <ConfigSOC.h>
 #include <NorthManager.h>
+#include <ConfigLanguage.h>
 
 CMRC_DECLARE(csv);
 
@@ -1000,7 +1001,7 @@ void handleHistroyData(request& req, response& res) {
 }
 
 
-void HandleExportHistory(request& req, response& res) {
+void HandleExportHistory(request& req, response& res, const std::string&lg) {
     json rJson;
     int32_t time_start = req.get_query_value<int32_t>("time_start");
     int32_t time_end = req.get_query_value<int32_t>("time_end");
@@ -1032,6 +1033,9 @@ void HandleExportHistory(request& req, response& res) {
             context = "";
         }
     };
+
+    auto &language = ConfigLanguage::GetInstance();
+
     switch (type) {
         case 0://组电压
         case 1://组电流
@@ -1050,12 +1054,12 @@ void HandleExportHistory(request& req, response& res) {
                 vStr.push_back(groupStr);
             }
 
-            context = type == 0 ? "电压\n" : "电流\n ";
+            context = type == 0 ? (language.Get(lg,"V") + "\n") : (language.Get(lg,"I") +"\n");//"电压\n" : "电流\n ";
 
             std::list<std::pair<int, int>> spotList;
             for (auto &s : vStr) {
                 int iGroup = atoi(s.c_str());
-                context += ",组" + to_string(iGroup + 1);
+                context += ","+language.Get(lg,"GROUP") + to_string(iGroup + 1);   //",组"
                 spotList.push_back(make_pair(iGroup, 0));
             }
             context += "\n";
@@ -1109,18 +1113,19 @@ void HandleExportHistory(request& req, response& res) {
             }
 
             if (type == 2) {
-                context = "电压\n";
+                context = language.Get(lg,"V") + "\n";//"电压\n";
             } else if (type == 3) {
-                context = "内阻\n";
+                context =language.Get(lg,"R") + "\n";  // "内阻\n";
             } else {
-                context = "温度\n";
+                context = language.Get(lg,"TEMP") + "\n"; //"温度\n";
             }
 
             std::list<std::pair<int, int>> spotList;
             for (auto &s : vStr) {
                 int group = atoi(s.substr(0, s.find("_")).c_str());
                 int bat = atoi(s.substr(s.rfind("_") + 1).c_str());
-                context += ",组" + to_string(group + 1) + "-编号" + to_string(bat);
+//                context += ",组" + to_string(group + 1) + "-编号" + to_string(bat);
+                context += "," + language.Get(lg,"GROUP") + to_string(group + 1) + "-" + language.Get(lg,"NUMBER") + to_string(bat);
                 spotList.push_back(make_pair(group, bat));
             }
             context += "\n";
