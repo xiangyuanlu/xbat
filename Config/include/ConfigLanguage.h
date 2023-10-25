@@ -2,6 +2,7 @@
 #pragma once
 
 #include <Config.h>
+#include <set>
 
 namespace Xbat {
 namespace Config {
@@ -16,7 +17,10 @@ public:
     string Get(const string &key);
     string Get(const string &language, const string &key);
 
+
 private:
+    std::set<std::string> lgAll;
+
     ConfigLanguage();
 
     ~ConfigLanguage();

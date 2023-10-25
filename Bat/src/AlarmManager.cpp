@@ -858,7 +858,7 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     if (s != string::npos) {
       info.replace(s, 1, " ");
     }
-    content += to_string(iCount) + "," + sGroup + "," + alarm->GetName() + "," + info + ",";
+    content += to_string(iCount) + "," + sGroup + "," + alarm->GetName(lg) + "," + info + ",";
     content += UtilTime::TimestampToString((time_t)alarm->alarmTime_, 0) + ",";
     content += UtilTime::TimestampToString((time_t)alarm->restoreTime_, 0) + ",";
     content += alarm->restoreTime_ > 0 ? language.Get(lg, "R_NORMAL") : language.Get(lg, "ALARM");

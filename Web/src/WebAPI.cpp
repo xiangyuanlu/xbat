@@ -37,18 +37,8 @@ WebAPI::WebAPI() {
         //下载文件根据不同url，先生成对应文件
         auto url = string(req.get_url());
 
-        std::string lg = "zh-CN";
-        const std::string LGFLAG = "language=";
-        auto lg_s = url.find("language=");
-        if (lg_s != string::npos){
-            auto lg_e = url.find("&", lg_s);
-            if (lg_e != string::npos){
-                lg = url.substr(lg_s + LGFLAG.length(), lg_e -lg_s - LGFLAG.length());
-            }else{
-                lg = url.substr(lg_s + LGFLAG.length());
-            }
-        }
-        SPDLOG_DEBUG("download url:{0}, language:{1}", url, lg);
+        std::string lg = std::string( req.get_query_value("language"));
+        SPDLOG_DEBUG("download url:{0}, lg:{1}", url, lg);
         if (url.find("alarm_threshold.csv") != string::npos) {
             handleExportThreshold();
         }
