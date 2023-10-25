@@ -1179,7 +1179,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     }
 }
 
-void handleCaliFile() {
+void handleCaliFile(const std::string&lg) {
     string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
@@ -1199,7 +1199,10 @@ void handleCaliFile() {
         string str(s);
         return str;
     };
-    string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n";
+    //string content = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n";
+    auto &language = ConfigLanguage::GetInstance();
+    string content = language.Get(lg, "CALI_CSV_HEAD");
+
     GroupManager& groupMgr = GroupManager::GetInstance();
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
@@ -1217,9 +1220,12 @@ void handleCaliFile() {
                     string msTime = stamp2time(vTime);
                     string msRTime = stamp2time(rTime);
                     string gStr = "XBUS" + to_string(bat->GetPort()+1) + "," + to_string(i+1);
-                    content += gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
-                    content += gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
-                    content += gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
+                    // content += gStr + ",内阻采集模块," + to_string(j) + ",电压0," + vStr + "," + msTime + ",\n";
+                    // content += gStr + ",内阻采集模块," + to_string(j) + ",内阻1," + rStr + "," + msRTime + ",\n";
+                    // content += gStr + ",内阻采集模块," + to_string(j) + ",温度2," + tStr + "," + msTime + ",\n";
+                    content += gStr + ","+ language.Get(lg,"R_MODEL") +"," + to_string(j) + "," + language.Get(lg,"V") +"0," + vStr + "," + msTime + ",\n";
+                    content += gStr + ","+ language.Get(lg,"R_MODEL") +"," + to_string(j) + "," + language.Get(lg,"R") + "1," + rStr + "," + msRTime + ",\n";
+                    content += gStr + ","+ language.Get(lg,"R_MODEL") +"," + to_string(j) + "," + language.Get(lg,"TEMP") +"2," + tStr + "," + msTime + ",\n";
                 }
             }
 

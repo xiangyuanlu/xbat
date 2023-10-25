@@ -42,7 +42,8 @@ WebAPI::WebAPI() {
             handleExportThreshold(lg);
         }
         if (url.find("sensor_cali.csv") != string::npos) {
-            handleCaliFile();
+            std::string lg = std::string( req.get_query_value("language"));
+            handleCaliFile(lg);
         }
         if (url.find("system_backup.tgz") != string::npos) {
             HandleSystemBackup();
