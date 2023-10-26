@@ -33,6 +33,9 @@ tuple<string, string, string, string> Network::GetNetWork() {
 
     string mac = Exec::Run("ifconfig eth0 | grep HWaddr | awk -F ' ' '{print $5}'");
     string mask = Exec::Run("ifconfig eth0 | grep inet | awk -F ':' '{print $4}'");
+    if(gateway.empty()){
+        gateway = ip;
+    }
     return {ip, mask, gateway, mac};
 }
 
