@@ -27,16 +27,118 @@ static string auto_address =  language.Get("AUTO_ADDRESS");
 static string r_test =  language.Get("R_TEST");
 static string network_set =  language.Get("NETWORK_SET");
 
+static string input_g_num =  language.Get("INPUT_G_NUM");
+static string input_passwd =  language.Get("INPUT_PASSWD");
+static string input_ip =  language.Get("INPUT_IP");
+static string input_netmask =  language.Get("INPUT_NETMASK");
+static string input_gw =  language.Get("INPUT_GW");
+static string summary_data =  language.Get("SUMMARY_DATA");
+static string detail_data =  language.Get("DETAIL_DATA");
+static string group_no =  language.Get("GROUP_NO");
+static string group_info =  language.Get("GROUP_INFO");
+static string battery_no =  language.Get("BAT_NO");
+static string env_temp =  language.Get("ENV_TEMP");
+static string port_no =  language.Get("PORT_NO");
+static string ip_address =  language.Get("IP_ADDRESS");
+static string netmask_str =  language.Get("NETMASK");
+static string default_gw =  language.Get("DEFAULT_GW");
+static string reset_whitelist =  language.Get("RESET_WHITELIST");
+static string confirm_wl =  language.Get("CONFIRM_WHITE_LIST");
+static string unknown =  language.Get("UNKNOWN");
+static string bat_count =  language.Get("BAT_COUNT");
+static string vv =  language.Get("VV");
+static string aa =  language.Get("AA");
+static string state =  language.Get("STATE");
+static string discharge =  language.Get("DISCHARGE");
+static string float_charge =  language.Get("FLOAT_CHARGE");
+static string equal_charge =  language.Get("EQUAL_CHARGE");
+static string remain_vol =  language.Get("REMAIN_VOL");
+static string miss_vol =  language.Get("MISS_VOL");
+static string remain_time =  language.Get("REMAIN_TIME");
+static string no_exist =  language.Get("NO_EXIST");
+static string passwd_invalid =  language.Get("PASSWD_INVALID");
+static string input_illegal =  language.Get("INPUT_ILLEGAL");
+static string no_data =  language.Get("NO_DATA");
+static string trigger_v =  language.Get("TRIGGER_V");
+static string number =  language.Get("NUMBER");
+static string temp =  language.Get("TEMP");
+static string r_str =  language.Get("R");
+static string bat_info =  language.Get("BAT_INFO");
+static string no =  language.Get("NO");
+static string address_f =  language.Get("ADDRESS_F");
+static string r_test_f =  language.Get("R_TEST_F");
+static string r_testing =  language.Get("R_TESTING");
+static string r_test_ok =  language.Get("R_TEST_OK");
+static string set_ok =  language.Get("SET_OK");
+static string set_f =  language.Get("SET_F");
+static string wl_reset_ok =  language.Get("WHITE_LIST_RESET_OK");
+static string running =  language.Get("RUNNING");
+static string alarm_str =  language.Get("ALARM");
+static string normal =  language.Get("NORMAL");
+
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
     if(lg_cfg == last_language){
         return;
     }
+    last_language = lg_cfg;
+
+    dev_state = language.Get("DEVICE_STATE");
+    alarm_info = language.Get("ALARM_INFO");
     real_time_alarm =  language.Get("REAL_TIME_ALARM");
     real_time_data =  language.Get("REAL_TIME_DATA");
     auto_address =  language.Get("AUTO_ADDRESS");
     r_test =  language.Get("R_TEST");
     network_set =  language.Get("NETWORK_SET");
+
+    input_g_num =  language.Get("INPUT_G_NUM");
+    input_passwd =  language.Get("INPUT_PASSWD");
+    input_ip =  language.Get("INPUT_IP");
+    input_netmask =  language.Get("INPUT_NETMASK");
+    input_gw =  language.Get("INPUT_GW");
+    summary_data =  language.Get("SUMMARY_DATA");
+    detail_data =  language.Get("DETAIL_DATA");
+    group_no =  language.Get("GROUP_NO");
+    group_info =  language.Get("GROUP_INFO");
+    battery_no =  language.Get("BAT_NO");
+    env_temp =  language.Get("ENV_TEMP");
+    port_no =  language.Get("PORT_NO");
+    ip_address =  language.Get("IP_ADDRESS");
+    netmask_str =  language.Get("NETMASK");
+    default_gw =  language.Get("DEFAULT_GW");
+    reset_whitelist =  language.Get("RESET_WHITELIST");
+    confirm_wl =  language.Get("CONFIRM_WHITE_LIST");
+    unknown =  language.Get("UNKNOWN");
+    bat_count =  language.Get("BAT_COUNT");
+    vv =  language.Get("VV");
+    aa =  language.Get("AA");
+    state =  language.Get("STATE");
+    discharge =  language.Get("DISCHARGE");
+    float_charge =  language.Get("FLOAT_CHARGE");
+    equal_charge =  language.Get("EQUAL_CHARGE");
+    remain_vol =  language.Get("REMAIN_VOL");
+    miss_vol =  language.Get("MISS_VOL");
+    remain_time =  language.Get("REMAIN_TIME");
+    no_exist =  language.Get("NO_EXIST");
+    passwd_invalid =  language.Get("PASSWD_INVALID");
+    input_illegal =  language.Get("INPUT_ILLEGAL");
+    no_data =  language.Get("NO_DATA");
+    trigger_v =  language.Get("TRIGGER_V");
+    number =  language.Get("NUMBER");
+    temp =  language.Get("TEMP");
+    r_str =  language.Get("R");
+    bat_info =  language.Get("BAT_INFO");
+    no =  language.Get("NO");
+    address_f =  language.Get("ADDRESS_F");
+    r_test_f =  language.Get("R_TEST_F");
+    r_testing =  language.Get("R_TESTING");
+    r_test_ok =  language.Get("R_TEST_OK");
+    set_ok =  language.Get("SET_OK");
+    set_f =  language.Get("SET_F");
+    wl_reset_ok =  language.Get("WHITE_LIST_RESET_OK");
+    running =  language.Get("RUNNING");
+    alarm_str =  language.Get("ALARM");
+    normal =  language.Get("NORMAL");
 }
 
 XbmUI::XbmUI()
@@ -63,9 +165,8 @@ XbmUI::XbmUI()
 
     this->wLV1 = wm->CreateWindow("GroupInput");
     this->wLV1->SetParent(this->wMain);
-
     this->teLV1 = new TextEdit(this->wLV1, 0, 0, 128, 16);
-    this->teLV1->SetTipMessage((char*)(language.Get("INPUT_G_NUM").c_str()));   //"输入组号:
+    this->teLV1->SetTipMessage((char*)(input_g_num.c_str()));   //"输入组号:
     this->teLV1->SetMaxInputLength(2);
     this->teLV1->AddEventHandler(this);
 
@@ -85,15 +186,15 @@ XbmUI::XbmUI()
     this->wLV2 = wm->CreateWindow("LV2");
     this->wLV2->SetParent(this->wMain);
     this->lbLV2 = new ListBox(this->wLV2, 0, 0, 128, 32, true);
-    this->lbLV2->AddItem((char*)language.Get("SUMMARY_DATA").c_str());  //概览数据
-    this->lbLV2->AddItem((char*)language.Get("DETAIL_DATA").c_str());   //详情数据
+    this->lbLV2->AddItem((char*)summary_data.c_str());  //概览数据
+    this->lbLV2->AddItem((char*)detail_data.c_str());   //详情数据
     this->lbLV2->AddEventHandler(this);
     this->wLV2->AddWidget(this->lbLV2);
 
     this->wBatGrp = wm->CreateWindow("BatGroup");
     this->wBatGrp->SetParent(this->wLV2);
     this->teBatGrp = new TextEdit(this->wBatGrp, 0, 0, 128, 16);
-    this->teBatGrp->SetTipMessage((char*)language.Get("GROUP_NO").c_str());     //电池组号
+    this->teBatGrp->SetTipMessage((char*)group_no.c_str());     //电池组号
     this->teBatGrp->SetMaxInputLength(2);
     this->teBatGrp->AddEventHandler(this);
 
@@ -104,7 +205,7 @@ XbmUI::XbmUI()
     this->wBatNum = wm->CreateWindow("BatNum");
     this->wBatNum->SetParent(this->wBatGrp);
     this->teBatNum = new TextEdit(this->wBatNum, 0, 0, 128, 16);
-    this->teBatNum->SetTipMessage((char*)language.Get("BATTERY_NO ").c_str());  //电池编号
+    this->teBatNum->SetTipMessage((char*)battery_no.c_str());  //电池编号
     this->teBatNum->SetMaxInputLength(3);
     this->teBatNum->AddEventHandler(this);
 
@@ -116,8 +217,8 @@ XbmUI::XbmUI()
     this->wLV2_1 = wm->CreateWindow("LV2_1");
     this->wLV2_1->SetParent(this->wLV2);
     this->lbLV2_1 = new ListBox(this->wLV2_1, 0, 0, 128, 32, true);
-    this->lbLV2_1->AddItem((char*)language.Get("ENV_TEMP").c_str());        //环境温度
-    this->lbLV2_1->AddItem((char*)language.Get("GROUP_INFO").c_str());      //电池组信息
+    this->lbLV2_1->AddItem((char*)env_temp.c_str());        //环境温度
+    this->lbLV2_1->AddItem((char*)group_info.c_str());      //电池组信息
     this->lbLV2_1->AddEventHandler(this);
     this->wLV2_1->AddWidget(this->lbLV2_1);
 
@@ -131,7 +232,7 @@ XbmUI::XbmUI()
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
     this->tePortSel = new TextEdit(this->wPortSel, 0, 0, 128, 16);
-    this->tePortSel->SetTipMessage((char*)language.Get("PORT_NO").c_str());     //端口编号
+    this->tePortSel->SetTipMessage((char*)port_no.c_str());     //端口编号
     this->tePortSel->SetMaxInputLength(2);
     this->tePortSel->AddEventHandler(this);
 
@@ -146,7 +247,7 @@ XbmUI::XbmUI()
     this->wRTest->SetParent(this->wMain);
     this->teRTest = new TextEdit(this->wRTest, 0, 0, 128, 16);
     // this->teRTest->SetTipMessage((char*)"输入组号:");
-    this->teRTest->SetTipMessage((char*)language.Get("INPUT_G_NUM").c_str());
+    this->teRTest->SetTipMessage((char*)input_g_num.c_str());
     this->teRTest->SetMaxInputLength(2);
     this->teRTest->AddEventHandler(this);
 
@@ -169,7 +270,7 @@ XbmUI::XbmUI()
 
     this->lPasswd = new widget::Label(this->wPasswd, 0, 0, 128, 16);
     // this->lPasswd->SetText("请输入密码");
-    this->lPasswd->SetText(language.Get("INPUT_PASSWD").c_str());
+    this->lPasswd->SetText(input_passwd.c_str());
     this->wPasswd->AddWidget(this->lPasswd);
 
     this->wNet = wm->CreateWindow("Net");
@@ -179,10 +280,10 @@ XbmUI::XbmUI()
     // this->lbNet->AddItem((char*)"子网掩码");
     // this->lbNet->AddItem((char*)"默认网关");
     // this->lbNet->AddItem((char*)"重置白名单");
-    this->lbNet->AddItem((char*)language.Get("IP_ADDRESS").c_str());
-    this->lbNet->AddItem((char*)language.Get("NETMASK").c_str());
-    this->lbNet->AddItem((char*)language.Get("DEFAULT_GW").c_str());
-    this->lbNet->AddItem((char*)language.Get("RESET_WHITELIST").c_str());
+    this->lbNet->AddItem((char*)ip_address.c_str());
+    this->lbNet->AddItem((char*)netmask_str.c_str());
+    this->lbNet->AddItem((char*)default_gw.c_str());
+    this->lbNet->AddItem((char*)reset_whitelist.c_str());
     this->lbNet->AddEventHandler(this);
     this->wNet->AddWidget(this->lbNet);
 
@@ -194,7 +295,7 @@ XbmUI::XbmUI()
     this->wIP->AddWidget(this->teIP);
     this->lIP = new widget::Label(this->wIP, 0, 0, 128, 16);
     // this->lIP->SetText("输入IP:");
-    this->lIP->SetText(language.Get("INPUT_IP").c_str());
+    this->lIP->SetText(input_ip.c_str());
     this->wIP->AddWidget(this->lIP);
 
     // mask
@@ -205,7 +306,7 @@ XbmUI::XbmUI()
     this->wMask->AddWidget(this->teMask);
     this->lMask = new widget::Label(this->wMask, 0, 0, 128, 16);
     // this->lMask->SetText("输入子网掩码:");
-    this->lMask->SetText(language.Get("INPUT_NETMASK").c_str());
+    this->lMask->SetText(input_netmask.c_str());
     this->wMask->AddWidget(this->lMask);
     //Gateway
     this->wGateway = wm->CreateWindow("Gateway");
@@ -215,14 +316,14 @@ XbmUI::XbmUI()
     this->wGateway->AddWidget(this->teGateway);
     this->lGateway = new widget::Label(this->wIP, 0, 0, 128, 16);
     // this->lGateway->SetText("输入网关:");
-    this->lGateway->SetText(language.Get("INPUT_GW").c_str());
+    this->lGateway->SetText(input_gw.c_str());
     this->wGateway->AddWidget(this->lGateway);
 
     this->wWhiteList = wm->CreateWindow("WhiteList");
     this->wWhiteList->SetParent(this->wNet);
     this->teWhiteList = new TextEdit(this->wWhiteList, 0, 0, 128, 16);
     // this->teWhiteList->SetTipMessage((char*)"确认重置白名单");
-    this->teWhiteList->SetTipMessage((char*)language.Get("CONFIRM_WHITE_LIST").c_str());
+    this->teWhiteList->SetTipMessage((char*)confirm_wl.c_str());
     this->teWhiteList->SetMaxInputLength(0);
     this->teWhiteList->AddEventHandler(this);
     this->lWhiteList=new widget::Label(this->wWhiteList, 0, 16, 128, 16);
@@ -301,19 +402,19 @@ void XbmUI::OnItemSelected(Widget *w, int index)
             break;
         case 2:
             this->menuLevel = 3;
-            this->lPasswd->SetText(language.Get("INPUT_PASSWD").c_str());
+            this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();
             break;
         case 3:
             this->menuLevel = 4;
-            this->lPasswd->SetText(language.Get("INPUT_PASSWD").c_str());
+            this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();
             break;
         case 4:
             this->menuLevel = 5;
-            this->lPasswd->SetText(language.Get("INPUT_PASSWD").c_str());
+            this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();
             break;
@@ -372,13 +473,13 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                 float fT2 = std::get<1>(data);
                 char buf[20];
                 if (fT1 <= ERROR_DATA_VALUE) {
-                    tsTemparature->AddItem("T1(℃)", language.Get("UNKNOWN").c_str());
+                    tsTemparature->AddItem("T1(℃)", unknown.c_str());
                 } else {
                     tsTemparature->AddItem("T1(℃)",UtilString::FloatToString(fT1,1).c_str());
                 }
 
                 if (fT2 <= ERROR_DATA_VALUE) {
-                    tsTemparature->AddItem("T2(℃)",language.Get("UNKNOWN").c_str());
+                    tsTemparature->AddItem("T2(℃)",unknown.c_str());
                 } else {
                     tsTemparature->AddItem("T2(℃)",UtilString::FloatToString(fT2,1).c_str());
                 }
@@ -397,25 +498,25 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                     if (group != nullptr) {
                         groupCnt++;
                         //组1:1节 12.0V 5.1A 充电 容量60%
-                        tScroll->AddItem(language.Get("GROUP_NO").c_str(), to_string(i + 1).c_str());  //组号
-                        tScroll->AddItem(language.Get("BAT_COUNT").c_str() ,to_string(std::get<0>(group->GetGroupData())).c_str()); //节数
+                        tScroll->AddItem(group_no.c_str(), to_string(i + 1).c_str());  //组号
+                        tScroll->AddItem(bat_count.c_str() ,to_string(std::get<0>(group->GetGroupData())).c_str()); //节数
 
                         auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
-                        tScroll->AddItem(language.Get("VV").c_str(), UtilString::FloatToString(fV, 1).c_str());    //电压V
+                        tScroll->AddItem(vv.c_str(), UtilString::FloatToString(fV, 1).c_str());    //电压V
 
                         if (fI <= ERROR_DATA_VALUE) {
-                            tScroll->AddItem(language.Get("AA").c_str(),"NA"); //电流A
+                            tScroll->AddItem(aa.c_str(),"NA"); //电流A
                         } else {
-                            tScroll->AddItem(language.Get("AA").c_str() , UtilString::FloatToString(fI, 1).c_str());    //电流A
+                            tScroll->AddItem(aa.c_str() , UtilString::FloatToString(fI, 1).c_str());    //电流A
                         }
                         if (status == GROUP_DISCHARGE) {
-                            tScroll->AddItem(language.Get("STATE").c_str(), language.Get("DISCHARGE").c_str());   //"状态", "放电"
+                            tScroll->AddItem(state.c_str(), discharge.c_str());   //"状态", "放电"
                         }else if (status == GROUP_FULLCHARGE) {
-                            tScroll->AddItem(language.Get("STATE").c_str(), language.Get("FLOAT_CHARGE").c_str());   //"状态", "浮充"
+                            tScroll->AddItem(state.c_str(), float_charge.c_str());   //"状态", "浮充"
                         }else if (status == GROUP_CHARGE) {
-                            tScroll->AddItem(language.Get("STATE").c_str(), language.Get("EQUAL_CHARGE").c_str());   //"状态", "均充"
+                            tScroll->AddItem(state.c_str(), equal_charge.c_str());   //"状态", "均充"
                         }else{
-                            tScroll->AddItem(language.Get("STATE").c_str(), language.Get("UNKNOWN").c_str());   //"状态", "未知"
+                            tScroll->AddItem(state.c_str(), unknown.c_str());   //"状态", "未知"
                         }
 // REMAIN_VOL = "剩余容量%"
 // MISS_VOL = "已放容量%"
@@ -424,30 +525,30 @@ void XbmUI::OnItemSelected(Widget *w, int index)
                         if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                             if (remainVolume <= 100 && remainVolume >= 0) {
                                 int iTemp = 100 - remainVolume;
-                                tScroll->AddItem(language.Get("REMAIN_VOL").c_str(), to_string(remainVolume).c_str());  //剩余容量%
-                                tScroll->AddItem(language.Get("MISS_VOL").c_str(),to_string(iTemp).c_str()); //已放容量%
+                                tScroll->AddItem(remain_vol.c_str(), to_string(remainVolume).c_str());  //剩余容量%
+                                tScroll->AddItem(miss_vol.c_str(),to_string(iTemp).c_str()); //已放容量%
                             } else if (remainVolume > 100) {
-                                tScroll->AddItem(language.Get("REMAIN_VOL").c_str(), "100");    //剩余容量%
-                                tScroll->AddItem(language.Get("MISS_VOL").c_str(), "0");  //已放容量%
+                                tScroll->AddItem(remain_vol.c_str(), "100");    //剩余容量%
+                                tScroll->AddItem(miss_vol.c_str(), "0");  //已放容量%
                             } else {
-                                tScroll->AddItem(language.Get("REMAIN_VOL").c_str(),"-");      //剩余容量%
-                                tScroll->AddItem(language.Get("MISS_VOL").c_str(),"-");      //已放容量%
+                                tScroll->AddItem(remain_vol.c_str(),"-");      //剩余容量%
+                                tScroll->AddItem(miss_vol.c_str(),"-");      //已放容量%
                             }
 
                             if (remainTime >= 0) {
-                                tScroll->AddItem(language.Get("REMAIN_TIME").c_str(),to_string(remainTime).c_str());  //剩余时间Min
+                                tScroll->AddItem(remain_time.c_str(),to_string(remainTime).c_str());  //剩余时间Min
                             } else {
-                                tScroll->AddItem(language.Get("REMAIN_TIME").c_str(),"-");    //剩余时间Min
+                                tScroll->AddItem(remain_time.c_str(),"-");    //剩余时间Min
                             }
                         } else {
-                            tScroll->AddItem(language.Get("REMAIN_VOL").c_str(),"-");  //剩余容量%
-                            tScroll->AddItem(language.Get("MISS_VOL").c_str(),"-");  //已放容量%
-                            tScroll->AddItem(language.Get("REMAIN_TIME").c_str(),"-");    //剩余时间Min
+                            tScroll->AddItem(remain_vol.c_str(),"-");  //剩余容量%
+                            tScroll->AddItem(miss_vol.c_str(),"-");  //已放容量%
+                            tScroll->AddItem(remain_time.c_str(),"-");    //剩余时间Min
                         }
                     }
                 }
                 if(groupCnt == 0){
-                    tScroll->AddItem(language.Get("GROUP_INFO").c_str(),language.Get("NOT_EXIST").c_str());    //"电池组信息","不存在"
+                    tScroll->AddItem(group_info.c_str(),no_exist.c_str());    //"电池组信息","不存在"
                 }
                 wAutoScroll->SetParent(this->wLV2_1);
                 wAutoScroll->Show();
@@ -498,13 +599,13 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         }
         else //提示密码输入有误
         {
-            this->lPasswd->SetText((language.Get("PASSWD_INVALID") + " :-(").c_str());     //密码无效 :-(
+            this->lPasswd->SetText((passwd_invalid + " :-(").c_str());     //密码无效 :-(
         }
     }else if(w==this->teLV1){
 
         int grpNum=parseInt(txt);
         if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
-            this->lTip->SetText((language.Get("INPUT_ILLEGAL") + " :-(").c_str());    //输入非法 :-(
+            this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
             return;
         }
 
@@ -519,7 +620,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         }
         aMng.GetRealTimeAlarm(grpNum, alarmList);
         if (alarmList.empty()) {
-            this->lTip->SetText(language.Get("NO_DATA").c_str());  //无数据
+            this->lTip->SetText(no_data.c_str());  //无数据
             return;
         }
         tScroll->StartScroll();
@@ -593,7 +694,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
 
                 tScroll->AddItem(line1,line2);
 
-                tScroll->AddItem(language.Get("TRIGGER_V").c_str(),sValue.c_str());  //触发值
+                tScroll->AddItem(trigger_v.c_str(),sValue.c_str());  //触发值
             }
             wAutoScroll->SetParent(this->wLV1);
             wAutoScroll->Show();
@@ -601,7 +702,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
     }else if(w==this->teBatGrp){
         int grpNum=parseInt(txt);
         if(grpNum > XBAT_MAX_GROUP_NUM || grpNum <= 0){
-            lBatGrp->SetText(language.Get("INPUT_ILLEGAL").c_str());   //输入非法
+            lBatGrp->SetText(input_illegal.c_str());   //输入非法
         }else{
             m_iGroupIndex=grpNum;
             lBatNum->SetText("");
@@ -611,7 +712,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
     }else if(w==this->teBatNum){
         int batNum=parseInt(txt);
         if (batNum <= 0 || batNum > XBAT_MAX_BAT_NUM+1) {
-            lBatNum->SetText(language.Get("INPUT_ILLEGAL").c_str());   //输入非法
+            lBatNum->SetText(input_illegal.c_str());   //输入非法
             return;
         }
 
@@ -619,7 +720,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         //注 m_iGroupIndex 显示输入从 1开始  但获取数据从0开始
         auto group = gMng.GetGroup(m_iGroupIndex - 1);
         if (group == nullptr) {
-            lBatNum->SetText(language.Get("INPUT_ILLEGAL").c_str());   //输入非法
+            lBatNum->SetText(input_illegal.c_str());   //输入非法
             return;
         }
 
@@ -628,20 +729,20 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         tScroll->SetItemWidth(-1);
         auto bat = group->GetBattery(batNum);
         if (bat) {
-            tScroll->AddItem(language.Get("GROUP_NO").c_str(),to_string(m_iGroupIndex).c_str());  //组号
-            tScroll->AddItem(language.Get("NUMBER").c_str(),to_string(batNum).c_str()); //编号
+            tScroll->AddItem(group_no.c_str(),to_string(m_iGroupIndex).c_str());  //组号
+            tScroll->AddItem(number.c_str(),to_string(batNum).c_str()); //编号
 
             auto md = bat->GetMeasureData();
             float v = std::get<0>(md);
             float t = std::get<1>(md);
             float r = std::get<2>(md);
-            tScroll->AddItem(language.Get("VV").c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
-            tScroll->AddItem((language.Get("TEMP")+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+            tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
+            tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
 
             if (r <= ERROR_DATA_VALUE) {
-                tScroll->AddItem((language.Get("R")+"mΩ").c_str(),language.Get("UNKNOWN").c_str());  //内阻mΩ
+                tScroll->AddItem((r_str+"mΩ").c_str(),unknown.c_str());  //内阻mΩ
             } else {
-                tScroll->AddItem((language.Get("R")+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
+                tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
             }
 
             auto rd = bat->GetRemainData();
@@ -651,15 +752,15 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
             if(soh >= 0 && soh <= 100){
                 tScroll->AddItem("SOH%",to_string(soh).c_str());
             }else{
-                tScroll->AddItem("SOH%",language.Get("UNKNOWN").c_str());    //未知
+                tScroll->AddItem("SOH%",unknown.c_str());    //未知
             }
             if(remainVolume>=0 && remainVolume <=100){
-                tScroll->AddItem(language.Get("REMAIN_VOL").c_str(),to_string(remainVolume).c_str());   //剩余容量%
+                tScroll->AddItem(remain_vol.c_str(),to_string(remainVolume).c_str());   //剩余容量%
             }else{
-                tScroll->AddItem(language.Get("REMAIN_VOL").c_str(),language.Get("UNKNOWN").c_str());   //"剩余容量%","未知"
+                tScroll->AddItem(remain_vol.c_str(),unknown.c_str());   //"剩余容量%","未知"
             }
         } else {
-            tScroll->AddItem(language.Get("BAT_INFO").c_str(),language.Get("NO").c_str());  //"电池信息","无"
+            tScroll->AddItem(bat_info.c_str(),no.c_str());  //"电池信息","无"
         }
 
         wAutoScroll->SetParent(this->wBatNum);
@@ -667,7 +768,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
     }else if(w==tePortSel){
         int port=parseInt(txt);
         if (port <= 0 || port > XBAT_MAX_XBUS_NUM){
-            lPortSel->SetText(language.Get("INPUT_ILLEGAL").c_str());      //输入非法
+            lPortSel->SetText(input_illegal.c_str());      //输入非法
             return;
         }
 
@@ -677,7 +778,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
             auto status = xbus->GetXbusStatus();
             if (status == XBUS_FREE) {
                 //自动编址之前  删除包含端口的组
-                lPortSel->SetText((language.Get("INPUT_ILLEGAL") + "...").c_str());     //编址中...
+                lPortSel->SetText((input_illegal + "...").c_str());     //编址中...
                 xbus->ExcAutoAddress();
                 while (true) {
                     status = xbus->GetXbusStatus();
@@ -700,30 +801,30 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
                 }
                 lPortSel->SetText(tempStr.c_str());
             } else {
-                lPortSel->SetText(language.Get("ADDRESS_F").c_str());  //编址失败
+                lPortSel->SetText(address_f.c_str());  //编址失败
             }
         }
     }else if(w==teRTest){
 
         int iGroup = parseInt(txt);
         if (iGroup <= 0 || iGroup > XBAT_MAX_GROUP_NUM){
-            lRTest->SetText(language.Get("INPUT_ILLEGAL").c_str());    //输入非法
+            lRTest->SetText(input_illegal.c_str());    //输入非法
             return;
         }
 
         auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
         if (group == nullptr) {
-            lRTest->SetText(language.Get("R_TEST_F").c_str());    //内阻测试失败
+            lRTest->SetText(r_test_f.c_str());    //内阻测试失败
             return;
         }
         string errMsg = "";
         int rc = group->MeasureAllR(1, errMsg);
         if (rc != 0) {
-            string s = language.Get("R_TEST_F") + to_string(rc);  //内阻测试失败
+            string s = r_test_f + to_string(rc);  //内阻测试失败
             lRTest->SetText(s.c_str());
             return;
         }
-        lRTest->SetText((language.Get("R_TESTING")+"...").c_str());    //内阻测试中...
+        lRTest->SetText((r_testing+"...").c_str());    //内阻测试中...
         auto rTestHandler = [&](int iGroupIndex) {
             auto g = GroupManager::GetInstance().GetGroup(iGroup-1);
             if (g) {
@@ -734,7 +835,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
                     std::this_thread::sleep_for(100ms);
                 }
             }
-            lRTest->SetText(language.Get("R_TEST_OK").c_str());    //内阻测试成功
+            lRTest->SetText(r_test_ok.c_str());    //内阻测试成功
         };
         std::thread th(rTestHandler, iGroup - 1);
         th.detach();
@@ -742,32 +843,32 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
         ipaddress=string(txt);
         int r=setNetConfig();
         if(r == 0){
-            lNetSetResult->SetText(language.Get("SET_OK").c_str());     //设置成功
+            lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
-            lNetSetResult->SetText(language.Get("SET_F").c_str());      //设置失败
+            lNetSetResult->SetText(set_f.c_str());      //设置失败
         }
         wNetSetResult->Show();
     }else if(w==teMask){
         netmask=string(txt);
         int r=setNetConfig();
         if(r==0){
-            lNetSetResult->SetText(language.Get("SET_OK").c_str());     //设置成功
+            lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
-            lNetSetResult->SetText(language.Get("SET_F").c_str());     //设置失败
+            lNetSetResult->SetText(set_f.c_str());     //设置失败
         }
         wNetSetResult->Show();
     }else if(w==teGateway){
         gateway=string(txt);
         int r=setNetConfig();
         if(r==0){
-            lNetSetResult->SetText(language.Get("SET_OK").c_str());     //设置成功
+            lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
-            lNetSetResult->SetText(language.Get("SET_OK").c_str());     //设置失败
+            lNetSetResult->SetText(set_ok.c_str());     //设置失败
         }
         wNetSetResult->Show();
     } else if(w==teWhiteList) {
         ConfigSystem::GetInstance().DelAllWhiteList();
-        lNetSetResult->SetText( language.Get("WHITE_LIST_RESET_OK").c_str());   //白名单重置成功
+        lNetSetResult->SetText( wl_reset_ok.c_str());   //白名单重置成功
         wNetSetResult->Show();
     }
 }
@@ -785,22 +886,23 @@ void XbmUI::runLoop()
     auto &language = ConfigLanguage::GetInstance();
     while (true)
     {
+        RloadLanguage();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
-            RloadLanguage();
-            string str1 = language.Get("RUNNING")+":" ;   //运行
+            string str1 = running ;   //运行
             int size = AlarmManager::GetInstance().GetAlarmSize();
             if (size) {
-                str1 += language.Get("ALARM") ; //告警
+                str1 += alarm_str ; //告警
             } else {
-                str1 += language.Get("NORMAL"); //正常
+                str1 += normal; //正常
             }
-            string str2 = language.Get("ALARM_INFO")+ ":" + to_string(size);    //告警信息:
+            string str2 = alarm_info+ ":" + to_string(size);    //告警信息:
 
             this->lbSystem->SetItem(0, (char*)str1.c_str());
             this->lbSystem->SetItem(1, (char*)str2.c_str());
             this->wSystem->Show();
-            std::this_thread::sleep_for(120000ms);
+            std::this_thread::sleep_for(3000ms);
+            //std::this_thread::sleep_for(120000ms);
 
         } else {
             //当前非概览页面，检测时间，如果2min无操作则跳回概览页面
