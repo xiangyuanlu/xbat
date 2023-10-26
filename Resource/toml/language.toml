@@ -110,6 +110,7 @@ G_ALARM_THRESHOLD_C = "充电电流上限,放电电流上限,内阻变化率上�
 GROUP = "组"
 CALI_CSV_HEAD = "端口号,电池组号,模块类型,模块编号,校准内容,导出值,导出时间,导入值\n"
 R_MODEL = "内阻采集模块"
+LOGIN_F = "登录失败，用户名或密码错误"
 
 [en]
 V = "Voltage"
@@ -217,3 +218,4 @@ G_ALARM_THRESHOLD_C = "I Charge Top,I Discharge Top,R Change Rate Top,R Imblance
 GROUP = "Group"
 CALI_CSV_HEAD = "Port No,Group No,Model Type,Model No,Calibrate Content,Export Value,Export Time,Import Value\n"
 R_MODEL = "R Model"
+LOGIN_F = "Login failed, user or passwd incorrect"

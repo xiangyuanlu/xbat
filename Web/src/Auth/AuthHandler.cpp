@@ -3,6 +3,7 @@
 #include <UserLog.h>
 
 #include <cinatra/nlohmann_json.hpp>
+#include <ConfigLanguage.h>
 
 using namespace nlohmann;
 using namespace Xbat::Config;
@@ -44,8 +45,12 @@ void handleLogin(request& req, response& res) {
                                    req_content_type::json);
         return;
     } while (false);
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto &language = ConfigLanguage::GetInstance();
+
     rJs["error_code"] = "99";
-    rJs["error_msg"] = "登录失败，用户名或密码错误";
+    rJs["error_msg"] = language.Get(lg, "LOGIN_F");
     res.set_status_and_content(status_type::ok, rJs.dump(),
                                req_content_type::json);
 }
