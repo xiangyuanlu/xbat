@@ -159,6 +159,10 @@ void handleAddGroup(request& req, response& res) {
         return;
     }
 
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto &language = ConfigLanguage::GetInstance();
+
     auto i_load = js.find("i_load");
     if (i_load != js.end()) {
         info.load_cur = js["i_load"].get<float>();
@@ -170,12 +174,12 @@ void handleAddGroup(request& req, response& res) {
             do {
                 //0--解析出参数和参数文件
                 if (access(filePath.c_str(), F_OK) != 0) {
-                    errMsg = "缺少放电参数文件";
+                    errMsg = language.Get(lg, "LACK_DISCHARGE_PARAM_FILE");
                     break;
                 }
 
                 if (info.std_vol <= 0 || info.load_cur <= 0) {
-                    errMsg = "没有标准容量或负载电流";
+                    errMsg = language.Get(lg, "LACK_CAP_OR_I");
                     break;
                 }
 
@@ -195,12 +199,13 @@ void handleAddGroup(request& req, response& res) {
                 //计算放电容量
                 float fCe = soc.CountAllVol(info.std_vol, info.load_cur, fT);
                 if (fCe <= 0.000001) {
-                    errMsg = "校验失败，无法计算出放电容量";
+                    errMsg = language.Get(lg, "CHECK_FAILED_CANNOT_CALC_DISCHARGE_CAP");
                     break;
                 }
 
                 if ((fabs(info.std_cap - fCe) / info.std_cap) > 0.3) {
-                    errMsg = "校验失败，放电容量与标准容量相差超出30%";
+                    // errMsg = "校验失败，放电容量与标准容量相差超出30%";
+                    errMsg = language.Get(lg, "CHECK_FAILED_CAP_DISTANCE_BIG");
                     break;
                 }
             } while (false);
@@ -324,11 +329,16 @@ void handleAddGroup(request& req, response& res) {
 void handleGroup(request& req, response& res) {
     json rJson;
 
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto &language = ConfigLanguage::GetInstance();
+
     if (req.get_method() != "GET") {
         if (XNorth::NorthManager::GetInstance().GetSleepStatus() != 0) {
             json rJson;
             rJson["error_code"] = "99";
-            rJson["error_msg"] = "休眠状态下，编辑组失败";
+            // rJson["error_msg"] = "休眠状态下，编辑组失败";
+            rJson["error_msg"] = language.Get(lg, "EDIT_GROUP_FAILED_SLEEP");
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
         }
