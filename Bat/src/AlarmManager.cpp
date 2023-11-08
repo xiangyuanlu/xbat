@@ -856,12 +856,12 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     string info = alarm->GetContent(lg);
     auto s = info.find(",");
     if (s != string::npos) {
-      info.replace(s, 1, " ");
+      info.replace(s, 1, ".");
     }
     content += to_string(iCount) + "," + sGroup + "," + alarm->GetName(lg) + "," + info + ",";
     content += UtilTime::TimestampToString((time_t)alarm->alarmTime_, 0) + ",";
     content += UtilTime::TimestampToString((time_t)alarm->restoreTime_, 0) + ",";
-    content += alarm->restoreTime_ > 0 ? language.Get(lg, "R_NORMAL") : language.Get(lg, "ALARM");
+    content += alarm->restoreTime_ > 0 ? language.Get(lg, "R_NORMAL") : language.Get(lg, "ACTIVE");
     content += "\n";
 
     if (content.size() > 65536) {  // 64k
