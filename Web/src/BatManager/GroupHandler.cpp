@@ -17,6 +17,7 @@
 #include <ConfigSOC.h>
 #include <NorthManager.h>
 #include <ConfigLanguage.h>
+#include <spdlog/spdlog.h>
 
 CMRC_DECLARE(csv);
 
@@ -842,19 +843,21 @@ void handleGroupDetail(request& req, response& res) {
     }else if (req.get_method() == "POST"){
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
+
         json js = json::parse(bodyStr.c_str());
         try{
-            json js_data = js["data"];
-            std::vector<std::string> lts = js_data.at("list").get<std::vector<std::string> >();
             auto& configGroup = ConfigGroup::GetInstance();
             GroupManager& groupMgr = GroupManager::GetInstance();
-            for(auto & r_str:lts){
-                json js = json::parse(r_str);
+            json js_data = js["data"];
+            for(int i = 0; i < js_data.size(); i++){
+                json js = js_data[i];
                 int gup_idx = js["group"].get<int>();
                 int bat_idx = js["bat_index"].get<int>();
                 float r_init = js["r_init"].get<float>();
-                configGroup.SetRSensorRValue(gup_idx,bat_idx,r_init, true);
-                auto group = groupMgr.GetGroup(bat_idx);
+                SPDLOG_ERROR("r_init gp :{0}  bat:{1}  r_init:{2}", gup_idx,bat_idx, r_init);
+                //group start form 0,but battery start form 1
+                configGroup.SetRSensorRValue(gup_idx,bat_idx -1,r_init, true);
+                auto group = groupMgr.GetGroup(gup_idx);
                 if(nullptr != group){
                     auto bat = group->GetBattery(bat_idx);{
                         if (nullptr != bat){
@@ -863,14 +866,17 @@ void handleGroupDetail(request& req, response& res) {
                     }
                 }
             }
+                            configGroup.FileChange();
+                configGroup.Save();
         }
         catch (const std::exception& e) {
-            json rJson;
             rJson["error_code"] = "99";
             rJson["error_msg"] = "Set Failed, param error";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
         }
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
     }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
