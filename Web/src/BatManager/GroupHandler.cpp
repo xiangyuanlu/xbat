@@ -854,7 +854,7 @@ void handleGroupDetail(request& req, response& res) {
                 int gup_idx = js["group"].get<int>();
                 int bat_idx = js["bat_index"].get<int>();
                 float r_init = js["r_init"].get<float>();
-                SPDLOG_ERROR("r_init gp :{0}  bat:{1}  r_init:{2}", gup_idx,bat_idx, r_init);
+                SPDLOG_TRACE("r_init gp :{0}  bat:{1}  r_init:{2}", gup_idx,bat_idx, r_init);
                 //group start form 0,but battery start form 1
                 configGroup.SetRSensorRValue(gup_idx,bat_idx -1,r_init, true);
                 auto group = groupMgr.GetGroup(gup_idx);
@@ -875,6 +875,37 @@ void handleGroupDetail(request& req, response& res) {
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
         }
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    }
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleGroupRinit(request& req, response& res) {
+    json rJson;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    auto& configGroup = ConfigGroup::GetInstance();
+
+    if (req.get_method() == "POST"){
+        for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+            auto group = groupMgr.GetGroup(i);
+            if(nullptr != group){
+                auto size = group->GetBatsSize();
+                for(int j = 0; j < size;j++){
+                    auto bat = group->GetBattery(j+1);{
+                    if (nullptr != bat){
+                        float dummy = 1.0f;
+                        bat->SetRInit(dummy, true);
+                        SPDLOG_TRACE("r_init set :{0}  bat:{1}  r_init:{2}", i,j, bat->GetRInit());
+                        configGroup.SetRSensorRValue(i,j,bat->GetRInit(), true);
+                        }
+                    }
+                }
+            }
+        }
+        configGroup.FileChange();
+        configGroup.Save();
+
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
     }
@@ -1476,6 +1507,5 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
     server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData);//set all sleep status
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
-
-
+    server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit);//初始值设置
 }

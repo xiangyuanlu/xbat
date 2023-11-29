@@ -33,7 +33,8 @@ class Battery : public Transfer::Transaction {
   //设置电池的告警值
   void SetAlarm(AlarmType type, bool alarm);
 
-  void SetRInit(float r);
+  void SetRInit(float r, bool key = false);
+  float GetRInit();
 
  private:
   void InitTelemetry();

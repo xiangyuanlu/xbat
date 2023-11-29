@@ -132,8 +132,8 @@ int Battery::Invalidate(int mod) {
     vEquilibrium_ = INIT_DATA_VALUE;
     tRate_ = INIT_DATA_VALUE;
   }
-  SPDLOG_DEBUG("battery_data group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5}",
-          group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_);
+  SPDLOG_DEBUG("bat group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5}, rbase:{6}, rinit:{7}",
+          group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_, fRBase_,fRInit_);
   //采集结果返回，所有的北向标量测点都会更新
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
@@ -227,8 +227,20 @@ void Battery::SetAlarm(AlarmType type, bool alarm) {
   }
 }
 
-  void Battery::SetRInit(float r){
-    fRInit_ = r;
+  void Battery::SetRInit(float r, bool one_key){
+    if( false == one_key){
+      fRInit_ = r;
+    }else{
+      if (rValue_ > ERROR_DATA_VALUE + 1 && fabs(rValue_ -0.0f ) > 0.00005f ){
+        fRInit_ = rValue_;
+      }else{
+        fRInit_ = fRBase_;
+      }
+    }
+  }
+
+  float Battery::GetRInit(){
+    return fRInit_;
   }
 
 void Battery::InitTelemetry() {
