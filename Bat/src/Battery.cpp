@@ -3,12 +3,13 @@
 #include <Transfer/XbusManager.h>
 #include <UtilString.h>
 #include <spdlog/spdlog.h>
+#include <cmath>
 
 using namespace Xbat::Transfer;
 namespace Xbat {
 
 Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR_base, int pushTime, float allVolume,
-                 int allTime)
+                 int allTime, float fR_init)
     : port_(port),
       group_(group),
       addr_(addr),
@@ -16,7 +17,8 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
       fRBase_(fR_base),
       valuePushMax_(pushTime),
       allDischargeVolume_(allVolume),
-      allDischargeTime_(allTime) {
+      allDischargeTime_(allTime),
+      fRInit_(fR_init) {
   vValue_ = INIT_DATA_VALUE;
   tValue_ = INIT_DATA_VALUE;
   rValue_ = fR > 0.1 ? fR : INIT_DATA_VALUE;
@@ -39,7 +41,7 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
 
 Battery::~Battery() {}
 
-json Battery::GetInfo() {
+json Battery::GetInfo(bool r_only) {
   json js;
   json nul;
 
@@ -50,32 +52,37 @@ json Battery::GetInfo() {
       js[keyStr] = Util::UtilString::FloatToString(value, bit);
     }
   };
-
   js["group"] = group_;
   js["bat_index"] = batIndex_;
-  checkFloatData("voltage", vValue_, 3);
-  checkFloatData("temperature", tValue_, 1);
-  checkFloatData("r", rValue_, 2);
-  checkFloatData("r_equilibrium", rEquilibrium_, 2);
-  checkFloatData("r_rate", rRate_, 1);
-  checkFloatData("v_equilibrium", vEquilibrium_, 2);
-  checkFloatData("t_rate", tRate_, 2);  //增加温度变化率
+  if(false == r_only){
+    checkFloatData("voltage", vValue_, 3);
+    checkFloatData("temperature", tValue_, 1);
+    checkFloatData("r", rValue_, 2);
+    checkFloatData("r_equilibrium", rEquilibrium_, 2);
+    checkFloatData("r_rate", rRate_, 1);
+    checkFloatData("v_equilibrium", vEquilibrium_, 2);
+    checkFloatData("t_rate", tRate_, 2);  //增加温度变化率
 
-  if (remainVolume_ >= 0) {
-    js["remain_volume"] = remainVolume_;
-  } else if (remainVolume_ > INIT_DATA_VALUE) {
-    js["remain_volume"] = "NA";
-  } else {
-      js["remain_volume"] = "-";
+    if (remainVolume_ >= 0) {
+      js["remain_volume"] = remainVolume_;
+    } else if (remainVolume_ > INIT_DATA_VALUE) {
+      js["remain_volume"] = "NA";
+    } else {
+        js["remain_volume"] = "-";
+    }
+    if (soh_ >= 0) {
+        js["soh"] = soh_;
+    } else if (soh_ > INIT_DATA_VALUE) {
+        js["soh"] = "NA";
+    } else {
+        js["soh"] = "-";
+    }
+    js["time"] = lastMeasureTime_;
+  }else{
+    checkFloatData("r", rValue_, 2);
+    checkFloatData("r_base", fRBase_, 2);
+    checkFloatData("r_init", fRInit_, 2);
   }
-  if (soh_ >= 0) {
-      js["soh"] = soh_;
-  } else if (soh_ > INIT_DATA_VALUE) {
-      js["soh"] = "NA";
-  } else {
-      js["soh"] = "-";
-  }
-  js["time"] = lastMeasureTime_;
   return js;
 }
 
@@ -101,7 +108,11 @@ int Battery::Invalidate(int mod) {
       rValue_ = r;
     }
     if (rValue_ > 0) {
-      rRate_ = fabs((rValue_ - fRBase_) * 100 / fRBase_);
+      if(fabs(fRInit_ -0.0f ) < 0.00005f){
+      rRate_ = fabs((rValue_ - fRBase_) * 100 / fRBase_);}
+      else{
+      rRate_ = fabs((rValue_ - fRInit_) * 100 / fRInit_);
+      }
     } else {
       rRate_ = ERROR_DATA_VALUE;
       rEquilibrium_ = ERROR_DATA_VALUE;
@@ -215,6 +226,10 @@ void Battery::SetAlarm(AlarmType type, bool alarm) {
       break;
   }
 }
+
+  void Battery::SetRInit(float r){
+    fRInit_ = r;
+  }
 
 void Battery::InitTelemetry() {
   string pid = "0_" + to_string(group_ + 1);

@@ -351,6 +351,7 @@ int ConfigGroup::AddGroupBattery(int groupId, int port, int addr) {
   bat.insert_or_assign("port", port);
   bat.insert_or_assign("addr", addr);
   bat.insert_or_assign("r_value", 0.0f);
+  bat.insert_or_assign("r_init", 0.0f);
   bat.is_inline(true);
 
   auto pos = batArr->begin();
@@ -542,10 +543,10 @@ int ConfigGroup::GetGroupBatNum(int groupId) {
   return 0;
 }
 
-tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId, int index) {
+tuple<int, int, float, float, int, float> ConfigGroup::GetGroupBattery(int groupId, int index) {
   auto group = GetGroupTable(groupId);
   if (!group) {
-    return {-1, -1, 0, -1, 0};
+    return {-1, -1, 0, -1, 0, 0};
   }
 
   int port = (*group)["battery"][index]["port"].value_or(-1);
@@ -553,7 +554,8 @@ tuple<int, int, float, float, int> ConfigGroup::GetGroupBattery(int groupId, int
   float r_value = (*group)["battery"][index]["r_value"].value_or(0.0f);
   float allVolume = (*group)["battery"][index]["discharge_volume"].value_or(-1.0f);
   int allTime = (*group)["battery"][index]["discharge_time"].value_or(0);
-  return {port, addr, r_value, allVolume, allTime};
+  float r_init = (*group)["battery"][index]["r_init"].value_or(0.0f);
+  return {port, addr, r_value, allVolume, allTime, r_init};
 }
 
 int ConfigGroup::GetGroupISensorNum(int groupId) {
@@ -601,7 +603,7 @@ tuple<int, int> ConfigGroup::GetGroupVSensor(int groupId, int index) {
   return {port, addr};
 }
 
-int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
+int ConfigGroup::SetRSensorRValue(int groupId, int index, float value, bool r_init) {
   std::unique_lock<mutex> lk(mtxFile_);
   auto group = GetGroupTable(groupId);
   if (!group) {
@@ -609,7 +611,11 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value) {
   }
   auto bat = (*group)["battery"][index].as_table();
   if (bat) {
-    bat->insert_or_assign("r_value", value);
+    if(false == r_init){
+      bat->insert_or_assign("r_value", value);
+    }else{
+      bat->insert_or_assign("r_init", value);
+    }
   }
   return 0;
 }

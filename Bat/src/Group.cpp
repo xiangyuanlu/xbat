@@ -44,12 +44,12 @@ Group::Group(int index) : groupIndex_(index) {
   int batNum = config.GetGroupBatNum(groupIndex_);
   //    SPDLOG_ERROR("group {0} init batNum{1}", index, batNum);
   for (int i = 0; i < batNum; i++) {
-    auto [port, addr, rValue, allVolume, allTime] = config.GetGroupBattery(groupIndex_, i);
+    auto [port, addr, rValue, allVolume, allTime, rInit] = config.GetGroupBattery(groupIndex_, i);
     if (port < 0 || port > XBAT_MAX_XBUS_NUM || addr <= 0 || addr > 255) {
       continue;
     }
     shared_ptr<Battery> bat = make_shared<Battery>(port, groupIndex_, addr, i + 1, rValue, groupInfo_.ir_bm,
-                                                   valuePushMax_, allVolume, allTime);
+                                                   valuePushMax_, allVolume, allTime, rInit);
     batterys_.push_back(bat);
   }
 
@@ -470,7 +470,7 @@ tuple<int, int, int, int, int, int> Group::GetAlarmData() {
   return {alarmStatus_[0], alarmStatus_[1], alarmStatus_[2], alarmStatus_[3], alarmStatus_[4], alarmStatus_[5]};
 }
 
-json Group::GetBatDataDetail(int num, int size, int addr) {
+json Group::GetBatDataDetail(int num, int size, int addr,bool r_only) {
   json jsData;
   json jsList = json::array();
   int total = batterys_.size();
@@ -479,7 +479,7 @@ json Group::GetBatDataDetail(int num, int size, int addr) {
 
   if (addr != 0) {
     if (addr > 0 && addr <= total) {
-      jsList.push_back(batterys_[addr - 1]->GetInfo());
+      jsList.push_back(batterys_[addr - 1]->GetInfo(r_only));
     }
     jsData["total"] = 1;
     jsData["list"] = jsList;
@@ -495,7 +495,7 @@ json Group::GetBatDataDetail(int num, int size, int addr) {
         if (jsList.size() >= size) {
           break;
         }
-        jsList.push_back(sensor->GetInfo());
+        jsList.push_back(sensor->GetInfo(r_only));
       }
     }
   }
@@ -605,6 +605,7 @@ void Group::SaveAllBatRValue() {
 
 int Group::GetStartBat() { return startBat; }
 void Group::SetStartBat(int batIdx) { startBat = batIdx; }
+int Group::GetBatsSize(){ return batterys_.size();}
 
 float Group::GetStdV(){
         return groupInfo_.std_vol;

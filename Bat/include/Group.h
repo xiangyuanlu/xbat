@@ -29,7 +29,7 @@ class Group : public Transfer::Transaction {
   //充电电流过高、放电电流过高、电压不均、内阻不均
   tuple<int, int, int, int, int, int> GetAlarmData();
 
-  json GetBatDataDetail(int num, int size, int addr = 0);  //获取详细数据信息
+  json GetBatDataDetail(int num, int size, int addr = 0, bool r_only = false);  //获取详细数据信息
 
   int GetRCollectStatus() { return collectRStatus_; };  //获取内阻测试状态
 
@@ -63,6 +63,7 @@ class Group : public Transfer::Transaction {
   int GetStartBat();
   void SetStartBat(int batIdx);
   float GetStdV();
+  int GetBatsSize();
 
  private:
   void InitTelemetry();

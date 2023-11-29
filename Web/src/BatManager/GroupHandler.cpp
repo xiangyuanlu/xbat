@@ -236,7 +236,6 @@ void handleAddGroup(request& req, response& res) {
     auto& configGroup = ConfigGroup::GetInstance();
     configGroup.AddGroup(groupId);
     configGroup.SetGroupInfo(groupId, info);
-
     vector<tuple<int, int>> delVct;
     int vctIndex = 0;
     //删除电流模块
@@ -817,23 +816,62 @@ void handleGroupSummary(request& req, response& res) {
 
 void handleGroupDetail(request& req, response& res) {
     json rJson;
-    int32_t group = req.get_query_value<int32_t>("group");
-    int32_t number = req.get_query_value<int32_t>("number");
-    int32_t size = req.get_query_value<int32_t>("size");
+    if (req.get_method() == "GET") {
+        int32_t group = req.get_query_value<int32_t>("group");
+        int32_t number = req.get_query_value<int32_t>("number");
+        int32_t size = req.get_query_value<int32_t>("size");
 
-    int32_t bat_index = 0;
-    if (!req.get_query_value("bat_index").empty()) {
-        bat_index = req.get_query_value<int32_t>("bat_index");
+        int32_t bat_index = 0;
+        if (!req.get_query_value("bat_index").empty()) {
+            bat_index = req.get_query_value<int32_t>("bat_index");
+        }
+
+        int32_t r_only_flag = 0;
+        if (!req.get_query_value("r_only").empty()) {
+            r_only_flag = req.get_query_value<int32_t>("r_only");
+        }
+        bool r_only = r_only_flag > 0 ? true : false;
+        GroupManager& groupMgr = GroupManager::GetInstance();
+        auto groupPtr = groupMgr.GetGroup(group);
+        if (groupPtr) {
+            rJson["data"] = groupPtr->GetBatDataDetail(number, size, bat_index, r_only);
+        }
+
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    }else if (req.get_method() == "POST"){
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        try{
+            json js_data = js["data"];
+            std::vector<std::string> lts = js_data.at("list").get<std::vector<std::string> >();
+            auto& configGroup = ConfigGroup::GetInstance();
+            GroupManager& groupMgr = GroupManager::GetInstance();
+            for(auto & r_str:lts){
+                json js = json::parse(r_str);
+                int gup_idx = js["group"].get<int>();
+                int bat_idx = js["bat_index"].get<int>();
+                float r_init = js["r_init"].get<float>();
+                configGroup.SetRSensorRValue(gup_idx,bat_idx,r_init, true);
+                auto group = groupMgr.GetGroup(bat_idx);
+                if(nullptr != group){
+                    auto bat = group->GetBattery(bat_idx);{
+                        if (nullptr != bat){
+                            bat->SetRInit(r_init);
+                        }
+                    }
+                }
+            }
+        }
+        catch (const std::exception& e) {
+            json rJson;
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Set Failed, param error";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
     }
-
-    GroupManager& groupMgr = GroupManager::GetInstance();
-    auto groupPtr = groupMgr.GetGroup(group);
-    if (groupPtr) {
-        rJson["data"] = groupPtr->GetBatDataDetail(number, size, bat_index);
-    }
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -1426,7 +1464,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold, check_host{}, log_user{});//告警阈值
     server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold, check_host{}, log_user{});//导入告警文件
     server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary);//电池组 - 概要信息
-    server->set_http_handler<GET>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
+    server->set_http_handler<GET, POST>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
     server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
     server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节

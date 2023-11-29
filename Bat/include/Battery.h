@@ -13,10 +13,10 @@ class Battery : public Transfer::Transaction {
 
  public:
   Battery(int port, int group, int addr, int batIndex, float fR, float fR_base, int pushTime, float allVolume,
-          int allTime);
+          int allTime, float fR_init);
   ~Battery();
 
-  json GetInfo();
+  json GetInfo(bool r_only= false);
   void Start();
   void Stop();
 
@@ -32,6 +32,8 @@ class Battery : public Transfer::Transaction {
   shared_ptr<Sensor> GetSensor();
   //设置电池的告警值
   void SetAlarm(AlarmType type, bool alarm);
+
+  void SetRInit(float r);
 
  private:
   void InitTelemetry();
@@ -52,6 +54,7 @@ class Battery : public Transfer::Transaction {
 
   //计算值
   float fRBase_;        //内阻基准值
+  float fRInit_;        //内组初始值
   float vEquilibrium_;  //电压均衡度
   float rEquilibrium_;  //内阻均衡度
   float rRate_;         //内阻变化率
