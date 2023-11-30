@@ -239,8 +239,8 @@ void Battery::SetAlarm(AlarmType type, bool alarm) {
     }
   }
 
-  float Battery::GetRInit(){
-    return fRInit_;
+  tuple<float, float, float> Battery::GetRInfo(){
+    return {fRBase_, fRInit_,rValue_};
   }
 
 void Battery::InitTelemetry() {

@@ -34,7 +34,7 @@ class Battery : public Transfer::Transaction {
   void SetAlarm(AlarmType type, bool alarm);
 
   void SetRInit(float r, bool key = false);
-  float GetRInit();
+  tuple<float, float, float> GetRInfo();
 
  private:
   void InitTelemetry();
