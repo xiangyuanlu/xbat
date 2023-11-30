@@ -897,8 +897,8 @@ void handleGroupRinit(request& req, response& res) {
                         float dummy = 1.0f;
                         bat->SetRInit(dummy, true);
                         auto rinfo = bat->GetRInfo();
-                        SPDLOG_TRACE("r_init set :{0}  bat:{1}  r_init:{2}", i,j, std::get<1>(mData));
-                        configGroup.SetRSensorRValue(i,j,std::get<1>(mData), true);
+                        SPDLOG_TRACE("r_init set :{0}  bat:{1}  r_init:{2}", i,j, std::get<1>(rinfo));
+                        configGroup.SetRSensorRValue(i,j,std::get<1>(rinfo), true);
                         }
                     }
                 }
