@@ -79,9 +79,9 @@ json Battery::GetInfo(bool r_only) {
     }
     js["time"] = lastMeasureTime_;
   }else{
-    checkFloatData("r", rValue_, 2);
-    checkFloatData("r_base", fRBase_, 2);
-    checkFloatData("r_init", fRInit_, 2);
+    checkFloatData("r", rValue_, 3);
+    checkFloatData("r_base", fRBase_, 3);
+    checkFloatData("r_init", fRInit_, 3);
   }
   return js;
 }
