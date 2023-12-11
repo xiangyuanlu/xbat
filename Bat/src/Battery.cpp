@@ -111,7 +111,7 @@ int Battery::Invalidate(int mod) {
       if(fabs(fRInit_ -0.0f ) < 0.00005f){
       rRate_ = fabs((rValue_ - fRBase_) * 100 / fRBase_);}
       else{
-      rRate_ = fabs((rValue_ - fRInit_) * 100 / fRInit_);
+      rRate_ = fabs((rValue_ - fRInit_) * 100 / fRBase_);
       }
     } else {
       rRate_ = ERROR_DATA_VALUE;
