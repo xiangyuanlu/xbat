@@ -34,6 +34,9 @@ WebAPI::WebAPI() {
             return false;
         }
 
+        if(nullptr == req.get_session().lock()){
+            return ;
+        }
         //下载文件根据不同url，先生成对应文件
         auto url = string(req.get_url());
 
