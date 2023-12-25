@@ -2,48 +2,18 @@
 #include <ConfigSystem.h>
 #include <spdlog/spdlog.h>
 #include <cinatra.hpp>
-#include <cinatra/nlohmann_json.hpp>
 
 using namespace cinatra;
-using json = nlohmann::json;
 
 struct check_host {
     bool before(request &req, response &res) {
         string host = req.get_conn<cinatra::SSL>()->remote_address();
 //        string host = string(req.get_header_value("host"));
         host = host.substr(0, host.find(":"));
-        if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
-            return false;
-        }
-        //CRSF跨站伪造请求
-        auto referer = req. get_header_value("Referer");
-        auto headerHost = req. get_header_value("Host");
-        if(!referer.empty()){
-            if(headerHost.empty()){
-                return false;
-            }
-            if(std::string_view::npos == referer.find(headerHost)){
-                return false;
-            }
-        }
-
-        auto url = string(req.get_url());
-        //登录时，直接返回，session未建立，不能检查session的有效性。
-        if (url.find("login") != string::npos) {
+        if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) == 0) {
             return true;
         }
-
-        auto ptr = req.get_session();
-        auto session = ptr.lock();
-        if (session == nullptr) {
-            json rJs;
-            rJs["error_code"] = "401";
-            rJs["error_msg"] = "unauthorized";
-            res.set_status_and_content(status_type::unauthorized, rJs.dump(),
-                                        req_content_type::json);
-            return false;
-        }
-        return true;
+        return false;
     }
     bool after(request &req, response &res) { return true; }
 };
