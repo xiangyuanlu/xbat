@@ -1102,22 +1102,22 @@ void handleSetSleep(request& req, response& res) {
 }
 
 void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList);//获取端口列表
+    server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList, check_host{});//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
-    server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList);//查询内阻模块编号列表
-    server->set_http_handler<GET>("/api/v3/bat/port/i_count", handleIorVCountByPort);//根据端口获取电流编号
-    server->set_http_handler<GET>("/api/v3/bat/port/v_count", handleIorVCountByPort);//根据端口获取电压编号
+    server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList, check_host{});//查询内阻模块编号列表
+    server->set_http_handler<GET>("/api/v3/bat/port/i_count", handleIorVCountByPort, check_host{});//根据端口获取电流编号
+    server->set_http_handler<GET>("/api/v3/bat/port/v_count", handleIorVCountByPort, check_host{});//根据端口获取电压编号
     server->set_http_handler<GET, POST>("/api/v3/system/xbus", handleXbusConfig, check_host{}, log_user{});//xbus南向配置
-    server->set_http_handler<GET>("/api/v3/xbat/test/mod_index", handleSensorIndex);//根据端口、组号、模块类型获取模块地址列表
+    server->set_http_handler<GET>("/api/v3/xbat/test/mod_index", handleSensorIndex, check_host{});//根据端口、组号、模块类型获取模块地址列表
     server->set_http_handler<POST>("/api/v3/xbat/test", handleTest, check_host{}, log_user{});//采集模块测试
     server->set_http_handler<POST>("/api/v3/xbat/test/clear_alarm", handleClearAlarm, check_host{}, log_user{});//清除传感器告警
     server->set_http_handler<POST>("/api/v3/bat/test/setModIndex", handleSetSensor, check_host{}, log_user{});//设置传感器地址和波特率
     server->set_http_handler<POST>("/api/v3/upgrade/firmware", handleFirmware, check_host{}, log_user{});//上传模块升级文件
     server->set_http_handler<POST>("/api/v3/upgrade/update", handleUpgrade, check_host{}, log_user{});//升级模块
-    server->set_http_handler<GET>("/api/v3/upgrade/result", handleResult);//查询模块升级结果
-    server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList);//获取端口下模块模块列表
-    server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion);//查询模块版本
-    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus);//获取自动编址和内阻测试状态列表
+    server->set_http_handler<GET>("/api/v3/upgrade/result", handleResult, check_host{});//查询模块升级结果
+    server->set_http_handler<GET>("/api/v3/upgrade/list", handleSensorList, check_host{});//获取端口下模块模块列表
+    server->set_http_handler<GET>("/api/v3/upgrade/version", handleSensorVersion, check_host{});//查询模块版本
+    server->set_http_handler<GET>("/api/v3/bat/data/test_status", handleTestStatus, check_host{});//获取自动编址和内阻测试状态列表
     server->set_http_handler<GET, POST>("/api/v3/system/sensor/sleep", handleSensorSleep, check_host{}, log_user{});//模块休眠设置、查询(自检用)
     server->set_http_handler<POST>("/api/v3/bat/cali", handleSensorCali, check_host{}, log_user{});//校准
     server->set_http_handler<POST>("/api/v3/test/setxbussleep", handleSetXbusSleep, check_host{}, log_user{});//设置模块唤醒、休眠(自检用)
