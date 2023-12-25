@@ -1491,22 +1491,22 @@ void handleCaliFileImport(request& req, response& res) {
 }
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
-    server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList,check_host{});//电池组 - 获取列表
+    server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList);//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam, check_host{}, log_user{});//电池组 - 导入放电参数
-    server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam,check_host{});//电池组 - 导出放电参数
-    server->set_http_handler<GET>("/api/v3/bat/group/number_list", handleGroupIdByPort,check_host{});//获取端口号下当前组号列表
+    server->set_http_handler<GET>("/api/v3/bat/group/param_export", handleExportParam);//电池组 - 导出放电参数
+    server->set_http_handler<GET>("/api/v3/bat/group/number_list", handleGroupIdByPort);//获取端口号下当前组号列表
     server->set_http_handler<GET, POST>("/api/v3/bat/param/r_collect", handleGroupCollectR, check_host{}, log_user{});//内阻参数
     server->set_http_handler<GET, POST>("/api/v3/bat/param/h_collect", handleGroupCollectH, check_host{}, log_user{});//高级参数
     server->set_http_handler<POST>("/api/v3/bat/param/collect/r_test", handleGroupRTest, check_host{}, log_user{});//手动内阻测试
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold, check_host{}, log_user{});//告警阈值
     server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold, check_host{}, log_user{});//导入告警文件
-    server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary,check_host{});//电池组 - 概要信息
-    server->set_http_handler<GET, POST>("/api/v3/bat/data/group/detail", handleGroupDetail,check_host{});//电池组 - 详细信息
-    server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum,check_host{});//获取电池组号
+    server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary);//电池组 - 概要信息
+    server->set_http_handler<GET, POST>("/api/v3/bat/data/group/detail", handleGroupDetail);//电池组 - 详细信息
+    server->set_http_handler<GET>("/api/v3/bat/data/group_num", handleGroupNum);//获取电池组号
     server->set_http_handler<DEL>("/api/v3/bat/port/group", handleGroupDelByPort, check_host{}, log_user{});//清除端口下组
-    server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList,check_host{});//获取网关组和电池节
-    server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData,check_host{});//set all sleep status
+    server->set_http_handler<GET>("/api/v3/bat/history_data/all_bat", handleGroupBatList);//获取网关组和电池节
+    server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData);//set all sleep status
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
-    server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
+    server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit);//初始值设置
 }
