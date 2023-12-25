@@ -33,33 +33,33 @@ WebAPI::WebAPI() {
         if (ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
             return false;
         }
-
-        if(nullptr == req.get_session().lock()){
-            return false;
-        }
         //下载文件根据不同url，先生成对应文件
         auto url = string(req.get_url());
 
-        if (url.find("alarm_threshold.csv") != string::npos) {
+        if (url.find("..") != string::npos || url.find("/etc") != string::npos || url.find("passwd") != string::npos) {
+        return false;
+        }
+
+        if (url.find("alarm_threshold.csv") != string::npos && nullptr != req.get_session().lock()) {
             std::string lg = std::string( req.get_query_value("language"));
             handleExportThreshold(lg);
         }
-        if (url.find("sensor_cali.csv") != string::npos) {
+        if (url.find("sensor_cali.csv") != string::npos && nullptr != req.get_session().lock()) {
             std::string lg = std::string( req.get_query_value("language"));
             handleCaliFile(lg);
         }
-        if (url.find("system_backup.tgz") != string::npos) {
+        if (url.find("system_backup.tgz") != string::npos && nullptr != req.get_session().lock()) {
             HandleSystemBackup();
         }
-        if (url.find("history_alarm.csv") != string::npos) {
+        if (url.find("history_alarm.csv") != string::npos && nullptr != req.get_session().lock()) {
             std::string lg = std::string( req.get_query_value("language"));
             HandleExportAlarm(req, res, lg);
         }
-        if (url.find("history_data.csv") != string::npos) {
+        if (url.find("history_data.csv") != string::npos && nullptr != req.get_session().lock()) {
             std::string lg = std::string( req.get_query_value("language"));
             HandleExportHistory(req, res, lg);
         }
-        if (url.find("group_param.xlsx") != string::npos) {
+        if (url.find("group_param.xlsx") != string::npos && nullptr != req.get_session().lock()) {
             std::string lg = std::string( req.get_query_value("language"));
             handleExportParam(req, res);
         }
