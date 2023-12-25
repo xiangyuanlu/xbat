@@ -30,6 +30,7 @@ namespace cinatra {
 			cookie_.set_value(uuid_str);
 			cookie_.set_version(0);
 			cookie_.set_max_age(expire == -1 ? -1 : time_stamp_);
+			cookie_.set_http_only(true);
 		}
 
 		void set_data(const std::string& name, std::any data)
