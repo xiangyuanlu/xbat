@@ -1,7 +1,7 @@
 alternate = ["zh-CN", "en"]
 
 [language]
-    selected = "en"
+    selected = "zh-CN"
 
 [zh-CN]
 V = "电压"
