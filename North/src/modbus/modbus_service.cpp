@@ -509,7 +509,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         }
     };
 
-  SPDLOG_DEBUG("ModbusReply fun:{0}  address:{1}", function, address);
+  // SPDLOG_DEBUG("ModbusReply fun:{0}  address:{1}", function, address);
   /* Data are flushed on illegal number of values errors. */
   switch (function) {
     case MODBUS_FC_READ_HOLDING_REGISTERS: {
@@ -621,7 +621,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
           }
         } else if ((address >= BAT_REG_START && address < BAT_REG_END) ||
                     (address >= BAT_ENHANCE_REG_START && address < BAT_ENHANCE_REG_END) ) {
-          SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
+          // SPDLOG_DEBUG("battery read address:{0}  nb:{1} ", address, nb);
           int curBat = -1;
           int bPort = -1;
           int bAddr = -1;
@@ -648,8 +648,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 bAddr = bat->GetAddr();
                 SPDLOG_DEBUG("battery read  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
                              std::get<1>(mData), std::get<2>(mData));
-                SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3}  vEq:{4}  rRate:{5}  rEq:{6}",
-                      batIdx, std::get<0>(rData),std::get<1>(rData), std::get<2>(rData), std::get<0>(cData), std::get<2>(cData), std::get<3>(cData));
+                // SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3}  vEq:{4}  rRate:{5}  rEq:{6}",
+                //       batIdx, std::get<0>(rData),std::get<1>(rData), std::get<2>(rData), std::get<0>(cData), std::get<2>(cData), std::get<3>(cData));
               }
 
               curBat = batIdx;

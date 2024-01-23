@@ -149,11 +149,11 @@ shared_ptr<Battery> GroupManager::FindBatteryByIdx(int batIdx) {
     if (gPtr != nullptr) {
       auto groupInfo = gPtr->GetGroupData();
       auto batCount = std::get<0>(groupInfo);
-      SPDLOG_DEBUG("find battery index batCount:{0}  curBatIdx:{1}", batCount, curBatIdx);
+      // SPDLOG_DEBUG("find battery index batCount:{0}  curBatIdx:{1}", batCount, curBatIdx);
       // find
       if (batIdx >= curBatIdx && curBatIdx + batCount > batIdx) {
         int batIdxInGroup = batIdx - curBatIdx;
-        SPDLOG_DEBUG("find battery in group:{0} batIdxInGroup:{1}", i, batIdxInGroup);
+        // SPDLOG_DEBUG("find battery in group:{0} batIdxInGroup:{1}", i, batIdxInGroup);
         return gPtr->GetBattery(batIdxInGroup + 1);  // group中的电池编号从1开始
       }
       curBatIdx += batCount;
