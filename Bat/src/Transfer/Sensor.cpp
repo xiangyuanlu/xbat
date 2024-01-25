@@ -350,7 +350,7 @@ int Sensor::Restore(char cmd) {
     if (xbus == nullptr) {
         return -1;
     }
-    auto req = xbus->QueryAsync(addr_,cmd, 0, 1.0f);
+    auto req = xbus->QueryAsync(addr_,cmd, 0xFF, 1.0f);
     if (req == nullptr) {
         SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;
