@@ -1,6 +1,7 @@
 
-#ifndef __LISTBOX_H__
-#define __LISTBOX_H__
+#ifndef __DATAGRID_H__
+#define __DATAGRID_H__
+#include <functional>
 
 #include "../Widget.h"
 
@@ -12,16 +13,18 @@ namespace wm
 
 namespace widget
 {
-
+//参考添加测点的函数,来写获取值的回调函数.
 class DataGrid : public Widget
 {
 private:
-    static const int MaxX = 1024;
-    static const int MaxY = 16;
+    char mod = 'x';
+    int groupNun;
+    int batNum; 
+    static const int MaxItemNum = 1024;
 
     bool showArrow;
 
-    char *items[MaxX][MaxY];
+    char *items[MaxItemNum];
 
     int itemNum;
 
@@ -34,8 +37,10 @@ protected:
     void ProcessKey(int kMod, int keyVal);
 
 public:
-    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow);
-
+// std::function<int(std::string)> setter
+//group bat field(v t r)
+// std::function<std::string(int,int,char)> getter
+    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,char)> getter);
     int AddItem(char *item);
     void SetItem(int index, char *item);
 };
