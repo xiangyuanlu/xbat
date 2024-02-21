@@ -17,7 +17,7 @@ namespace wm
 namespace widget
 {
 
-DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,int)> getter)
+DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(char,int,int)> getter)
 {
     this->win = w;
     this->x = x;
@@ -45,6 +45,10 @@ int DataGrid::AddItem(const char *header,const char * value)
 void DataGrid::SetPos(int x,int y){
     this->xNum = x;
     this->yNum = y;
+}
+
+void DataGrid::SetMod(char m){
+    this->mod = m;
 }
 
 void DataGrid::ClearItems()
