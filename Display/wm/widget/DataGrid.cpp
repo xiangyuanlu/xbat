@@ -7,7 +7,7 @@
 
 #include <linux/input.h>
 
-
+#include <string.h>
 
 namespace display
 {
@@ -17,103 +17,94 @@ namespace wm
 namespace widget
 {
 
-DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,char)> getter)
+DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,int)> getter)
 {
     this->win = w;
     this->x = x;
     this->y = y;
     this->width = width;
     this->height = height;
-
     this->showArrow = showArrow;
-
+    this->getter = getter;
     this->itemNum = 0;
-    this->dispItemNum = height / 16;
-    this->selectIndex = 0;
-    this->dispIndex = 0;
 }
 
-int DataGrid::AddItem(char *item)
+int DataGrid::AddItem(const char *header,const char * value)
 {
-    this->items[this->itemNum] = item;
+    int len=strlen(header);
+    this->itemsHeader[this->itemNum]=new char[len+1];
+    strcpy(this->itemsHeader[this->itemNum],header);
+
+    len=strlen(value);
+    this->itemsValue[this->itemNum]=new char[len+1];
+    strcpy(this->itemsValue[this->itemNum],value);
     this->itemNum++;
     return 0;
 }
-void DataGrid::SetItem(int index, char *item)
+
+void DataGrid::SetPos(int x,int y){
+    this->xNum = x;
+    this->yNum = y;
+}
+
+void DataGrid::ClearItems()
 {
-    if (index >= 0 && index < this->itemNum)
-    {
-        this->items[index] = item;
+    for(int i=0;i<this->itemNum;i++){
+
+        if(this->itemsHeader[i]!=NULL){
+            delete this->itemsHeader[i];
+            this->itemsHeader[i]=NULL;
+        }
+        if(this->itemsValue[i]!=NULL){
+            delete this->itemsValue[i];
+            this->itemsValue[i]=NULL;
+        }
     }
+    itemNum=0;
 }
 
 void DataGrid::OnDraw()
 {
     DisplayDevice *disp = this->win->GetDisplay();
-    if (!disp) return;
-    int offset = this->showArrow ? 16 : 0;
-    disp->SetBrush(0, 0);
-    disp->FillRectangle(x, y, width, height);
-    for (int i = 0; i < dispItemNum; i++)
-    {
-        int index = this->dispIndex + i;
-        if (index >= this->itemNum)
-            break;
-        if (index == this->selectIndex)
-        {
-            if (this->showArrow)
-            {
-                disp->SetPen(0, 1);
-                disp->DrawText("→", this->x, this->y + i * 16);
-            }
 
-            disp->SetBrush(0, 1);
-            disp->FillRectangle(this->x + offset, this->y + i * 16, this->width - offset, 16);
-            disp->SetPen(0, 0);
-            disp->DrawText(this->items[index], this->x + offset, this->y + i * 16);
-        }
-        else
-        {
-            disp->SetPen(0, 1);
-            disp->DrawText(this->items[index], this->x + offset, this->y + i * 16);
-        }
+    disp->SetBrush(0, 0);
+    disp->FillRectangle(x,y, width, height);
+    disp->SetPen(0, 1);
+    for (int i = 0; i < this->itemNum; i++)
+    {
+        disp->DrawText(this->itemsHeader[i], x, y);
+        disp->DrawText(this->itemsValue[i], x, y+16);
     }
 }
+
 void DataGrid::ProcessKey(int kMod, int keyVal)
 {
     if (kMod == 0)
     { //key_down
-
         switch (keyVal)
         {
         case KEY_UP:
-            if (this->selectIndex > 0)
-            {
-                this->selectIndex--;
-                if (this->dispIndex > this->selectIndex)
-                {
-                    this->dispIndex = this->selectIndex;
+            if('x' == this->mod){
+                std::string rst = this->getter(this->mod, this->xNum, this->yNum-1);
+                if("FAILED" != rst){
+                    this->yNum = -1;
+                    this->win->Redraw();
                 }
-
-                this->win->Redraw();
+            }else if('y' == this->mod){
+                std::string rst = this->getter(this->mod, this->xNum-1, this->yNum);
+                if("FAILED" != rst){
+                    this->xNum -= 1;
+                    this->win->Redraw();
+                }
             }
+            //only redraw if new data
             break;
         case KEY_DOWN:
-            if (this->selectIndex < this->itemNum - 1)
-            {
-                this->selectIndex++;
-                if (this->dispIndex <= this->selectIndex - this->dispItemNum)
-                {
-                    this->dispIndex = this->selectIndex - this->dispItemNum + 1;
-                }
 
-                this->win->Redraw();
-            }
             break;
         case KEY_ENTER:
-            if (this->eventHandler != nullptr)
-            {
-                this->eventHandler->OnItemSelected(this, this->selectIndex);
+            if('x' == this->mod){
+                this->mod = 'y';
             }
             break;
         }

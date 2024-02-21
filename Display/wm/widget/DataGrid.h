@@ -18,19 +18,20 @@ class DataGrid : public Widget
 {
 private:
     char mod = 'x';
-    int groupNun;
-    int batNum; 
-    static const int MaxItemNum = 1024;
+    //general,use xNum yNum but group bat
+    int xNum = 0;
+    int yNum = 0;
+    std::function<std::string(int,int,int)> getter;
+    static const int MaxItemNum = 256;
 
     bool showArrow;
 
-    char *items[MaxItemNum];
+    char *itemsHeader[MaxItemNum];
+    char *itemsValue[MaxItemNum];
 
     int itemNum;
 
     int dispItemNum;
-    int dispIndex;
-    int selectIndex;
 
 protected:
     void OnDraw();
@@ -40,9 +41,10 @@ public:
 // std::function<int(std::string)> setter
 //group bat field(v t r)
 // std::function<std::string(int,int,char)> getter
-    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,char)> getter);
-    int AddItem(char *item);
-    void SetItem(int index, char *item);
+    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(int,int,int)> getter);
+    int AddItem(const char *header,const char * value);
+    void SetPos(int x,int y);
+    void ClearItems();
 };
 } // namespace widget
 
