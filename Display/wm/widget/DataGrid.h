@@ -30,7 +30,7 @@ private:
     char *itemsHeader[MaxItemNum];
     char *itemsValue[MaxItemNum];
 
-    int itemNum;
+    int itemNum = 0;
 
     int dispItemNum;
 

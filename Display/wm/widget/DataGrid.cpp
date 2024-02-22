@@ -74,10 +74,15 @@ void DataGrid::OnDraw()
     disp->SetBrush(0, 0);
     disp->FillRectangle(x,y, width, height);
     disp->SetPen(0, 1);
-    for (int i = 0; i < this->itemNum; i++)
-    {
-        disp->DrawText(this->itemsHeader[i], x, y);
-        disp->DrawText(this->itemsValue[i], x, y+16);
+
+    // for (int i = 0; i < this->itemNum; i++)
+    // {
+    //     disp->DrawText(this->itemsHeader[i], x, y);
+    //     disp->DrawText(this->itemsValue[i], x, y+16);
+    // }
+    if(this->itemNum > 0){
+        disp->DrawText(this->itemsHeader[this->itemNum -1], x, y);
+        disp->DrawText(this->itemsValue[this->itemNum -1], x, y+16);
     }
 }
 
