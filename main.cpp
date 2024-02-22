@@ -32,6 +32,7 @@
 #include "XbmUI.h"
 #include <cmrc/cmrc.hpp>
 #include <db.h>
+#include "XbmUIV3.h"
 
 CMRC_DECLARE(misc);
 using namespace std;
@@ -350,14 +351,16 @@ int main(int argc, char** argv) {
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
 
-    XbmUI *ui = new XbmUI();
-    ui->Run();
-
+    if(0 == access("/proc/net/can",F_OK)){
+        XbmUIV3 *ui = new XbmUIV3();
+        ui->Run();
+    }
+    else{
+        XbmUI *ui = new XbmUI();
+        ui->Run();
+    }
     for (;;) {
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     return 0;
 }
-
-
-
