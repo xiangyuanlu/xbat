@@ -6,7 +6,7 @@
 #include "./wm/WindowManager.h"
 #include "./wm/Window.h"
 #include "./wm/widget/ListBox.h"
-#include "./wm/widget/TextEdit.h"
+#include "./wm/widget/TextEditV3.h"
 #include "./wm/widget/IPEdit.h"
 #include "./wm/widget/Label.h"
 #include "./wm/widget/ListAutoScroll.h"
@@ -25,7 +25,7 @@ using display::wm::WindowManager;
 using display::wm::widget::IPEdit;
 // using display::wm::widget::Label;
 using display::wm::widget::ListBox;
-using display::wm::widget::TextEdit;
+using display::wm::widget::TextEditV3;
 using display::wm::widget::ListAutoScroll;
 
 
@@ -48,41 +48,46 @@ private:
     ListBox *lbMain;
     //实时告警
     Window *wLV1;
-    TextEdit *teLV1;
+    TextEditV3 *teLV1;
     widget::Label *lTip;
     //leve2 概览 详情
     Window *wLV2;
     ListBox *lbLV2;
     Window *wLV2_1;
     ListBox *lbLV2_1;
-    DataGrid *dgLV2_1;
+    // bat info
+    Window *winBatDG;
+    DataGrid *wdgBatDG;
+
+    Window *winAlarmDG;
+    DataGrid *wdgAlarmDG;
 
     Window *wTemparature;
     ListAutoScroll *tsTemparature;
 
     Window *wPasswd;
-    TextEdit *tePasswd;
+    TextEditV3 *tePasswd;
     widget::Label *lPasswd;
 
     int m_iGroupIndex=0;
     //电池组号
     Window *wBatGrp;
-    TextEdit *teBatGrp;
+    TextEditV3 *teBatGrp;
     widget::Label *lBatGrp;
     //电池编号
     Window *wBatNum;
-    TextEdit *teBatNum;
+    TextEditV3 *teBatNum;
     widget::Label *lBatNum;
 
     ////////////////自动编地址
 
     Window *wPortSel;
-    TextEdit *tePortSel;
+    TextEditV3 *tePortSel;
     widget::Label *lPortSel;
     
     ////内阻测试
     Window *wRTest;
-    TextEdit *teRTest;
+    TextEditV3 *teRTest;
     widget::Label *lRTest;
 
     ////leve5 网络设置
@@ -102,7 +107,7 @@ private:
     widget::Label *lGateway;
 
     Window *wWhiteList;
-    TextEdit *teWhiteList;
+    TextEditV3 *teWhiteList;
     widget::Label *lWhiteList;
 
 

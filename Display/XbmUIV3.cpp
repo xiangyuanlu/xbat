@@ -16,6 +16,8 @@ using namespace Xbat::Transfer;
 using namespace Xbat::Util;
 using namespace Xbat::Config;
 
+static const string FAILED = "FAILED";
+
 static  ConfigLanguage &language = ConfigLanguage::GetInstance();
 static string last_language = language.GetLanguage();
 static string dev_state = language.Get("DEVICE_STATE");
@@ -75,6 +77,9 @@ static string wl_reset_ok =  language.Get("WHITE_LIST_RESET_OK");
 static string running =  language.Get("RUNNING");
 static string alarm_str =  language.Get("ALARM");
 static string normal =  language.Get("NORMAL");
+//for cn
+static string project_config =  language.Get("PROJECT_CONFIG");
+static string version =  language.Get("VERSION");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -139,6 +144,8 @@ static void RloadLanguage(){
     running =  language.Get("RUNNING");
     alarm_str =  language.Get("ALARM");
     normal =  language.Get("NORMAL");
+    project_config =  language.Get("PROJECT_CONFIG");
+    version =  language.Get("VERSION");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -158,17 +165,16 @@ XbmUIV3::XbmUIV3()
     this->wMain = wm->CreateWindow("MainWindow");
     this->lbMain = new ListBox(this->wMain, 0, 0, 128, 32, true);
     this->lbMain->AddItem((char*)(real_time_alarm.c_str()));    //[1]实时告警
-    this->lbMain->AddItem((char*)(real_time_data.c_str()));     //[2]实时数据"
-    this->lbMain->AddItem((char*)(auto_address.c_str()));       //[3]工程配置
-    this->lbMain->AddItem((char*)(r_test.c_str()));             //[4]版本信息
-    // this->lbMain->AddItem((char*)(network_set.c_str()));        //[5]网络设置
+    this->lbMain->AddItem((char*)(real_time_data.c_str()));     //[2]实时数据"  //子页面有概览数据 +  详情数据
+    this->lbMain->AddItem((char*)(project_config.c_str()));     //[3]工程配置
+    this->lbMain->AddItem((char*)(version.c_str()));            //[4]版本信息
 
     this->lbMain->AddEventHandler(this);
     this->wMain->AddWidget(this->lbMain);
 
     this->wLV1 = wm->CreateWindow("GroupInput");
     this->wLV1->SetParent(this->wMain);
-    this->teLV1 = new TextEdit(this->wLV1, 0, 0, 128, 16);
+    this->teLV1 = new TextEditV3(this->wLV1, 0, 0, 128, 16, 2);
     this->teLV1->SetTipMessage((char*)(input_g_num.c_str()));   //"输入组号:
     this->teLV1->SetMaxInputLength(2);
     this->teLV1->AddEventHandler(this);
@@ -177,12 +183,18 @@ XbmUIV3::XbmUIV3()
     this->wLV1->AddWidget(this->teLV1);
     this->wLV1->AddWidget(this->lTip);
 
+//use DataGrid but AutoScroll
+    // wAutoScroll=wm->CreateWindow("AutoScroll");
+    // wAutoScroll->SetParent(this->wLV1);
+    // tScroll=new ListAutoScroll(this->wAutoScroll, 0, 0, 128, 32);
+    // wAutoScroll->AddWidget(tScroll);
 
-    wAutoScroll=wm->CreateWindow("AutoScroll");
-    wAutoScroll->SetParent(this->wLV1);
-    tScroll=new ListAutoScroll(this->wAutoScroll, 0, 0, 128, 32);
-    wAutoScroll->AddWidget(tScroll);
+    winAlarmDG=wm->CreateWindow("AlarmDataGrid");
+    winAlarmDG->SetParent(this->wLV1);
 
+    winBatDG=wm->CreateWindow("DataGrid");
+    winBatDG->SetParent(this->wLV1);
+    //fill winDG at end of the file
 
     //2 菜单
     //////////////////////////////////////////////
@@ -196,7 +208,7 @@ XbmUIV3::XbmUIV3()
 
     this->wBatGrp = wm->CreateWindow("BatGroup");
     this->wBatGrp->SetParent(this->wLV2);
-    this->teBatGrp = new TextEdit(this->wBatGrp, 0, 0, 128, 16);
+    this->teBatGrp = new TextEditV3(this->wBatGrp, 0, 0, 128, 16, 2);
     this->teBatGrp->SetTipMessage((char*)group_no.c_str());     //电池组号
     this->teBatGrp->SetMaxInputLength(2);
     this->teBatGrp->AddEventHandler(this);
@@ -207,7 +219,7 @@ XbmUIV3::XbmUIV3()
 
     this->wBatNum = wm->CreateWindow("BatNum");
     this->wBatNum->SetParent(this->wBatGrp);
-    this->teBatNum = new TextEdit(this->wBatNum, 0, 0, 128, 16);
+    this->teBatNum = new TextEditV3(this->wBatNum, 0, 0, 128, 16, 3);
     this->teBatNum->SetTipMessage((char*)battery_no.c_str());  //电池编号
     this->teBatNum->SetMaxInputLength(3);
     this->teBatNum->AddEventHandler(this);
@@ -224,12 +236,6 @@ XbmUIV3::XbmUIV3()
     this->lbLV2_1->AddItem((char*)group_info.c_str());      //电池组信息
     this->lbLV2_1->AddEventHandler(this);
     this->wLV2_1->AddWidget(this->lbLV2_1);
-//   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
-//                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
-//  std::string getBatDetail(int group, int bat, char field);
-
-    this->dgLV2_1 = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true, 
-        [&](int group, int bat, char field)->std::string{return "abc";});
 
     wTemparature=wm->CreateWindow("Temprature");
     wTemparature->SetParent(this->wLV2_1);
@@ -239,7 +245,7 @@ XbmUIV3::XbmUIV3()
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
-    this->tePortSel = new TextEdit(this->wPortSel, 0, 0, 128, 16);
+    this->tePortSel = new TextEditV3(this->wPortSel, 0, 0, 128, 16,1);
     this->tePortSel->SetTipMessage((char*)port_no.c_str());     //端口编号
     this->tePortSel->SetMaxInputLength(2);
     this->tePortSel->AddEventHandler(this);
@@ -253,7 +259,7 @@ XbmUIV3::XbmUIV3()
     ///内阻测试
     this->wRTest = wm->CreateWindow("RTest");
     this->wRTest->SetParent(this->wMain);
-    this->teRTest = new TextEdit(this->wRTest, 0, 0, 128, 16);
+    this->teRTest = new TextEditV3(this->wRTest, 0, 0, 128, 16,2);
     // this->teRTest->SetTipMessage((char*)"输入组号:");
     this->teRTest->SetTipMessage((char*)input_g_num.c_str());
     this->teRTest->SetMaxInputLength(2);
@@ -269,7 +275,7 @@ XbmUIV3::XbmUIV3()
     this->wPasswd = wm->CreateWindow("Password");
     this->wPasswd->SetParent(this->wMain);
 
-    this->tePasswd = new TextEdit(this->wPasswd, 0, 15, 128, 16);
+    this->tePasswd = new TextEditV3(this->wPasswd, 0, 15, 128, 16,4);
     this->tePasswd->SetTipMessage((char*)"  ");
     this->tePasswd->SetMaxInputLength(6);
     this->tePasswd->SetPassword(true);
@@ -329,7 +335,8 @@ XbmUIV3::XbmUIV3()
 
     this->wWhiteList = wm->CreateWindow("WhiteList");
     this->wWhiteList->SetParent(this->wNet);
-    this->teWhiteList = new TextEdit(this->wWhiteList, 0, 0, 128, 16);
+    //the max len need be modified
+    this->teWhiteList = new TextEditV3(this->wWhiteList, 0, 0, 128, 16, 3);
     // this->teWhiteList->SetTipMessage((char*)"确认重置白名单");
     this->teWhiteList->SetTipMessage((char*)confirm_wl.c_str());
     this->teWhiteList->SetMaxInputLength(0);
@@ -345,9 +352,72 @@ XbmUIV3::XbmUIV3()
     this->wNetSetResult->AddWidget(this->lNetSetResult);
 
     timeCount = UtilTime::GetSystemTimeCount();
+    //because
+    //mod x or y. mod用于设置父子关系.
+    wdgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true,
+        [&](int mod, int batNum, int field)->std::string{
+            std::string ret = "FAILED";
+            std::string batNumStr = this->teBatNum->GetText();
+            auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex);
+            if (nullptr == group ){
+                return "GROUP NOT FOUND";
+            }
 
+            auto bat = group->GetBattery(batNum);
+            if(nullptr == bat){
+                return "BAT NOT FOUND";
+            }
+            auto bmd = bat->GetMeasureData();
+            float v = std::get<0>(bmd);
+            float t = std::get<1>(bmd);
+            float r = std::get<2>(bmd);
+                // 0:v 1:t 2:r
+                switch (field)
+                {
+                case 0:
+                    // tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
+                    break;
+                case 1:
+                    // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+                    break;
+                case 2:
+                    // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
+                    break;
+                default:
+                    break;
+                }
+        });
+    winBatDG->AddWidget(wdgBatDG);
+    //mod only x in alarm
+    wdgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true,
+        [&](int mod, int batNum, int field)->std::string{
+            //mod batNum field do not use in alarm
+            int grpNum = m_iGroupIndex;
+            if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
+                // this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
+                return FAILED;
+            }
+            auto& aMng = AlarmManager::GetInstance();
+            std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
+            //组号为0，查询环境温度告警及端口通讯故障告警
+            //查询单个组  注 输入从1开始  取数据从0开始
+            if (grpNum == 0) {
+                grpNum = XBAT_MAX_GROUP_NUM;
+            } else {
+                grpNum -= 1;
+            }
+            aMng.GetRealTimeAlarm(grpNum, alarmList);
+            if (alarmList.empty()) {
+                // this->lTip->SetText(no_data.c_str());  //无数据
+                return FAILED;
+            }
+
+            for (auto &alarm : alarmList) {
+                auto[sName, sValue] = alarm->GetAlarmData();
+            }
+        });
+    winAlarmDG->AddWidget(wdgAlarmDG);
 }
-
 
 void XbmUIV3::getNetWorkInfo() {
     auto data = Network::GetNetWork();
@@ -922,3 +992,38 @@ void XbmUIV3::runLoop()
         }
     }
 }
+//dataGrid version1
+    // winBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true,
+    //     [&](int mod, int batNum, int field)->std::string{
+    //         std::string ret = "FAILED";
+    //         std::string batNumStr = this->teBatNum->GetText();
+    //         auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex);
+    //         if (nullptr == group ){
+    //             return "GROUP NOT FOUND";
+    //         }
+
+    //         auto bat = group->GetBattery(batNum);
+    //         if(nullptr == bat){
+    //             return "BAT NOT FOUND";
+    //         }
+    //         auto bmd = bat->GetMeasureData();
+    //         float v = std::get<0>(bmd);
+    //         float t = std::get<1>(bmd);
+    //         float r = std::get<2>(bmd);
+    //             // 0:v 1:t 2:r
+    //             switch (field)
+    //             {
+    //             case 0:
+    //                 // tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
+    //                 break;
+    //             case 1:
+    //                 // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+    //                 break;
+    //             case 2:
+    //                 // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
+    //                 break;
+    //             default:
+    //                 break;
+    //             }
+    //     });
+    // winDG->AddWidget(winBatDG);
