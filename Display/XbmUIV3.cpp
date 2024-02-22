@@ -395,7 +395,7 @@ XbmUIV3::XbmUIV3()
             //mod batNum field do not use in alarm
             int grpNum = m_iGroupIndex;
             if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
-                // this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
+                this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
                 return FAILED;
             }
             auto& aMng = AlarmManager::GetInstance();
@@ -409,12 +409,78 @@ XbmUIV3::XbmUIV3()
             }
             aMng.GetRealTimeAlarm(grpNum, alarmList);
             if (alarmList.empty()) {
-                // this->lTip->SetText(no_data.c_str());  //无数据
+                this->lTip->SetText(no_data.c_str());  //无数据
                 return FAILED;
             }
 
             for (auto &alarm : alarmList) {
-                auto[sName, sValue] = alarm->GetAlarmData();
+            auto[sName, sValue] = alarm->GetAlarmData();
+            if (sName != "" || sValue != "") {
+                //分生2行显示
+                char line1[80];
+                int line1Len=0;
+                int cNum1=0;
+                int cNum2=0;
+                char line2[80];
+                int line2Len=0;
+                char *c=(char*)sName.c_str();
+
+                while(*c!='\0'){
+                    if(line1Len<40 && cNum1<12 ){ //最大12个字符 汉字占2个
+
+                        if(((*c) &0x80)==0){ //单字节
+                            line1[line1Len]=*c;
+                            line1Len++;
+                            c++;
+                            cNum1++;
+                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
+                            line1[line1Len]=*c;
+                            c++;
+                            line1[line1Len+1]=*c;
+                            c++;
+                            line1Len+=2;
+                            cNum1+=2;
+                        }else if(((*c) &0xf0) ==0xe0){ //三字节
+                            line1[line1Len]=*c;
+                            c++;
+                            line1[line1Len+1]=*c;
+                            c++;
+                            line1[line1Len+2]=*c;
+                            c++;
+                            line1Len+=3;
+                            cNum1+=2;
+                        }
+                    }else{
+                        line1[line1Len]=0;
+
+                        if(((*c) &0x80)==0){ //单字节
+                            line2[line2Len]=*c;
+                            line2Len++;
+                            c++;
+                            cNum2++;
+                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
+                            line2[line2Len]=*c;
+                            c++;
+                            line2[line2Len+1]=*c;
+                            c++;
+                            line2Len+=2;
+                            cNum2+=2;
+                        }else if(((*c) &0xf0) ==0xe0){ //三字节
+                            line2[line2Len]=*c;
+                            c++;
+                            line2[line2Len+1]=*c;
+                            c++;
+                            line2[line2Len+2]=*c;
+                            c++;
+                            line2Len+=3;
+                            cNum2+=2;
+                        }
+                    }
+                }
+                line2[line2Len]=0;
+
+                wdgAlarmDG->AddItem(line1,line2);
+            }
             }
         });
     winAlarmDG->AddWidget(wdgAlarmDG);
