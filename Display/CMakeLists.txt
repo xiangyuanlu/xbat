@@ -28,4 +28,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "wm/widget/ListAutoScroll.cpp"
         "wm/widget/ListBox.cpp"
         "wm/widget/TextEditor.cpp"
+        "wm/widget/TextEditV3.cpp"
+        "wm/widget/DataGrid.cpp"
+        "XbmUIV3.cpp"
         )
