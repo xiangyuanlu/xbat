@@ -4,9 +4,19 @@ namespace Xbat {
 
 namespace Config {
 
+
+
+
 ConfigGpio::ConfigGpio() {
-    PeelFile("gpio.toml");
-    fullPath_ = CurrentDir() + "/Config/gpio.toml";
+    if(0 == access("/proc/net/can",F_OK)){
+        PeelFile("gpio_v3.toml");
+        fullPath_ = CurrentDir() + "/Config/gpio_v3.toml";
+    }
+    else{
+        PeelFile("gpio.toml");
+        fullPath_ = CurrentDir() + "/Config/gpio.toml";
+    }
+
     tableToml_ = toml::parse_file(fullPath_);
 
     if (toml::array* arr = tableToml_["gpios"].as_array())

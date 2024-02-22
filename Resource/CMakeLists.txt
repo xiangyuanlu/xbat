@@ -17,6 +17,7 @@ cmrc_add_resource_library(
         "toml/time.toml"
         "toml/system.toml"
         "toml/gpio.toml"
+        "toml/gpio_v3.toml"
         "toml/language.toml"
 )
 

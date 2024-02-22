@@ -1,0 +1,59 @@
+[[gpios]]
+name = "Xbus1_IN"
+num = 99
+dir = "in"
+
+[[gpios]]
+name = "Xbus2_IN"
+num = 101
+dir = "in"
+
+[[gpios]]
+name = "Xbus3_IN"
+num = 103
+dir = "in"
+
+[[gpios]]
+name = "Xbus4_IN"
+num = 105
+dir = "in"
+
+[[gpios]]
+name = "Xbus1_OUT"
+num = 96
+dir = "out"
+
+[[gpios]]
+name = "Xbus2_OUT"
+num = 100
+dir = "out"
+
+[[gpios]]
+name = "Xbus3_OUT"
+num = 102
+dir = "out"
+
+[[gpios]]
+name = "Xbus4_OUT"
+num = 104
+dir = "out"
+
+[[gpios]]
+name = "Relay"
+num = 226
+dir = "out"
+
+[[gpios]]
+name = "Relay_97"
+num = 97
+dir = "out"
+
+[[gpios]]
+name = "Relay_98"
+num = 98
+dir = "out"
+
+[[gpios]]
+name = "Alarm_173"
+num = 173
+dir = "out"
