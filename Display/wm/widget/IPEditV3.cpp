@@ -1,5 +1,5 @@
 
-#include "IPEdit.h"
+#include "IPEditV3.h"
 
 #include "../Window.h"
 #include "../EventHandler.h"
@@ -58,9 +58,9 @@ void IPEdit::OnTimer()
 
 void IPEdit::ProcessKey(int kMod, int keyVal)
 {
+    //KEY_MENU 在 Window中处理
     if (kMod == 0)
     { //key_down
-
         if (keyVal >= KEY_1 && keyVal <= KEY_0)
         {
 
@@ -80,7 +80,7 @@ void IPEdit::ProcessKey(int kMod, int keyVal)
 
             this->win->Redraw();
         }
-        else if (keyVal == KEY_LEFT)
+        else if (keyVal == KEY_UP)
         {
             if (this->caretIndex > 0)
             {
@@ -92,7 +92,7 @@ void IPEdit::ProcessKey(int kMod, int keyVal)
                 this->win->Redraw();
             }
         }
-        else if (keyVal == KEY_RIGHT)
+        else if (keyVal == KEY_DOWN)
         {
             if (this->caretIndex < 14)
             {
@@ -107,9 +107,18 @@ void IPEdit::ProcessKey(int kMod, int keyVal)
         }
         else if (keyVal == KEY_ENTER)
         {
-
-            if (this->eventHandler != nullptr)
+            if (this->caretIndex < 14)
             {
+                this->ip[this->caretIndex] = '0' + this->curNum;
+                this->caretIndex++;
+                if ((this->caretIndex & 0x03) == 0x03) //过到点号
+                {
+                    this->caretIndex++;
+                }
+            }
+
+            this->win->Redraw();
+            }else if (this->eventHandler != nullptr){
                 this->eventHandler->OnInputFinished(this, this->ip);
             }
         }
