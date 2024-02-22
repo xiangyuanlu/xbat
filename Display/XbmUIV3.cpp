@@ -166,7 +166,7 @@ XbmUIV3::XbmUIV3()
     this->lbMain = new ListBox(this->wMain, 0, 0, 128, 32, true);
     this->lbMain->AddItem((char*)(real_time_alarm.c_str()));    //[1]实时告警
     this->lbMain->AddItem((char*)(real_time_data.c_str()));     //[2]实时数据"  //子页面有概览数据 +  详情数据
-    this->lbMain->AddItem((char*)(project_config.c_str()));     //[3]工程配置
+    this->lbMain->AddItem((char*)(project_config.c_str()));     //[3]工程配置   //need pwd
     this->lbMain->AddItem((char*)(version.c_str()));            //[4]版本信息
 
     this->lbMain->AddEventHandler(this);
@@ -174,11 +174,12 @@ XbmUIV3::XbmUIV3()
 
     this->wLV1 = wm->CreateWindow("GroupInput");
     this->wLV1->SetParent(this->wMain);
-    this->teLV1 = new TextEditV3(this->wLV1, 0, 0, 128, 16, 2);
+    this->teLV1 = new TextEditV3(this->wLV1, 0, 0, 128, 16);
     this->teLV1->SetTipMessage((char*)(input_g_num.c_str()));   //"输入组号:
     this->teLV1->SetMaxInputLength(2);
     this->teLV1->AddEventHandler(this);
 
+    //组号输入框有edit和label
     this->lTip=new widget::Label(this->wLV1, 0, 16, 128, 16);
     this->wLV1->AddWidget(this->teLV1);
     this->wLV1->AddWidget(this->lTip);
@@ -195,7 +196,7 @@ XbmUIV3::XbmUIV3()
     winBatDG=wm->CreateWindow("DataGrid");
     winBatDG->SetParent(this->wLV1);
     //fill winDG at end of the file
-
+    //菜单选中实时告警 - 输入组号 - 告警信息显示
     //2 菜单
     //////////////////////////////////////////////
     this->wLV2 = wm->CreateWindow("LV2");
@@ -208,7 +209,7 @@ XbmUIV3::XbmUIV3()
 
     this->wBatGrp = wm->CreateWindow("BatGroup");
     this->wBatGrp->SetParent(this->wLV2);
-    this->teBatGrp = new TextEditV3(this->wBatGrp, 0, 0, 128, 16, 2);
+    this->teBatGrp = new TextEditV3(this->wBatGrp, 0, 0, 128, 16);
     this->teBatGrp->SetTipMessage((char*)group_no.c_str());     //电池组号
     this->teBatGrp->SetMaxInputLength(2);
     this->teBatGrp->AddEventHandler(this);
@@ -219,7 +220,7 @@ XbmUIV3::XbmUIV3()
 
     this->wBatNum = wm->CreateWindow("BatNum");
     this->wBatNum->SetParent(this->wBatGrp);
-    this->teBatNum = new TextEditV3(this->wBatNum, 0, 0, 128, 16, 3);
+    this->teBatNum = new TextEditV3(this->wBatNum, 0, 0, 128, 16);
     this->teBatNum->SetTipMessage((char*)battery_no.c_str());  //电池编号
     this->teBatNum->SetMaxInputLength(3);
     this->teBatNum->AddEventHandler(this);
@@ -245,9 +246,9 @@ XbmUIV3::XbmUIV3()
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
-    this->tePortSel = new TextEditV3(this->wPortSel, 0, 0, 128, 16,1);
+    this->tePortSel = new TextEditV3(this->wPortSel, 0, 0, 128, 16);
     this->tePortSel->SetTipMessage((char*)port_no.c_str());     //端口编号
-    this->tePortSel->SetMaxInputLength(2);
+    this->tePortSel->SetMaxInputLength(1);
     this->tePortSel->AddEventHandler(this);
 
     this->lPortSel=new widget::Label(this->wPortSel, 0, 16, 128, 16);
@@ -259,7 +260,7 @@ XbmUIV3::XbmUIV3()
     ///内阻测试
     this->wRTest = wm->CreateWindow("RTest");
     this->wRTest->SetParent(this->wMain);
-    this->teRTest = new TextEditV3(this->wRTest, 0, 0, 128, 16,2);
+    this->teRTest = new TextEditV3(this->wRTest, 0, 0, 128, 16);
     // this->teRTest->SetTipMessage((char*)"输入组号:");
     this->teRTest->SetTipMessage((char*)input_g_num.c_str());
     this->teRTest->SetMaxInputLength(2);
@@ -275,9 +276,9 @@ XbmUIV3::XbmUIV3()
     this->wPasswd = wm->CreateWindow("Password");
     this->wPasswd->SetParent(this->wMain);
 
-    this->tePasswd = new TextEditV3(this->wPasswd, 0, 15, 128, 16,4);
+    this->tePasswd = new TextEditV3(this->wPasswd, 0, 15, 128, 16);
     this->tePasswd->SetTipMessage((char*)"  ");
-    this->tePasswd->SetMaxInputLength(6);
+    this->tePasswd->SetMaxInputLength(4);
     this->tePasswd->SetPassword(true);
     this->tePasswd->AddEventHandler(this);
     this->wPasswd->AddWidget(this->tePasswd);
@@ -336,10 +337,10 @@ XbmUIV3::XbmUIV3()
     this->wWhiteList = wm->CreateWindow("WhiteList");
     this->wWhiteList->SetParent(this->wNet);
     //the max len need be modified
-    this->teWhiteList = new TextEditV3(this->wWhiteList, 0, 0, 128, 16, 3);
+    this->teWhiteList = new TextEditV3(this->wWhiteList, 0, 0, 128, 16);
     // this->teWhiteList->SetTipMessage((char*)"确认重置白名单");
     this->teWhiteList->SetTipMessage((char*)confirm_wl.c_str());
-    this->teWhiteList->SetMaxInputLength(0);
+    this->teWhiteList->SetMaxInputLength(3);
     this->teWhiteList->AddEventHandler(this);
     this->lWhiteList=new widget::Label(this->wWhiteList, 0, 16, 128, 16);
     this->wWhiteList->AddWidget(this->teWhiteList);
@@ -468,30 +469,24 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
     {
         switch (index)
         {
-        case 0:
+        case 0:     //alarm,需输入组号
             this->menuLevel = 1;
             this->lTip->SetText("");
             this->teLV1->ClearText();
             this->wLV1->Show();
             break;
-        case 1:
+        case 1:     //realtime
             this->menuLevel = 2;
             this->wLV2->Show();
             break;
-        case 2:
+        case 2:     //config
             this->menuLevel = 3;
             this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();
             break;
-        case 3:
+        case 3:     //ver
             this->menuLevel = 4;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
-            break;
-        case 4:
-            this->menuLevel = 5;
             this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();
@@ -679,104 +674,30 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         {
             this->lPasswd->SetText((passwd_invalid + " :-(").c_str());     //密码无效 :-(
         }
-    }else if(w==this->teLV1){
+    }else if(w==this->teLV1){   //TextEdit只是控件类型,要生成不同的Edit对象,根据需要.
 
         int grpNum=parseInt(txt);
         if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
             this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
             return;
         }
-
-        auto& aMng = AlarmManager::GetInstance();
         std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
         //组号为0，查询环境温度告警及端口通讯故障告警
-        //查询单个组  注 输入从1开始  取数据从0开始
+        //查询单个组  注 输入从1开始  取数据从0开始, 应该i用 :?表达式来计算
         if (grpNum == 0) {
             grpNum = XBAT_MAX_GROUP_NUM;
         } else {
             grpNum -= 1;
         }
-        aMng.GetRealTimeAlarm(grpNum, alarmList);
+        AlarmManager::GetInstance().GetRealTimeAlarm(grpNum, alarmList);
         if (alarmList.empty()) {
             this->lTip->SetText(no_data.c_str());  //无数据
             return;
         }
-        tScroll->StartScroll();
-        tScroll->ClearItems();
-        tScroll->SetItemWidth(160/2+32);
-        for (auto &alarm : alarmList) {
-            auto[sName, sValue] = alarm->GetAlarmData();
-            if (sName != "" || sValue != "") {
-                //分生2行显示
-                char line1[80];
-                int line1Len=0;
-                int cNum1=0;
-                int cNum2=0;
-                char line2[80];
-                int line2Len=0;
-                char *c=(char*)sName.c_str();
 
-                while(*c!='\0'){
-                    if(line1Len<40 && cNum1<12 ){ //最大12个字符 汉字占2个
+        m_iGroupIndex=grpNum;
+        this->winAlarmDG->Show();
 
-                        if(((*c) &0x80)==0){ //单字节
-                            line1[line1Len]=*c;
-                            line1Len++;
-                            c++;
-                            cNum1++;
-                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
-                            line1[line1Len]=*c;
-                            c++;
-                            line1[line1Len+1]=*c;
-                            c++;
-                            line1Len+=2;
-                            cNum1+=2;
-                        }else if(((*c) &0xf0) ==0xe0){ //三字节
-                            line1[line1Len]=*c;
-                            c++;
-                            line1[line1Len+1]=*c;
-                            c++;
-                            line1[line1Len+2]=*c;
-                            c++;
-                            line1Len+=3;
-                            cNum1+=2;
-                        }
-                    }else{
-                        line1[line1Len]=0;
-
-                        if(((*c) &0x80)==0){ //单字节
-                            line2[line2Len]=*c;
-                            line2Len++;
-                            c++;
-                            cNum2++;
-                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
-                            line2[line2Len]=*c;
-                            c++;
-                            line2[line2Len+1]=*c;
-                            c++;
-                            line2Len+=2;
-                            cNum2+=2;
-                        }else if(((*c) &0xf0) ==0xe0){ //三字节
-                            line2[line2Len]=*c;
-                            c++;
-                            line2[line2Len+1]=*c;
-                            c++;
-                            line2[line2Len+2]=*c;
-                            c++;
-                            line2Len+=3;
-                            cNum2+=2;
-                        }
-                    }
-                }
-                line2[line2Len]=0;
-
-                tScroll->AddItem(line1,line2);
-
-                tScroll->AddItem(trigger_v.c_str(),sValue.c_str());  //触发值
-            }
-            wAutoScroll->SetParent(this->wLV1);
-            wAutoScroll->Show();
-        }
     }else if(w==this->teBatGrp){
         int grpNum=parseInt(txt);
         if(grpNum > XBAT_MAX_GROUP_NUM || grpNum <= 0){
