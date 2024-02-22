@@ -1,0 +1,154 @@
+
+
+#include "TextEditV3.h"
+
+#include "../../hw/DisplayDevice.h"
+
+#include "../EventHandler.h"
+
+#include <linux/input.h>
+
+#include <iostream>
+
+namespace display
+{
+
+namespace wm
+{
+
+namespace widget
+{
+
+TextEditV3::TextEditV3(Window *win, int x, int y, int width, int height)
+{
+    this->win = win;
+    this->x = x;
+    this->y = y;
+    this->width = width;
+    this->height = height;
+    this->passwd = false;
+    this->textLen = 0;
+    memset(this->text,0, 64);
+}
+void TextEditV3::OnTimer()
+{
+    this->tickNum++;
+    if (this->tickNum > 5)
+    {
+        this->showCaret = !this->showCaret;
+        this->win->Redraw();
+        this->tickNum = 0;
+    }
+}
+void TextEditV3::OnDraw()
+{
+    DisplayDevice *disp = this->win->GetDisplay();
+
+    disp->SetBrush(0, 0);
+
+    disp->FillRectangle(x, y, width, height);
+
+    disp->SetPen(0, 1);
+    int tipWidth = disp->DrawText(this->tipMsg, x, y);
+    if (textLen > 0)
+    {
+        if (this->passwd)
+        {
+            disp->DrawText(this->textPasswd, x + tipWidth, y);
+        }
+        else
+        {
+            disp->DrawText(this->text, x + tipWidth, y);
+        }
+    }
+    if (showCaret)
+    {
+
+        disp->DrawCaret(x + tipWidth + this->textLen * 8, y + 16, 8, 0);
+    }
+}
+
+//1 如果是电压,up down的步进距离不一致, 电压备选只有 2 6 12
+//2 up down的范围不同,组号是[1 - 16],其余是[0 - 9]
+//3 edit长度不一样,比如端口四位 0520,电池号三位010,enter键是跳到下一位还是输入完成?
+//5 设置内阻测试开始时间,23:50 enter键需要跳过 :
+
+//Edit要增加元素: range: Vector,
+// skippos  Vector : 比如内阻测试时间中的 : 要i跳过
+// edit的目标长度
+
+//number edit
+//group edit
+//time edit
+//number list   位数    max值
+//实时数据的上下翻的页面,也是一个控件.
+
+void TextEditV3::ProcessKey(int kMod, int keyVal)
+{
+    //esc go back to parent
+    if (kMod == 0)
+    { //key_down
+        switch (keyVal)
+        {
+        case KEY_DOWN:
+            this->text[textLen] -= 1;
+            if('0' > this->text[textLen]){
+                this->text[textLen] = '9';
+            }
+            this->textPasswd[textLen] = '*';
+            this->win->Redraw();
+            break;
+        case KEY_UP:
+            this->text[textLen] += 1;
+            if(this->text[textLen] > 9){
+                this->text[textLen] = '0';
+            }
+            this->textPasswd[textLen] = '*';
+            this->win->Redraw();
+            break;
+        case KEY_ENTER:
+            if(this->textLen < this->maxInputLen){
+                this->textLen += 1;
+            }else if (this->eventHandler != nullptr)
+            {
+                this->eventHandler->OnInputFinished(this, this->text);
+            }
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void TextEditV3::SetTipMessage(char *tipMsg)
+{
+    this->tipMsg = tipMsg;
+}
+void TextEditV3::SetPassword(bool passwd)
+{
+    this->passwd = passwd;
+}
+
+void TextEditV3::SetMaxInputLength(int length)
+{
+    this->maxInputLen = length;
+}
+
+void TextEditV3::ClearText()
+{
+    this->text[0] = 0;
+    this->textLen = 0;
+    this->caretIndex = 0;
+}
+
+std::string TextEditV3::GetText(){
+    std::string rst;
+    rst.assign(this->text, this->text+this->textLen);
+    return rst;
+}
+
+
+} // namespace widget
+
+} // namespace wm
+} // namespace display
