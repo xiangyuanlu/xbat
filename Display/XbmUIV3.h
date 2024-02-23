@@ -57,10 +57,13 @@ private:
     ListBox *lbLV2_1;
     // bat info
     Window *winBatDG;
-    DataGrid *wdgBatDG;
+    DataGrid *dgBatDG;
 
     Window *winAlarmDG;
-    DataGrid *wdgAlarmDG;
+    DataGrid *dgAlarmDG;
+
+    Window *winEnvTempDG;
+    DataGrid *dgEnvTemp;
 
     Window *wTemparature;
     ListAutoScroll *tsTemparature;

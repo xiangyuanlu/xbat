@@ -184,7 +184,7 @@ XbmUIV3::XbmUIV3()
     this->wLV1->AddWidget(this->teLV1);
     this->wLV1->AddWidget(this->lTip);
 
-//use DataGrid but AutoScroll
+    //use DataGrid but AutoScroll
     // wAutoScroll=wm->CreateWindow("AutoScroll");
     // wAutoScroll->SetParent(this->wLV1);
     // tScroll=new ListAutoScroll(this->wAutoScroll, 0, 0, 128, 32);
@@ -193,7 +193,7 @@ XbmUIV3::XbmUIV3()
     winAlarmDG=wm->CreateWindow("AlarmDataGrid");
     winAlarmDG->SetParent(this->wLV1);
 
-    winBatDG=wm->CreateWindow("DataGrid");
+    winBatDG=wm->CreateWindow("BatDataGrid");
     winBatDG->SetParent(this->wLV1);
     //fill winDG at end of the file
     //菜单选中实时告警 - 输入组号 - 告警信息显示
@@ -238,11 +238,13 @@ XbmUIV3::XbmUIV3()
     this->lbLV2_1->AddEventHandler(this);
     this->wLV2_1->AddWidget(this->lbLV2_1);
 
-    wTemparature=wm->CreateWindow("Temprature");
-    wTemparature->SetParent(this->wLV2_1);
-    tsTemparature=new ListAutoScroll(this->wTemparature, 0, 0, 128, 32);
-    wTemparature->AddWidget(tsTemparature);
+    // wTemparature=wm->CreateWindow("Temprature");
+    // wTemparature->SetParent(this->wLV2_1);
+    // tsTemparature=new ListAutoScroll(this->wTemparature, 0, 0, 128, 32);
+    // wTemparature->AddWidget(tsTemparature);
 
+    winEnvTempDG=wm->CreateWindow("EnvTempDataGrid");
+    winEnvTempDG->SetParent(this->wLV2_1);
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
@@ -254,8 +256,6 @@ XbmUIV3::XbmUIV3()
     this->lPortSel=new widget::Label(this->wPortSel, 0, 16, 128, 16);
     this->wPortSel->AddWidget(this->tePortSel);
     this->wPortSel->AddWidget(this->lPortSel);
-    
-    
 
     ///内阻测试
     this->wRTest = wm->CreateWindow("RTest");
@@ -355,7 +355,7 @@ XbmUIV3::XbmUIV3()
     timeCount = UtilTime::GetSystemTimeCount();
     //because
     //mod x or y. mod用于设置父子关系.
-    wdgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true,
+    dgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
         [&](int mod, int batNum, int field)->std::string{
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
@@ -388,9 +388,9 @@ XbmUIV3::XbmUIV3()
                     break;
                 }
         });
-    winBatDG->AddWidget(wdgBatDG);
+    winBatDG->AddWidget(dgBatDG);
     //mod only x in alarm
-    wdgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 32, true,
+    dgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
         [&](int mod, int batNum, int field)->std::string{
             //mod batNum field do not use in alarm
             int grpNum = m_iGroupIndex;
@@ -479,11 +479,34 @@ XbmUIV3::XbmUIV3()
                 }
                 line2[line2Len]=0;
 
-                wdgAlarmDG->AddItem(line1,line2);
+                dgAlarmDG->AddItem(line1,line2);
             }
             }
         });
-    winAlarmDG->AddWidget(wdgAlarmDG);
+    winAlarmDG->AddWidget(dgAlarmDG);
+
+    SPDLOG_TRACE("------ before new env datagrid");
+    dgEnvTemp = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
+        [&](int mod, int batNum, int field)->std::string{
+        SPDLOG_TRACE("------ in env temp getter");
+            //mod batNum field do not use in alarm
+            dgEnvTemp->ClearItems();
+            auto data = G3000Manager::GetInstance().GetEnvData();
+            float fT1 = std::get<0>(data);
+            float fT2 = std::get<1>(data);
+            if (fT1 <= ERROR_DATA_VALUE) {
+                dgEnvTemp->AddItem("T1(℃)", unknown.c_str());
+            } else {
+                dgEnvTemp->AddItem("T1(℃)",UtilString::FloatToString(fT1,1).c_str());
+            }
+
+            if (fT2 <= ERROR_DATA_VALUE) {
+                dgEnvTemp->AddItem("T2(℃)",unknown.c_str());
+            } else {
+                dgEnvTemp->AddItem("T2(℃)",UtilString::FloatToString(fT2,1).c_str());
+            }
+        });
+    winEnvTempDG->AddWidget(dgEnvTemp);
 }
 
 void XbmUIV3::getNetWorkInfo() {
@@ -604,26 +627,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         switch (index)
         {
         case 0: //环境温度
-           {
-                auto data = G3000Manager::GetInstance().GetEnvData();
-                tsTemparature->ClearItems();
-                tsTemparature->StartScroll();
-                float fT1 = std::get<0>(data);
-                float fT2 = std::get<1>(data);
-                char buf[20];
-                if (fT1 <= ERROR_DATA_VALUE) {
-                    tsTemparature->AddItem("T1(℃)", unknown.c_str());
-                } else {
-                    tsTemparature->AddItem("T1(℃)",UtilString::FloatToString(fT1,1).c_str());
-                }
-
-                if (fT2 <= ERROR_DATA_VALUE) {
-                    tsTemparature->AddItem("T2(℃)",unknown.c_str());
-                } else {
-                    tsTemparature->AddItem("T2(℃)",UtilString::FloatToString(fT2,1).c_str());
-                }
-                wTemparature->Show();
-           }
+            SPDLOG_TRACE("------ before env temp select");
+            this->winEnvTempDG->Show();
             break;
         case 1: //电池组信息
             {

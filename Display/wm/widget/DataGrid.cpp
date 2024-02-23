@@ -8,6 +8,7 @@
 #include <linux/input.h>
 
 #include <string.h>
+#include <spdlog/spdlog.h>
 
 namespace display
 {
@@ -31,6 +32,8 @@ DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArro
 
 int DataGrid::AddItem(const char *header,const char * value)
 {
+    SPDLOG_TRACE("------ DataGrid AddItem, header:{0}  val:{1}", header, value);
+
     int len=strlen(header);
     this->itemsHeader[this->itemNum]=new char[len+1];
     strcpy(this->itemsHeader[this->itemNum],header);
@@ -69,6 +72,8 @@ void DataGrid::ClearItems()
 
 void DataGrid::OnDraw()
 {
+    this->getter(this->mod, this->xNum, this->yNum-1);
+    SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
 
     disp->SetBrush(0, 0);
@@ -87,7 +92,9 @@ void DataGrid::OnDraw()
 }
 
 void DataGrid::ProcessKey(int kMod, int keyVal)
-{
+{    
+    SPDLOG_TRACE("------ DataGrid ProcessKey, mod:{0} val:{1}", kMod, keyVal);
+
     if (kMod == 0)
     { //key_down
         switch (keyVal)
@@ -112,6 +119,11 @@ void DataGrid::ProcessKey(int kMod, int keyVal)
 
             break;
         case KEY_ENTER:
+                std::string rst = this->getter(this->mod, this->xNum, this->yNum);
+                if("FAILED" != rst){
+                    this->xNum -= 1;
+                    this->win->Redraw();
+                }
             if('x' == this->mod){
                 this->mod = 'y';
             }
