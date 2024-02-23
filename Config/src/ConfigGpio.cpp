@@ -1,4 +1,5 @@
 #include "ConfigGpio.h"
+#include <unistd.h>
 
 namespace Xbat {
 

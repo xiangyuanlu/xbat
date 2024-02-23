@@ -10,6 +10,7 @@
 #include <thread>
 
 #include "spdlog/fmt/bin_to_hex.h"
+#include <unistd.h>
 
 using namespace std;
 using namespace Xbat::Config;
@@ -45,7 +46,7 @@ Xbus::Xbus(int index) : portIndex_(index) {
   baudrate_ = config.GetBaudrate(index);
   serialPort_->SetBaudRate(baudrate_);
   if (serialPort_->Open() < 0) {
-    SPDLOG_ERROR("Xbus{0} open serial fail.", portIndex_ + 1);
+    SPDLOG_ERROR("Xbus{0} name:{1} open serial fail.", portIndex_ + 1, dev);
   }
 
   //内阻模块从1开始，地址0的为发布广播指令使用
@@ -423,11 +424,12 @@ void Xbus::recvLoop() {
 //            memcpy(buffer, tempTest_, length);
 //            tempLen_ = 0;
 //        }
+
     if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
       std::array<char, 256> rh;
       std::memcpy(rh.data(), buffer, length);
-      SPDLOG_TRACE("XBUS{0} port rec data {1:n}", portIndex_ + 1,
-                   spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+      SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
+                   spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
     }
 
     if (length <= 0) {
@@ -497,8 +499,14 @@ void Xbus::recvLoop() {
           if (!isAck) {
             SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, addr);
           }
+          if(0 == access("/proc/net/can",F_OK)){
+            frmLen = 0;
+          }
         }
+        //保持非国产化版本的稳定性
+        if(0 == access("/proc/net/can",F_OK)){
         frmLen = 0;
+        }
       }
   }
 }

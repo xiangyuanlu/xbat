@@ -1,11 +1,18 @@
 #include <ConfigXbus.h>
+#include <unistd.h>
 
 namespace Xbat {
 namespace Config {
 
 ConfigXbus::ConfigXbus() {
-    PeelFile("xbus.toml");
-    fullPath_ = CurrentDir() + "/Config/xbus.toml";
+    if(0 == access("/proc/net/can",F_OK)){
+        PeelFile("xbus_v3.toml");
+        fullPath_ = CurrentDir() + "/Config/xbus_v3.toml";
+    }
+    else{
+        PeelFile("xbus.toml");
+        fullPath_ = CurrentDir() + "/Config/xbus.toml";
+    }
     tableToml_ = toml::parse_file(fullPath_);
 }
 
