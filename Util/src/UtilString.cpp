@@ -108,5 +108,15 @@ float UtilString::StringToFloat(string &data) {
     return f;
 }
 
+string UtilString::ExpanString(const string &inputStr, int targetLen){
+    int len = inputStr.length();
+    if(len > targetLen){
+        return inputStr;
+    }
+    string expanStr (' ', targetLen - len);
+    return inputStr + expanStr;
+}
+
+
 }
 }

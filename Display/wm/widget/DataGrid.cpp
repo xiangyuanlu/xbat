@@ -72,7 +72,7 @@ void DataGrid::ClearItems()
 
 void DataGrid::OnDraw()
 {
-    this->getter(this->mod, this->xNum, this->yNum-1);
+    this->getter(this->mod, this->xNum, this->yNum);
     SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
 
@@ -115,18 +115,12 @@ void DataGrid::ProcessKey(int kMod, int keyVal)
             }
             //only redraw if new data
             break;
-        case KEY_DOWN:
-
-            break;
         case KEY_ENTER:
-                std::string rst = this->getter(this->mod, this->xNum, this->yNum);
-                if("FAILED" != rst){
-                    this->xNum -= 1;
-                    this->win->Redraw();
-                }
             if('x' == this->mod){
                 this->mod = 'y';
             }
+            break;
+        default:
             break;
         }
     }

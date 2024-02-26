@@ -24,6 +24,9 @@ public:
     static string IntArrayToString(const uint16_t *input, int len);
 
     static float StringToFloat(string &srcStr);
+
+    static string ExpanString(const string &inputStr, int targetLen);
+
 };
 }
 }
