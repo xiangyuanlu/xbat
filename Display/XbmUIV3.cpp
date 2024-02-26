@@ -407,6 +407,8 @@ XbmUIV3::XbmUIV3()
             } else {
                 grpNum -= 1;
             }
+            SPDLOG_TRACE("------ 00 group num:{0}", grpNum);
+
             aMng.GetRealTimeAlarm(grpNum, alarmList);
             if (alarmList.empty()) {
                 this->lTip->SetText(no_data.c_str());  //无数据
@@ -766,6 +768,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             grpNum -= 1;
         }
         AlarmManager::GetInstance().GetRealTimeAlarm(grpNum, alarmList);
+        SPDLOG_TRACE("------ 01 group num:{0}", grpNum);
         if (alarmList.empty()) {
             this->lTip->SetText(no_data.c_str());  //无数据
             return;

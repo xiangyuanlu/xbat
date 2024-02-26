@@ -9,6 +9,7 @@
 #include <linux/input.h>
 
 #include <iostream>
+#include <spdlog/spdlog.h>
 
 namespace display
 {
@@ -50,7 +51,7 @@ void TextEditV3::OnDraw()
 
     disp->SetPen(0, 1);
     int tipWidth = disp->DrawText(this->tipMsg, x, y);
-    if (textLen > 0)
+    if (textLen >= 0)
     {
         if (this->passwd)
         {
@@ -61,7 +62,7 @@ void TextEditV3::OnDraw()
             disp->DrawText(this->text, x + tipWidth, y);
         }
     }
-    if (showCaret)
+    if (showCaret && textLen < maxInputLen)
     {
 
         disp->DrawCaret(x + tipWidth + this->textLen * 8, y + 16, 8, 0);
@@ -85,31 +86,39 @@ void TextEditV3::OnDraw()
 
 void TextEditV3::ProcessKey(int kMod, int keyVal)
 {
+    SPDLOG_TRACE("------ TextEditV3 ProcessKey, kmod:{0} val:{1} passmod:{2} len:{3} max:{4} text:{5} caret:{6}",
+        kMod, keyVal, this->passwd, this->textLen, this->maxInputLen, this->text[textLen], this->showCaret);
+
     //esc go back to parent
     if (kMod == 0)
     { //key_down
         switch (keyVal)
         {
         case KEY_DOWN:
-            this->text[textLen] -= 1;
-            if('0' > this->text[textLen]){
+            if(0 == this->text[textLen]){
+                this->text[textLen] = '0';
+            }else if('0' == this->text[textLen]){
                 this->text[textLen] = '9';
+            }else{
+                this->text[textLen] -= 1;
             }
             this->textPasswd[textLen] = '*';
             this->win->Redraw();
             break;
         case KEY_UP:
-            this->text[textLen] += 1;
-            if(this->text[textLen] > 9){
+            if(0 == this->text[textLen]){
                 this->text[textLen] = '0';
+            }else if('9' == this->text[textLen]){
+                this->text[textLen] = '0';
+            }else{
+                this->text[textLen] += 1;
             }
             this->textPasswd[textLen] = '*';
             this->win->Redraw();
             break;
         case KEY_ENTER:
-            if(this->textLen < this->maxInputLen){
-                this->textLen += 1;
-            }else if (this->eventHandler != nullptr)
+            this->textLen += 1;
+            if ((this->textLen >= this->maxInputLen) && (nullptr != this->eventHandler))
             {
                 this->eventHandler->OnInputFinished(this, this->text);
             }
