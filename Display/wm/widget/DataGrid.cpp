@@ -89,25 +89,29 @@ void DataGrid::OnDraw()
 
 void DataGrid::ProcessKey(int kMod, int keyVal)
 {    
-    SPDLOG_TRACE("------ DataGrid ProcessKey, mod:{0} val:{1}", kMod, keyVal);
+    SPDLOG_TRACE("------ DataGrid ProcessKey, kmod:{0} val:{1} mod:{2}", kMod, keyVal, this->mod);
 
-    if (kMod == 0)
-    { //key_down
+    if (1 == kMod)
+    { //1 == key_down
         switch (keyVal)
         {
         case KEY_UP:
             if('x' == this->mod){
-                std::string rst = this->getter(this->mod, this->xNum, this->yNum-1);
-                if("FAILED" != rst){
-                    this->yNum = -1;
-                    this->win->Redraw();
-                }
+                this->yNum -= 1;
+                this->win->Redraw();
             }else if('y' == this->mod){
-                std::string rst = this->getter(this->mod, this->xNum-1, this->yNum);
-                if("FAILED" != rst){
-                    this->xNum -= 1;
-                    this->win->Redraw();
-                }
+                this->xNum -= 1;
+                this->win->Redraw();
+            }
+            //only redraw if new data
+            break;
+        case KEY_DOWN:
+            if('x' == this->mod){
+                this->yNum += 1;
+                this->win->Redraw();
+            }else if('y' == this->mod){
+                this->xNum += 1;
+                this->win->Redraw();
             }
             //only redraw if new data
             break;
