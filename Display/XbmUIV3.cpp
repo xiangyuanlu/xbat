@@ -373,7 +373,7 @@ XbmUIV3::XbmUIV3()
         [&](int mod, int batNum, int field)->std::string{
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
-            auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex);
+            auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex -1);
             if (nullptr == group ){
                 return "GROUP NOT FOUND";
             }
@@ -536,7 +536,7 @@ XbmUIV3::XbmUIV3()
         }
             //mod batNum field do not use in alarm
         auto& gMng = GroupManager::GetInstance();
-        auto group = gMng.GetGroup(m_iGroupIndex);
+        auto group = gMng.GetGroup(m_iGroupIndex -1);
         if (group != nullptr) {
             auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
             dgGroupInfo->ClearItems();
