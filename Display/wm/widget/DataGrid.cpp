@@ -73,6 +73,7 @@ void DataGrid::ClearItems()
 
 void DataGrid::OnDraw()
 {
+    //x代表不同类的数据,y代表同类数据.
     this->getter(this->mod, this->xNum, this->yNum);
     SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
@@ -98,20 +99,20 @@ void DataGrid::ProcessKey(int kMod, int keyVal)
         {
         case KEY_UP:
             if('x' == this->mod){
-                this->yNum -= 1;
+                this->xNum -= 1;
                 this->win->Redraw();
             }else if('y' == this->mod){
-                this->xNum -= 1;
+                this->yNum -= 1;
                 this->win->Redraw();
             }
             //only redraw if new data
             break;
         case KEY_DOWN:
             if('x' == this->mod){
-                this->yNum += 1;
+                this->xNum += 1;
                 this->win->Redraw();
             }else if('y' == this->mod){
-                this->xNum += 1;
+                this->yNum += 1;
                 this->win->Redraw();
             }
             //only redraw if new data

@@ -428,6 +428,8 @@ void Xbus::recvLoop() {
     if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
       std::array<char, 256> rh;
       std::memcpy(rh.data(), buffer, length);
+      SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
+                   spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
     }
 
     if (length <= 0) {

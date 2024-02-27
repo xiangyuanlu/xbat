@@ -65,6 +65,12 @@ private:
     Window *winEnvTempDG;
     DataGrid *dgEnvTemp;
 
+    Window *wBatGrpOverview;
+    TextEditV3 *teBatGrpOverview;
+    widget::Label *lBatGrpOverview;
+    Window *winGroupInfo;
+    DataGrid *dgGroupInfo;
+
     Window *wTemparature;
     ListAutoScroll *tsTemparature;
 
