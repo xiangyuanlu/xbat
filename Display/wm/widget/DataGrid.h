@@ -23,6 +23,7 @@ private:
     int xNum = 0;
     int yNum = 0;
     std::function<std::string(char,int,int)> getter;
+    int dimen = 1;  //维度, 1 2
     static const int MaxItemNum = 256;
 
     bool showArrow;
@@ -42,7 +43,7 @@ public:
 // std::function<int(std::string)> setter
 //group bat field(v t r)
 // std::function<std::string(int,int,char)> getter
-    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow,std::function<std::string(char,int,int)> getter);
+    DataGrid(Window *w, int x, int y, int width, int height, bool showArrow, int dimension  ,std::function<std::string(char,int,int)> getter);
     int AddItem(const char *header,const char * value);
     void SetPos(int x,int y);
     void SetMod(char m);

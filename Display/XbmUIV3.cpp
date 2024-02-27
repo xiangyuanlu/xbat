@@ -355,7 +355,7 @@ XbmUIV3::XbmUIV3()
     timeCount = UtilTime::GetSystemTimeCount();
     //because
     //mod x or y. mod用于设置父子关系.
-    dgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
+    dgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,2,
         [&](int mod, int batNum, int field)->std::string{
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
@@ -390,7 +390,7 @@ XbmUIV3::XbmUIV3()
         });
     winBatDG->AddWidget(dgBatDG);
     //mod only x in alarm
-    dgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
+    dgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
         [&](int mod, int batNum, int field)->std::string{
             //mod batNum field do not use in alarm
             int grpNum = m_iGroupIndex;
@@ -488,7 +488,7 @@ XbmUIV3::XbmUIV3()
     winAlarmDG->AddWidget(dgAlarmDG);
 
     SPDLOG_TRACE("------ before new env datagrid");
-    dgEnvTemp = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,
+    dgEnvTemp = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
         [&](int mod, int batNum, int field)->std::string{
         SPDLOG_TRACE("------ in env temp getter");
             //mod batNum field do not use in alarm
