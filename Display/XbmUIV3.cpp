@@ -528,7 +528,7 @@ XbmUIV3::XbmUIV3()
         });
     winEnvTempDG->AddWidget(dgEnvTemp);
 
-    dgGroupInfo = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
+    dgGroupInfo = new DataGrid(this->winGroupInfo, 0, 0, 128, 16, true,1,
         [&](int mod, int x, int y)->std::string{
         SPDLOG_TRACE("------ in group info getter group no:{0} mod:{1} x:{2} y:{3}", m_iGroupIndex, mod, x,y);
         if(x < 0 || x>1){
