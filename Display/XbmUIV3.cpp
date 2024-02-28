@@ -510,11 +510,7 @@ XbmUIV3::XbmUIV3()
             auto data = G3000Manager::GetInstance().GetEnvData();
             float fT1 = std::get<0>(data);
             float fT2 = std::get<1>(data);
-            // string t1 = fT1 <= ERROR_DATA_VALUE ? unknown : UtilString::FloatToString(fT1,1);
-            // string t2 = fT2 <= ERROR_DATA_VALUE ? unknown : UtilString::FloatToString(fT2,1);
-            // string tv = t1 + "  " + t2;
-            // //en - 16
-            // dgEnvTemp->AddItem( "T1(℃)  T2(℃)", tv.c_str());
+
             if (fT1 <= ERROR_DATA_VALUE) {
                 dgEnvTemp->AddItem("T1(℃)", unknown.c_str());
             } else {
@@ -526,6 +522,7 @@ XbmUIV3::XbmUIV3()
             } else {
                 dgEnvTemp->AddItem("T2(℃)",UtilString::FloatToString(fT2,1).c_str());
             }
+            return SUCCESS;
         });
     winEnvTempDG->AddWidget(dgEnvTemp);
 
