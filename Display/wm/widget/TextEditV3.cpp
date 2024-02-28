@@ -145,7 +145,8 @@ void TextEditV3::SetMaxInputLength(int length)
 
 void TextEditV3::ClearText()
 {
-    this->text[0] = 0;
+    // this->text[0] = 0;
+    memset(this->text,0, 64);
     this->textLen = 0;
     this->caretIndex = 0;
 }
