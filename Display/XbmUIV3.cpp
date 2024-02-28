@@ -17,6 +17,7 @@ using namespace Xbat::Util;
 using namespace Xbat::Config;
 
 static const string FAILED = "FAILED";
+static const string SUCCESS = "SUCCESS";
 
 static  ConfigLanguage &language = ConfigLanguage::GetInstance();
 static string last_language = language.GetLanguage();
@@ -530,12 +531,7 @@ XbmUIV3::XbmUIV3()
 
     dgGroupInfo = new DataGrid(this->winGroupInfo, 0, 0, 128, 16, true,1,
         [&](int mod, int x, int y)->std::string{
-        SPDLOG_TRACE("------ in group info getter group no:{0} mod:{1} x:{2} y:{3}", m_iGroupIndex, mod, x,y);
-        std::string h1 = "head1";
-        std::string h2 = "head2";
-        std::string v1 = "value1";
-        std::string v2 = "value2";
-
+        SPDLOG_TRACE("------ in group info getter mod:{0} x:{1} y:{2}", mod,x,y);
 
         if(x < 0 || x>1){
             return FAILED;
@@ -545,9 +541,6 @@ XbmUIV3::XbmUIV3()
         auto group = gMng.GetGroup(m_iGroupIndex -1);
         if (group != nullptr) {
             auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
-            // dgGroupInfo->AddItem("数量", v1.c_str());
-            // dgGroupInfo->AddItem("状态", "浮充");
-            // dgGroupInfo->ClearItems();
             switch (x)
             {
             case 0:
@@ -588,81 +581,12 @@ XbmUIV3::XbmUIV3()
             default:
                 break;
             }
-            return FAILED;
+            return SUCCESS;
         }
     });
+    dgGroupInfo->SetMaxXY(2,-1);
     winGroupInfo->AddWidget(dgGroupInfo);
 }
-
-
-// SPDLOG_TRACE("------ before group info overview select");
-// this->winGroupInfo->Show();
-// break;
-// int groupCnt = 0;
-// tScroll->StartScroll();
-// tScroll->ClearItems();
-// tScroll->SetItemWidth(128/2+32);
-// auto& gMng = GroupManager::GetInstance();
-// for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
-//     auto group = gMng.GetGroup(i);
-//     if (group != nullptr) {
-//         groupCnt++;
-//         //组1:1节 12.0V 5.1A 充电 容量60%
-//         tScroll->AddItem(group_no.c_str(), to_string(i + 1).c_str());  //组号
-//         tScroll->AddItem(bat_count.c_str() ,to_string(std::get<0>(group->GetGroupData())).c_str()); //节数
-
-//         auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
-//         tScroll->AddItem(vv.c_str(), UtilString::FloatToString(fV, 1).c_str());    //电压V
-
-//         if (fI <= ERROR_DATA_VALUE) {
-//             tScroll->AddItem(aa.c_str(),"NA"); //电流A
-//         } else {
-//             tScroll->AddItem(aa.c_str() , UtilString::FloatToString(fI, 1).c_str());    //电流A
-//         }
-//         if (status == GROUP_DISCHARGE) {
-//             tScroll->AddItem(state.c_str(), discharge.c_str());   //"状态", "放电"
-//         }else if (status == GROUP_FULLCHARGE) {
-//             tScroll->AddItem(state.c_str(), float_charge.c_str());   //"状态", "浮充"
-//         }else if (status == GROUP_CHARGE) {
-//             tScroll->AddItem(state.c_str(), equal_charge.c_str());   //"状态", "均充"
-//         }else{
-//             tScroll->AddItem(state.c_str(), unknown.c_str());   //"状态", "未知"
-//         }
-//         // REMAIN_VOL = "剩余容量%"
-//         // MISS_VOL = "已放容量%"
-//         // REMAIN_TIME = "剩余时间Min"
-//         // NOT_EXIST = "不存在"
-//         if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
-//             if (remainVolume <= 100 && remainVolume >= 0) {
-//                 int iTemp = 100 - remainVolume;
-//                 tScroll->AddItem(remain_vol.c_str(), to_string(remainVolume).c_str());  //剩余容量%
-//                 tScroll->AddItem(miss_vol.c_str(),to_string(iTemp).c_str()); //已放容量%
-//             } else if (remainVolume > 100) {
-//                 tScroll->AddItem(remain_vol.c_str(), "100");    //剩余容量%
-//                 tScroll->AddItem(miss_vol.c_str(), "0");  //已放容量%
-//             } else {
-//                 tScroll->AddItem(remain_vol.c_str(),"-");      //剩余容量%
-//                 tScroll->AddItem(miss_vol.c_str(),"-");      //已放容量%
-//             }
-
-//             if (remainTime >= 0) {
-//                 tScroll->AddItem(remain_time.c_str(),to_string(remainTime).c_str());  //剩余时间Min
-//             } else {
-//                 tScroll->AddItem(remain_time.c_str(),"-");    //剩余时间Min
-//             }
-//         } else {
-//             tScroll->AddItem(remain_vol.c_str(),"-");  //剩余容量%
-//             tScroll->AddItem(miss_vol.c_str(),"-");  //已放容量%
-//             tScroll->AddItem(remain_time.c_str(),"-");    //剩余时间Min
-//         }
-//     }
-// }
-// if(groupCnt == 0){
-//     tScroll->AddItem(group_info.c_str(),no_exist.c_str());    //"电池组信息","不存在"
-// }
-// wAutoScroll->SetParent(this->wLV2_1);
-// wAutoScroll->Show();
-// }
 
 void XbmUIV3::getNetWorkInfo() {
     auto data = Network::GetNetWork();

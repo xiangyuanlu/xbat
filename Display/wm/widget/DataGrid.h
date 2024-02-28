@@ -25,7 +25,9 @@ private:
     std::function<std::string(char,int,int)> getter;
     int dimen = 1;  //维度, 1 2
     static const int MaxItemNum = 256;
-
+    // -1 invalid val
+    int xMax = -1;
+    int yMax = -1;
     bool showArrow;
 
     char *itemsHeader[MaxItemNum];
@@ -48,6 +50,7 @@ public:
     void SetPos(int x,int y);
     void SetMod(char m);
     void ClearItems();
+    void SetMaxXY(int mx,int my);
 };
 } // namespace widget
 

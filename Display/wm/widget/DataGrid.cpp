@@ -33,7 +33,6 @@ DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArro
 
 int DataGrid::AddItem(const char *header,const char * value)
 {
-    SPDLOG_TRACE("------ DataGrid AddItem, header:{0} val:{1} itemNum:{2} ", header, value, this->itemNum );
     int len=strlen(header);
     this->itemsHeader[this->itemNum]=new char[len+1];
     strcpy(this->itemsHeader[this->itemNum],header);
@@ -42,13 +41,17 @@ int DataGrid::AddItem(const char *header,const char * value)
     this->itemsValue[this->itemNum]=new char[len+1];
     strcpy(this->itemsValue[this->itemNum],value);
     this->itemNum++;
-    SPDLOG_TRACE("------ DataGrid after AddItem itemNum:{0}" ,this->itemNum);
     return 0;
 }
 
 void DataGrid::SetPos(int x,int y){
     this->xNum = x;
     this->yNum = y;
+}
+
+void DataGrid::SetMaxXY(int mx,int my){
+    this->xMax = mx;
+    this->yMax = my;
 }
 
 void DataGrid::SetMod(char m){
@@ -76,13 +79,6 @@ void DataGrid::OnDraw()
 {
     //x代表不同类的数据,y代表同类数据.
     this->getter(this->mod, this->xNum, this->yNum);
-    // std::string h1 = "head1";
-    // std::string h2 = "head2";
-    // std::string v1 = "value1";
-    // std::string v2 = "value2";
-
-    // this->AddItem(h1.c_str(), v1.c_str());
-    // this->AddItem(h2.c_str(), v2.c_str());
     SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
 
@@ -107,27 +103,43 @@ void DataGrid::ProcessKey(int kMod, int keyVal)
         {
         case KEY_UP:
             if('x' == this->mod){
-                this->xNum -= 1;
+                this->xNum += 1;
+                if(-1 != this->xMax && xNum >= xMax){
+                    this->xNum -=1;
+                }
                 this->win->Redraw();
             }else if('y' == this->mod){
-                this->yNum -= 1;
+                this->yNum += 1;
+                if(-1 != this->yMax && yNum >= yMax){
+                    this->yMax -=1;
+                }
                 this->win->Redraw();
             }
             //only redraw if new data
             break;
         case KEY_DOWN:
             if('x' == this->mod){
-                this->xNum += 1;
+                this->xNum -= 1;
+                if(xNum < 0){
+                    xNum = 0;
+                }
                 this->win->Redraw();
             }else if('y' == this->mod){
-                this->yNum += 1;
+                this->yNum -= 1;
+                if(yNum < 0){
+                    yNum = 0;
+                }
                 this->win->Redraw();
             }
             //only redraw if new data
             break;
         case KEY_ENTER:
-            if('x' == this->mod){
-                this->mod = 'y';
+            if(2 == dimen){
+                if('x' == this->mod){
+                    this->mod = 'y';
+                }else if('y' == this->mod){
+                    this->mod = 'x';
+                }
             }
             break;
         default:
