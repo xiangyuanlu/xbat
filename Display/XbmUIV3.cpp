@@ -542,7 +542,7 @@ XbmUIV3::XbmUIV3()
             {
             case 0:
                 dgGroupInfo->ClearItems();
-                dgGroupInfo->AddItem("数量", to_string(batNum).c_str());
+                dgGroupInfo->AddItem(bat_count.c_str(), to_string(batNum).c_str());
                 if (status == GROUP_DISCHARGE) {
                     dgGroupInfo->AddItem(state.c_str(), discharge.c_str());
                 }else if (status == GROUP_FULLCHARGE) {
@@ -558,11 +558,11 @@ XbmUIV3::XbmUIV3()
                 if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                     if (remainVolume <= 100 && remainVolume >= 0) {
                         int iTemp = 100 - remainVolume;
-                        dgGroupInfo->AddItem(remain_vol.c_str(), to_string(remainVolume).c_str());  //剩余容量%
+                        dgGroupInfo->AddItem("SOC(%)", to_string(remainVolume).c_str());  //剩余容量%
                     } else if (remainVolume > 100) {
-                        dgGroupInfo->AddItem(remain_vol.c_str(), "100");    //剩余容量%
+                        dgGroupInfo->AddItem("SOC(%)", "100");    //剩余容量%
                     } else {
-                        dgGroupInfo->AddItem(remain_vol.c_str(),"-");      //剩余容量%
+                        dgGroupInfo->AddItem("SOC(%)","-");      //剩余容量%
                     }
 
                     if (remainTime >= 0) {
@@ -571,7 +571,7 @@ XbmUIV3::XbmUIV3()
                         dgGroupInfo->AddItem(remain_time.c_str(),"-");    //剩余时间Min
                     }
                 } else {
-                    dgGroupInfo->AddItem(remain_vol.c_str(),"-");  //剩余容量%
+                    dgGroupInfo->AddItem("SOC(%)","-");  //剩余容量%
                     dgGroupInfo->AddItem(remain_time.c_str(),"-");    //剩余时间Min
                 }
                 break;
