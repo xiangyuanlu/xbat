@@ -33,8 +33,7 @@ DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArro
 
 int DataGrid::AddItem(const char *header,const char * value)
 {
-    SPDLOG_TRACE("------ DataGrid AddItem, header:{0}  val:{1}", header, value);
-
+    SPDLOG_TRACE("------ DataGrid AddItem, header:{0} val:{1} itemNum:{2} ", header, value, this->itemNum );
     int len=strlen(header);
     this->itemsHeader[this->itemNum]=new char[len+1];
     strcpy(this->itemsHeader[this->itemNum],header);
@@ -43,6 +42,7 @@ int DataGrid::AddItem(const char *header,const char * value)
     this->itemsValue[this->itemNum]=new char[len+1];
     strcpy(this->itemsValue[this->itemNum],value);
     this->itemNum++;
+    SPDLOG_TRACE("------ DataGrid after AddItem itemNum:{0}" ,this->itemNum);
     return 0;
 }
 
@@ -57,6 +57,7 @@ void DataGrid::SetMod(char m){
 
 void DataGrid::ClearItems()
 {
+    SPDLOG_TRACE("------ DataGrid ClearItems, itemNum:{0} ", itemNum);
     for(int i=0;i<this->itemNum;i++){
 
         if(this->itemsHeader[i]!=NULL){
@@ -75,6 +76,13 @@ void DataGrid::OnDraw()
 {
     //x代表不同类的数据,y代表同类数据.
     this->getter(this->mod, this->xNum, this->yNum);
+    // std::string h1 = "head1";
+    // std::string h2 = "head2";
+    // std::string v1 = "value1";
+    // std::string v2 = "value2";
+
+    // this->AddItem(h1.c_str(), v1.c_str());
+    // this->AddItem(h2.c_str(), v2.c_str());
     SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
 

@@ -531,6 +531,12 @@ XbmUIV3::XbmUIV3()
     dgGroupInfo = new DataGrid(this->winGroupInfo, 0, 0, 128, 16, true,1,
         [&](int mod, int x, int y)->std::string{
         SPDLOG_TRACE("------ in group info getter group no:{0} mod:{1} x:{2} y:{3}", m_iGroupIndex, mod, x,y);
+        std::string h1 = "head1";
+        std::string h2 = "head2";
+        std::string v1 = "value1";
+        std::string v2 = "value2";
+
+
         if(x < 0 || x>1){
             return FAILED;
         }
@@ -539,13 +545,16 @@ XbmUIV3::XbmUIV3()
         auto group = gMng.GetGroup(m_iGroupIndex -1);
         if (group != nullptr) {
             auto[batNum, fI, fV, status, remainVolume, remainTime] = group->GetGroupData();
-            dgGroupInfo->ClearItems();
+            // dgGroupInfo->AddItem("数量", v1.c_str());
+            // dgGroupInfo->AddItem("状态", "浮充");
+            // dgGroupInfo->ClearItems();
             switch (x)
             {
             case 0:
+                dgGroupInfo->ClearItems();
                 dgGroupInfo->AddItem("数量", to_string(batNum).c_str());
                 if (status == GROUP_DISCHARGE) {
-                dgGroupInfo->AddItem(state.c_str(), discharge.c_str());
+                    dgGroupInfo->AddItem(state.c_str(), discharge.c_str());
                 }else if (status == GROUP_FULLCHARGE) {
                     dgGroupInfo->AddItem(state.c_str(), float_charge.c_str());   //"状态", "浮充"
                 }else if (status == GROUP_CHARGE) {
@@ -555,6 +564,7 @@ XbmUIV3::XbmUIV3()
                 }
                 break;
             case 1:
+                dgGroupInfo->ClearItems();
                 if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                     if (remainVolume <= 100 && remainVolume >= 0) {
                         int iTemp = 100 - remainVolume;
@@ -578,8 +588,9 @@ XbmUIV3::XbmUIV3()
             default:
                 break;
             }
+            return FAILED;
         }
-        });
+    });
     winGroupInfo->AddWidget(dgGroupInfo);
 }
 
