@@ -60,7 +60,6 @@ void DataGrid::SetMod(char m){
 
 void DataGrid::ClearItems()
 {
-    SPDLOG_TRACE("------ DataGrid ClearItems, itemNum:{0} ", itemNum);
     for(int i=0;i<this->itemNum;i++){
 
         if(this->itemsHeader[i]!=NULL){
@@ -95,10 +94,10 @@ void DataGrid::OnDraw()
 
 void DataGrid::ProcessKey(int kMod, int keyVal)
 {    
-    SPDLOG_TRACE("------ DataGrid ProcessKey, kmod:{0} val:{1} mod:{2}", kMod, keyVal, this->mod);
+    SPDLOG_TRACE("------ DataGrid ProcessKey, kmod:{0} val:{1} mod:{2} xM:{3} x:{4} yM:{5} y:{6}", kMod, keyVal, this->mod, xMax,xNum,yMax,yNum);
 
     if (1 == kMod)
-    { //1 == key_down
+    { //1 == key_down  up+ down-
         switch (keyVal)
         {
         case KEY_UP:
@@ -111,7 +110,7 @@ void DataGrid::ProcessKey(int kMod, int keyVal)
             }else if('y' == this->mod){
                 this->yNum += 1;
                 if(-1 != this->yMax && yNum >= yMax){
-                    this->yMax -=1;
+                    this->yNum -=1;
                 }
                 this->win->Redraw();
             }

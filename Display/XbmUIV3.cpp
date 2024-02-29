@@ -371,8 +371,7 @@ XbmUIV3::XbmUIV3()
     //because
     //mod x or y. mod用于设置父子关系.
     dgDetail = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,2,
-        [&](int mod, int batNum, int field)->std::string{
-            SPDLOG_TRACE("------ in group info getter mod:{0} x:{1} y:{2}", mod,batNum,field);
+        [&](int mod, int field, int batNum)->std::string{
 
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
@@ -382,6 +381,7 @@ XbmUIV3::XbmUIV3()
             }
             auto batCount = group->GetBatsSize();
             dgDetail->SetMaxXY(3,batCount);
+            SPDLOG_TRACE("------in detail getter mod:{0} x:{1} y:{2} bC:{3}", mod,batNum,field, batCount);
 
             auto bat = group->GetBattery(batNum +1);
             if(nullptr == bat){
