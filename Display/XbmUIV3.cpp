@@ -371,7 +371,7 @@ XbmUIV3::XbmUIV3()
     //because
     //mod x or y. mod用于设置父子关系.
     dgDetail = new DataGrid(this->winDetail, 0, 0, 128, 16, true,2,
-        [&](int mod, int field, int batNum)->std::string{
+        [&](char mod, int field, int batNum)->std::string{
             SPDLOG_TRACE("------00 in detail getter mod:{0} x_field:{1} batNum:{2}", mod,field,batNum);
 
             std::string ret = "FAILED";
@@ -393,7 +393,7 @@ XbmUIV3::XbmUIV3()
             }else{
                 dstBatNum +=1;  //group need [1...n]
             }
-
+            //special char ＜  ＞ △ ∧  ∨
             SPDLOG_TRACE("------in detail getter mod:{0} x_field:{1} y_bat:{2} bC:{3}", mod,field,dstBatNum, batCount);
 
             auto bat = group->GetBattery(dstBatNum);
@@ -404,27 +404,64 @@ XbmUIV3::XbmUIV3()
             float v = std::get<0>(bmd);
             float t = std::get<1>(bmd);
             float r = std::get<2>(bmd);
-                // 0:v 1:t 2:r
-                switch (field)
-                {
-                case 0:
-                    dgDetail->ClearItems();
-                    dgDetail->AddItem("v","vv");
-                    // tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
-                    break;
-                case 1:
-                    dgDetail->ClearItems();
-                    dgDetail->AddItem("t","tv");
-                    // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
-                    break;
-                case 2:
-                    dgDetail->ClearItems();
-                    dgDetail->AddItem("r","rv");
-                    // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
-                    break;
-                default:
-                    break;
+            float tR = std::get<6>(bmd);
+            auto bcd = bat->GetCalcData();
+            float vE = std::get<0>(bcd);
+            float rR = std::get<2>(bcd);
+            // 0:v 1:t 2:r
+            switch (field)
+            {
+            case 0:
+                dgDetail->ClearItems();
+                if('x' == mod){
+                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                }else{
+                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
                 }
+                dgDetail->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
+                dgDetail->AddItem("△V(v)", UtilString::FloatToString(vE, 3).c_str());     //电压均衡度
+                if('x' == mod){
+                    dgDetail->AddItem("＞", " ");     //电压V
+                }else{
+                    dgDetail->AddItem("∨", " ");     //电压V
+                }
+                break;
+            case 1:
+                dgDetail->ClearItems();
+                if('x' == mod){
+                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                }else{
+                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                }
+                dgDetail->AddItem(temp.c_str(),UtilString::FloatToString(t, 3).c_str());
+                dgDetail->AddItem("△T(℃/S)", UtilString::FloatToString(vE, 3).c_str());     //电压均衡度
+
+                if('x' == mod){
+                    dgDetail->AddItem("＞", " ");     //电压V
+                }else{
+                    dgDetail->AddItem("∨", " ");     //电压V
+                }
+                // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+                break;
+            case 2:
+                dgDetail->ClearItems();
+                if('x' == mod){
+                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                }else{
+                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                }
+                dgDetail->AddItem(r_str.c_str(),UtilString::FloatToString(t, 3).c_str());
+                dgDetail->AddItem("△R(mΩ)", UtilString::FloatToString(rR, 3).c_str());     //电压均衡度                if('x' == mod){
+                if('x' == mod){
+                    dgDetail->AddItem("＞", " ");     //电压V
+                }else{
+                    dgDetail->AddItem("∨", " ");     //电压V
+                }
+                // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
+                break;
+            default:
+                break;
+            }
         return SUCCESS;
         });
     winDetail->AddWidget(dgDetail);
