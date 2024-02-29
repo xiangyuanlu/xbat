@@ -56,8 +56,8 @@ private:
     Window *wLV2_1;
     ListBox *lbLV2_1;
     // bat info
-    Window *winBatDG;
-    DataGrid *dgBatDG;
+    Window *winDetail;
+    DataGrid *dgDetail;
 
     Window *winAlarmDG;
     DataGrid *dgAlarmDG;

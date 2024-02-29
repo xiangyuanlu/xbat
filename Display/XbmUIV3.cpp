@@ -194,8 +194,8 @@ XbmUIV3::XbmUIV3()
     winAlarmDG=wm->CreateWindow("AlarmDataGrid");
     winAlarmDG->SetParent(this->wLV1);
 
-    winBatDG=wm->CreateWindow("BatDataGrid");
-    winBatDG->SetParent(this->wLV1);
+    winDetail=wm->CreateWindow("BatDetailDataGrid");
+    winDetail->SetParent(this->wLV1);
     //fill winDG at end of the file
     //菜单选中实时告警 - 输入组号 - 告警信息显示
     //2 菜单
@@ -370,16 +370,20 @@ XbmUIV3::XbmUIV3()
     timeCount = UtilTime::GetSystemTimeCount();
     //because
     //mod x or y. mod用于设置父子关系.
-    dgBatDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,2,
+    dgDetail = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,2,
         [&](int mod, int batNum, int field)->std::string{
+            SPDLOG_TRACE("------ in group info getter mod:{0} x:{1} y:{2}", mod,batNum,field);
+
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
             auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex -1);
             if (nullptr == group ){
                 return "GROUP NOT FOUND";
             }
+            auto batCount = group->GetBatsSize();
+            dgDetail->SetMaxXY(3,batCount);
 
-            auto bat = group->GetBattery(batNum);
+            auto bat = group->GetBattery(batNum +1);
             if(nullptr == bat){
                 return "BAT NOT FOUND";
             }
@@ -391,19 +395,26 @@ XbmUIV3::XbmUIV3()
                 switch (field)
                 {
                 case 0:
+                    dgDetail->ClearItems();
+                    dgDetail->AddItem("v","vv");
                     // tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
                     break;
                 case 1:
+                    dgDetail->ClearItems();
+                    dgDetail->AddItem("t","tv");
                     // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
                     break;
                 case 2:
+                    dgDetail->ClearItems();
+                    dgDetail->AddItem("r","rv");
                     // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
                     break;
                 default:
                     break;
                 }
+        return SUCCESS;
         });
-    winBatDG->AddWidget(dgBatDG);
+    winDetail->AddWidget(dgDetail);
     //mod only x in alarm
     dgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
         [&](int mod, int batNum, int field)->std::string{
@@ -805,6 +816,8 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         }
     }else if(w==this->teBatNum){
         int batNum=parseInt(txt);
+        SPDLOG_TRACE("------ enter edit group:{0} batNum:{1}", m_iGroupIndex, batNum);
+
         if (batNum <= 0 || batNum > XBAT_MAX_BAT_NUM+1) {
             lBatNum->SetText(input_illegal.c_str());   //输入非法
             return;
@@ -817,48 +830,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lBatNum->SetText(input_illegal.c_str());   //输入非法
             return;
         }
-
-        tScroll->StartScroll();
-        tScroll->ClearItems();
-        tScroll->SetItemWidth(-1);
-        auto bat = group->GetBattery(batNum);
-        if (bat) {
-            tScroll->AddItem(group_no.c_str(),to_string(m_iGroupIndex).c_str());  //组号
-            tScroll->AddItem(number.c_str(),to_string(batNum).c_str()); //编号
-
-            auto md = bat->GetMeasureData();
-            float v = std::get<0>(md);
-            float t = std::get<1>(md);
-            float r = std::get<2>(md);
-            tScroll->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
-            tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
-
-            if (r <= ERROR_DATA_VALUE) {
-                tScroll->AddItem((r_str+"mΩ").c_str(),unknown.c_str());  //内阻mΩ
-            } else {
-                tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
-            }
-
-            auto rd = bat->GetRemainData();
-            float remainVolume = std::get<0>(rd);
-//            int remainTime = std::get<0>(rd);
-            int soh = std::get<2>(rd);
-            if(soh >= 0 && soh <= 100){
-                tScroll->AddItem("SOH%",to_string(soh).c_str());
-            }else{
-                tScroll->AddItem("SOH%",unknown.c_str());    //未知
-            }
-            if(remainVolume>=0 && remainVolume <=100){
-                tScroll->AddItem(remain_vol.c_str(),to_string(remainVolume).c_str());   //剩余容量%
-            }else{
-                tScroll->AddItem(remain_vol.c_str(),unknown.c_str());   //"剩余容量%","未知"
-            }
-        } else {
-            tScroll->AddItem(bat_info.c_str(),no.c_str());  //"电池信息","无"
-        }
-
-        wAutoScroll->SetParent(this->wBatNum);
-        wAutoScroll->Show();
+        this->winDetail->Show();
     }else if(w==tePortSel){
         int port=parseInt(txt);
         if (port <= 0 || port > XBAT_MAX_XBUS_NUM){
