@@ -87,6 +87,7 @@ private:
     Window *wBatNum;
     TextEditV3 *teBatNum;
     widget::Label *lBatNum;
+    bool batNumSet = false;
 
     ////////////////自动编地址
 

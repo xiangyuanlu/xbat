@@ -370,20 +370,33 @@ XbmUIV3::XbmUIV3()
     timeCount = UtilTime::GetSystemTimeCount();
     //because
     //mod x or y. mod用于设置父子关系.
-    dgDetail = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,2,
+    dgDetail = new DataGrid(this->winDetail, 0, 0, 128, 16, true,2,
         [&](int mod, int field, int batNum)->std::string{
+            SPDLOG_TRACE("------00 in detail getter mod:{0} x_field:{1} batNum:{2}", mod,field,batNum);
 
             std::string ret = "FAILED";
             std::string batNumStr = this->teBatNum->GetText();
+            int batNumIput = parseInt(batNumStr.c_str());
+            int dstBatNum = batNum;
+
             auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex -1);
             if (nullptr == group ){
                 return "GROUP NOT FOUND";
             }
-            auto batCount = group->GetBatsSize();
-            dgDetail->SetMaxXY(3,batCount);
-            SPDLOG_TRACE("------in detail getter mod:{0} x:{1} y:{2} bC:{3}", mod,batNum,field, batCount);
+            //first in Detail win
+            int batCount = 0;
+            if(true == batNumSet){
+                dstBatNum = batNumIput;
+                batNumSet = false;
+                batCount = group->GetBatsSize();
+                dgDetail->SetMaxXY(3,batCount);
+            }else{
+                dstBatNum +=1;  //group need [1...n]
+            }
 
-            auto bat = group->GetBattery(batNum +1);
+            SPDLOG_TRACE("------in detail getter mod:{0} x_field:{1} y_bat:{2} bC:{3}", mod,field,dstBatNum, batCount);
+
+            auto bat = group->GetBattery(dstBatNum);
             if(nullptr == bat){
                 return "BAT NOT FOUND";
             }
@@ -513,7 +526,7 @@ XbmUIV3::XbmUIV3()
         });
     winAlarmDG->AddWidget(dgAlarmDG);
 
-    dgEnvTemp = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
+    dgEnvTemp = new DataGrid(this->winEnvTempDG, 0, 0, 128, 16, true,1,
         [&](int mod, int batNum, int field)->std::string{
         SPDLOG_TRACE("------ in env temp getter");
             //mod batNum field do not use in alarm
@@ -830,6 +843,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lBatNum->SetText(input_illegal.c_str());   //输入非法
             return;
         }
+        batNumSet = true;
         this->winDetail->Show();
     }else if(w==tePortSel){
         int port=parseInt(txt);

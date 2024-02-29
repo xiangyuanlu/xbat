@@ -94,7 +94,7 @@ void DataGrid::OnDraw()
 
 void DataGrid::ProcessKey(int kMod, int keyVal)
 {    
-    SPDLOG_TRACE("------ DataGrid ProcessKey, kmod:{0} val:{1} mod:{2} xM:{3} x:{4} yM:{5} y:{6}", kMod, keyVal, this->mod, xMax,xNum,yMax,yNum);
+    SPDLOG_TRACE("------1 DataGrid ProcessKey, kmod:{0} val:{1} mod:{2} xM:{3} x:{4} yM:{5} y:{6}", kMod, keyVal, this->mod, xMax,xNum,yMax,yNum);
 
     if (1 == kMod)
     { //1 == key_down  up+ down-
