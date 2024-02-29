@@ -530,7 +530,7 @@ XbmUIV3::XbmUIV3()
         [&](int mod, int x, int y)->std::string{
         SPDLOG_TRACE("------ in group info getter mod:{0} x:{1} y:{2}", mod,x,y);
 
-        if(x < 0 || x>1){
+        if(x < 0 || x>2){
             return FAILED;
         }
             //mod batNum field do not use in alarm
@@ -554,6 +554,15 @@ XbmUIV3::XbmUIV3()
                 }
                 break;
             case 1:
+                dgGroupInfo->ClearItems();
+                dgGroupInfo->AddItem(vv.c_str(), UtilString::FloatToString(fV, 1).c_str());
+                if (fI <= ERROR_DATA_VALUE) {
+                    dgGroupInfo->AddItem(aa.c_str(),"NA"); //电流A
+                } else {
+                    dgGroupInfo->AddItem(aa.c_str() , UtilString::FloatToString(fI, 1).c_str());    //电流A
+                }
+                break;
+            case 2:
                 dgGroupInfo->ClearItems();
                 if (remainVolume > INIT_DATA_VALUE && remainTime > INIT_DATA_VALUE) {
                     if (remainVolume <= 100 && remainVolume >= 0) {
@@ -581,7 +590,7 @@ XbmUIV3::XbmUIV3()
             return SUCCESS;
         }
     });
-    dgGroupInfo->SetMaxXY(2,-1);
+    dgGroupInfo->SetMaxXY(3,-1);
     winGroupInfo->AddWidget(dgGroupInfo);
 }
 
