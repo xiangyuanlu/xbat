@@ -9,7 +9,7 @@
 
 #include <string.h>
 #include <spdlog/spdlog.h>
-
+#include<algorithm>
 namespace display
 {
 namespace wm
@@ -29,9 +29,10 @@ DataGrid::DataGrid(Window *w, int x, int y, int width, int height, bool showArro
     this->getter = getter;
     this->itemNum = 0;
     this->dimen = dimension;
+    std::fill_n(&itemXPos[0], sizeof(itemXPos)/sizeof(itemXPos[0]), -1);
 }
 
-int DataGrid::AddItem(const char *header,const char * value)
+int DataGrid::AddItem(const char *header,const char * value, int pos)
 {
     int len=strlen(header);
     this->itemsHeader[this->itemNum]=new char[len+1];
@@ -40,6 +41,7 @@ int DataGrid::AddItem(const char *header,const char * value)
     len=strlen(value);
     this->itemsValue[this->itemNum]=new char[len+1];
     strcpy(this->itemsValue[this->itemNum],value);
+    this->itemXPos[this->itemNum] = pos;
     this->itemNum++;
     return 0;
 }
@@ -72,6 +74,7 @@ void DataGrid::ClearItems()
         }
     }
     itemNum=0;
+    std::fill_n(&itemXPos[0], sizeof(itemXPos)/sizeof(itemXPos[0]), -1);
 }
 
 void DataGrid::OnDraw()
@@ -84,11 +87,17 @@ void DataGrid::OnDraw()
     disp->SetBrush(0, 0);
     disp->FillRectangle(x,y, width, height);
     disp->SetPen(0, 1);
-
+    auto step = 128 / this->itemNum;
     for (int i = 0; i < this->itemNum; i++)
     {
-        disp->DrawText(this->itemsHeader[i], x + i*64, y, 64);
-        disp->DrawText(this->itemsValue[i], x+i*64, y+16, 64);
+        if(-1 != this->itemXPos[i]){
+            SPDLOG_TRACE("------ DataGrid ondraw, set pos:{0}", this->itemXPos[i]);
+            disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
+            disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
+        }else{
+            disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
+            disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
+        }
     }
 }
 

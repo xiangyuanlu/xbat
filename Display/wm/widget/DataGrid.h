@@ -32,6 +32,7 @@ private:
 
     char *itemsHeader[MaxItemNum];
     char *itemsValue[MaxItemNum];
+    int   itemXPos[MaxItemNum];
 
     int itemNum = 0;
 
@@ -46,7 +47,7 @@ public:
 //group bat field(v t r)
 // std::function<std::string(int,int,char)> getter
     DataGrid(Window *w, int x, int y, int width, int height, bool showArrow, int dimension  ,std::function<std::string(char,int,int)> getter);
-    int AddItem(const char *header,const char * value);
+    int AddItem(const char *header,const char * value, int pos  = -1);
     void SetPos(int x,int y);
     void SetMod(char m);
     void ClearItems();

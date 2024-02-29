@@ -414,48 +414,48 @@ XbmUIV3::XbmUIV3()
             case 0:
                 dgDetail->ClearItems();
                 if('x' == mod){
-                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(),0 );     //电压V
                 }else{
-                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
                 }
-                dgDetail->AddItem(vv.c_str(), UtilString::FloatToString(v, 3).c_str());     //电压V
-                dgDetail->AddItem("△V(v)", UtilString::FloatToString(vE, 3).c_str());     //电压均衡度
+                dgDetail->AddItem("V(v)", UtilString::FloatToString(v, 3).c_str(),10);     //电压V
+                dgDetail->AddItem("△V(v)", UtilString::FloatToString(vE, 3).c_str(),64);     //电压均衡度
                 if('x' == mod){
-                    dgDetail->AddItem("＞", " ");     //电压V
+                    dgDetail->AddItem(">", " ", 118);     //电压V
                 }else{
-                    dgDetail->AddItem("∨", " ");     //电压V
+                    dgDetail->AddItem("∨", " ", 118);     //电压V
                 }
                 break;
             case 1:
                 dgDetail->ClearItems();
                 if('x' == mod){
-                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
                 }else{
-                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
                 }
-                dgDetail->AddItem(temp.c_str(),UtilString::FloatToString(t, 3).c_str());
-                dgDetail->AddItem("△T(℃/S)", UtilString::FloatToString(vE, 3).c_str());     //电压均衡度
+                dgDetail->AddItem("T(℃)",UtilString::FloatToString(t, 3).c_str(), 10);
+                dgDetail->AddItem("△T(℃/S)", UtilString::FloatToString(vE, 3).c_str(), 64);     //电压均衡度
 
                 if('x' == mod){
-                    dgDetail->AddItem("＞", " ");     //电压V
+                    dgDetail->AddItem(">", " ", 118);     //电压V
                 }else{
-                    dgDetail->AddItem("∨", " ");     //电压V
+                    dgDetail->AddItem("v", " ", 118);     //电压V
                 }
                 // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
                 break;
             case 2:
                 dgDetail->ClearItems();
                 if('x' == mod){
-                    dgDetail->AddItem("＜", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
                 }else{
-                    dgDetail->AddItem("∧", UtilString::IntToFString(dstBatNum, 3).c_str());     //电压V
+                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
                 }
-                dgDetail->AddItem(r_str.c_str(),UtilString::FloatToString(t, 3).c_str());
-                dgDetail->AddItem("△R(mΩ)", UtilString::FloatToString(rR, 3).c_str());     //电压均衡度                if('x' == mod){
+                dgDetail->AddItem("R(mΩ)",UtilString::FloatToString(t, 3).c_str(),10);
+                dgDetail->AddItem("△R(%)", UtilString::FloatToString(rR, 3).c_str(), 64);     //电压均衡度                if('x' == mod){
                 if('x' == mod){
-                    dgDetail->AddItem("＞", " ");     //电压V
+                    dgDetail->AddItem(">", " ", 118);     //电压V
                 }else{
-                    dgDetail->AddItem("∨", " ");     //电压V
+                    dgDetail->AddItem("v", " ", 118);     //电压V
                 }
                 // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
                 break;
