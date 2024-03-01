@@ -30,6 +30,7 @@ TextEditV3::TextEditV3(Window *win, int x, int y, int width, int height)
     this->passwd = false;
     this->textLen = 0;
     memset(this->text,0, 64);
+    this->defaultText.clear();
 }
 void TextEditV3::OnTimer()
 {
@@ -143,14 +144,22 @@ void TextEditV3::SetMaxInputLength(int length)
     this->maxInputLen = length;
 }
 
+void TextEditV3::SetDefaultText(const std::string &txt){
+    defaultText = txt;
+}
+
 void TextEditV3::ClearText()
 {
     // this->text[0] = 0;
     memset(this->text,0, 64);
     this->textLen = 0;
     this->caretIndex = 0;
-    for (int i=0; i<maxInputLen;i++){
-        text[i] = '0';
+    if(true == defaultText.empty()){
+        for (int i=0; i<maxInputLen;i++){
+            text[i] = '0';
+        }
+    }else{
+        strncpy(text,defaultText.c_str(), defaultText.length());
     }
     if(true == passwd){
         for (int i=0; i<maxInputLen;i++){

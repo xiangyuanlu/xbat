@@ -62,6 +62,25 @@ private:
 
     Window *wNetSet;
     ListBox *lbNetSet;
+    //北向设置选项
+    Window *wNorthSet;
+    ListBox *lbNorthSet;
+
+    Window *wNorthModbusTcp;
+    TextEditV3 *teNorthModbusTcp;
+    widget::Label *lNorthModbusTcp;
+
+    Window *wNorthModbusRTU;
+    TextEditV3 *teNorthModbusRTU;
+    widget::Label *lNorthModbusRTU;
+
+    Window *wNorthModbusRTUS;
+    TextEditV3 *teNorthModbusRTUS;
+    widget::Label *lNorthModbusRTUS;
+
+    Window *wNorthSnmp;
+    TextEditV3 *teNorthSnmp;
+    widget::Label *lNorthSnmp;
 
     // bat info
     Window *winDetail;

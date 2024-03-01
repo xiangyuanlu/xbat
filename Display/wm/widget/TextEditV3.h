@@ -28,6 +28,7 @@ private:
     int tickNum = 0;
     bool showCaret = false;
     int caretIndex = 0;
+    std::string defaultText;
 
 protected:
     void OnDraw();
@@ -41,6 +42,7 @@ public:
     void SetPassword(bool passwd);
 
     void SetMaxInputLength(int length);
+    void SetDefaultText(const std::string &txt);
 
     void ClearText();
     std::string GetText();

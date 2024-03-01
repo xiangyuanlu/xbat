@@ -296,6 +296,59 @@ XbmUIV3::XbmUIV3()
     this->lbNetSet->AddEventHandler(this);
     this->wNetSet->AddWidget(this->lbNetSet);
 
+    this->wNorthSet = wm->CreateWindow("NETWORK_NORTH_SET");
+    this->wNorthSet->SetParent(this->wNetSet);
+    this->lbNorthSet = new ListBox(this->wNorthSet, 0, 0, 128, 32, true);
+    this->lbNorthSet->AddItem("ModbusTCP");    //modbus-tcp
+    this->lbNorthSet->AddItem("ModbusRTU");       //modbus-rtu
+    this->lbNorthSet->AddItem("ModbusRTU-S"); //modbus-rtu-s
+    this->lbNorthSet->AddItem("SNMP"); //snmp
+    this->lbNorthSet->AddEventHandler(this);
+    this->wNorthSet->AddWidget(this->lbNorthSet);
+
+    this->wNorthModbusTcp = wm->CreateWindow("NORTH_MODBUS_TCP");
+    this->wNorthModbusTcp->SetParent(this->wNorthSet);
+    this->teNorthModbusTcp = new TextEditV3(this->wNorthModbusTcp, 0, 0, 128, 16);
+    this->teNorthModbusTcp->SetTipMessage("modbustcp port:");
+    this->teNorthModbusTcp->SetMaxInputLength(4);
+    std::string defPort = "0502";
+    this->teNorthModbusTcp->SetDefaultText(defPort);
+
+    this->teNorthModbusTcp->AddEventHandler(this);
+    this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
+    this->wNorthModbusTcp->AddWidget(this->teNorthModbusTcp);
+    this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
+
+    this->wNorthModbusRTU = wm->CreateWindow("NORTH_MODBUS_RTU");
+    this->wNorthModbusRTU->SetParent(this->wNorthSet);
+    this->teNorthModbusRTU = new TextEditV3(this->wNorthModbusRTU, 0, 0, 128, 16);
+    this->teNorthModbusRTU->SetTipMessage("modbus rtu addr:");
+    this->teNorthModbusRTU->SetMaxInputLength(2);
+    this->teNorthModbusRTU->AddEventHandler(this);
+    this->lNorthModbusRTU=new widget::Label(this->wNorthModbusRTU, 0, 16, 128, 16);
+    this->wNorthModbusRTU->AddWidget(this->teNorthModbusRTU);
+    this->wNorthModbusRTU->AddWidget(this->lNorthModbusRTU);
+
+    this->wNorthModbusRTUS = wm->CreateWindow("NORTH_MODBUS_RTU_S");
+    this->wNorthModbusRTUS->SetParent(this->wNorthSet);
+    this->teNorthModbusRTUS = new TextEditV3(this->wNorthModbusRTUS, 0, 0, 128, 16);
+    this->teNorthModbusRTUS->SetTipMessage("modbus rtu addr:");
+    this->teNorthModbusRTUS->SetMaxInputLength(2);
+    this->teNorthModbusRTUS->AddEventHandler(this);
+    this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
+    this->wNorthModbusRTUS->AddWidget(this->teNorthModbusRTUS);
+    this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
+
+    this->wNorthSnmp = wm->CreateWindow("NORTH_SNMP");
+    this->wNorthSnmp->SetParent(this->wNorthSet);
+    this->teNorthSnmp = new TextEditV3(this->wNorthSnmp, 0, 0, 128, 16);
+    this->teNorthSnmp->SetTipMessage("snmp port:");
+    this->teNorthSnmp->SetMaxInputLength(2);
+    this->teNorthSnmp->AddEventHandler(this);
+    this->lNorthSnmp=new widget::Label(this->wNorthSnmp, 0, 16, 128, 16);
+    this->wNorthSnmp->AddWidget(this->teNorthSnmp);
+    this->wNorthSnmp->AddWidget(this->lNorthSnmp);
+
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
@@ -729,6 +782,7 @@ int XbmUIV3::parseInt(const char* txt){
 }
 void XbmUIV3::OnItemSelected(Widget *w, int index)
 {
+    SPDLOG_TRACE("------ XbmUIV3::OnItemSelected index:{0}", index);
     timeCount = UtilTime::GetSystemTimeCount();
     if (this->menuLevel < 0) {
         this->wMain->Show();
@@ -821,10 +875,62 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         }
     }else if (w == this->lbProjectSet)
     {
+        SPDLOG_TRACE("------ before lbProjectSet select index:{0}", index);
         switch (index)
         {
         case 0:     //网络设置
             this->wNetSet->Show();
+            break;
+        case 1:     //自动编址
+            this->menuLevel = 2;
+            this->wLV2->Show();
+            break;
+        case 2:     //内阻测试
+            this->menuLevel = 3;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        case 3:     //恢复出场
+            this->menuLevel = 4;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        default:
+            break;
+        }
+    }else if (w == this->lbNetSet){
+        SPDLOG_TRACE("------ before lbNetSet select index:{0}", index);
+        switch (index)
+        {
+        case 0:     //网络设置
+            this->wNorthSet->Show();
+            break;
+        case 1:     //自动编址
+            this->menuLevel = 2;
+            this->wLV2->Show();
+            break;
+        case 2:     //内阻测试
+            this->menuLevel = 3;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        case 3:     //恢复出场
+            this->menuLevel = 4;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        default:
+            break;
+        }
+    }else if (w == this->lbNorthSet){
+        switch (index)
+        {
+        case 0:     //网络设置
+            this->wNorthSet->Show();
             break;
         case 1:     //自动编址
             this->menuLevel = 2;
