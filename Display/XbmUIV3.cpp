@@ -423,7 +423,7 @@ XbmUIV3::XbmUIV3()
                 if('x' == mod){
                     dgDetail->AddItem(">", " ", 118);     //电压V
                 }else{
-                    dgDetail->AddItem("∨", " ", 118);     //电压V
+                    dgDetail->AddItem("v", " ", 118);     //电压V
                 }
                 break;
             case 1:
