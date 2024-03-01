@@ -311,11 +311,12 @@ XbmUIV3::XbmUIV3()
     this->teNorthModbusTcp = new TextEditV3(this->wNorthModbusTcp, 0, 0, 128, 16);
     this->teNorthModbusTcp->SetTipMessage("modbustcp port:");
     this->teNorthModbusTcp->SetMaxInputLength(4);
-    std::string defPort = "0502";
-    this->teNorthModbusTcp->SetDefaultText(defPort);
-
+    // std::string defPort = "0502";
+    // this->teNorthModbusTcp->SetDefaultText(defPort);
     this->teNorthModbusTcp->AddEventHandler(this);
+
     this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
+    // this->lNorthModbusTcp->SetText("modbustcp port:");
     this->wNorthModbusTcp->AddWidget(this->teNorthModbusTcp);
     this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
 
@@ -904,7 +905,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         SPDLOG_TRACE("------ before lbNetSet select index:{0}", index);
         switch (index)
         {
-        case 0:     //网络设置
+        case 0:     //北向配置
             this->wNorthSet->Show();
             break;
         case 1:     //自动编址
@@ -927,26 +928,21 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }else if (w == this->lbNorthSet){
+        SPDLOG_TRACE("------ before lbNorthSet select index:{0}", index);
         switch (index)
         {
         case 0:     //网络设置
-            this->wNorthSet->Show();
+            // this->teNorthModbusTcp->ClearText();
+            this->wNorthModbusTcp->Show();
             break;
         case 1:     //自动编址
-            this->menuLevel = 2;
-            this->wLV2->Show();
+            this->wNorthModbusRTU->Show();
             break;
         case 2:     //内阻测试
-            this->menuLevel = 3;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            this->wNorthModbusRTUS->Show();
             break;
         case 3:     //恢复出场
-            this->menuLevel = 4;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            this->wNorthSnmp->Show();
             break;
         default:
             break;
