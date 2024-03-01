@@ -149,6 +149,9 @@ void TextEditV3::ClearText()
     memset(this->text,0, 64);
     this->textLen = 0;
     this->caretIndex = 0;
+    for (int i=0; i<maxInputLen;i++){
+        text[i] = '0';
+    }
 }
 
 std::string TextEditV3::GetText(){
