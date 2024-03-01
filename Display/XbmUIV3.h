@@ -59,6 +59,10 @@ private:
     //工程配置
     Window *wProjectSet;
     ListBox *lbProjectSet;
+
+    Window *wNetSet;
+    ListBox *lbNetSet;
+
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;

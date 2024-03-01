@@ -85,6 +85,9 @@ static string net_set_1 =  language.Get("NETWORK_SET_01");
 static string auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
 static string r_test_3 =  language.Get("R_TEST_03");
 static string res_factory =  language.Get("R_FACTORY");
+static string north_set_1 =  language.Get("NORTH_SET_1");
+static string ip_set_2 =  language.Get("IP_SET_2");
+static string ip_whitelist_3 =  language.Get("IP_WHITE_3");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -156,6 +159,9 @@ static void RloadLanguage(){
     auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
     r_test_3 =  language.Get("R_TEST_03");
     res_factory =  language.Get("R_FACTORY");
+    north_set_1 =  language.Get("NORTH_SET_1");
+    ip_set_2 =  language.Get("IP_SET_2");
+    ip_whitelist_3 =  language.Get("IP_WHITE_3");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -280,6 +286,15 @@ XbmUIV3::XbmUIV3()
     this->lbProjectSet->AddItem((char*)res_factory.c_str());    //恢复出厂
     this->lbProjectSet->AddEventHandler(this);
     this->wProjectSet->AddWidget(this->lbProjectSet);
+
+    this->wNetSet = wm->CreateWindow("NETWORK_SET_WIN");
+    this->wNetSet->SetParent(this->wProjectSet);
+    this->lbNetSet = new ListBox(this->wNetSet, 0, 0, 128, 32, true);
+    this->lbNetSet->AddItem((char*)north_set_1.c_str());    //北向设置
+    this->lbNetSet->AddItem((char*)ip_set_2.c_str());       //IP设置
+    this->lbNetSet->AddItem((char*)ip_whitelist_3.c_str()); //IP白名单
+    this->lbNetSet->AddEventHandler(this);
+    this->wNetSet->AddWidget(this->lbNetSet);
 
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
@@ -802,6 +817,32 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->lBatGrpOverview->SetText("");
             this->teBatGrpOverview->ClearText();
             this->wBatGrpOverview->Show();
+            break;
+        }
+    }else if (w == this->lbProjectSet)
+    {
+        switch (index)
+        {
+        case 0:     //网络设置
+            this->wNetSet->Show();
+            break;
+        case 1:     //自动编址
+            this->menuLevel = 2;
+            this->wLV2->Show();
+            break;
+        case 2:     //内阻测试
+            this->menuLevel = 3;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        case 3:     //恢复出场
+            this->menuLevel = 4;
+            this->lPasswd->SetText(input_passwd.c_str());
+            this->tePasswd->ClearText();
+            this->wPasswd->Show();
+            break;
+        default:
             break;
         }
     }
