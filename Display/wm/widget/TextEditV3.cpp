@@ -86,9 +86,6 @@ void TextEditV3::OnDraw()
 
 void TextEditV3::ProcessKey(int kMod, int keyVal)
 {
-    SPDLOG_TRACE("------ TextEditV3 ProcessKey, kmod:{0} val:{1} passmod:{2} len:{3} max:{4} text:{5} caret:{6}",
-        kMod, keyVal, this->passwd, this->textLen, this->maxInputLen, this->text[textLen], this->showCaret);
-
     //esc go back to parent
     if (kMod == 0)
     { //key_down
@@ -102,7 +99,7 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
             }else{
                 this->text[textLen] -= 1;
             }
-            this->textPasswd[textLen] = '*';
+            this->textPasswd[textLen] = text[textLen];
             this->win->Redraw();
             break;
         case KEY_UP:
@@ -113,10 +110,11 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
             }else{
                 this->text[textLen] += 1;
             }
-            this->textPasswd[textLen] = '*';
+            this->textPasswd[textLen] = text[textLen];
             this->win->Redraw();
             break;
         case KEY_ENTER:
+            this->textPasswd[textLen] = '*';
             this->textLen += 1;
             if ((this->textLen >= this->maxInputLen) && (nullptr != this->eventHandler))
             {
@@ -126,6 +124,8 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
         default:
             break;
         }
+    SPDLOG_TRACE("------after TextEditV3 ProcessKey, kmod:{0} val:{1} passmod:{2} len:{3} max:{4} text:{5} caret:{6} pass:{7}",
+        kMod, keyVal, this->passwd, this->textLen, this->maxInputLen, this->text[textLen], this->showCaret, this->textPasswd);
     }
 }
 
@@ -151,6 +151,11 @@ void TextEditV3::ClearText()
     this->caretIndex = 0;
     for (int i=0; i<maxInputLen;i++){
         text[i] = '0';
+    }
+    if(true == passwd){
+        for (int i=0; i<maxInputLen;i++){
+            this->textPasswd[i] = '*';
+        }
     }
 }
 
