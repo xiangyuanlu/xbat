@@ -119,6 +119,10 @@ CHECK_FAILED_CAP_DISTANCE_BIG = "校验失败，放电容量与标准容量相�
 EDIT_GROUP_FAILED_SLEEP = "休眠状态下，编辑组失败"
 PROJECT_CONFIG = "[3]工程配置"
 VERSION = "[4]版本信息"
+NETWORK_SET_01 = "[1]网络设置"
+AUTO_ADDRESS_02 = "[2]自动编址"
+R_TEST_03 = "[3]内阻测试"
+R_FACTORY = "[4]恢复出厂"
 
 [en]
 V = "Voltage"
@@ -236,3 +240,7 @@ CHECK_FAILED_CAP_DISTANCE_BIG = "Check failed, capability between standard and d
 EDIT_GROUP_FAILED_SLEEP = "Sleeping, Edit Group failed"
 PROJECT_CONFIG = "[3]Sys Config"
 VERSION = "[4]Version Info"
+NETWORK_SET_01 = "[1]Settings"
+AUTO_ADDRESS_02 = "[2]Addressing"
+R_TEST_03 = "[3]R test"
+R_FACTORY = "[4]Restore factory"

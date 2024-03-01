@@ -55,6 +55,10 @@ private:
     ListBox *lbLV2;
     Window *wLV2_1;
     ListBox *lbLV2_1;
+
+    //工程配置
+    Window *wProjectSet;
+    ListBox *lbProjectSet;
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;

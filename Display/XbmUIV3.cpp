@@ -81,6 +81,10 @@ static string normal =  language.Get("NORMAL");
 //for cn
 static string project_config =  language.Get("PROJECT_CONFIG");
 static string version =  language.Get("VERSION");
+static string net_set_1 =  language.Get("NETWORK_SET_01");
+static string auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
+static string r_test_3 =  language.Get("R_TEST_03");
+static string res_factory =  language.Get("R_FACTORY");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -145,8 +149,13 @@ static void RloadLanguage(){
     running =  language.Get("RUNNING");
     alarm_str =  language.Get("ALARM");
     normal =  language.Get("NORMAL");
+    //new add
     project_config =  language.Get("PROJECT_CONFIG");
     version =  language.Get("VERSION");
+    net_set_1 =  language.Get("NETWORK_SET_01");
+    auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
+    r_test_3 =  language.Get("R_TEST_03");
+    res_factory =  language.Get("R_FACTORY");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -260,6 +269,18 @@ XbmUIV3::XbmUIV3()
 
     winGroupInfo=wm->CreateWindow("GroupInfoOverview");
     winGroupInfo->SetParent(this->wBatGrpOverview);
+
+
+    this->wProjectSet = wm->CreateWindow("POJECT_SET");
+    this->wProjectSet->SetParent(this->wMain);
+    this->lbProjectSet = new ListBox(this->wProjectSet, 0, 0, 128, 32, true);
+    this->lbProjectSet->AddItem((char*)net_set_1.c_str());      //网络设置
+    this->lbProjectSet->AddItem((char*)auto_addr_2.c_str());    //自动编址
+    this->lbProjectSet->AddItem((char*)r_test_3.c_str());       //内阻测试
+    this->lbProjectSet->AddItem((char*)res_factory.c_str());    //恢复出厂
+    this->lbProjectSet->AddEventHandler(this);
+    this->wProjectSet->AddWidget(this->lbProjectSet);
+
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
@@ -803,9 +824,10 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             {
             case 3:
                 {
-                    this->lPortSel->SetText("");
-                    this->tePortSel->ClearText();
-                    wPortSel->Show();
+                    // this->lPortSel->SetText("");
+                    // this->tePortSel->ClearText();
+                    // wPortSel->Show();
+                    this->wProjectSet->Show();
                 }
                 break;
             case 4:
