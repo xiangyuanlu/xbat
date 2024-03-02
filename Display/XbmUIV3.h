@@ -86,6 +86,9 @@ private:
     Window *wIpSet;
     ListBox *lbIpSet;
 
+    Window *wMuitiIpSet;
+    ListBox *lbMultiIpSet;
+
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;
@@ -135,9 +138,9 @@ private:
     Window *wNet;
     ListBox *lbNet;
     // lv5 IP输入
-    Window *wIP;
-    IPEditV3 *teIP;
-    widget::Label *lIP;
+    Window *wIP1;
+    IPEditV3 *teIP1;
+    widget::Label *lIP1;
 
     Window *wMask;
     IPEdit *teMask;
@@ -155,9 +158,9 @@ private:
     Window *wNetSetResult;
     widget::Label *lNetSetResult;
 
-    string ipaddress="192.168.005.249";
-    string netmask="255.255.255.000";
-    string gateway="192.168.005.001";
+    string ipaddress1="192.168.005.249";
+    string netmask1="255.255.255.000";
+    string gateway1="192.168.005.001";
 
     std::thread runLoopThread;
     int timeCount;//计时，当超过2min无操作时返回概览页面

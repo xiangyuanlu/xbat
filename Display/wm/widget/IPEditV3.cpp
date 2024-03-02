@@ -25,7 +25,7 @@ IPEditV3::IPEditV3(Window *w, int x, int y, int width, int height)
     this->height = height;
 
     memcpy(this->ip, "192.168.001.001", 16);
-    this->caretIndex = 14;
+    // this->caretIndex = 14;
 }
 
 void IPEditV3::OnDraw()
@@ -127,8 +127,7 @@ void IPEditV3::ProcessKey(int kMod, int keyVal)
 void IPEditV3::SetIP(const char *ip)
 {
     strcpy(this->ip, ip);
-    this->caretIndex = 14;
-
+    // this->caretIndex = 0;
     this->win->Redraw();
 }
 
