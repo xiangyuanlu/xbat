@@ -309,16 +309,16 @@ XbmUIV3::XbmUIV3()
     this->wNorthModbusTcp = wm->CreateWindow("NORTH_MODBUS_TCP");
     this->wNorthModbusTcp->SetParent(this->wNorthSet);
     this->teNorthModbusTcp = new TextEditV3(this->wNorthModbusTcp, 0, 0, 128, 16);
-    this->teNorthModbusTcp->SetTipMessage("modbustcp port:");
+    this->teNorthModbusTcp->SetTipMessage("port:");
     this->teNorthModbusTcp->SetMaxInputLength(4);
-    // std::string defPort = "0502";
-    // this->teNorthModbusTcp->SetDefaultText(defPort);
+    std::string defPort = "0502";
+    this->teNorthModbusTcp->SetDefaultText(defPort);
     this->teNorthModbusTcp->AddEventHandler(this);
-
-    this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
-    // this->lNorthModbusTcp->SetText("modbustcp port:");
     this->wNorthModbusTcp->AddWidget(this->teNorthModbusTcp);
-    this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
+    //add label can work well, but no need now
+    // this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
+    // this->lNorthModbusTcp->SetText("lport:");
+    // this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
 
     this->wNorthModbusRTU = wm->CreateWindow("NORTH_MODBUS_RTU");
     this->wNorthModbusRTU->SetParent(this->wNorthSet);
@@ -932,7 +932,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         switch (index)
         {
         case 0:     //网络设置
-            // this->teNorthModbusTcp->ClearText();
+            this->teNorthModbusTcp->ClearText();
             this->wNorthModbusTcp->Show();
             break;
         case 1:     //自动编址

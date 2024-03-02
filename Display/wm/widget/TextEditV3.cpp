@@ -44,6 +44,8 @@ void TextEditV3::OnTimer()
 }
 void TextEditV3::OnDraw()
 {
+    SPDLOG_TRACE("---textEditV3 OnDraw default:{0} text:{1}",defaultText, text);
+
     DisplayDevice *disp = this->win->GetDisplay();
 
     disp->SetBrush(0, 0);
@@ -150,6 +152,7 @@ void TextEditV3::SetDefaultText(const std::string &txt){
 
 void TextEditV3::ClearText()
 {
+    SPDLOG_TRACE("+++ textEditV3 clear text:{0}",defaultText);
     // this->text[0] = 0;
     memset(this->text,0, 64);
     this->textLen = 0;
