@@ -88,6 +88,8 @@ static string res_factory =  language.Get("R_FACTORY");
 static string north_set_1 =  language.Get("NORTH_SET_1");
 static string ip_set_2 =  language.Get("IP_SET_2");
 static string ip_whitelist_3 =  language.Get("IP_WHITE_3");
+static string north_dev_addr =  language.Get("NORTH_DEV_ADDR");
+static string north_port_num =  language.Get("NORTH_PORT");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -162,6 +164,8 @@ static void RloadLanguage(){
     north_set_1 =  language.Get("NORTH_SET_1");
     ip_set_2 =  language.Get("IP_SET_2");
     ip_whitelist_3 =  language.Get("IP_WHITE_3");
+    north_dev_addr =  language.Get("NORTH_DEV_ADDR");
+    north_port_num =  language.Get("NORTH_PORT");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -309,7 +313,7 @@ XbmUIV3::XbmUIV3()
     this->wNorthModbusTcp = wm->CreateWindow("NORTH_MODBUS_TCP");
     this->wNorthModbusTcp->SetParent(this->wNorthSet);
     this->teNorthModbusTcp = new TextEditV3(this->wNorthModbusTcp, 0, 0, 128, 16);
-    this->teNorthModbusTcp->SetTipMessage("port:");
+    this->teNorthModbusTcp->SetTipMessage((char *)north_port_num.c_str());
     this->teNorthModbusTcp->SetMaxInputLength(4);
     std::string defPort = "0502";
     this->teNorthModbusTcp->SetDefaultText(defPort);
@@ -323,32 +327,35 @@ XbmUIV3::XbmUIV3()
     this->wNorthModbusRTU = wm->CreateWindow("NORTH_MODBUS_RTU");
     this->wNorthModbusRTU->SetParent(this->wNorthSet);
     this->teNorthModbusRTU = new TextEditV3(this->wNorthModbusRTU, 0, 0, 128, 16);
-    this->teNorthModbusRTU->SetTipMessage("modbus rtu addr:");
+    this->teNorthModbusRTU->SetTipMessage((char *)north_dev_addr.c_str());
     this->teNorthModbusRTU->SetMaxInputLength(2);
+    std::string defAddr = "01";
+    this->teNorthModbusRTU->SetDefaultText(defAddr);
     this->teNorthModbusRTU->AddEventHandler(this);
-    this->lNorthModbusRTU=new widget::Label(this->wNorthModbusRTU, 0, 16, 128, 16);
     this->wNorthModbusRTU->AddWidget(this->teNorthModbusRTU);
-    this->wNorthModbusRTU->AddWidget(this->lNorthModbusRTU);
+    // this->lNorthModbusRTU=new widget::Label(this->wNorthModbusRTU, 0, 16, 128, 16);
+    // this->wNorthModbusRTU->AddWidget(this->lNorthModbusRTU);
 
     this->wNorthModbusRTUS = wm->CreateWindow("NORTH_MODBUS_RTU_S");
     this->wNorthModbusRTUS->SetParent(this->wNorthSet);
     this->teNorthModbusRTUS = new TextEditV3(this->wNorthModbusRTUS, 0, 0, 128, 16);
-    this->teNorthModbusRTUS->SetTipMessage("modbus rtu addr:");
+    this->teNorthModbusRTU->SetTipMessage((char *)north_dev_addr.c_str());
     this->teNorthModbusRTUS->SetMaxInputLength(2);
+    this->teNorthModbusRTUS->SetDefaultText(defAddr);
     this->teNorthModbusRTUS->AddEventHandler(this);
-    this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
     this->wNorthModbusRTUS->AddWidget(this->teNorthModbusRTUS);
-    this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
+    // this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
+    // this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
 
     this->wNorthSnmp = wm->CreateWindow("NORTH_SNMP");
     this->wNorthSnmp->SetParent(this->wNorthSet);
     this->teNorthSnmp = new TextEditV3(this->wNorthSnmp, 0, 0, 128, 16);
-    this->teNorthSnmp->SetTipMessage("snmp port:");
-    this->teNorthSnmp->SetMaxInputLength(2);
+    this->teNorthSnmp->SetTipMessage((char *)north_port_num.c_str());
+    this->teNorthSnmp->SetMaxInputLength(4);
     this->teNorthSnmp->AddEventHandler(this);
-    this->lNorthSnmp=new widget::Label(this->wNorthSnmp, 0, 16, 128, 16);
     this->wNorthSnmp->AddWidget(this->teNorthSnmp);
-    this->wNorthSnmp->AddWidget(this->lNorthSnmp);
+    // this->lNorthSnmp=new widget::Label(this->wNorthSnmp, 0, 16, 128, 16);
+    // this->wNorthSnmp->AddWidget(this->lNorthSnmp);
 
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
@@ -935,13 +942,16 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->teNorthModbusTcp->ClearText();
             this->wNorthModbusTcp->Show();
             break;
-        case 1:     //自动编址
+        case 1:
+            this->teNorthModbusRTU->ClearText();
             this->wNorthModbusRTU->Show();
             break;
-        case 2:     //内阻测试
+        case 2:
+            this->teNorthModbusRTUS->ClearText();
             this->wNorthModbusRTUS->Show();
             break;
-        case 3:     //恢复出场
+        case 3:
+            this->teNorthSnmp->ClearText();
             this->wNorthSnmp->Show();
             break;
         default:
