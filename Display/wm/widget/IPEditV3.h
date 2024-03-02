@@ -20,7 +20,7 @@ private:
     bool showCaret = false;
     int caretIndex = 0;
     int tickNum = 0;
-    int curNum = 0;      //上下翻时,当前的数字.
+    // int curNum = 0;      //上下翻时,当前的数字.
 
 protected:
     void OnDraw();

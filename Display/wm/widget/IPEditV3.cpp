@@ -61,46 +61,23 @@ void IPEditV3::ProcessKey(int kMod, int keyVal)
     //KEY_MENU 在 Window中处理
     if (kMod == 0)
     { //key_down
-        if (keyVal >= KEY_1 && keyVal <= KEY_0)
+        if (keyVal == KEY_UP)  //up +
         {
-
-            int val = keyVal - 1;
-            if (val >= 10)
-                val = 0;
-            this->ip[this->caretIndex] = '0' + val;
-
-            if (this->caretIndex < 14)
-            {
-                this->caretIndex++;
-                if ((this->caretIndex & 0x03) == 0x03) //过到点号
-                {
-                    this->caretIndex++;
-                }
+            if(0 == this->ip[this->caretIndex]){
+                this->ip[this->caretIndex] = '0';
+            }else if('9' == this->ip[this->caretIndex]){
+                this->ip[this->caretIndex] = '0';
+            }else{
+                this->ip[this->caretIndex] += 1;
             }
-
             this->win->Redraw();
-        }
-        else if (keyVal == KEY_UP)
-        {
-            if (this->caretIndex > 0)
-            {
-                this->caretIndex--;
-                if ((this->caretIndex & 0x03) == 0x03) //过到点号
-                {
-                    this->caretIndex--;
-                }
-                this->win->Redraw();
-            }
-        }
-        else if (keyVal == KEY_DOWN)
-        {
-            if (this->caretIndex < 14)
-            {
-                this->caretIndex++;
-                if ((this->caretIndex & 0x03) == 0x03) //过到点号
-                {
-                    this->caretIndex++;
-                }
+        }else if (keyVal == KEY_DOWN){
+            if(0 == this->ip[this->caretIndex]){
+                this->ip[this->caretIndex] = '0';
+            }else if('0' == this->ip[this->caretIndex]){
+                this->ip[this->caretIndex] = '9';
+            }else{
+                this->ip[this->caretIndex] -= 1;
             }
 
             this->win->Redraw();
@@ -109,19 +86,17 @@ void IPEditV3::ProcessKey(int kMod, int keyVal)
         {
             if (this->caretIndex < 14)
             {
-                this->ip[this->caretIndex] = '0' + this->curNum;
                 this->caretIndex++;
                 if ((this->caretIndex & 0x03) == 0x03) //过到点号
                 {
                     this->caretIndex++;
                 }
-            }
-
-            this->win->Redraw();
+                this->win->Redraw();
             }else if (this->eventHandler != nullptr){
                 this->eventHandler->OnInputFinished(this, this->ip);
             }
         }
+    }
 }
 
 void IPEditV3::SetIP(const char *ip)
