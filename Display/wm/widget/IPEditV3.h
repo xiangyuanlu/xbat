@@ -1,6 +1,6 @@
 
-#ifndef __IPEDIT_H__
-#define __IPEDIT_H__
+#ifndef __IPEDIT_V3_H__
+#define __IPEDIT_V3_H__
 
 #include "../Widget.h"
 
@@ -13,7 +13,7 @@ namespace wm
 namespace widget
 {
 
-class IPEdit : public Widget
+class IPEditV3 : public Widget
 {
 private:
     char ip[16];
@@ -28,7 +28,7 @@ protected:
     void ProcessKey(int kMod, int keyVal);
 
 public:
-    IPEdit(Window *w, int x, int y, int width, int height);
+    IPEditV3(Window *w, int x, int y, int width, int height);
 
 public:
     void SetIP(const char *ip);

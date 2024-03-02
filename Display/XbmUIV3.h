@@ -11,6 +11,7 @@
 #include "./wm/widget/Label.h"
 #include "./wm/widget/ListAutoScroll.h"
 #include "./wm/widget/DataGrid.h"
+#include "./wm/widget/IPEditV3.h"
 
 
 #include <iostream>
@@ -82,6 +83,9 @@ private:
     TextEditV3 *teNorthSnmp;
     widget::Label *lNorthSnmp;
 
+    Window *wIpSet;
+    ListBox *lbIpSet;
+
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;
@@ -132,7 +136,7 @@ private:
     ListBox *lbNet;
     // lv5 IP输入
     Window *wIP;
-    IPEdit *teIP;
+    IPEditV3 *teIP;
     widget::Label *lIP;
 
     Window *wMask;

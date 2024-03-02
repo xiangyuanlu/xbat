@@ -90,6 +90,10 @@ static string ip_set_2 =  language.Get("IP_SET_2");
 static string ip_whitelist_3 =  language.Get("IP_WHITE_3");
 static string north_dev_addr =  language.Get("NORTH_DEV_ADDR");
 static string north_port_num =  language.Get("NORTH_PORT");
+static string ip_addr_1 =  language.Get("IP_ADDR_1");
+static string net_mask_2 =  language.Get("NET_MASK_2");
+static string net_gate_3 =  language.Get("NET_GATE_3");
+static string ip_bond_4 =  language.Get("IP_BOND_4");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -166,6 +170,10 @@ static void RloadLanguage(){
     ip_whitelist_3 =  language.Get("IP_WHITE_3");
     north_dev_addr =  language.Get("NORTH_DEV_ADDR");
     north_port_num =  language.Get("NORTH_PORT");
+    ip_addr_1 =  language.Get("IP_ADDR_1");
+    net_mask_2 =  language.Get("NET_MASK_2");
+    net_gate_3 =  language.Get("NET_GATE_3");
+    ip_bond_4 =  language.Get("IP_BOND_4");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -357,6 +365,26 @@ XbmUIV3::XbmUIV3()
     // this->lNorthSnmp=new widget::Label(this->wNorthSnmp, 0, 16, 128, 16);
     // this->wNorthSnmp->AddWidget(this->lNorthSnmp);
 
+    this->wIpSet = wm->CreateWindow("NETWORK_NORTH_SET");
+    this->wIpSet->SetParent(this->wNetSet);
+    this->lbIpSet = new ListBox(this->wIpSet, 0, 0, 128, 32, true);
+    this->lbIpSet->AddItem((char*)ip_addr_1.c_str());   //[1]ip地址
+    this->lbIpSet->AddItem((char*)net_mask_2.c_str());  //[2]子网掩码
+    this->lbIpSet->AddItem((char*)net_gate_3.c_str());  //[3]默认
+    this->lbIpSet->AddItem((char*)ip_bond_4.c_str());   //[3]ip绑定
+    this->lbIpSet->AddEventHandler(this);    //
+    this->wIpSet->AddWidget(this->lbIpSet);
+
+    this->wIP = wm->CreateWindow("IPAddress");
+    this->wIP->SetParent(this->wIpSet);
+    this->teIP = new IPEditV3(this->wIP, 0, 15, 128, 16);
+    this->teIP->AddEventHandler(this);
+    this->wIP->AddWidget(this->teIP);
+    this->lIP = new widget::Label(this->wIP, 0, 0, 128, 16);
+    // this->lIP->SetText("输入IP:");
+    this->lIP->SetText(input_ip.c_str());
+    this->wIP->AddWidget(this->lIP);
+
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
     this->wPortSel->SetParent(this->wMain);
@@ -414,16 +442,16 @@ XbmUIV3::XbmUIV3()
     this->lbNet->AddEventHandler(this);
     this->wNet->AddWidget(this->lbNet);
 
-    //IPAddress
-    this->wIP = wm->CreateWindow("IPAddress");
-    this->wIP->SetParent(this->wNet);
-    this->teIP = new IPEdit(this->wIP, 0, 15, 128, 16);
-    this->teIP->AddEventHandler(this);
-    this->wIP->AddWidget(this->teIP);
-    this->lIP = new widget::Label(this->wIP, 0, 0, 128, 16);
-    // this->lIP->SetText("输入IP:");
-    this->lIP->SetText(input_ip.c_str());
-    this->wIP->AddWidget(this->lIP);
+    //网络设置-IP设置-ip地址
+    // this->wIP = wm->CreateWindow("IPAddress");
+    // this->wIP->SetParent(this->wNet);
+    // this->teIP = new IPEdit(this->wIP, 0, 15, 128, 16);
+    // this->teIP->AddEventHandler(this);
+    // this->wIP->AddWidget(this->teIP);
+    // this->lIP = new widget::Label(this->wIP, 0, 0, 128, 16);
+    // // this->lIP->SetText("输入IP:");
+    // this->lIP->SetText(input_ip.c_str());
+    // this->wIP->AddWidget(this->lIP);
 
     // mask
     this->wMask = wm->CreateWindow("Mask");
@@ -828,13 +856,13 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }
-    else if (w == this->lbNet)
+    else if (w == this->lbIpSet)
     {
         switch (index)
         {
         case 0: //设置IP
             //获取当前地址,设置IP
-            this->teIP->SetIP(ipaddress.c_str());
+            this->teIP->SetIP("192.168.5.249");
             this->wIP->Show();
             break;
         case 1: //设置掩码
@@ -845,7 +873,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->teGateway->SetIP(gateway.c_str());
             this->wGateway->Show();
             break;
-        case 3: //重置白名单
+        case 3: //ip bond
             this->wWhiteList->Show();
             break;
         default:
@@ -912,21 +940,14 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         SPDLOG_TRACE("------ before lbNetSet select index:{0}", index);
         switch (index)
         {
-        case 0:     //北向配置
+        case 0:     //北向设置
             this->wNorthSet->Show();
             break;
-        case 1:     //自动编址
-            this->menuLevel = 2;
-            this->wLV2->Show();
+        case 1:     //IP设置
+            this->wIpSet->Show();
             break;
-        case 2:     //内阻测试
+        case 2:     //IP白名单
             this->menuLevel = 3;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
-            break;
-        case 3:     //恢复出场
-            this->menuLevel = 4;
             this->lPasswd->SetText(input_passwd.c_str());
             this->tePasswd->ClearText();
             this->wPasswd->Show();

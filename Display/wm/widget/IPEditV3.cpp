@@ -16,7 +16,7 @@ namespace wm
 namespace widget
 {
 
-IPEdit::IPEdit(Window *w, int x, int y, int width, int height)
+IPEditV3::IPEditV3(Window *w, int x, int y, int width, int height)
 {
     this->win = w;
     this->x = x;
@@ -28,7 +28,7 @@ IPEdit::IPEdit(Window *w, int x, int y, int width, int height)
     this->caretIndex = 14;
 }
 
-void IPEdit::OnDraw()
+void IPEditV3::OnDraw()
 {
     DisplayDevice *disp = this->win->GetDisplay();
 
@@ -45,7 +45,7 @@ void IPEdit::OnDraw()
     }
 }
 
-void IPEdit::OnTimer()
+void IPEditV3::OnTimer()
 {
     this->tickNum++;
     if (this->tickNum > 5)
@@ -56,7 +56,7 @@ void IPEdit::OnTimer()
     }
 }
 
-void IPEdit::ProcessKey(int kMod, int keyVal)
+void IPEditV3::ProcessKey(int kMod, int keyVal)
 {
     //KEY_MENU 在 Window中处理
     if (kMod == 0)
@@ -122,10 +122,9 @@ void IPEdit::ProcessKey(int kMod, int keyVal)
                 this->eventHandler->OnInputFinished(this, this->ip);
             }
         }
-    }
 }
 
-void IPEdit::SetIP(const char *ip)
+void IPEditV3::SetIP(const char *ip)
 {
     strcpy(this->ip, ip);
     this->caretIndex = 14;

@@ -24,6 +24,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "wm/Window.cpp"
         "wm/WindowManager.cpp"
         "wm/widget/IPEdit.cpp"
+        "wm/widget/IPEditV3.cpp"
         "wm/widget/Label.cpp"
         "wm/widget/ListAutoScroll.cpp"
         "wm/widget/ListBox.cpp"
