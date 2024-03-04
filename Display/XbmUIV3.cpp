@@ -895,7 +895,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         {
         case 0: //设置IP
             //获取当前地址,设置IP
-            this->teIP1->SetIP("192.168.5.249");
+            this->teIP1->SetIP("192.168.005.249");
             this->wIP1->Show();
             break;
         case 1: //设置掩码
