@@ -98,6 +98,8 @@ static string ip_addr_1_1 =  language.Get("IP_ADDR_1_1");
 static string ip_addr_2_2 =  language.Get("IP_ADDR_2_2");
 static string ip_mask_1_1 =  language.Get("IP_MASK_1_1");
 static string ip_mask_2_2 =  language.Get("IP_MASK_2_2");
+static string ip_gate_1_1 =  language.Get("IP_GATE_1_1");
+static string ip_gate_2_2 =  language.Get("IP_GATE_2_2");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -182,6 +184,8 @@ static void RloadLanguage(){
     ip_addr_2_2 =  language.Get("IP_ADDR_2_2");
     ip_mask_1_1 =  language.Get("IP_MASK_1_1");
     ip_mask_2_2 =  language.Get("IP_MASK_2_2");
+    ip_gate_1_1 =  language.Get("IP_GATE_1_1");
+    ip_gate_2_2 =  language.Get("IP_GATE_2_2");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -439,6 +443,34 @@ XbmUIV3::XbmUIV3()
     this->lMask2->SetText(input_ip.c_str());
     this->wMask2->AddWidget(this->lMask2);
 
+    //gateway
+    this->wMuitiGateSet = wm->CreateWindow("WIN_TOP_GATE_SET");
+    this->wMuitiGateSet->SetParent(this->wIpSet);
+    this->lbMultiGateSet = new ListBox(this->wMuitiGateSet, 0, 0, 128, 32, true);
+    this->lbMultiGateSet->AddItem((char*)ip_gate_1_1.c_str());   //[1]ip地址
+    this->lbMultiGateSet->AddItem((char*)ip_gate_2_2.c_str());  //[2]子网掩码
+    this->lbMultiGateSet->AddEventHandler(this);    //
+    this->wMuitiGateSet->AddWidget(this->lbMultiGateSet);
+
+    this->wGate1 = wm->CreateWindow("WIM_GATE_SET_1");
+    this->wGate1->SetParent(this->wMuitiGateSet);
+    this->teGate1 = new IPEditV3(this->wGate1, 0, 15, 128, 16);
+    this->teGate1->AddEventHandler(this);
+    this->wGate1->AddWidget(this->teGate1);
+    this->lGate1 = new widget::Label(this->wGate1, 0, 0, 128, 16);
+    // this->lIP1->SetText("输入IP:");
+    this->lGate1->SetText(input_ip.c_str());
+    this->wGate1->AddWidget(this->lGate1);
+
+    this->wGate2 = wm->CreateWindow("WIM_GATE _SET_2");
+    this->wGate2->SetParent(this->wMuitiGateSet);
+    this->teGate2 = new IPEditV3(this->wGate2, 0, 15, 128, 16);
+    this->teGate2->AddEventHandler(this);
+    this->wGate2->AddWidget(this->teGate2);
+    this->lGate2 = new widget::Label(this->wGate2, 0, 0, 128, 16);
+    // this->lIP1->SetText("输入IP:");
+    this->lGate2->SetText(input_ip.c_str());
+    this->wGate2->AddWidget(this->lGate2);
 
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
@@ -923,8 +955,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wMuitiMaskSet->Show();
             break;
         case 2: //设置网关
-            this->teGateway->SetIP(gateway1.c_str());
-            this->wGateway->Show();
+            this->wMuitiGateSet->Show();
             break;
         case 3: //ip bond
             this->wWhiteList->Show();
@@ -958,6 +989,20 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         case 1: //设置掩码
             this->teMask2->SetIP("255.255.255.000");
             this->wMask2->Show();
+            break;
+        default:
+            break;
+        }
+    }else if (w == this->lbMultiGateSet){
+        switch (index)
+        {
+        case 0: //设置IP,设置IP1
+            this->teGate1->SetIP("192.168.005.001");
+            this->wGate1->Show();
+            break;
+        case 1: //设置掩码
+            this->teGate2->SetIP("192.168.005.001");
+            this->wGate2->Show();
             break;
         default:
             break;
@@ -1266,6 +1311,26 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
     }else if(w==teMask2){
         ipaddress1=string(txt);
         SPDLOG_TRACE("------ mask2 edit finish ip:{0}", ipaddress1);
+        // int r=setNetConfig();
+        // if(r == 0){
+        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
+        // }else{
+        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
+        // }
+        // wNetSetResult->Show();
+    }else if(w==teGate1){
+        ipaddress1=string(txt);
+        SPDLOG_TRACE("------ gate1 edit finish ip:{0}", ipaddress1);
+        // int r=setNetConfig();
+        // if(r == 0){
+        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
+        // }else{
+        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
+        // }
+        // wNetSetResult->Show();
+    }else if(w==teGate2){
+        ipaddress1=string(txt);
+        SPDLOG_TRACE("------ gate2 edit finish ip:{0}", ipaddress1);
         // int r=setNetConfig();
         // if(r == 0){
         //     lNetSetResult->SetText(set_ok.c_str());     //设置成功

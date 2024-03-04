@@ -13,7 +13,6 @@
 #include "./wm/widget/DataGrid.h"
 #include "./wm/widget/IPEditV3.h"
 
-
 #include <iostream>
 
 using namespace display::wm;
@@ -86,11 +85,13 @@ private:
     Window *wIpSet;
     ListBox *lbIpSet;
 
+    //ip mask gate设置
     Window *wMuitiIpSet;
     ListBox *lbMultiIpSet;
-
     Window *wMuitiMaskSet;
     ListBox *lbMultiMaskSet;
+    Window *wMuitiGateSet;
+    ListBox *lbMultiGateSet;
 
     // bat info
     Window *winDetail;
@@ -154,6 +155,16 @@ private:
     Window *wMask2;
     IPEditV3 *teMask2;
     widget::Label *lMask2;
+
+    Window *wGate1;
+    IPEditV3 *teGate1;
+    widget::Label *lGate1;
+    Window *wGate2;
+    IPEditV3 *teGate2;
+    widget::Label *lGate2;
+
+    Window *wIpBondSet;
+    ListBox *lbIpBondSet;
 
     Window *wMask;
     IPEdit *teMask;
