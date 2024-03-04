@@ -89,6 +89,9 @@ private:
     Window *wMuitiIpSet;
     ListBox *lbMultiIpSet;
 
+    Window *wMuitiMaskSet;
+    ListBox *lbMultiMaskSet;
+
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;
@@ -141,6 +144,16 @@ private:
     Window *wIP1;
     IPEditV3 *teIP1;
     widget::Label *lIP1;
+    Window *wIP2;
+    IPEditV3 *teIP2;
+    widget::Label *lIP2;
+
+    Window *wMask1;
+    IPEditV3 *teMask1;
+    widget::Label *lMask1;
+    Window *wMask2;
+    IPEditV3 *teMask2;
+    widget::Label *lMask2;
 
     Window *wMask;
     IPEdit *teMask;

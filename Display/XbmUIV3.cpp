@@ -96,6 +96,8 @@ static string net_gate_3 =  language.Get("NET_GATE_3");
 static string ip_bond_4 =  language.Get("IP_BOND_4");
 static string ip_addr_1_1 =  language.Get("IP_ADDR_1_1");
 static string ip_addr_2_2 =  language.Get("IP_ADDR_2_2");
+static string ip_mask_1_1 =  language.Get("IP_MASK_1_1");
+static string ip_mask_2_2 =  language.Get("IP_MASK_2_2");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -178,6 +180,8 @@ static void RloadLanguage(){
     ip_bond_4 =  language.Get("IP_BOND_4");
     ip_addr_1_1 =  language.Get("IP_ADDR_1_1");
     ip_addr_2_2 =  language.Get("IP_ADDR_2_2");
+    ip_mask_1_1 =  language.Get("IP_MASK_1_1");
+    ip_mask_2_2 =  language.Get("IP_MASK_2_2");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -387,7 +391,7 @@ XbmUIV3::XbmUIV3()
     this->lbMultiIpSet->AddEventHandler(this);    //
     this->wMuitiIpSet->AddWidget(this->lbMultiIpSet);
 
-    this->wIP1 = wm->CreateWindow("IPAddress");
+    this->wIP1 = wm->CreateWindow("WIM_IP_SET_1");
     this->wIP1->SetParent(this->wMuitiIpSet);
     this->teIP1 = new IPEditV3(this->wIP1, 0, 15, 128, 16);
     this->teIP1->AddEventHandler(this);
@@ -396,6 +400,45 @@ XbmUIV3::XbmUIV3()
     // this->lIP1->SetText("输入IP:");
     this->lIP1->SetText(input_ip.c_str());
     this->wIP1->AddWidget(this->lIP1);
+
+    this->wIP2 = wm->CreateWindow("WIM_IP_SET_2");
+    this->wIP2->SetParent(this->wMuitiIpSet);
+    this->teIP2 = new IPEditV3(this->wIP2, 0, 15, 128, 16);
+    this->teIP2->AddEventHandler(this);
+    this->wIP2->AddWidget(this->teIP2);
+    this->lIP2 = new widget::Label(this->wIP2, 0, 0, 128, 16);
+    // this->lIP1->SetText("输入IP:");
+    this->lIP2->SetText(input_ip.c_str());
+    this->wIP2->AddWidget(this->lIP1);
+
+    this->wMuitiMaskSet = wm->CreateWindow("WIN_TOP_MASK_SET");
+    this->wMuitiMaskSet->SetParent(this->wIpSet);
+    this->lbMultiMaskSet = new ListBox(this->wMuitiMaskSet, 0, 0, 128, 32, true);
+    this->lbMultiMaskSet->AddItem((char*)ip_mask_1_1.c_str());   //[1]ip地址
+    this->lbMultiMaskSet->AddItem((char*)ip_mask_2_2.c_str());  //[2]子网掩码
+    this->lbMultiMaskSet->AddEventHandler(this);    //
+    this->wMuitiMaskSet->AddWidget(this->lbMultiMaskSet);
+
+    this->wMask1 = wm->CreateWindow("WIM_MASK_SET_1");
+    this->wMask1->SetParent(this->wMuitiMaskSet);
+    this->teMask1 = new IPEditV3(this->wMask1, 0, 15, 128, 16);
+    this->teMask1->AddEventHandler(this);
+    this->wMask1->AddWidget(this->teMask1);
+    this->lMask1 = new widget::Label(this->wMask1, 0, 0, 128, 16);
+    // this->lIP1->SetText("输入IP:");
+    this->lMask1->SetText(input_ip.c_str());
+    this->wMask1->AddWidget(this->lMask1);
+
+    this->wMask2 = wm->CreateWindow("WIM_MASK _SET_2");
+    this->wMask2->SetParent(this->wMuitiMaskSet);
+    this->teMask2 = new IPEditV3(this->wMask2, 0, 15, 128, 16);
+    this->teMask2->AddEventHandler(this);
+    this->wMask2->AddWidget(this->teMask2);
+    this->lMask2 = new widget::Label(this->wMask2, 0, 0, 128, 16);
+    // this->lIP1->SetText("输入IP:");
+    this->lMask2->SetText(input_ip.c_str());
+    this->wMask2->AddWidget(this->lMask2);
+
 
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
@@ -877,8 +920,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wMuitiIpSet->Show();
             break;
         case 1: //设置掩码
-            this->teMask->SetIP(netmask1.c_str());
-            this->wMask->Show();
+            this->wMuitiMaskSet->Show();
             break;
         case 2: //设置网关
             this->teGateway->SetIP(gateway1.c_str());
@@ -893,21 +935,29 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
     }else if (w == this->lbMultiIpSet){
         switch (index)
         {
-        case 0: //设置IP
+        case 0: //设置IP,设置IP1
             //获取当前地址,设置IP
             this->teIP1->SetIP("192.168.005.249");
             this->wIP1->Show();
             break;
         case 1: //设置掩码
-            this->teMask->SetIP(netmask1.c_str());
-            this->wMask->Show();
+            this->teIP2->SetIP("192.168.005.249");
+            this->wIP2->Show();
             break;
-        case 2: //设置网关
-            this->teGateway->SetIP(gateway1.c_str());
-            this->wGateway->Show();
+        default:
             break;
-        case 3: //ip bond
-            this->wWhiteList->Show();
+        }
+    }else if (w == this->lbMultiMaskSet){
+        switch (index)
+        {
+        case 0: //设置IP,设置IP1
+            //获取当前地址,设置IP
+            this->teMask1->SetIP("255.255.255.000");
+            this->wMask1->Show();
+            break;
+        case 1: //设置掩码
+            this->teMask2->SetIP("255.255.255.000");
+            this->wMask2->Show();
             break;
         default:
             break;
@@ -1185,7 +1235,37 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         th.detach();
     }else if(w==teIP1){
         ipaddress1=string(txt);
-        SPDLOG_TRACE("------ ip edit finish ip:{0}", ipaddress1);
+        SPDLOG_TRACE("------ ip1 edit finish ip:{0}", ipaddress1);
+        // int r=setNetConfig();
+        // if(r == 0){
+        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
+        // }else{
+        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
+        // }
+        // wNetSetResult->Show();
+    }else if(w==teIP2){
+        ipaddress1=string(txt);
+        SPDLOG_TRACE("------ ip2 edit finish ip:{0}", ipaddress1);
+        // int r=setNetConfig();
+        // if(r == 0){
+        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
+        // }else{
+        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
+        // }
+        // wNetSetResult->Show();
+    }else if(w==teMask1){
+        ipaddress1=string(txt);
+        SPDLOG_TRACE("------ mask1 edit finish ip:{0}", ipaddress1);
+        // int r=setNetConfig();
+        // if(r == 0){
+        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
+        // }else{
+        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
+        // }
+        // wNetSetResult->Show();
+    }else if(w==teMask2){
+        ipaddress1=string(txt);
+        SPDLOG_TRACE("------ mask2 edit finish ip:{0}", ipaddress1);
         // int r=setNetConfig();
         // if(r == 0){
         //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
