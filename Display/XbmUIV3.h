@@ -166,6 +166,9 @@ private:
     Window *wIpBondSet;
     ListBox *lbIpBondSet;
 
+    Window *wWhiteListSet;
+    ListBox *lbWhiteListet;
+
     Window *wMask;
     IPEdit *teMask;
     widget::Label *lMask;

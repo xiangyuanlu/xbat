@@ -102,6 +102,7 @@ static string ip_gate_1_1 =  language.Get("IP_GATE_1_1");
 static string ip_gate_2_2 =  language.Get("IP_GATE_2_2");
 static string bond_open =  language.Get("OPEN");
 static string bond_close =  language.Get("CLOSE");
+static string restore =  language.Get("RESTORE");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -190,6 +191,7 @@ static void RloadLanguage(){
     ip_gate_2_2 =  language.Get("IP_GATE_2_2");
     bond_open =  language.Get("OPEN");
     bond_close =  language.Get("CLOSE");
+    restore =  language.Get("RESTORE");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -408,6 +410,16 @@ XbmUIV3::XbmUIV3()
     this->lbIpBondSet->AddEventHandler(this);    //
     this->wIpBondSet->AddWidget(this->lbIpBondSet);
 
+    this->wWhiteListSet = wm->CreateWindow("WIN_WHITE_LIST_RESTORE");
+    this->wWhiteListSet->SetParent(this->wIpSet);
+    this->lbWhiteListet = new ListBox(this->wWhiteListSet, 0, 0, 128, 32, true);
+    this->lbWhiteListet->AddItem((char*)restore.c_str());   //[1]ip1
+    this->lbWhiteListet->AddEventHandler(this);    //
+    this->wWhiteListSet->AddWidget(this->lbWhiteListet);
+
+    // Window *wNetSetResult;
+    // widget::Label *lNetSetResult;
+
     this->wIP1 = wm->CreateWindow("WIM_IP_SET_1");
     this->wIP1->SetParent(this->wMuitiIpSet);
     this->teIP1 = new IPEditV3(this->wIP1, 0, 15, 128, 16);
@@ -588,7 +600,7 @@ XbmUIV3::XbmUIV3()
 
 
     this->wNetSetResult= wm->CreateWindow("NetSet");
-    this->wNetSetResult->SetParent(this->wNet);
+    // this->wNetSetResult->SetParent(this->wNet);
     this->lNetSetResult = new widget::Label(this->wNetSetResult, 0,8, 128, 16);
     this->wNetSetResult->AddWidget(this->lNetSetResult);
 
@@ -1021,6 +1033,10 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         default:
             break;
         }
+    }else if (w == this->lbWhiteListet){
+        ConfigSystem::GetInstance().DelAllWhiteList();
+        lNetSetResult->SetText( wl_reset_ok.c_str());   //白名单重置成功
+        wNetSetResult->Show();
     }else if (w == this->lbLV2){
         switch (index)
         {
@@ -1087,10 +1103,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wIpSet->Show();
             break;
         case 2:     //IP白名单
-            this->menuLevel = 3;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            wNetSetResult->SetParent(this->wWhiteListSet);
+            this->wWhiteListSet->Show();
             break;
         default:
             break;

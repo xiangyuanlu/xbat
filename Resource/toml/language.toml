@@ -140,6 +140,7 @@ IP_GATE_1_1 = "[1]默认网关1"
 IP_GATE_2_2 = "[2]默认网关2"
 OPEN = "打开"
 CLOSE = "关闭"
+RESTORE = "重置"
 
 [en]
 V = "Voltage"
@@ -278,3 +279,4 @@ IP_GATE_1_1 = "[1]Gateway1"
 IP_GATE_2_2 = "[2]Gateway2"
 OPEN = "Open"
 CLOSE = "Close"
+RESTORE = "Restore"
