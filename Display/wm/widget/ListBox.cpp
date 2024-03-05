@@ -47,6 +47,25 @@ void ListBox::SetItem(int index, char *item)
     }
 }
 
+void ListBox::SetSelectIndex(int index){
+    if (index >= 0 && index < this->itemNum)
+    {
+        selectIndex = index;
+        if (this->dispIndex > this->selectIndex)
+        {
+            this->dispIndex = this->selectIndex;
+        }
+        if (this->dispIndex <= this->selectIndex - this->dispItemNum)
+        {
+            this->dispIndex = this->selectIndex - this->dispItemNum + 1;
+        }
+    }
+}
+
+int ListBox::GetSelectIndex(){
+    return selectIndex;
+}
+
 void ListBox::OnDraw()
 {
     DisplayDevice *disp = this->win->GetDisplay();

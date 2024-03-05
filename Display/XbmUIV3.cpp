@@ -100,6 +100,8 @@ static string ip_mask_1_1 =  language.Get("IP_MASK_1_1");
 static string ip_mask_2_2 =  language.Get("IP_MASK_2_2");
 static string ip_gate_1_1 =  language.Get("IP_GATE_1_1");
 static string ip_gate_2_2 =  language.Get("IP_GATE_2_2");
+static string bond_open =  language.Get("OPEN");
+static string bond_close =  language.Get("CLOSE");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -186,6 +188,8 @@ static void RloadLanguage(){
     ip_mask_2_2 =  language.Get("IP_MASK_2_2");
     ip_gate_1_1 =  language.Get("IP_GATE_1_1");
     ip_gate_2_2 =  language.Get("IP_GATE_2_2");
+    bond_open =  language.Get("OPEN");
+    bond_close =  language.Get("CLOSE");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -390,10 +394,19 @@ XbmUIV3::XbmUIV3()
     this->wMuitiIpSet = wm->CreateWindow("WIN_TOP_IP_SET");
     this->wMuitiIpSet->SetParent(this->wIpSet);
     this->lbMultiIpSet = new ListBox(this->wMuitiIpSet, 0, 0, 128, 32, true);
-    this->lbMultiIpSet->AddItem((char*)ip_addr_1_1.c_str());   //[1]ip地址
-    this->lbMultiIpSet->AddItem((char*)ip_addr_2_2.c_str());  //[2]子网掩码
+    this->lbMultiIpSet->AddItem((char*)ip_addr_1_1.c_str());   //[1]ip1
+    this->lbMultiIpSet->AddItem((char*)ip_addr_2_2.c_str());  //[2]ip2
     this->lbMultiIpSet->AddEventHandler(this);    //
     this->wMuitiIpSet->AddWidget(this->lbMultiIpSet);
+
+    //IP BOND
+    this->wIpBondSet = wm->CreateWindow("WIN_IP_BOND");
+    this->wIpBondSet->SetParent(this->wIpSet);
+    this->lbIpBondSet = new ListBox(this->wIpBondSet, 0, 0, 128, 32, true);
+    this->lbIpBondSet->AddItem((char*)bond_open.c_str());   //[1]ip1
+    this->lbIpBondSet->AddItem((char*)bond_close.c_str());  //[2]ip2
+    this->lbIpBondSet->AddEventHandler(this);    //
+    this->wIpBondSet->AddWidget(this->lbIpBondSet);
 
     this->wIP1 = wm->CreateWindow("WIM_IP_SET_1");
     this->wIP1->SetParent(this->wMuitiIpSet);
@@ -958,7 +971,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wMuitiGateSet->Show();
             break;
         case 3: //ip bond
-            this->wWhiteList->Show();
+            lbIpBondSet->SetSelectIndex(0);
+            this->wIpBondSet->Show();
             break;
         default:
             break;

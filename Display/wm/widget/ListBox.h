@@ -36,6 +36,8 @@ public:
 
     int AddItem(char *item);
     void SetItem(int index, char *item);
+    void SetSelectIndex(int index);
+    int GetSelectIndex();
 };
 } // namespace widget
 
