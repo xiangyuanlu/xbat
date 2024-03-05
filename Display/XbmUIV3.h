@@ -128,7 +128,6 @@ private:
     bool batNumSet = false;
 
     ////////////////自动编地址
-
     Window *wPortSel;
     TextEditV3 *tePortSel;
     widget::Label *lPortSel;

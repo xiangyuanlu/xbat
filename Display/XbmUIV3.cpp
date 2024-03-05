@@ -499,10 +499,12 @@ XbmUIV3::XbmUIV3()
 
     ///////自动编组
     this->wPortSel = wm->CreateWindow("PortSelect");
-    this->wPortSel->SetParent(this->wMain);
+    this->wPortSel->SetParent(this->wProjectSet);
     this->tePortSel = new TextEditV3(this->wPortSel, 0, 0, 128, 16);
     this->tePortSel->SetTipMessage((char*)port_no.c_str());     //端口编号
     this->tePortSel->SetMaxInputLength(1);
+    std::string defXbusNo = "1";
+    this->tePortSel->SetDefaultText(defXbusNo);
     this->tePortSel->AddEventHandler(this);
 
     this->lPortSel=new widget::Label(this->wPortSel, 0, 16, 128, 16);
@@ -1074,8 +1076,9 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wNetSet->Show();
             break;
         case 1:     //自动编址
-            this->menuLevel = 2;
-            this->wLV2->Show();
+            this->lPortSel->SetText("");
+            this->tePortSel->ClearText();
+            this->wPortSel->Show();
             break;
         case 2:     //内阻测试
             this->menuLevel = 3;
@@ -1238,7 +1241,8 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lPortSel->SetText(input_illegal.c_str());      //输入非法
             return;
         }
-
+        SPDLOG_TRACE("------Autoaddress TextEdit port:{0}", port);
+        return;
         auto& mng = XbusManager::GetInstance();
         auto xbus = mng.GetXbus(port - 1);
         if (xbus) {
