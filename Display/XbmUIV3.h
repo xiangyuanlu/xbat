@@ -172,7 +172,8 @@ private:
     ListBox *lbRestore;
 
     Window *wVersion;
-    widget::Label *lVersion;
+    widget::Label *lFwVersion;
+    widget::Label *lOsVersion;
 
     Window *wMask;
     IPEdit *teMask;

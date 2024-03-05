@@ -622,8 +622,10 @@ XbmUIV3::XbmUIV3()
 
     this->wVersion= wm->CreateWindow("VERSION");
     // this->wNetSetResult->SetParent(this->wNet);
-    this->lVersion = new widget::Label(this->wVersion, 0,8, 128, 32);
-    this->wVersion->AddWidget(this->lVersion);
+    this->lOsVersion = new widget::Label(this->wVersion, 0,0, 128, 16);
+    this->wVersion->AddWidget(this->lOsVersion);
+    this->lFwVersion = new widget::Label(this->wVersion, 0,16, 128, 16);
+    this->wVersion->AddWidget(this->lFwVersion);
     this->wVersion->SetParent(wMain);
 
 
@@ -982,7 +984,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         case 3:     //ver
             this->menuLevel = 4;
-            lVersion->SetText("version info");
+            lOsVersion->SetText("os_version");
+            lFwVersion->SetText("fw_version");
             this->wVersion->Show();
             break;
         default:
