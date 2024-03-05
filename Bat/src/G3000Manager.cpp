@@ -406,5 +406,47 @@ void G3000Manager::UpdateMetric(int mod) {
     }
 }
 
+void G3000Manager::RestoreFactory() {
+    auto rebootHandler = [&]() {
+        string curDir = ConfigSystem::GetInstance().CurrentDir();
+        string filePath = curDir + "/Config";
+        system(string("rm -rf " + filePath).c_str());
+
+        filePath = ConfigSystem::GetInstance().GetAlarmFilePath();
+        system(string("rm -rf " + filePath).c_str());
+
+        filePath = ConfigSystem::GetInstance().GetHistoryFilePath();
+        system(string("rm -rf " + filePath).c_str());
+
+        filePath = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+        system(string("rm -rf " + filePath).c_str());
+
+        SPDLOG_ERROR("start restore");
+        system("reboot");
+    };
+    std::thread rebootThread(rebootHandler);
+    rebootThread.join();
+}
+
+tuple<string , string> G3000Manager::GetVersion(){
+    //cn
+        string swVer = tag_name;
+    if(0 == access("/proc/net/can",F_OK)){
+        if (fw_version_ == "") {
+            fw_version_ = Exec::Run("cat /etc/type_version.log | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'");  //硬件版本
+            if (fw_version_.find("V") != string::npos) {
+                fw_version_ = fw_version_.substr(fw_version_.find("V"));
+            } else {
+                fw_version_ = "V1.0.7";
+            }
+        }
+        if (swVer.find("V") != string::npos) {
+            swVer = swVer.substr(swVer.find("V"));
+        }
+    }
+
+    return {fw_version_,swVer};
+}
+
 }
 

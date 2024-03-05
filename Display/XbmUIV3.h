@@ -168,6 +168,12 @@ private:
     Window *wWhiteListSet;
     ListBox *lbWhiteListet;
 
+    Window *wRestore;
+    ListBox *lbRestore;
+
+    Window *wVersion;
+    widget::Label *lVersion;
+
     Window *wMask;
     IPEdit *teMask;
     widget::Label *lMask;

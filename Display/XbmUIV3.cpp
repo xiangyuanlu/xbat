@@ -103,6 +103,8 @@ static string ip_gate_2_2 =  language.Get("IP_GATE_2_2");
 static string bond_open =  language.Get("OPEN");
 static string bond_close =  language.Get("CLOSE");
 static string restore =  language.Get("RESTORE");
+static string sure_rfactory =  language.Get("SURE_R_FACTORY");
+static string restarting =  language.Get("RESTARTING");
 
 static void RloadLanguage(){
     string lg_cfg = language.GetLanguage();
@@ -192,6 +194,8 @@ static void RloadLanguage(){
     bond_open =  language.Get("OPEN");
     bond_close =  language.Get("CLOSE");
     restore =  language.Get("RESTORE");
+    sure_rfactory =  language.Get("SURE_R_FACTORY");
+    restarting =  language.Get("RESTARTING");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -410,12 +414,20 @@ XbmUIV3::XbmUIV3()
     this->lbIpBondSet->AddEventHandler(this);    //
     this->wIpBondSet->AddWidget(this->lbIpBondSet);
 
+    //重置白名单
     this->wWhiteListSet = wm->CreateWindow("WIN_WHITE_LIST_RESTORE");
     this->wWhiteListSet->SetParent(this->wIpSet);
     this->lbWhiteListet = new ListBox(this->wWhiteListSet, 0, 0, 128, 32, true);
     this->lbWhiteListet->AddItem((char*)restore.c_str());   //[1]ip1
     this->lbWhiteListet->AddEventHandler(this);    //
     this->wWhiteListSet->AddWidget(this->lbWhiteListet);
+
+    this->wRestore = wm->CreateWindow("WIN_RESTORE");
+    this->wRestore->SetParent(this->wMain);
+    this->lbRestore = new ListBox(this->wRestore, 0, 0, 128, 32, true);
+    this->lbRestore->AddItem((char*)sure_rfactory.c_str());   //[1]ip1
+    this->lbRestore->AddEventHandler(this);    //
+    this->wRestore->AddWidget(this->lbRestore);
 
     // Window *wNetSetResult;
     // widget::Label *lNetSetResult;
@@ -518,6 +530,8 @@ XbmUIV3::XbmUIV3()
     // this->teRTest->SetTipMessage((char*)"输入组号:");
     this->teRTest->SetTipMessage((char*)input_g_num.c_str());
     this->teRTest->SetMaxInputLength(2);
+    std::string defGrpNo = "1";
+    this->teRTest->SetDefaultText(defGrpNo);
     this->teRTest->AddEventHandler(this);
 
     this->lRTest=new widget::Label(this->wRTest, 0, 16, 128, 16);
@@ -605,6 +619,13 @@ XbmUIV3::XbmUIV3()
     // this->wNetSetResult->SetParent(this->wNet);
     this->lNetSetResult = new widget::Label(this->wNetSetResult, 0,8, 128, 16);
     this->wNetSetResult->AddWidget(this->lNetSetResult);
+
+    this->wVersion= wm->CreateWindow("VERSION");
+    // this->wNetSetResult->SetParent(this->wNet);
+    this->lVersion = new widget::Label(this->wVersion, 0,8, 128, 32);
+    this->wVersion->AddWidget(this->lVersion);
+    this->wVersion->SetParent(wMain);
+
 
     timeCount = UtilTime::GetSystemTimeCount();
     //because
@@ -932,7 +953,6 @@ int XbmUIV3::parseInt(const char* txt){
 }
 void XbmUIV3::OnItemSelected(Widget *w, int index)
 {
-    SPDLOG_TRACE("------ XbmUIV3::OnItemSelected index:{0}", index);
     timeCount = UtilTime::GetSystemTimeCount();
     if (this->menuLevel < 0) {
         this->wMain->Show();
@@ -962,9 +982,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         case 3:     //ver
             this->menuLevel = 4;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            lVersion->SetText("version info");
+            this->wVersion->Show();
             break;
         default:
             break;
@@ -1039,6 +1058,11 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         ConfigSystem::GetInstance().DelAllWhiteList();
         lNetSetResult->SetText( wl_reset_ok.c_str());   //白名单重置成功
         wNetSetResult->Show();
+    }else if (w == this->lbRestore){
+        SPDLOG_TRACE("------ listbox select restore");
+        // G3000Manager::GetInstance().RestoreFactory();
+        lNetSetResult->SetText( restarting.c_str());
+        wNetSetResult->Show();
     }else if (w == this->lbLV2){
         switch (index)
         {
@@ -1081,16 +1105,12 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wPortSel->Show();
             break;
         case 2:     //内阻测试
-            this->menuLevel = 3;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            this->lRTest->SetText("");
+            this->teRTest->ClearText();
+            this->wRTest->Show();
             break;
         case 3:     //恢复出场
-            this->menuLevel = 4;
-            this->lPasswd->SetText(input_passwd.c_str());
-            this->tePasswd->ClearText();
-            this->wPasswd->Show();
+            this->wRestore->Show();
             break;
         default:
             break;
@@ -1242,7 +1262,6 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             return;
         }
         SPDLOG_TRACE("------Autoaddress TextEdit port:{0}", port);
-        return;
         auto& mng = XbusManager::GetInstance();
         auto xbus = mng.GetXbus(port - 1);
         if (xbus) {
@@ -1282,7 +1301,8 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lRTest->SetText(input_illegal.c_str());    //输入非法
             return;
         }
-
+        SPDLOG_TRACE("------R Test TextEdit port:{0}", iGroup);
+    return;
         auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
         if (group == nullptr) {
             lRTest->SetText(r_test_f.c_str());    //内阻测试失败

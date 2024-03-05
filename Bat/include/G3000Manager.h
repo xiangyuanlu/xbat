@@ -43,6 +43,10 @@ public:
     tuple<float, float, int> GetEnvData();
 
     void UpdateMetric(int mod);
+    //恢复出厂设置主要与配置相关
+    void RestoreFactory();
+    //os + sw
+    tuple<string , string> GetVersion();
 private:
     void OpenDevFile();
     void MeasureT();
@@ -71,6 +75,7 @@ private:
 
     int valuePushMax_;//周期推送时间
     string fw_version_  = "";
+    string os_version_ = "";
 };
 
 }
