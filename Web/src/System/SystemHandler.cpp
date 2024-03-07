@@ -710,6 +710,75 @@ void handleLcdLanguage(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+bool CheckOnline(const string& ip){
+  auto client = cinatra::client_factory::instance().new_client();
+  // http://192.168.2.250/download/alarm_threshold.csv
+  std::string uri = "http://" + ip +"/api/v4/system/gateway/online";
+  response_data result = client->get(uri, 1);
+  auto body = result.resp_body;
+  string bodyStr = string(body.begin(), body.end());
+
+  bool rst = false;
+  try{
+    json js = json::parse(bodyStr.c_str());
+    rst = js["online"].get<bool>();
+  }catch (const std::exception& e) {
+    return false;
+  }
+  return rst;
+}
+
+void handleSystemOnline(request& req, response& res) {
+  json rJson;
+  json jsList = json::array();
+  json jsData;
+  if (req.get_method() == "POST")
+  {
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+    try{
+        json js_data = js["data"];
+        int total = js_data["total"].get<int>();
+        json list = js_data["list"];
+
+        for(int i = 0; i < list.size(); i++){
+            json js_gate;
+
+            json js = list[i];
+            string ip = js["ip"].get<string>();
+            js_gate["index"] = i+1;
+            js_gate["ip"] = ip;
+            js_gate["name"] = to_string(i+1);
+            js_gate["online"] = CheckOnline(ip);
+            jsList.push_back(js_gate);
+        }
+      jsData["total"] = list.size();
+      jsData["list"] = jsList;
+      rJson["data"] = jsData;
+    }
+    catch (const std::exception& e) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "exception catch";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+//收到针对本机是否在线的请求,就返回在线
+void handleGatewayOnline(request& req, response& res) {
+  json rJson;
+  rJson["online"] = true;
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
@@ -740,5 +809,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
                                       log_user{});                                                        //睡眠设置
   server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
-  server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
+  server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
+  server->set_http_handler<GET, POST>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
 }

@@ -29,7 +29,7 @@ struct check_host {
 
         auto url = string(req.get_url());
         //登录时，直接返回，session未建立，不能检查session的有效性。
-        if (url.find("login") != string::npos || url.find("logout") != string::npos) {
+        if (url.find("login") != string::npos || url.find("logout") != string::npos|| url.find("online") != string::npos) {
             return true;
         }
 
