@@ -20,6 +20,7 @@ cmrc_add_resource_library(
         "toml/gpio.toml"
         "toml/gpio_v3.toml"
         "toml/language.toml"
+        "toml/friend.toml"
 )
 
 cmrc_add_resource_library(
