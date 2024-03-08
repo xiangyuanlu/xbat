@@ -25,10 +25,13 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
   std::vector<FriendInfo> ret;
   auto arr = tableToml_["friend"].as_array();
   if (arr == nullptr) {
+      SPDLOG_ERROR("+++ config friend array null");
       return ret;
   }
 
   int iNum = arr->size();
+  SPDLOG_ERROR("+++ config friend size:{0}", iNum);
+
   for (int i = 0; i < iNum; i++) {
     string ip = tableToml_["friend"][i]["ip"].value_or("");
     string na = tableToml_["friend"][i]["name"].value_or("");

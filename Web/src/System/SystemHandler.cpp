@@ -2,6 +2,7 @@
 #include <ConfigNorth.h>
 #include <ConfigSystem.h>
 #include <ConfigLanguage.h>
+#include <ConfigFriend.h>
 #include <Exec.h>
 #include <G3000Manager.h>
 #include <Network.h>
@@ -763,6 +764,22 @@ void handleSystemOnline(request& req, response& res) {
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
+  }else{
+    auto& config = ConfigFriend::GetInstance();
+    auto all_f = config.GetAllFriends();
+    json jsList = json::array();
+    for (int i = 0; i < all_f.size(); i++) {
+      auto frd = all_f[i];
+      json js;
+      js["index"] = i+1;
+      js["ip"] = frd.ip;
+      js["name"] = frd.name;
+      js["online"] = frd.online;
+      jsList.push_back(js);
+    }
+    jsData["total"] = all_f.size();
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
   }
 
   rJson["error_code"] = "00";
@@ -811,5 +828,5 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
-  server->set_http_handler<GET, POST>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
+  server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
 }
