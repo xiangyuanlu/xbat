@@ -756,6 +756,8 @@ void handleSystemOnline(request& req, response& res) {
   json jsList = json::array();
   json jsData;
   json jsReq;
+  string host = req.get_conn<cinatra::SSL>()->local_address();  //ip:port
+  host = host.substr(0, host.find(":"));
   if (req.get_method() == "POST")
   {
     std::vector<FriendInfo> f_vec;
@@ -769,37 +771,57 @@ void handleSystemOnline(request& req, response& res) {
         string act = jsReq["action"];
         json list = jsReq["list"];
         if("build" == act){
-          bool r_online = false;
-          for(int i = 0; i < list.size(); i++){
+          bool has_localhost = false;
+          int i = 0;
+
+          for(; i < list.size(); i++){
               json js_gate;
+              tuple<string, bool>rst = {"-", true};
               json js = list[i];
               string ip = js["ip"].get<string>();
-              auto rst = CheckOnline(ip);
+
               js_gate["index"] = i+1;
               js_gate["ip"] = ip;
-              js_gate["name"] = std::get<0>(rst);
-              js_gate["online"] = std::get<1>(rst);
+              if(ip == host){ //混有本机ip,pass
+                has_localhost = true;
+                js_gate["name"] = ConfigFriend::GetInstance().GetName();
+                js_gate["online"] = true;
+                js_gate["self"] = true;
+              }else{
+                rst = CheckOnline(ip);
+                js_gate["name"] = std::get<0>(rst);
+                js_gate["online"] = std::get<1>(rst);
+                js_gate["self"] = false;
+                ip_vec.push_back(ip);
+                f_vec.push_back(FriendInfo(ip,std::get<0>(rst),std::get<1>(rst)));
+              }
               jsList.push_back(js_gate);
-              r_online = std::get<1>(rst);
-              ip_vec.push_back(ip);
-              if(false == r_online){
+              if(false == std::get<1>(rst)){
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "CheckOnline false : " + ip;
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
                 return;
               }
           }
+
+          SPDLOG_ERROR("+++ before self :{0}  ipsize:{1}", has_localhost, ip_vec.size());
+          if(false == has_localhost){
+              json js_gate;
+              js_gate["index"] = i+1;
+              js_gate["ip"] = host;
+              js_gate["name"] = ConfigFriend::GetInstance().GetName();
+              js_gate["online"] = true;
+              js_gate["self"] = true;
+              jsList.push_back(js_gate);
+          }
           jsData["total"] = list.size();
           jsData["list"] = jsList;
           rJson["data"] = jsData;
-          if(false == r_online){
 
-          }
           //all reachable so next is sync
-          jsReq["action"] = "sync";
-          bool rt_sync = false;
+          rJson["action"] = "sync";
           for(int i=0;i<ip_vec.size();i++){
-            rt_sync = SyncFriends(ip_vec[i], jsReq);
+            bool rt_sync = SyncFriends(ip_vec[i], rJson);
             if (false == rt_sync){
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "sync friend false : " + ip_vec[i];
@@ -817,8 +839,8 @@ void handleSystemOnline(request& req, response& res) {
 
               f_vec.push_back(FriendInfo(ip,nm,onl));
           }
-          ConfigFriend::GetInstance().UpdateFriend(f_vec);
         }
+        ConfigFriend::GetInstance().UpdateFriend(f_vec);
     }
     catch (const std::exception& e) {
         rJson["error_code"] = "99";
@@ -828,18 +850,13 @@ void handleSystemOnline(request& req, response& res) {
     }
 
   }else{
-    string host = req.get_conn<cinatra::SSL>()->local_address();
-//        string host = string(req.get_header_value("host"));
-    host = host.substr(0, host.find(":"));
-
-    SPDLOG_TRACE("+++ local host : {0}", host);
     auto& config = ConfigFriend::GetInstance();
     auto all_f = config.GetAllFriends();
     json jsList = json::array();
     json js;
     js["index"] = 1;
-    js["ip"] = "192.168.5.249";
-    js["name"] = "abc";
+    js["ip"] = host;
+    js["name"] = config.GetName();
     js["online"] = true;
     js["self"] = true;
     jsList.push_back(js);
@@ -908,4 +925,26 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
+
+  auto checkFriendHandler = [&]() {
+    auto& cfg = ConfigFriend::GetInstance();
+    while (true)
+    {
+      auto freds = cfg.GetAllFriends();
+      for(int i=0;i<freds.size();i++){
+        auto fred = freds[i];
+        auto rst_ck = CheckOnline(fred.ip);
+        string cur_na = std::get<0>(rst_ck);
+        auto cur_on = std::get<1>(rst_ck);
+        if(fred.online != cur_on || fred.name != cur_na){
+          fred.online = cur_on;
+          fred.name = cur_on;
+          cfg.UpdateFriend(fred);
+        }
+        std::this_thread::sleep_for(std::chrono::seconds(2));
+      }
+    }
+  };
+  std::thread checkThread(checkFriendHandler);
+  checkThread.detach();
 }
