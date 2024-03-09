@@ -737,8 +737,9 @@ tuple<string, bool>  CheckOnline(const string& ip){
 bool SyncFriends(const string& ip, const json& fred){
   auto client = cinatra::client_factory::instance().new_client();
   // http://192.168.2.250/download/alarm_threshold.csv
-  std::string uri = "http://" + ip +"/api/v4/system/online";
-  response_data result = client->post(uri, "hello", req_content_type::json);
+  std::string url = "http://" + ip +"/api/v4/system/online";
+  response_data result = client->post(url, fred, req_content_type::json,1);
+
   auto body = result.resp_body;
   string bodyStr = string(body.begin(), body.end());
   string rst = "";
@@ -760,6 +761,7 @@ void handleSystemOnline(request& req, response& res) {
   host = host.substr(0, host.find(":"));
   if (req.get_method() == "POST")
   {
+
     std::vector<FriendInfo> f_vec;
     std::vector<string> ip_vec;
     auto body = req.body();
@@ -804,7 +806,6 @@ void handleSystemOnline(request& req, response& res) {
               }
           }
 
-          SPDLOG_ERROR("+++ before self :{0}  ipsize:{1}", has_localhost, ip_vec.size());
           if(false == has_localhost){
               json js_gate;
               js_gate["index"] = i+1;
@@ -814,12 +815,12 @@ void handleSystemOnline(request& req, response& res) {
               js_gate["self"] = true;
               jsList.push_back(js_gate);
           }
-          jsData["total"] = list.size();
+          jsData["total"] = jsList.size();
           jsData["list"] = jsList;
+          jsData["action"] = "sync";
           rJson["data"] = jsData;
 
           //all reachable so next is sync
-          rJson["action"] = "sync";
           for(int i=0;i<ip_vec.size();i++){
             bool rt_sync = SyncFriends(ip_vec[i], rJson);
             if (false == rt_sync){
@@ -841,6 +842,8 @@ void handleSystemOnline(request& req, response& res) {
           }
         }
         ConfigFriend::GetInstance().UpdateFriend(f_vec);
+        ConfigFriend::GetInstance().FileChange();
+        ConfigFriend::GetInstance().Save();
     }
     catch (const std::exception& e) {
         rJson["error_code"] = "99";
@@ -943,6 +946,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
         }
         std::this_thread::sleep_for(std::chrono::seconds(2));
       }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
     }
   };
   std::thread checkThread(checkFriendHandler);

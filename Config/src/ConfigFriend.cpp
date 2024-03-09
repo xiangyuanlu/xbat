@@ -2,6 +2,7 @@
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
 #include <stdlib.h>
+#include <thread>
 
 using namespace Xbat::Util;
 
@@ -30,7 +31,7 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
   }
 
   int iNum = arr->size();
-  SPDLOG_ERROR("+++ config friend size:{0}", iNum);
+  // SPDLOG_ERROR("+++ config friend size:{0}", iNum);
 
   for (int i = 0; i < iNum; i++) {
     string ip = tableToml_["friend"][i]["ip"].value_or("");
@@ -44,9 +45,10 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
 int ConfigFriend::UpdateFriend(const FriendInfo &f){
   toml::array* arr = tableToml_["friend"].as_array();
   if (!arr) {
-    return -1;
+    toml::array frnd;
+    tableToml_.insert_or_assign("friend", std::forward<toml::array>(frnd));  
   }
-
+  arr = tableToml_["friend"].as_array();
   auto pos = arr->begin();
   for (pos; pos != arr->end(); pos++) {
     auto ftb = *(pos->as_table());
@@ -63,6 +65,8 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
   tobj.insert_or_assign("ip", f.ip);
   tobj.insert_or_assign("name", f.name);
   tobj.insert_or_assign("online", f.online);
+  tobj.is_inline(true);
+
   arr->insert(pos, tobj);
 
   return 1;
@@ -70,7 +74,7 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
 
 int ConfigFriend::UpdateFriend(const std::vector<FriendInfo> &f){
   for(auto &item :f){
-    UpdateFriend(f);
+    UpdateFriend(item);
   }
   return 0;
 }

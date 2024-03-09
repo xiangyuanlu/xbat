@@ -1,6 +1,4 @@
-total = 2
+name = "abc"
+total = 0
 
-friend = [
-            {ip ="192.168.5.249", name = "g1", online = true},
-            {ip ="192.168.5.247", name = "g2", online = true}
-]
+
