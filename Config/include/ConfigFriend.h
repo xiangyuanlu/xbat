@@ -22,6 +22,8 @@ class ConfigFriend : public Config {
     int UpdateFriend(const FriendInfo& f);
     int UpdateFriend(const std::vector<FriendInfo>& f);
     int DelFriend(const FriendInfo& f);
+    int UpdateName(const string& n);
+    string GetName();
 
   private:
     ConfigFriend();

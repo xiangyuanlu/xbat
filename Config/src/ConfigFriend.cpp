@@ -93,6 +93,12 @@ int ConfigFriend::DelFriend(const FriendInfo &f){
   return -2;
 }
 
+int ConfigFriend::UpdateName(const string& n){
+  tableToml_.insert_or_assign("name", n);
+}
+string ConfigFriend::GetName(){
+    return tableToml_["name"].value_or("-");
+}
 
 toml::table* ConfigFriend::GetTable(const string& ipp) {
   toml::array* arr = tableToml_["friend"].as_array();
