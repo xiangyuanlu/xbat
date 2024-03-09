@@ -19,6 +19,8 @@ using namespace Xbat::Config;
 using namespace Xbat::Util;
 using namespace Xbat::XNorth;
 
+static string ip_self = "-";
+
 void handleWhitelist(request& req, response& res) {
   json rJson;
   auto& config = ConfigSystem::GetInstance();
@@ -711,7 +713,7 @@ void handleLcdLanguage(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-bool CheckOnline(const string& ip){
+tuple<string, bool>  CheckOnline(const string& ip){
   auto client = cinatra::client_factory::instance().new_client();
   // http://192.168.2.250/download/alarm_threshold.csv
   std::string uri = "http://" + ip +"/api/v4/system/gateway/online";
@@ -720,61 +722,135 @@ bool CheckOnline(const string& ip){
   string bodyStr = string(body.begin(), body.end());
 
   bool rst = false;
+  string name = "-";
   try{
     json js = json::parse(bodyStr.c_str());
     rst = js["online"].get<bool>();
+    name = js["name"].get<string>();
+
+  }catch (const std::exception& e) {
+    return {name, rst};
+  }
+    return {name, rst};
+}
+
+bool SyncFriends(const string& ip, const json& fred){
+  auto client = cinatra::client_factory::instance().new_client();
+  // http://192.168.2.250/download/alarm_threshold.csv
+  std::string uri = "http://" + ip +"/api/v4/system/online";
+  response_data result = client->post(uri, "hello", req_content_type::json);
+  auto body = result.resp_body;
+  string bodyStr = string(body.begin(), body.end());
+  string rst = "";
+  try{
+    json js = json::parse(bodyStr.c_str());
+    rst = js["error_code"].get<string>();
   }catch (const std::exception& e) {
     return false;
   }
-  return rst;
+    return "00" == rst;
 }
 
 void handleSystemOnline(request& req, response& res) {
   json rJson;
   json jsList = json::array();
   json jsData;
+  json jsReq;
   if (req.get_method() == "POST")
   {
+    std::vector<FriendInfo> f_vec;
+    std::vector<string> ip_vec;
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
     try{
-        json js_data = js["data"];
-        int total = js_data["total"].get<int>();
-        json list = js_data["list"];
+        jsReq = js["data"];
+        int total = jsReq["total"].get<int>();
+        string act = jsReq["action"];
+        json list = jsReq["list"];
+        if("build" == act){
+          bool r_online = false;
+          for(int i = 0; i < list.size(); i++){
+              json js_gate;
+              json js = list[i];
+              string ip = js["ip"].get<string>();
+              auto rst = CheckOnline(ip);
+              js_gate["index"] = i+1;
+              js_gate["ip"] = ip;
+              js_gate["name"] = std::get<0>(rst);
+              js_gate["online"] = std::get<1>(rst);
+              jsList.push_back(js_gate);
+              r_online = std::get<1>(rst);
+              ip_vec.push_back(ip);
+              if(false == r_online){
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "CheckOnline false : " + ip;
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+              }
+          }
+          jsData["total"] = list.size();
+          jsData["list"] = jsList;
+          rJson["data"] = jsData;
+          if(false == r_online){
 
-        for(int i = 0; i < list.size(); i++){
-            json js_gate;
+          }
+          //all reachable so next is sync
+          jsReq["action"] = "sync";
+          bool rt_sync = false;
+          for(int i=0;i<ip_vec.size();i++){
+            rt_sync = SyncFriends(ip_vec[i], jsReq);
+            if (false == rt_sync){
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "sync friend false : " + ip_vec[i];
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+          }
+        }else{//sync only save
+          for(int i = 0; i < list.size(); i++){
+              json js_gate;
+              json js = list[i];
+              string ip = js["ip"].get<string>();
+              string nm = js["name"].get<string>();
+              bool onl = js["online"].get<bool>();
 
-            json js = list[i];
-            string ip = js["ip"].get<string>();
-            js_gate["index"] = i+1;
-            js_gate["ip"] = ip;
-            js_gate["name"] = to_string(i+1);
-            js_gate["online"] = CheckOnline(ip);
-            jsList.push_back(js_gate);
+              f_vec.push_back(FriendInfo(ip,nm,onl));
+          }
+          ConfigFriend::GetInstance().UpdateFriend(f_vec);
         }
-      jsData["total"] = list.size();
-      jsData["list"] = jsList;
-      rJson["data"] = jsData;
     }
     catch (const std::exception& e) {
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "exception catch";
+        rJson["error_msg"] = "json parse exception catch";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
+
   }else{
+    string host = req.get_conn<cinatra::SSL>()->local_address();
+//        string host = string(req.get_header_value("host"));
+    host = host.substr(0, host.find(":"));
+
+    SPDLOG_TRACE("+++ local host : {0}", host);
     auto& config = ConfigFriend::GetInstance();
     auto all_f = config.GetAllFriends();
     json jsList = json::array();
+    json js;
+    js["index"] = 1;
+    js["ip"] = "192.168.5.249";
+    js["name"] = "abc";
+    js["online"] = true;
+    js["self"] = true;
+    jsList.push_back(js);
     for (int i = 0; i < all_f.size(); i++) {
       auto frd = all_f[i];
       json js;
-      js["index"] = i+1;
+      js["index"] = i+2;
       js["ip"] = frd.ip;
       js["name"] = frd.name;
       js["online"] = frd.online;
+      js["self"] = false;
       jsList.push_back(js);
     }
     jsData["total"] = all_f.size();
@@ -789,11 +865,14 @@ void handleSystemOnline(request& req, response& res) {
 
 //收到针对本机是否在线的请求,就返回在线
 void handleGatewayOnline(request& req, response& res) {
-  json rJson;
-  rJson["online"] = true;
-  rJson["error_code"] = "00";
-  rJson["error_msg"] = "Succeed";
-  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    json rJson;
+    rJson["name"] = ConfigFriend::GetInstance().GetName();
+    rJson["alarm_count"] = true;
+    rJson["online"] = true;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
 }
 
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
