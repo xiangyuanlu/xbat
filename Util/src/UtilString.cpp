@@ -64,9 +64,11 @@ bool UtilString::containString(const string &src, const string &patten) {
 }
 
 string UtilString::IntToFString(const int val, int bit) {
-    stringstream ss;
-    ss << fixed << setprecision(bit) << val * pow(0.1, bit);
-    return ss.str();
+    std::string str = to_string(val);
+    if(str.length() < bit){
+        str = std::string(bit - str.length(), '0') + str;
+    }
+    return str;
 }
 
 string UtilString::FloatToString(const float val, int bit) {
