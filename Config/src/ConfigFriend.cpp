@@ -37,7 +37,9 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
     string ip = tableToml_["friend"][i]["ip"].value_or("");
     string na = tableToml_["friend"][i]["name"].value_or("");
     bool on = tableToml_["friend"][i]["online"].value_or(false);
-    ret.push_back(FriendInfo(ip,na,on));
+    int ac = tableToml_["friend"][i]["alarm_count"].value_or(0);
+
+    ret.push_back(FriendInfo(ip,na,on, ac));
   }
   return ret;
 }
@@ -57,6 +59,7 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
     if(tip == f.ip){
       ftb.insert_or_assign("name", f.name);
       ftb.insert_or_assign("online", f.online);
+      ftb.insert_or_assign("alarm_count", f.alarm_count);
       return 0;
     }
   }
@@ -65,6 +68,7 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
   tobj.insert_or_assign("ip", f.ip);
   tobj.insert_or_assign("name", f.name);
   tobj.insert_or_assign("online", f.online);
+  tobj.insert_or_assign("alarm_count", f.alarm_count);
   tobj.is_inline(true);
 
   arr->insert(pos, tobj);

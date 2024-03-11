@@ -552,5 +552,18 @@ bool Network::SetBondStatus(int status) {
   return true;
 }
 
+static std::unordered_set<string> ip_set;
+bool Network::CheckIpLocal(const string &ip){
+    if(ip_set.empty()){
+        ip_set.insert(GetIpByName("eth0"));
+        ip_set.insert(GetIpByName("eth0"));
+        ip_set.insert(GetIpByName("bond0"));
+    }
+    if(ip_set.end() == ip_set.find(ip)){
+        return false;
+    }
+    return true;
+}
+
 }
 }

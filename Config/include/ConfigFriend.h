@@ -9,10 +9,11 @@ namespace Config {
 
 class FriendInfo {
  public:
-  FriendInfo(string ipp, string na, bool on):ip(ipp), name(na), online(on){}
+  FriendInfo(string ipp, string na, bool on, int a):ip(ipp), name(na), online(on), alarm_count(a){}
   string ip = "";       //电池品牌
   string name = "";       //型号
   bool online = false;     //标称电压
+  int alarm_count = 0;
 };
 
 class ConfigFriend : public Config {

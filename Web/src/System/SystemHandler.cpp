@@ -10,6 +10,7 @@
 #include <System/SystemHandler.h>
 #include <UserLog.h>
 #include <spdlog/spdlog.h>
+#include <AlarmManager.h>
 
 #include <cinatra/nlohmann_json.hpp>
 
@@ -713,7 +714,7 @@ void handleLcdLanguage(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-tuple<string, bool>  CheckOnline(const string& ip){
+tuple<string, bool, int>  CheckOnline(const string& ip){
   auto client = cinatra::client_factory::instance().new_client();
   // http://192.168.2.250/download/alarm_threshold.csv
   std::string uri = "http://" + ip +"/api/v4/system/gateway/online";
@@ -723,15 +724,16 @@ tuple<string, bool>  CheckOnline(const string& ip){
 
   bool rst = false;
   string name = "-";
+  int ac = 0;
   try{
     json js = json::parse(bodyStr.c_str());
     rst = js["online"].get<bool>();
     name = js["name"].get<string>();
-
+    ac = js["alarm_count"].get<int>();
   }catch (const std::exception& e) {
-    return {name, rst};
+    return {name, rst, ac};
   }
-    return {name, rst};
+    return {name, rst, ac};
 }
 
 bool SyncFriends(const string& ip, const json& fred){
@@ -778,7 +780,7 @@ void handleSystemOnline(request& req, response& res) {
 
           for(; i < list.size(); i++){
               json js_gate;
-              tuple<string, bool>rst = {"-", true};
+              tuple<string, bool, int>rst = {"-", true, 0};
               json js = list[i];
               string ip = js["ip"].get<string>();
 
@@ -789,13 +791,15 @@ void handleSystemOnline(request& req, response& res) {
                 js_gate["name"] = ConfigFriend::GetInstance().GetName();
                 js_gate["online"] = true;
                 js_gate["self"] = true;
+                js_gate["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
               }else{
                 rst = CheckOnline(ip);
                 js_gate["name"] = std::get<0>(rst);
                 js_gate["online"] = std::get<1>(rst);
+                js_gate["alarm_count"] = std::get<2>(rst);
                 js_gate["self"] = false;
                 ip_vec.push_back(ip);
-                f_vec.push_back(FriendInfo(ip,std::get<0>(rst),std::get<1>(rst)));
+                f_vec.push_back(FriendInfo(ip,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
               }
               jsList.push_back(js_gate);
               if(false == std::get<1>(rst)){
@@ -813,6 +817,7 @@ void handleSystemOnline(request& req, response& res) {
               js_gate["name"] = ConfigFriend::GetInstance().GetName();
               js_gate["online"] = true;
               js_gate["self"] = true;
+              js_gate["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
               jsList.push_back(js_gate);
           }
           jsData["total"] = jsList.size();
@@ -837,8 +842,8 @@ void handleSystemOnline(request& req, response& res) {
               string ip = js["ip"].get<string>();
               string nm = js["name"].get<string>();
               bool onl = js["online"].get<bool>();
-
-              f_vec.push_back(FriendInfo(ip,nm,onl));
+              int ac = js["alarm_count"].get<int>();
+              f_vec.push_back(FriendInfo(ip,nm,onl,ac));
           }
         }
         ConfigFriend::GetInstance().UpdateFriend(f_vec);
@@ -862,6 +867,7 @@ void handleSystemOnline(request& req, response& res) {
     js["name"] = config.GetName();
     js["online"] = true;
     js["self"] = true;
+    js["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
     jsList.push_back(js);
     for (int i = 0; i < all_f.size(); i++) {
       auto frd = all_f[i];
@@ -870,6 +876,7 @@ void handleSystemOnline(request& req, response& res) {
       js["ip"] = frd.ip;
       js["name"] = frd.name;
       js["online"] = frd.online;
+      js["alarm_count"] = frd.alarm_count;
       js["self"] = false;
       jsList.push_back(js);
     }
@@ -887,7 +894,7 @@ void handleSystemOnline(request& req, response& res) {
 void handleGatewayOnline(request& req, response& res) {
     json rJson;
     rJson["name"] = ConfigFriend::GetInstance().GetName();
-    rJson["alarm_count"] = true;
+    rJson["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
     rJson["online"] = true;
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -939,9 +946,11 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
         auto rst_ck = CheckOnline(fred.ip);
         string cur_na = std::get<0>(rst_ck);
         auto cur_on = std::get<1>(rst_ck);
-        if(fred.online != cur_on || fred.name != cur_na){
+        int cur_ac = std::get<2>(rst_ck);
+        if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
           fred.online = cur_on;
           fred.name = cur_on;
+          fred.alarm_count = cur_ac;
           cfg.UpdateFriend(fred);
         }
         std::this_thread::sleep_for(std::chrono::seconds(2));
