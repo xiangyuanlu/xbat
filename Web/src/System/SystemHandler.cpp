@@ -902,11 +902,95 @@ void handleGatewayOnline(request& req, response& res) {
 
 }
 
+void getNetwork(request &req, response &res) {
+  json rJs;
+  json data;
+  auto GetNetConfig = [&](const string &name) {
+    json ethJs;
+    ethJs["name"] = name;
+    // Network::CheckFile(name.c_str());
+    auto network = Network::GetNetWorkByName(name.c_str());
+
+    ethJs["ip"] = std::get<0>(network);
+    ethJs["mask"] = std::get<1>(network);
+    ethJs["gateway"] = std::get<2>(network);
+    ethJs["mac"] = std::get<3>(network);
+    data.push_back(ethJs);
+  };
+
+  GetNetConfig("bond0");
+  GetNetConfig("eth0");
+  GetNetConfig("eth1");
+  rJs["status"] = Network::GetBondStatus();
+  rJs["data"] = data;
+  rJs["error_code"] = "00";
+  rJs["error_msg"] = "Okay";
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void setNetwork(request &req, response &res) {
+  json rJs;
+  auto sv = req.body();
+  string bodyStr = string(sv.begin(), sv.end());
+  json body = nlohmann::json::parse(bodyStr.c_str());
+  try {
+    string sInterfaceId = body["name"];
+    string address = body["ip"];
+    string netmask = body["mask"];
+    string gateway = body["gateway"];
+    int status = body["status"];
+    if (sInterfaceId == "" || address == "" || netmask == "") {
+      rJs["error_code"] = "-1";
+      rJs["error_msg"] = "Failed";
+      res.set_status_and_content(status_type::ok, rJs.dump(),
+                                 req_content_type::json);
+      return;
+    }
+    if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
+      rJs["error_code"] = "00";
+      rJs["error_msg"] = "Okay";
+      res.set_status_and_content(status_type::ok, rJs.dump(),
+                                 req_content_type::json);
+      return;
+    }
+  } catch (const std::exception &e) {
+  }
+
+  rJs["error_code"] = "99";
+  rJs["error_msg"] = "Failed";
+  res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
+}
+
+void handleNetworkWithBond(request &req, response &res) {
+#ifdef RAINBOW_C
+  if (req.get_method() == "GET") {
+    json rJs;
+    json data = json::array();
+
+    rJs["status"] = 0;
+    rJs["data"] = data;
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Okay";
+    res.set_status_and_content(status_type::ok, rJs.dump(),
+                               req_content_type::json);
+  } else {
+    json rJs;
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = "Failed";
+  }
+#else
+  if (req.get_method() == "GET") {
+    getNetwork(req, res);
+  } else {
+    setNetwork(req, res);
+  }
+#endif
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
-  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{},
-                                      log_user{});                                          //网络配置
+  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
   server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
   server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
                                       log_user{});  //北向处理
@@ -935,6 +1019,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
+  server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
 
   auto checkFriendHandler = [&]() {
     auto& cfg = ConfigFriend::GetInstance();

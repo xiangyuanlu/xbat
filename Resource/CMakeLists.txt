@@ -32,6 +32,7 @@ cmrc_add_resource_library(
         PREFIX
         misc
         "misc/S45app"
+        "misc/S30bond"
 )
 
 cmrc_add_resource_library(
