@@ -563,5 +563,68 @@ bool Network::CheckIpLocal(const string &ip){
     return true;
 }
 
+std::string Network::ExecCmd(const string &cmd){
+    string ret = "";
+    char buffer[128];
+
+    FILE *pipe = popen(cmd.c_str(), "r");
+    if(!pipe){
+        return ret;
+    }
+    while (!feof(pipe)){
+        if(NULL != fgets(buffer, 128, pipe)){
+            ret += buffer;
+        }
+    }
+    pclose(pipe);
+    return ret;
+}
+
+
+std::vector<RouteInfo> Network::GetRoutes(){
+    std::vector<RouteInfo> ret;
+    string cmd = "route -n";
+    string ret_cmd = ExecCmd(cmd);
+    vector<string> vStr = UtilString::splitString(ret_cmd, "\n");
+    for (auto &v : vStr) {
+        vector<string> vCell = UtilString::splitString(v, "\n");
+        if (vCell.size() < 8){
+            continue;
+        }
+        RouteInfo rInfo(vCell[0], vCell[1], vCell[2],vCell[7], 0 );
+        ret.push_back(rInfo);
+    }
+    return ret;
+}
+
+std::string Network::UpdateRoutes(const RouteInfo& rInfo){
+    string ret = "";
+    string cmd = "route -n";
+    ret = ExecCmd(cmd);
+    return ret;
+}
+
+// std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
+//   std::vector<FriendInfo> ret;
+//   auto arr = tableToml_["friend"].as_array();
+//   if (arr == nullptr) {
+//       SPDLOG_ERROR("+++ config friend array null");
+//       return ret;
+//   }
+
+//   int iNum = arr->size();
+//   // SPDLOG_ERROR("+++ config friend size:{0}", iNum);
+
+//   for (int i = 0; i < iNum; i++) {
+//     string ip = tableToml_["friend"][i]["ip"].value_or("");
+//     string na = tableToml_["friend"][i]["name"].value_or("");
+//     bool on = tableToml_["friend"][i]["online"].value_or(false);
+//     int ac = tableToml_["friend"][i]["alarm_count"].value_or(0);
+
+//     ret.push_back(FriendInfo(ip,na,on, ac));
+//   }
+//   return ret;
+// }
+
 }
 }

@@ -987,6 +987,95 @@ void handleNetworkWithBond(request &req, response &res) {
 #endif
 }
 
+
+    json jsData;
+    json jsList = json::array();
+    int num = config.GetWhiteListNum();
+    for (int i = 0; i < num; i++) {
+      auto data = config.GetWhiteList(i);
+      json js;
+      js["start_ip"] = std::get<0>(data);
+      js["end_ip"] = std::get<1>(data);
+      jsList.push_back(js);
+    }
+    jsData["list"] = jsList;
+    jsData["total"] = num;
+    rJson["data"] = jsData;
+
+void getRoute(request &req, response &res) {
+  json rJs;
+  json jsData;
+  json jsList = json::array();
+
+  auto routes = Network::GetRoutes();
+  for (auto &r : routes) {
+    json js;
+    js["Destination"] = r.dest;
+    js["Gateway"] = r.mask;
+    js["Genmask"] = r.gway;
+    js["Iface"] = r.intf;
+    js["action"] = r.action;
+    jsList.push_back(js);
+  }
+  jsData["total"] = routes.size();
+  jsData["list"] = jsList;
+
+  rJs["data"] = jsData;
+  rJs["error_code"] = "00";
+  rJs["error_msg"] = "Okay";
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+}
+
+void setRoute(request &req, response &res) {
+  json rJs;
+  auto sv = req.body();
+  string bodyStr = string(sv.begin(), sv.end());
+  json body = nlohmann::json::parse(bodyStr.c_str());
+  try {
+    string sInterfaceId = body["name"];
+    string address = body["ip"];
+    string netmask = body["mask"];
+    string gateway = body["gateway"];
+    int status = body["status"];
+    if (sInterfaceId == "" || address == "" || netmask == "") {
+      rJs["error_code"] = "-1";
+      rJs["error_msg"] = "Failed";
+      res.set_status_and_content(status_type::ok, rJs.dump(),
+                                 req_content_type::json);
+      return;
+    }
+    if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
+      rJs["error_code"] = "00";
+      rJs["error_msg"] = "Okay";
+      res.set_status_and_content(status_type::ok, rJs.dump(),
+                                 req_content_type::json);
+      return;
+    }
+  } catch (const std::exception &e) {
+  }
+
+  rJs["error_code"] = "99";
+  rJs["error_msg"] = "Failed";
+  res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
+}
+
+void handleRoute(request& req, response& res) {
+  RouteInfo rInfo("ip", "mask", "gateway", "eth0", 1);
+  std::string ret = Network::UpdateRoutes(rInfo);
+  json rJs;
+  rJs["data"] = ret;
+  rJs["error_code"] = "99";
+  rJs["error_msg"] = "Failed";
+
+  res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
+
+  if (req.get_method() == "GET") {
+    getRoute(req, res);
+  } else {
+    setRoute(req, res);
+  }
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
@@ -1020,7 +1109,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
-
+  server->set_http_handler<GET, POST, DEL>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   auto checkFriendHandler = [&]() {
     auto& cfg = ConfigFriend::GetInstance();
     while (true)

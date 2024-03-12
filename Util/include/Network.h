@@ -2,11 +2,21 @@
 
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 using namespace std;
 namespace Xbat {
 namespace Util {
 
+class RouteInfo {
+ public:
+  RouteInfo(string dt, string mk, string gw, string inf,int act):dest(dt), mask(mk), gway(gw), intf(inf), action(act){}
+  string dest = "";
+  string mask = "";
+  string gway = "";
+  string intf = "";
+  int action = 0;
+};
 class Network {
 public:
     static tuple<string, string, string, string> GetNetWork();
@@ -37,6 +47,10 @@ public:
   static int GetBondStatus();
   static bool SetBondStatus(int status);
   static bool CheckIpLocal(const string &ip);
+
+  static std::string ExecCmd(const string &cmd);
+  static std::vector<RouteInfo> GetRoutes();
+  static std::string UpdateRoutes(const RouteInfo& rInfo);
 };
 }
 }
