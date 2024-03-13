@@ -585,9 +585,12 @@ std::vector<RouteInfo> Network::GetRoutes(){
     std::vector<RouteInfo> ret;
     string cmd = "route -n";
     string ret_cmd = ExecCmd(cmd);
+
     vector<string> vStr = UtilString::splitString(ret_cmd, "\n");
-    for (auto &v : vStr) {
-        vector<string> vCell = UtilString::splitString(v, "\n");
+    //i = 2 ,skip headers
+    for(int i =2;i< vStr.size();i++){
+    // for (auto &v : vStr) {
+        vector<string> vCell = UtilString::splitString(vStr[i], " ");
         if (vCell.size() < 8){
             continue;
         }

@@ -987,21 +987,6 @@ void handleNetworkWithBond(request &req, response &res) {
 #endif
 }
 
-
-    json jsData;
-    json jsList = json::array();
-    int num = config.GetWhiteListNum();
-    for (int i = 0; i < num; i++) {
-      auto data = config.GetWhiteList(i);
-      json js;
-      js["start_ip"] = std::get<0>(data);
-      js["end_ip"] = std::get<1>(data);
-      jsList.push_back(js);
-    }
-    jsData["list"] = jsList;
-    jsData["total"] = num;
-    rJson["data"] = jsData;
-
 void getRoute(request &req, response &res) {
   json rJs;
   json jsData;
@@ -1060,14 +1045,6 @@ void setRoute(request &req, response &res) {
 }
 
 void handleRoute(request& req, response& res) {
-  RouteInfo rInfo("ip", "mask", "gateway", "eth0", 1);
-  std::string ret = Network::UpdateRoutes(rInfo);
-  json rJs;
-  rJs["data"] = ret;
-  rJs["error_code"] = "99";
-  rJs["error_msg"] = "Failed";
-
-  res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
 
   if (req.get_method() == "GET") {
     getRoute(req, res);
@@ -1109,7 +1086,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
-  server->set_http_handler<GET, POST, DEL>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
+  server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   auto checkFriendHandler = [&]() {
     auto& cfg = ConfigFriend::GetInstance();
     while (true)
