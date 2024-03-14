@@ -26,7 +26,6 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
   std::vector<FriendInfo> ret;
   auto arr = tableToml_["friend"].as_array();
   if (arr == nullptr) {
-      SPDLOG_ERROR("+++ config friend array null");
       return ret;
   }
 
@@ -53,14 +52,15 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
   arr = tableToml_["friend"].as_array();
   auto pos = arr->begin();
   for (pos; pos != arr->end(); pos++) {
-    auto ftb = *(pos->as_table());
-
-    string tip = ftb["ip"].value_or("");
-    if(tip == f.ip){
-      ftb.insert_or_assign("name", f.name);
-      ftb.insert_or_assign("online", f.online);
-      ftb.insert_or_assign("alarm_count", f.alarm_count);
-      return 0;
+    auto ftb = (pos->as_table());
+    if(nullptr != ftb){
+      string tip = (*ftb)["ip"].value_or("");
+      if(tip == f.ip){
+        ftb->insert_or_assign("name", f.name);
+        ftb->insert_or_assign("online", f.online);
+        ftb->insert_or_assign("alarm_count", f.alarm_count);
+        return 0;
+      }
     }
   }
 

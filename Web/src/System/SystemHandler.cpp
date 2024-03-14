@@ -1102,11 +1102,16 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
         string cur_na = std::get<0>(rst_ck);
         auto cur_on = std::get<1>(rst_ck);
         int cur_ac = std::get<2>(rst_ck);
+
         if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
           fred.online = cur_on;
-          fred.name = cur_on;
-          fred.alarm_count = cur_ac;
+          if(true == cur_on){
+            fred.name = cur_na;
+            fred.alarm_count = cur_ac;
+          }
           cfg.UpdateFriend(fred);
+          cfg.FileChange();
+          cfg.Save();
         }
         std::this_thread::sleep_for(std::chrono::seconds(2));
       }
