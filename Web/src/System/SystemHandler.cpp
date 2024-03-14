@@ -743,6 +743,7 @@ bool SyncFriends(const string& ip, const json& fred){
   response_data result = client->post(url, fred, req_content_type::json,1);
 
   auto body = result.resp_body;
+
   string bodyStr = string(body.begin(), body.end());
   string rst = "";
   try{
@@ -827,7 +828,7 @@ void handleSystemOnline(request& req, response& res) {
 
           //all reachable so next is sync
           for(int i=0;i<ip_vec.size();i++){
-            bool rt_sync = SyncFriends(ip_vec[i], rJson);
+            bool rt_sync = SyncFriends(ip_vec[i], rJson.dump());
             if (false == rt_sync){
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "sync friend false : " + ip_vec[i];
@@ -840,6 +841,9 @@ void handleSystemOnline(request& req, response& res) {
               json js_gate;
               json js = list[i];
               string ip = js["ip"].get<string>();
+              if(host == ip){
+                continue;
+              }
               string nm = js["name"].get<string>();
               bool onl = js["online"].get<bool>();
               int ac = js["alarm_count"].get<int>();
@@ -852,7 +856,7 @@ void handleSystemOnline(request& req, response& res) {
     }
     catch (const std::exception& e) {
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "json parse exception catch";
+        rJson["error_msg"] = e.what();
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
@@ -1016,36 +1020,36 @@ void setRoute(request &req, response &res) {
   auto sv = req.body();
   string bodyStr = string(sv.begin(), sv.end());
   json body = nlohmann::json::parse(bodyStr.c_str());
+  string error_msg = "";
   try {
-    string sInterfaceId = body["name"];
-    string address = body["ip"];
-    string netmask = body["mask"];
-    string gateway = body["gateway"];
-    int status = body["status"];
-    if (sInterfaceId == "" || address == "" || netmask == "") {
-      rJs["error_code"] = "-1";
-      rJs["error_msg"] = "Failed";
-      res.set_status_and_content(status_type::ok, rJs.dump(),
-                                 req_content_type::json);
-      return;
+    std::vector<RouteInfo> req_route;
+    json data = body["data"];
+    int total = data["total"].get<int>();
+    json list = data["list"];
+    for(int i=0; i < list.size(); i++){
+        json js = list[i];
+        string dest = js["Destination"].get<string>();
+        string gway = js["Gateway"].get<string>();
+        string mask = js["Genmask"].get<string>();
+        string ifac = js["Iface"].get<string>();
+        int act = js["action"].get<int>();
+        req_route.push_back(RouteInfo(dest, gway, mask, ifac, act));
     }
-    if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
-      rJs["error_code"] = "00";
-      rJs["error_msg"] = "Okay";
-      res.set_status_and_content(status_type::ok, rJs.dump(),
-                                 req_content_type::json);
-      return;
-    }
+      error_msg = Network::UpdateRoutes(req_route);
   } catch (const std::exception &e) {
+    error_msg = "json param parse error";
   }
-
-  rJs["error_code"] = "99";
-  rJs["error_msg"] = "Failed";
+  if(error_msg.empty()){
+      rJs["error_code"] = "99";
+      rJs["error_msg"] = error_msg;
+  }else{
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Okay";
+  }
   res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
 }
 
 void handleRoute(request& req, response& res) {
-
   if (req.get_method() == "GET") {
     getRoute(req, res);
   } else {
@@ -1084,7 +1088,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
   server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
-  server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为外部调用提供接口
+  server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   auto checkFriendHandler = [&]() {

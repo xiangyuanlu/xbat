@@ -16,7 +16,10 @@ class RouteInfo {
   string gway = "";
   string intf = "";
   int action = 0;
+
+  bool operator == (const RouteInfo& rinfo) const;
 };
+
 class Network {
 public:
     static tuple<string, string, string, string> GetNetWork();
@@ -50,7 +53,8 @@ public:
 
   static std::string ExecCmd(const string &cmd);
   static std::vector<RouteInfo> GetRoutes();
-  static std::string UpdateRoutes(const RouteInfo& rInfo);
+  static std::string UpdateRoutes(const std::vector<RouteInfo> r_vec);
+  static std::string ExecCmdReturn1stLineOfOutput(const string &cmd);
 };
 }
 }

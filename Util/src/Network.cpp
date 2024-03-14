@@ -12,6 +12,7 @@
 #include <sstream>
 #include <thread>
 #include <spdlog/spdlog.h>
+#include "fmt/format.h"
 
 using namespace nlohmann;
 CMRC_DECLARE(misc);
@@ -580,6 +581,25 @@ std::string Network::ExecCmd(const string &cmd){
     return ret;
 }
 
+std::string Network::ExecCmdReturn1stLineOfOutput(const string &cmd){
+    string ret = "";
+    char buffer[128];
+
+    FILE *pipe = popen(cmd.c_str(), "r");
+    if(!pipe){
+        return ret;
+    }
+    // while (!feof(pipe)){
+    //     if(NULL != fgets(buffer, 128, pipe)){
+    //         ret += buffer;
+    //     }
+    // }
+    if(NULL != fgets(buffer, 128, pipe)){
+        ret += buffer;
+    }
+    pclose(pipe);
+    return ret;
+}
 
 std::vector<RouteInfo> Network::GetRoutes(){
     std::vector<RouteInfo> ret;
@@ -600,11 +620,42 @@ std::vector<RouteInfo> Network::GetRoutes(){
     return ret;
 }
 
-std::string Network::UpdateRoutes(const RouteInfo& rInfo){
+// std::string s = fmt::format("{:.{}f}", r->second, 2);
+
+std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
     string ret = "";
-    string cmd = "route -n";
+    string cmd = "";
+    auto cur_routes = GetRoutes();
+    for (auto &rinfo : r_vec){
+        //del
+        if(2 == rinfo.action){
+            cmd = fmt::format("route del -net {0} netmask {1} gw {2} {3}", rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            ret = ExecCmdReturn1stLineOfOutput(cmd);
+        }else{
+            for(auto &cur_info : cur_routes){
+                //del first
+                if(cur_info == rinfo){
+                    cmd = fmt::format("route del -net {0} netmask {1} gw {2} {3}", rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                    ret = ExecCmdReturn1stLineOfOutput(cmd);
+                    if (ret.length() > 0){
+                        return ret;
+                    }
+                }
+                cmd = fmt::format("route add -net {0} netmask {1} gw {2} {3}", rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                ret = ExecCmdReturn1stLineOfOutput(cmd);
+            }
+        }
+        return ret;
+    }
     ret = ExecCmd(cmd);
     return ret;
+}
+
+bool RouteInfo::operator==(const RouteInfo &rinfo) const{
+    return this->dest == rinfo.dest
+    && this->mask == rinfo.mask
+    && this->gway == rinfo.gway
+    && this->intf == rinfo.intf;
 }
 
 // std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
