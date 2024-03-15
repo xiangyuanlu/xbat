@@ -55,7 +55,7 @@ public:
   static std::string ExecCmd(const string &cmd);
   static std::vector<RouteInfo> GetRoutes();
   static std::string UpdateRoutes(const std::vector<RouteInfo> r_vec);
-  static std::string ExecCmdReturn1stLineOfOutput(const string &cmd);
+  static std::string ExecCmdReturn1lineOfStderr(const string &cmd);
   static void SaveRoutesCfg();
 };
 }

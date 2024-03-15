@@ -566,7 +566,7 @@ bool Network::CheckIpLocal(const string &ip){
 
 std::string Network::ExecCmd(const string &cmd){
     string ret = "";
-    char buffer[128];
+    char buffer[1280];
 
     FILE *pipe = popen(cmd.c_str(), "r");
     if(!pipe){
@@ -578,10 +578,11 @@ std::string Network::ExecCmd(const string &cmd){
         }
     }
     pclose(pipe);
+
     return ret;
 }
 
-std::string Network::ExecCmdReturn1stLineOfOutput(const string &cmd){
+std::string Network::ExecCmdReturn1lineOfStderr(const string &cmd){
     string ret = "";
     char buffer[128];
 
@@ -589,7 +590,6 @@ std::string Network::ExecCmdReturn1stLineOfOutput(const string &cmd){
     if(!pipe){
         return ret;
     }
-    SPDLOG_ERROR("+++ after popen add ");
     // while (!feof(pipe)){
     //     if(NULL != fgets(buffer, 128, pipe)){
     //         ret += buffer;
@@ -599,6 +599,7 @@ std::string Network::ExecCmdReturn1stLineOfOutput(const string &cmd){
         ret += buffer;
     }
     pclose(pipe);
+
     return ret;
 }
 
@@ -645,32 +646,28 @@ std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
     string cmd = "";
     auto cur_routes = GetRoutes();
 
-    SPDLOG_ERROR("+++ UpdateRoutes cur_size:{0}  up_size:{1}", cur_routes.size(), r_vec.size());
     for (auto &rinfo : r_vec){
-        SPDLOG_ERROR("+++ up dst:{0} mask:{1} gw:{2} ifa:{3} ",  rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
         //del
         if(2 == rinfo.action){
             for(auto &cur_info : cur_routes){
                 if(cur_info == rinfo){
-                    SPDLOG_ERROR("+++ UpdateRoutes del ");
-                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-                    ret = ExecCmdReturn1stLineOfOutput(cmd);
+                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                    ret = ExecCmdReturn1lineOfStderr(cmd);
                 }
             }
         }else{
             for(auto &cur_info : cur_routes){
                 //del first
                 if(cur_info == rinfo){
-                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-                    ret = ExecCmdReturn1stLineOfOutput(cmd);
+                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1",ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                    ret = ExecCmdReturn1lineOfStderr(cmd);
                     if (ret.length() > 0){
                         return ret;
                     }
                 }
             }
-            cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-            SPDLOG_ERROR("+++ UpdateRoutes add:{0}", cmd);
-            ret = ExecCmdReturn1stLineOfOutput(cmd);
+            cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            ret = ExecCmdReturn1lineOfStderr(cmd);
         }
     }
     SaveRoutesCfg();
