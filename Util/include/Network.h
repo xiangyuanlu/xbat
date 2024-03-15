@@ -10,7 +10,7 @@ namespace Util {
 
 class RouteInfo {
  public:
-  RouteInfo(string dt, string mk, string gw, string inf,int act):dest(dt), mask(mk), gway(gw), intf(inf), action(act){}
+  RouteInfo(string dt, string gw, string mk, string inf,int act):dest(dt), mask(mk), gway(gw), intf(inf), action(act){}
   string dest = "";
   string mask = "";
   string gway = "";

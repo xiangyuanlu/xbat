@@ -589,6 +589,7 @@ std::string Network::ExecCmdReturn1stLineOfOutput(const string &cmd){
     if(!pipe){
         return ret;
     }
+    SPDLOG_ERROR("+++ after popen add ");
     // while (!feof(pipe)){
     //     if(NULL != fgets(buffer, 128, pipe)){
     //         ret += buffer;
@@ -628,24 +629,30 @@ void Network::SaveRoutesCfg(){
     string cmd = "";
     std::string content ="#!/bin/sh\n";
     for(auto &route : routes){
+        SPDLOG_ERROR("+++ save dst:{0} gw:{1} ",route.dest,  route.gway);
         if(false == route.HasZero()){
+            SPDLOG_ERROR("+++ zero false ");
             cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}", ROUTE_ADD, route.dest, route.mask, route.gway,route.intf);
             content += cmd + "\n";
         }
     }
-
     Exec::Run("echo \"" + content + "\" > " + "/etc/init.d/S99routes");
+    Exec::Run("chmod 755 /etc/init.d/S99routes");
 }
 
 std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
     string ret = "";
     string cmd = "";
     auto cur_routes = GetRoutes();
+
+    SPDLOG_ERROR("+++ UpdateRoutes cur_size:{0}  up_size:{1}", cur_routes.size(), r_vec.size());
     for (auto &rinfo : r_vec){
+        SPDLOG_ERROR("+++ up dst:{0} mask:{1} gw:{2} ifa:{3} ",  rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
         //del
         if(2 == rinfo.action){
             for(auto &cur_info : cur_routes){
                 if(cur_info == rinfo){
+                    SPDLOG_ERROR("+++ UpdateRoutes del ");
                     cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
                     ret = ExecCmdReturn1stLineOfOutput(cmd);
                 }
@@ -660,9 +667,10 @@ std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
                         return ret;
                     }
                 }
-                cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-                ret = ExecCmdReturn1stLineOfOutput(cmd);
             }
+            cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            SPDLOG_ERROR("+++ UpdateRoutes add:{0}", cmd);
+            ret = ExecCmdReturn1stLineOfOutput(cmd);
         }
     }
     SaveRoutesCfg();

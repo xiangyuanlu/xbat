@@ -1021,11 +1021,15 @@ void setRoute(request &req, response &res) {
   string bodyStr = string(sv.begin(), sv.end());
   json body = nlohmann::json::parse(bodyStr.c_str());
   string error_msg = "";
+  SPDLOG_ERROR("+++ in setRoute");
+
   try {
     std::vector<RouteInfo> req_route;
     json data = body["data"];
     int total = data["total"].get<int>();
     json list = data["list"];
+    SPDLOG_ERROR("+++ in setRoute list_size:{0} total:{1}", list.size(), total);
+
     for(int i=0; i < list.size(); i++){
         json js = list[i];
         string dest = js["Destination"].get<string>();
@@ -1038,8 +1042,12 @@ void setRoute(request &req, response &res) {
       error_msg = Network::UpdateRoutes(req_route);
   } catch (const std::exception &e) {
     error_msg = "json param parse error";
+    rJs["error_code"] = "99";
+    rJs["error_msg"] = error_msg;
+    res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
+    return;
   }
-  if(error_msg.empty()){
+  if(!error_msg.empty()){
       rJs["error_code"] = "99";
       rJs["error_msg"] = error_msg;
   }else{
