@@ -18,6 +18,7 @@ class RouteInfo {
   int action = 0;
 
   bool operator == (const RouteInfo& rinfo) const;
+  bool HasZero ();
 };
 
 class Network {
@@ -55,6 +56,7 @@ public:
   static std::vector<RouteInfo> GetRoutes();
   static std::string UpdateRoutes(const std::vector<RouteInfo> r_vec);
   static std::string ExecCmdReturn1stLineOfOutput(const string &cmd);
+  static void SaveRoutesCfg();
 };
 }
 }
