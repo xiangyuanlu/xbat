@@ -1,0 +1,179 @@
+{
+    "norths": [{
+        "title": "标准北向",
+        "northName": "MqttNorth",
+        "protocolName": "mqtt",
+        "leftModel": "list",
+        "heatbeat": true,
+        "version": "1.0.0",
+        "detail": false,
+        "customRule": "({ field, value, rootFormData, callback }) => {\n const rules = [\n {\n rule: \"target\",\n validator(value, rootFormData) {\n if (!/^((25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))\\.){3}(25[0-5]|2[0-4]\\d|((1\\d{2})|([1-9]?\\d)))(?:[]|\\:([0-9]|[1-9]\\d{1,3}|[1-5]\\d{4}|6[0-5]{2}[0-3][0-5]))?$/.test(value)) {\n return \"请输入有效ip\";\n }\n },\n },\n {\n rule: \"name\",\n validator(value, rootFormData) {\n if (value.length > 32) {\n return \"字符长度不能超过32位\";\n } else if (/[~`!@$%\\^&*=+{}\\[\\]:;\"\"<>,\\?|\\/\\\\]+$/.test(value)) {\n return \"不能包含特殊字符\"\n }\n },\n },\n {\n rule: \"guid\",\n validator(value, rootFormData) {\n if (value.length > 64) {\n return \"字符长度不能超过64位\";\n }\n },\n }\n ];\n for (const ruleItem of rules) {\n if (\n (String(ruleItem.rule) === ruleItem.rule &&\n ruleItem.rule === field) ||\n (Object.prototype.toString.call(ruleItem.rule) ===\n \"[object RegExp]\" &&\n ruleItem.rule.test(field))\n ) {\n const error = ruleItem.validator(value, rootFormData);\n if (error) return callback(error);\n }\n }\n return callback();\n }",
+        "schema": {
+            "properties": {
+                "continueTimeObj": {
+                    "properties": {
+                        "breakPoint": {
+                            "default": false,
+                            "type": "boolean",
+                            "ui:options": {
+                                "label": "开启",
+                                "width": "15%"
+                            },
+                            "ui:widget": "el-checkbox"
+                        },
+                        "continueTime": {
+                            "default": 3,
+                            "enum": [
+                                0.5,
+                                1,
+                                3,
+                                5,
+                                7
+                            ],
+                            "enumNames": [
+                                "12小时",
+                                "1天",
+                                "3天",
+                                "5天",
+                                "7天"
+                            ],
+                            "title": "续传时间",
+                            "type": "number",
+                            "ui:options": {
+                                "width": "85%"
+                            },
+                            "ui:widget": "SelectWidget"
+                        }
+                    },
+                    "title": "断点续传：",
+                    "type": "object",
+                    "ui:order": [
+                        "breakPoint",
+                        "continueTime"
+                    ]
+                },
+                "guid": {
+                    "title": "系统标识",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入系统标识，不填则自动生成"
+                    }
+                },
+                "protocol": {
+                    "default": "mqtt",
+                    "ui:hidden": true,
+                    "type": "string"
+                },
+                "isStandard": {
+                    "default": true,
+                    "title": "标准协议",
+                    "type": "boolean",
+                    "ui:options": {
+                        "label": "开启"
+                    },
+                    "ui:widget": "el-checkbox"
+                },
+                "name": {
+                    "err:options": {
+                        "required": "不能为空"
+                    },
+                    "title": "系统名称",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入系统名称"
+                    }
+                },
+                "pushIntervalObj": {
+                    "properties": {
+                        "pushInterval": {
+                            "default": 15,
+                            "enum": [
+                                5,
+                                10,
+                                15,
+                                20
+                            ],
+                            "enumNames": [
+                                "5分钟",
+                                "10分钟",
+                                "15分钟",
+                                "20分钟"
+                            ],
+                            "title": "推送间隔",
+                            "type": "number",
+                            "ui:options": {
+                                "width": "85%"
+                            },
+                            "ui:widget": "SelectWidget"
+                        },
+                        "timingPush": {
+                            "default": false,
+                            "type": "boolean",
+                            "ui:options": {
+                                "label": "开启",
+                                "width": "15%"
+                            },
+                            "ui:widget": "el-checkbox"
+                        }
+                    },
+                    "title": "定时推送：",
+                    "type": "object",
+                    "ui:order": [
+                        "timingPush",
+                        "pushInterval"
+                    ]
+                },
+                "keepAlive": {
+                    "default": 10,
+                    "enum": [
+                        2,
+                        5,
+                        10,
+                        15
+                    ],
+                    "enumNames": [
+                        "2秒",
+                        "5秒",
+                        "10秒",
+                        "15秒"
+                    ],
+                    "title": "心跳间隔",
+                    "type": "number",
+                    "ui:options": {
+                        "width": "85%"
+                    },
+                    "ui:widget": "SelectWidget"
+
+                },
+                "target": {
+                    "err:options": {
+                        "required": "不能为空"
+                    },
+                    "title": "北向地址",
+                    "type": "string",
+                    "default": "",
+                    "ui:options": {
+                        "placeholder": "请输入上层地址（IP：端口），如：192.168.1.10:9001"
+                    }
+                }
+            },
+            "required": [
+                "target",
+                "name"
+            ],
+            "type": "object",
+            "ui:order": [
+                "target",
+                "name",
+                "protocol",
+                "guid",
+                "continueTimeObj",
+                "pushIntervalObj",
+                "isStandard",
+                "keepAlive"
+            ]
+        }
+    }]
+}
