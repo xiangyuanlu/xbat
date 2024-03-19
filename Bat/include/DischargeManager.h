@@ -1,0 +1,58 @@
+#pragma once
+
+#include <cinatra/nlohmann_json.hpp>
+#include <list>
+#include <map>
+#include <mutex>
+using json = nlohmann::json;
+
+const int GROUP_MAX = 16;
+namespace Xbat {
+
+
+class DischargeInfo {
+ public:
+  DischargeInfo(const char* buf, int& index);
+  DischargeInfo(int group, int64_t startT, int64_t stopT,float value):
+     group_(group), startTime_(startT), stopTime_(stopT), disDipth_(value){};
+  ~DischargeInfo();
+  std::string GetKey();
+
+ public:
+  int group_;           //组号
+  int64_t startTime_ = 0;       //告警时间
+  int64_t stopTime_ = 0;        //恢复时间
+  int sustain_;         //持续时间(S)
+  int disDipth_;        //remainVolume_
+};
+
+class DischargeManager {
+ private:
+  DischargeManager();
+  ~DischargeManager();
+  DischargeManager(const DischargeManager&) = delete;
+  DischargeManager& operator=(const DischargeManager&) = delete;
+
+ public:
+  static DischargeManager& GetInstance();
+
+  int dischargeStart(const DischargeInfo &dInfo);
+  int dischargeUpdate(const  DischargeInfo &dInfo);
+
+  int dischargeStart( int group, int depth);
+  int dischargeUpdate( int group, int64_t stopT, float depth);
+  bool hasHalfDischarge(int group);
+  void SaveDischarge();
+
+  std::list<DischargeInfo> GetAll(int group, int size, int num,const std::string& lg = "zh-CN");
+  std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num, const std::string& lg = "zh-CN");
+
+ private:
+  void workLoop();
+  std::mutex mtx_;
+  std::list<DischargeInfo> discharges_[16];
+  int saveInterval_;  //定时存储数据时间间隔
+  int lastSaveTime_;   //上一次存储时间
+};
+
+}  // namespace Xbat
