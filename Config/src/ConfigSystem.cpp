@@ -211,6 +211,10 @@ int ConfigSystem::GetAlarmSaveTime() {
     return tableToml_["alarm"]["saveTime"].value_or(900);
 }
 
+int ConfigSystem::GetDischargeSaveTime() {
+    return tableToml_["discharge"]["saveTime"].value_or(900);
+}
+
 string ConfigSystem::GetAlarmFilePath() {
     string path = tableToml_["alarm"]["filePtah"].value_or("");
     if (path == "") {
@@ -229,6 +233,29 @@ string ConfigSystem::GetAlarmFilePath() {
         cmd = "rm -rf /xbrother/app/xbat/AlarmData";
         system(cmd.c_str());
     }
+
+    return path;
+}
+
+string ConfigSystem::GetDischargeFilePath() {
+    string path = tableToml_["discharge"]["filePtah"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "/Data/DischargeRecord/";
+    }
+
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
+
+    //旧版本无放电记录功能,可不处理
+    //旧版本数据路径变更，此处将路径移动到默认路径下
+    // if (access("/xbrother/app/xbat/AlarmData", F_OK) == 0) {
+    //     string cmd = "mv /xbrother/app/xbat/AlarmData/* " + path;
+    //     system(cmd.c_str());
+    //     cmd = "rm -rf /xbrother/app/xbat/AlarmData";
+    //     system(cmd.c_str());
+    // }
 
     return path;
 }

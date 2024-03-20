@@ -24,55 +24,78 @@ bool sortStartTime(const DischargeInfo& d1,
   return d1.startTime_ > d2.startTime_;
 }
 
+  // int group_;                   //组号
+  // int64_t startTime_ = 0;       //告警时间
+  // int64_t stopTime_ = 0;        //恢复时间
+  // int sustain_ = 0;             //持续时间(S)
+  // int disDipth_ = 0;
+
 DischargeInfo::DischargeInfo(const char* buf, int& index) {
-  // port_ = buf[index++];
   group_ = buf[index++];
-  unsigned char c1 = (unsigned)(buf[index++]);
-  unsigned char c2 = (unsigned)(buf[index++]);
-  // addr_ = (c2 << 8) | c1;
-  // sIndex_ = buf[index++];
-  // alarmType_ = (AlarmType)buf[index++];
-
-  // memcpy(&alarmTime_, buf + index, sizeof(int));
-  // index += sizeof(int);
-
-  // memcpy(&restoreTime_, buf + index, sizeof(int));
-  // index += sizeof(int);
-
-  // memcpy(&alarmValue_, buf + index, sizeof(float));
-  // index += sizeof(float);
+  memcpy(&startTime_, buf + index, sizeof(int64_t));
+  index += sizeof(int64_t);
+  memcpy(&stopTime_, buf + index, sizeof(int64_t));
+  index += sizeof(int64_t);
+  memcpy(&sustain_, buf + index, sizeof(int));
+  index += sizeof(int);
+  memcpy(&disDipth_, buf + index, sizeof(int));
+  index += sizeof(int);
 }
 
+int DischargeInfo::InfoToChar(char* buf) {
+  int index = 0;
+  buf[index++] = group_;
+
+  group_ = buf[index++];
+  memcpy(buf + index, &startTime_, sizeof(int64_t));
+  index += sizeof(int64_t);
+  memcpy(buf + index, &stopTime_, sizeof(int64_t));
+  index += sizeof(int64_t);
+  memcpy(buf + index, &sustain_, sizeof(int));
+  index += sizeof(int);
+  memcpy(buf + index, &disDipth_, sizeof(int));
+  index += sizeof(int);
+
+  return index;
+}
+
+int DischargeInfo::size(){
+  return 1 + sizeof(int64_t) + sizeof(int64_t) + sizeof(int) + sizeof(int);
+}
 
 DischargeInfo::~DischargeInfo() {}
 
+std::string DischargeInfo::GetKey(){
+  auto key = fmt::format("{0}_{1}", group_, startTime_);
+  return key;
+}
 
 //start del only start
 DischargeManager::DischargeManager() {
   auto& config = ConfigSystem::GetInstance();
 
-  saveInterval_ = config.GetAlarmSaveTime();
+  saveInterval_ = config.GetDischargeSaveTime();
   lastSaveTime_ = UtilTime::GetSystemTimeCount();
 
   //从文件读取实时告警
   OSFile file;
-  string realAlarmFile = config.GetAlarmFilePath() + "/RealAlarmData";
+  string realAlarmFile = config.GetDischargeFilePath() + "/DischargeData";
   file.OpenNormal(realAlarmFile.c_str(), false);
-  // if (file.IsOpen() && file.FileSize() > 0) {
-  //   int dataLen = file.FileSize();
-  //   char* buf = new char[dataLen];
-  //   file.Read(buf, dataLen);
-  //   int index = 0;
-  //   while (index < dataLen) {
-  //     auto alarm = make_shared<AlarmInfo>(buf, index);
-  //     if (alarm->restoreTime_ > 0) {
-  //       historyAlarmList_.push_back(alarm);
-  //     } else {
-  //       realAlarmList_.push_back(alarm);
-  //     }
-  //   }
-  //   delete buf;
-  // }
+  if (file.IsOpen() && file.FileSize() > 0) {
+    int dataLen = file.FileSize();
+    char* buf = new char[dataLen];
+    file.Read(buf, dataLen);
+    int index = 0;
+    while (index < dataLen) {
+      auto info = DischargeInfo(buf, index);
+      int group = info.group_;
+      if(group >= XBAT_MAX_GROUP_NUM){
+        continue;
+      }
+      discharges_[group].push_back(info);
+    }
+    delete buf;
+  }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
   FileTool::RemoveFile(realAlarmFile.c_str());
   //启动线程
@@ -94,37 +117,148 @@ int DischargeManager::dischargeStart( const DischargeInfo& dInfo){
 }
 
 int DischargeManager::dischargeStart( int group, int depth){
-  if(group >= GROUP_MAX){
+  if(group >= XBAT_MAX_GROUP_NUM){
     return -1;
   }
-  DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth);
   std::unique_lock<mutex> lk(mtx_);
-
-  discharges_[group].sort(sortStartTime);
+  discharges_[group].push_back(DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth));
+  // discharges_[group].sort(sortStartTime);
   return 0;
 }
 
 int DischargeManager::dischargeUpdate( int group, int64_t stopT, float depth){
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return -1;
+  }
   std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return -2;
+  }
+  auto last_ele = discharges_[group].back();
+  last_ele.stopTime_ = stopT;
+  last_ele.disDipth_ = depth;
+  last_ele.sustain_ = stopT - last_ele.startTime_;
   //at(key) return ref
   return 0;
 }
 
 bool DischargeManager::hasHalfDischarge(int group){
-  return true;
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return false;
+  }
+  std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return false;
+  }
+
+  if(0 == discharges_[group].back().stopTime_){
+    return true;
+  }
+  return false;
 }
 
-void DischargeManager::SaveDischarge(){
 
+std::list<DischargeInfo> DischargeManager::GetAll(int group){
+  std::list<DischargeInfo> ret;
+  return ret;
+}
+
+std::list<DischargeInfo> DischargeManager::GetDischarge(int group, int size, int num){
+  std::list<DischargeInfo> ret;
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return ret;
+  }
+  std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return ret;
+  }
+
+  int iCount = 0;
+  int start = (num - 1) * size;
+  int end = num * size;
+  for (auto &item : discharges_[group]) {
+    iCount++;
+    if (iCount <= start || iCount > end) {
+      continue;
+    }
+    ret.push_back(item);
+  }
+}
+
+std::list<DischargeInfo> DischargeManager::GetHistory(int group, int sTime, int eTime, int size, int num){
+  std::list<DischargeInfo> ret;
+  std::list<DischargeInfo> store;
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return ret;
+  }
+  std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return ret;
+  }
+
+  //find time first
+  for (auto &item : discharges_[group]) {
+      if ((sTime > 0 && item.startTime_ < sTime) ||
+          (eTime > 0 && item.stopTime_ > eTime)) {
+        continue;
+      }
+    store.push_back(item);
+  }
+
+  int iCount = 0;
+  int start = (num - 1) * size;
+  int end = num * size;
+  for (auto &item : store) {
+    iCount++;
+    if (iCount <= start || iCount > end) {
+      continue;
+    }
+    ret.push_back(item);
+  }
+  return ret;
 }
 
 void DischargeManager::workLoop() {
   std::this_thread::sleep_for(2000ms);
   while (true) {
     std::this_thread::sleep_for(500ms);
+    //定时将告警存储到文件
+    if (UtilTime::GetSystemTimeCount() - lastSaveTime_ > saveInterval_) {
+      lastSaveTime_ = UtilTime::GetSystemTimeCount();
+      char* buf = nullptr;
+      int len = 0;
+      int dis_count = 0;
 
+      for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
+        dis_count += discharges_[i].size();
+      }
+      buf = new char[DischargeInfo::size() * dis_count + 1];
 
+      for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
+        for( auto &item : discharges_[i]){
+          len += item.InfoToChar(buf + len);
+        }
+      }
+
+      auto& cfg = ConfigSystem::GetInstance();
+      string file = cfg.GetDischargeFilePath();
+      if (!FileTool::PathExists(file.c_str())) {
+        FileTool::MakeParentPath(file.c_str());
+      }
+      if (buf != nullptr) {
+        file += "DischargeData";
+        fstream out(file, ios::out | ios::binary);
+        if (out.is_open()) {
+          out.write(buf, len);
+          out.close();
+        }
+        delete buf;
+        buf = nullptr;
+      }
+      len = 0;
+    }
   }
 }
+
 
 }  // namespace Xbat

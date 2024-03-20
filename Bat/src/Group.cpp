@@ -10,6 +10,7 @@
 #include <UtilTime.h>
 #include <spdlog/spdlog.h>
 #include <ConfigLanguage.h>
+#include <DischargeManager.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -27,6 +28,8 @@ Group::Group(int index) : groupIndex_(index) {
   remainTime_ = INIT_DATA_VALUE;
 
   chargeStatus_ = GROUP_FULLCHARGE;
+  chargeStatusLast_ = GROUP_FULLCHARGE;
+
   groupRun_ = true;
   collectRStatus_ = 0;
   RunThreadNum_ = 0;
@@ -1211,6 +1214,8 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
     return false;  //休眠状态，不更时间
   }
+  auto& mgr = DischargeManager::GetInstance();
+
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
   if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
@@ -1273,7 +1278,24 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
     }
   }
+  int depth = nullptr == soc_ ? remainVolume_ : 100 - remainVolume_;
 
+  if(true == mgr.hasHalfDischarge(groupIndex_)){
+      mgr.dischargeUpdate(groupIndex_, 0, depth);
+  }
+//dischargeStatus
+  if(chargeStatus_ != chargeStatusLast_){
+    if(GROUP_DISCHARGE == chargeStatus_){
+        // charge_changed = true;
+        mgr.dischargeStart(groupIndex_, depth);
+      //discharge start
+    }else{
+        mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
+      //discharge end
+    }
+    chargeStatusLast_ = chargeStatus_;
+  }
+//DischargeRecord
   return true;
 }
 

@@ -6,7 +6,6 @@
 #include <mutex>
 using json = nlohmann::json;
 
-const int GROUP_MAX = 16;
 namespace Xbat {
 
 
@@ -17,13 +16,15 @@ class DischargeInfo {
      group_(group), startTime_(startT), stopTime_(stopT), disDipth_(value){};
   ~DischargeInfo();
   std::string GetKey();
+  int InfoToChar(char* buf);
+  static int size();
 
  public:
-  int group_;           //组号
+  int group_;                   //组号
   int64_t startTime_ = 0;       //告警时间
   int64_t stopTime_ = 0;        //恢复时间
-  int sustain_;         //持续时间(S)
-  int disDipth_;        //remainVolume_
+  int sustain_ = 0;             //持续时间(S)
+  int disDipth_ = 0;            //100 - remainVolume_
 };
 
 class DischargeManager {
@@ -44,8 +45,9 @@ class DischargeManager {
   bool hasHalfDischarge(int group);
   void SaveDischarge();
 
-  std::list<DischargeInfo> GetAll(int group, int size, int num,const std::string& lg = "zh-CN");
-  std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num, const std::string& lg = "zh-CN");
+  std::list<DischargeInfo> GetAll(int group);
+  std::list<DischargeInfo> GetDischarge(int group, int size, int num);
+  std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num);
 
  private:
   void workLoop();
