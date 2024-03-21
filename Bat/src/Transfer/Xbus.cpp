@@ -417,6 +417,8 @@ void Xbus::recvLoop() {
   char buffer[128];
   char frm[256];
   int frmLen = 0;
+  char buffer_debug[128];
+  int index_debug = 0;
   while (true) {
     int length = serialPort_->Read(buffer, 128);
 //        if (length < 0 && tempLen_ > 0) {
@@ -424,14 +426,26 @@ void Xbus::recvLoop() {
 //            memcpy(buffer, tempTest_, length);
 //            tempLen_ = 0;
 //        }
-
-    if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-      std::array<char, 256> rh;
-      std::memcpy(rh.data(), buffer, length);
-      SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
-                   spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
+    if(0 == access("/proc/net/can",F_OK) && spdlog::default_logger()->level() <= spdlog::level::trace){
+      for (int i = 0; i < length; i++) {
+        buffer_debug[index_debug++] = buffer[i];
+      }
+      if(0 == length && 0!= index_debug){
+        std::array<char, 256> rh;
+        std::memcpy(rh.data(), buffer_debug, index_debug);
+        SPDLOG_TRACE("XBUS{0} port rec data {1:n}", portIndex_ + 1,
+                    spdlog::to_hex(std::begin(rh),  std::begin(rh) + index_debug));
+        memset(buffer_debug,0,128);
+        index_debug = 0;
+      }
+    }else{
+      if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+        std::array<char, 256> rh;
+        std::memcpy(rh.data(), buffer, length);
+        SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
+                    spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
+      }
     }
-
     if (length <= 0) {
       if (frmLen >= 5) {
         auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
