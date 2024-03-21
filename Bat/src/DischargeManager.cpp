@@ -45,8 +45,6 @@ DischargeInfo::DischargeInfo(const char* buf, int& index) {
 int DischargeInfo::InfoToChar(char* buf) {
   int index = 0;
   buf[index++] = group_;
-
-  group_ = buf[index++];
   memcpy(buf + index, &startTime_, sizeof(int64_t));
   index += sizeof(int64_t);
   memcpy(buf + index, &stopTime_, sizeof(int64_t));
@@ -79,8 +77,9 @@ DischargeManager::DischargeManager() {
 
   //从文件读取实时告警
   OSFile file;
-  string realAlarmFile = config.GetDischargeFilePath() + "/DischargeData";
-  file.OpenNormal(realAlarmFile.c_str(), false);
+  string recordFile = config.GetDischargeFilePath() + "DischargeData";
+  file.OpenNormal(recordFile.c_str(), true);
+
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
     char* buf = new char[dataLen];
@@ -97,7 +96,7 @@ DischargeManager::DischargeManager() {
     delete buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
-  FileTool::RemoveFile(realAlarmFile.c_str());
+  FileTool::RemoveFile(recordFile.c_str());
   //启动线程
   thread trdWork(&DischargeManager::workLoop, this);
   trdWork.detach();
@@ -262,6 +261,25 @@ json DischargeManager::GetDischargeJson(int group, int size, int num, int64_t sT
   js["list"] = jsList;
   js["total"] = iCount;
   return js;
+}
+
+int DischargeManager::DelDischarge(int group, int64_t sTime){  
+
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return -1;
+  }
+  std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return -2;
+  }
+
+  for(auto iter = discharges_[group].begin(); iter != discharges_[group].end(); iter++){
+    if(sTime == iter->startTime_){
+      discharges_[group].erase(iter);
+      break;
+    }
+  }
+  return 0;
 }
 
 void DischargeManager::workLoop() {

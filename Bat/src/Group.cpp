@@ -1218,19 +1218,32 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
-  if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
-    cycle = groupParam_.c_cycle;
-    chargeStatus_ = GROUP_CHARGE;
-  } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
-             groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
-    cycle = groupParam_.fc_cycle;
-    chargeStatus_ = GROUP_FULLCHARGE;
-  } else {  // discharge
-    chargeStatus_ = GROUP_DISCHARGE;
-    cycle = groupParam_.dc_cycle;
-  }
+  cycle = groupParam_.c_cycle;
+  // if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
+  //   cycle = groupParam_.c_cycle;
+  //   chargeStatus_ = GROUP_CHARGE;
+  // } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
+  //            groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+  //   cycle = groupParam_.fc_cycle;
+  //   chargeStatus_ = GROUP_FULLCHARGE;
+  // } else {  // discharge
+  //   chargeStatus_ = GROUP_DISCHARGE;
+  //   cycle = groupParam_.dc_cycle;
+  // }
 
   auto curTime = UtilTime::GetSystemTimeCount();
+  static int last_time = 0;
+  if(curTime != last_time && curTime %30 == 0){
+    if(GROUP_FULLCHARGE == chargeStatus_){
+      chargeStatus_ = GROUP_DISCHARGE;
+      SPDLOG_DEBUG("--- charge -> discharge");
+      }else{
+        chargeStatus_ = GROUP_FULLCHARGE;
+        SPDLOG_DEBUG("--- discharge -> charge");
+      }
+      last_time = curTime;
+  }
+
   if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
     CalAverage(true);
     collectTime_ = curTime;

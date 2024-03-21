@@ -1510,15 +1510,23 @@ void handleDischarge(request& req, response& res) {
     std::string lg = {lgv.begin(), lgv.end()};
 
     json rJson;
-    if (time_end < time_start) {
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "Time param error";
-        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        return;
+    // if (time_end < time_start) {
+    //     rJson["error_code"] = "99";
+    //     rJson["error_msg"] = "Time param error";
+    //     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    //     return;
+    // }
+    int action = 0;
+    if (!req.get_query_value("action").empty()) {
+        action = req.get_query_value<int>("action");
     }
 
     auto& mgr = DischargeManager::GetInstance();
-    rJson["data"] = mgr.GetDischargeJson(group, size, number, time_start, time_end);
+    if(2 == action){
+        mgr.DelDischarge (group, time_start);
+    }else{
+        rJson["data"] = mgr.GetDischargeJson(group, size, number, time_start, time_end);
+    }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);

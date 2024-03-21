@@ -44,6 +44,7 @@ class DischargeManager {
   int dischargeUpdate( int group, int64_t stopT, int depth);
   bool hasHalfDischarge(int group);
   void SaveDischarge();
+  int DelDischarge(int group, int64_t sTime);
 
   std::list<DischargeInfo> GetAll(int group);
   std::list<DischargeInfo> GetDischarge(int group, int size, int num);
