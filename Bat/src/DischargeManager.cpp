@@ -126,7 +126,7 @@ int DischargeManager::dischargeStart( int group, int depth){
   return 0;
 }
 
-int DischargeManager::dischargeUpdate( int group, int64_t stopT, float depth){
+int DischargeManager::dischargeUpdate( int group, int64_t stopT, int depth){
   if(group >= XBAT_MAX_GROUP_NUM){
     return -1;
   }
@@ -134,10 +134,12 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, float depth){
   if(discharges_[group].empty()){
     return -2;
   }
-  auto last_ele = discharges_[group].back();
-  last_ele.stopTime_ = stopT;
-  last_ele.disDepth_ = depth;
-  last_ele.sustain_ = stopT - last_ele.startTime_;
+
+  discharges_[group].back().disDepth_ = depth;
+  if(0 != stopT){
+    discharges_[group].back().stopTime_ = stopT;
+    discharges_[group].back().sustain_ = stopT - discharges_[group].back().startTime_;
+  }
   //at(key) return ref
   return 0;
 }
