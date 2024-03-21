@@ -240,7 +240,7 @@ string ConfigSystem::GetAlarmFilePath() {
 string ConfigSystem::GetDischargeFilePath() {
     string path = tableToml_["discharge"]["filePtah"].value_or("");
     if (path == "") {
-        path = CurrentDir() + "/Data/DischargeRecord/";
+        path = CurrentDir() + "Data/DischargeRecord/";
     }
 
     if (access(path.c_str(), F_OK) != 0) {
