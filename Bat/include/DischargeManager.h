@@ -13,7 +13,7 @@ class DischargeInfo {
  public:
   DischargeInfo(const char* buf, int& index);
   DischargeInfo(int group, int64_t startT, int64_t stopT,float value):
-     group_(group), startTime_(startT), stopTime_(stopT), disDipth_(value){};
+     group_(group), startTime_(startT), stopTime_(stopT), disDepth_(value){};
   ~DischargeInfo();
   std::string GetKey();
   int InfoToChar(char* buf);
@@ -24,7 +24,7 @@ class DischargeInfo {
   int64_t startTime_ = 0;       //告警时间
   int64_t stopTime_ = 0;        //恢复时间
   int sustain_ = 0;             //持续时间(S)
-  int disDipth_ = 0;            //100 - remainVolume_
+  int disDepth_ = 0;            //100 - remainVolume_
 };
 
 class DischargeManager {
@@ -48,6 +48,7 @@ class DischargeManager {
   std::list<DischargeInfo> GetAll(int group);
   std::list<DischargeInfo> GetDischarge(int group, int size, int num);
   std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num);
+  json GetDischargeJson(int group, int size, int num, int64_t sTime = 0, int64_t eTime = 0);
 
  private:
   void workLoop();

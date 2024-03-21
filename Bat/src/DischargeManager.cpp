@@ -28,7 +28,7 @@ bool sortStartTime(const DischargeInfo& d1,
   // int64_t startTime_ = 0;       //告警时间
   // int64_t stopTime_ = 0;        //恢复时间
   // int sustain_ = 0;             //持续时间(S)
-  // int disDipth_ = 0;
+  // int disDepth_ = 0;
 
 DischargeInfo::DischargeInfo(const char* buf, int& index) {
   group_ = buf[index++];
@@ -38,7 +38,7 @@ DischargeInfo::DischargeInfo(const char* buf, int& index) {
   index += sizeof(int64_t);
   memcpy(&sustain_, buf + index, sizeof(int));
   index += sizeof(int);
-  memcpy(&disDipth_, buf + index, sizeof(int));
+  memcpy(&disDepth_, buf + index, sizeof(int));
   index += sizeof(int);
 }
 
@@ -53,7 +53,7 @@ int DischargeInfo::InfoToChar(char* buf) {
   index += sizeof(int64_t);
   memcpy(buf + index, &sustain_, sizeof(int));
   index += sizeof(int);
-  memcpy(buf + index, &disDipth_, sizeof(int));
+  memcpy(buf + index, &disDepth_, sizeof(int));
   index += sizeof(int);
 
   return index;
@@ -136,7 +136,7 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, float depth){
   }
   auto last_ele = discharges_[group].back();
   last_ele.stopTime_ = stopT;
-  last_ele.disDipth_ = depth;
+  last_ele.disDepth_ = depth;
   last_ele.sustain_ = stopT - last_ele.startTime_;
   //at(key) return ref
   return 0;
@@ -216,6 +216,50 @@ std::list<DischargeInfo> DischargeManager::GetHistory(int group, int sTime, int 
     ret.push_back(item);
   }
   return ret;
+}
+
+json DischargeManager::GetDischargeJson(int group, int size, int num, int64_t sTime, int64_t eTime){  
+  json js;
+  json jsList = json::array();
+  js["list"] = jsList;
+  js["total"] = 0;
+
+  std::list<DischargeInfo> ret;
+  if(group >= XBAT_MAX_GROUP_NUM){
+    return js;
+  }
+  std::unique_lock<mutex> lk(mtx_);
+  if(discharges_[group].empty()){
+    return js;
+  }
+
+  int iCount = 0;
+  int start = (num - 1) * size;
+  int end = num * size;
+  for (auto &item : discharges_[group]) {
+    if ((sTime > 0 && item.startTime_ < sTime) ||
+        (eTime > 0 && item.stopTime_ > eTime)) {
+      continue;
+    }
+    iCount++;
+    if (iCount <= start || iCount > end) {
+      continue;
+    }
+
+    json js;
+    js["id"] = iCount;
+    js["group"] = item.group_;
+    js["start_time"] = item.startTime_;
+    js["stop_time"] = item.stopTime_;
+    js["sustain"] = item.sustain_;
+    js["depth"] = item.disDepth_;
+    jsList.push_back(js);
+
+  }
+
+  js["list"] = jsList;
+  js["total"] = iCount;
+  return js;
 }
 
 void DischargeManager::workLoop() {

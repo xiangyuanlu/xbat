@@ -17,6 +17,8 @@
 #include <ConfigSOC.h>
 #include <NorthManager.h>
 #include <ConfigLanguage.h>
+#include <DischargeManager.h>
+
 #include <spdlog/spdlog.h>
 
 CMRC_DECLARE(csv);
@@ -1490,6 +1492,38 @@ void handleCaliFileImport(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleDischarge(request& req, response& res) {
+    int32_t number = req.get_query_value<int32_t>("number");
+    int32_t size = req.get_query_value<int32_t>("size");
+    int32_t group = req.get_query_value<int32_t>("group");
+
+    int64_t time_start = 0;
+    if (!req.get_query_value("time_start").empty()) {
+        time_start = req.get_query_value<int64_t>("time_start");
+    }
+    int64_t time_end = 0;
+    if (!req.get_query_value("time_end").empty()) {
+        time_end = req.get_query_value<int64_t>("time_end");
+    }
+
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    json rJson;
+    if (time_end < time_start) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Time param error";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+    auto& mgr = DischargeManager::GetInstance();
+    rJson["data"] = mgr.GetDischargeJson(group, size, number, time_start, time_end);
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList,check_host{});//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
@@ -1509,4 +1543,6 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET>("/api/v3/bat/history_data", handleHistroyData,check_host{});//set all sleep status
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
     server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
+    //discharge
+    server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
 }
