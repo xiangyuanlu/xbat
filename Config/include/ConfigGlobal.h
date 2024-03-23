@@ -39,6 +39,7 @@ public:
 
     int GetValuePushMax();
     int GetWebTimeout();
+    string GetDbsDir();
 private:
     ConfigGlobal();
 

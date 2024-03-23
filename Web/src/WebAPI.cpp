@@ -8,6 +8,7 @@
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
 #include <spdlog/spdlog.h>
+#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat::Config;
@@ -16,8 +17,19 @@ namespace Xbat {
 namespace Web {
 
 WebAPI::WebAPI() {
-    server = std::make_shared<http_server>(std::thread::hardware_concurrency()+2);
     ConfigGlobal &confGbl = ConfigGlobal::GetInstance();
+    //init sqlite.db first
+    std::string db_dir = confGbl.GetDbsDir();
+    if (access(db_dir.c_str(), F_OK) != 0) {
+        mkdir(db_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+    }
+    std::string db_path = db_dir+"/sqlite.db";
+    OpLog::GetInstance().Init(db_path);
+    if (access(db_path.c_str(), F_OK) == 0) {
+        chmod(db_path.c_str(), 0640);
+    }
+
+    server = std::make_shared<http_server>(std::thread::hardware_concurrency()+2);
 
     server->enable_http_cache(false);  // set global cache
     server->set_res_cache_max_age(86400);

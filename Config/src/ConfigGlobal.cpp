@@ -92,5 +92,9 @@ int ConfigGlobal::GetWebTimeout(){
     return tableToml_["web"]["timeout_sec"].value_or(600);
 }
 
+string ConfigGlobal::GetDbsDir() {
+    return tableToml_["dbs"]["sqlite"].value_or("/xbrother/data/xtsdb");
+}
+
 }
 }
