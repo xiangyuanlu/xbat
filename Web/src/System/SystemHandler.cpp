@@ -13,6 +13,7 @@
 #include <AlarmManager.h>
 
 #include <cinatra/nlohmann_json.hpp>
+#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
