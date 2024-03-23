@@ -6,6 +6,7 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(asio)
 include(cinatra)
 include(fmt)
+include(sqlite3)
 
 target_include_directories(
         ${TARGET_NAME}
@@ -19,6 +20,7 @@ target_link_libraries(
         config
         bat
         north
+        sqlite3
         resource_csv
         asio
         cinatra
@@ -33,4 +35,5 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/BatManager/XbusHandler.cpp"
         "src/System/SystemHandler.cpp"
         "src/AlarmManager/AlarmHandler.cpp"
+        "src/OpLog/OpLog.cpp"
         )
