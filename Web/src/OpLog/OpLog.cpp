@@ -1,0 +1,309 @@
+#include <iostream>
+#include <thread>
+
+#include <OpLog/OpLog.h>
+#include <time.h>
+#include <iomanip>
+#include <sstream>
+
+OpLog::OpLog():stmt_update_(NULL), stmt_get_list_(NULL) {}
+
+OpLog::~OpLog() {}
+
+OpLog& OpLog::GetInstance(){
+    static OpLog instance;
+    return instance;
+}
+
+bool OpLog::Init(const string &db_path) {
+  //打开数据库
+  int ret = sqlite3_open(db_path.c_str(), &db_);
+  if (ret != SQLITE_OK) {
+    return false;
+  }
+
+  //创建表SQL语句
+  char *errMsg = 0;
+  const char *sql = "CREATE TABLE IF NOT EXISTS oplog ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT ,"
+        "user varchar(32) NOT NULL ,"
+        "time varchar(32) NOT NULL ,"
+        "module varchar(64) NOT NULL ,"
+        "type smallint(6) NOT NULL ,"
+        "ip varchar(16) NOT NULL ,"
+        "desc varchar(100) NOT NULL,"
+        "result varchar(6) NOT NULL ,"
+        "args varchar(512)"
+        ")";
+
+  //创建数据表
+  ret = sqlite3_exec(db_, sql, NULL, 0, &errMsg);
+  if (ret != SQLITE_OK) {
+    sqlite3_free(errMsg);
+    return false;
+  }
+  return true;
+}
+
+void OpLog::WriteOpLog(S_OpLog &op) {
+    std::string sql = "INSERT INTO oplog(user, time, module, type, ip, desc, result, args) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
+    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_update_, NULL);
+    if(SQLITE_OK != rc){
+        if (stmt_update_ != NULL) {
+          sqlite3_finalize(stmt_update_);
+          stmt_update_ = NULL;
+        }
+        return;
+    }
+
+    sqlite3_reset(stmt_update_);
+    sqlite3_bind_text(stmt_update_, 1, op.user.c_str(), op.user.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 2, op.time.c_str(), op.time.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 3, op.module.c_str(), op.module.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 4, op.type.c_str(), op.type.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 5, op.ip.c_str(), op.ip.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 6, op.desc.c_str(), op.desc.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 7, op.result.c_str(), op.result.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 8, op.args.c_str(), op.args.length() , NULL);
+    sqlite3_step(stmt_update_);
+    if(nullptr  !=stmt_update_){
+        sqlite3_finalize(stmt_update_);
+        stmt_update_ = NULL;
+    }
+}
+
+void OpLog::WriteOpLog(const string &user, const string &module, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
+    auto opLogFunc = [=]() {
+        S_OpLog op;
+        op.user = user;
+        op.module = module;
+        op.type = type;
+        time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
+        std::stringstream ss;
+        ss <<put_time(localtime(&now), "%F %T");
+        op.time = ss.str();
+        op.desc = desc;
+        op.result = result;
+        op.ip = ip;
+        op.args = args;
+        int pos = ip.find_first_of(":");
+        if (pos != string::npos){
+            op.ip = ip.substr(pos + 1);
+        }
+
+        WriteOpLog(op);
+    };
+    thread t(opLogFunc);
+    t.detach();
+    return;
+}
+
+bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
+    if (pageSize <= 0) {
+        pageStart = 1;
+    }
+    string user2, timeGt2, timeLt2, desc2, orderField2, orderType2;
+    if (user.size() == 0) {
+        user2 = "%%";
+    } else {
+        user2 = "%" + user + "%";
+    }
+    if (timeGt.size() == 0) {
+        timeGt2 = "0000-00-00 00:00:00";
+    } else {
+        timeGt2 = timeGt;
+    }
+
+    if (timeLt.size() == 0) {
+        timeLt2 = "9999-12-31 23:59:59";
+    } else {
+        timeLt2 = timeLt;
+    }
+
+    if (desc.size() == 0) {
+        desc2 = "%%";
+    } else {
+        desc2 = "%" + desc + "%";
+    }
+
+    if (orderField.size() == 0) {
+        orderField2 = "time";
+    } else {
+        orderField2 = orderField;
+    }
+
+    if (orderType.size() == 0) {
+        orderType2 = "DESC";
+    } else {
+        orderType2 = orderType;
+    }
+
+    string sql = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 + "\' AND time > \'" + timeGt2
+        + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + ";";
+
+    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_get_list_, NULL);
+    if (rc != SQLITE_OK) {
+      if (stmt_get_list_ != NULL) {
+        sqlite3_finalize(stmt_get_list_);
+        stmt_get_list_ = NULL;
+      }
+      return false;
+    }
+
+    while (sqlite3_step(stmt_get_list_) == SQLITE_ROW) {
+        result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
+        result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
+        result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
+        result.module.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
+        result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
+        result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));
+        result.result.push_back((char*)sqlite3_column_text(stmt_get_list_, 7));
+        result.args.push_back((char*)sqlite3_column_text(stmt_get_list_, 8));
+    }
+
+    resultCount = result.id.size();
+    if (resultCount == 0) {
+        return false;
+    }
+    return true;
+    int size = resultCount;
+    if (size > pageSize) {
+        size = pageSize;
+    }
+    sqlite3_reset(stmt_get_list_);
+
+    string start = to_string((pageStart - 1) * pageSize);
+    string size2 = to_string(size);
+    string sql2 = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 +"\' AND time > \'" + timeGt2
+                             + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + " LIMIT " + start + ", " + size2 + ";";
+    rc = sqlite3_prepare_v2(db_, sql2.c_str(), sql2.size(), &stmt_get_list_, NULL);
+    if (rc != SQLITE_OK) {
+      if (stmt_get_list_ != NULL) {
+        sqlite3_finalize(stmt_get_list_);
+        stmt_get_list_ = NULL;
+      }
+      return false;
+    }
+
+    while (sqlite3_step(stmt_get_list_) == SQLITE_ROW) {
+        result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
+        result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
+        result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
+        result.module.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
+        result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
+        result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));
+        result.result.push_back((char*)sqlite3_column_text(stmt_get_list_, 7));
+        result.args.push_back((char*)sqlite3_column_text(stmt_get_list_, 8));
+    }
+
+    if(nullptr  !=stmt_get_list_){
+        sqlite3_finalize(stmt_get_list_);
+        stmt_get_list_ = NULL;
+    }
+    return true;
+}
+
+// bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
+//     if (pageSize <= 0) {
+//         pageStart = 1;
+//     }
+
+//     try {
+//         Session tmp(Poco::Data::SQLite::Connector::KEY, m_dbFile);
+//         if (tmp.getConnectionTimeout() != Session::LOGIN_TIMEOUT_DEFAULT) {
+//             return false;
+//         }
+//         tmp.setConnectionTimeout(5);
+//         if (!tmp.isConnected()) {
+//             return false;
+//         }
+
+//         string user2, timeGt2, timeLt2, desc2, orderField2, orderType2;
+//         if (user.size() == 0) {
+//             user2 = "%%";
+//         } else {
+//             user2 = "%" + user + "%";
+//         }
+//         if (timeGt.size() == 0) {
+//             timeGt2 = "0000-00-00 00:00:00";
+//         } else {
+//             timeGt2 = timeGt;
+//         }
+
+//         if (timeLt.size() == 0) {
+//             timeLt2 = "9999-12-31 23:59:59";
+//         } else {
+//             timeLt2 = timeLt;
+//         }
+
+//         if (desc.size() == 0) {
+//             desc2 = "%%";
+//         } else {
+//             desc2 = "%" + desc + "%";
+//         }
+
+//         if (orderField.size() == 0) {
+//             orderField2 = "time";
+//         } else {
+//             orderField2 = orderField;
+//         }
+
+//         if (orderType.size() == 0) {
+//             orderType2 = "DESC";
+//         } else {
+//             orderType2 = orderType;
+//         }
+//         Errorf("%s, %s", orderField2.c_str(), orderType2.c_str());
+//         string sessionStr = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 + "\' AND time > \'" + timeGt2
+//                             + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + ";";
+//         Errorf("%s", sessionStr.c_str());
+//         tmp << sessionStr,
+//                 into(result.id), into(result.user), into(result.time), into(result.module), into(result.type), into(result.ip), into(result.desc), into(result.result), into(result.args), now;
+//         resultCount = result.id.size();
+//         if (resultCount == 0) {
+//             Errorf("cannot found");
+//             return false;
+//         }
+//         int size = resultCount;
+//         if (size > pageSize) {
+//             size = pageSize;
+//         }
+//         string start = to_string((pageStart - 1) * pageSize);
+//         string size2 = to_string(size);
+//         string sessionStr2 = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 +"\' AND time > \'" + timeGt2
+//                              + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + " LIMIT " + start + ", " + size2 + ";";
+//         Errorf("%s", sessionStr2.c_str());
+//         tmp << sessionStr2,
+//                 into(result.id), into(result.user), into(result.time), into(result.module), into(result.type), into(result.ip), into(result.desc), into(result.result), into(result.args), now;
+//     } catch (const std::exception &e) {
+//         Errorf("GetOpLog exception:%s", e.what());
+//         return false;
+//     }
+//     return true;
+// }
+
+#if 0
+int main(){
+    S_OpLog op;
+
+    op.user = "admin";
+    op.module = "配置";
+    op.type = "更新";
+    op.time = "2019-08-07";
+    op.ip = "127.0.0.1";
+    op.desc = "示例";
+    op.result = "成功";
+    op.args = "";
+
+    OpLog::Instance()->Init("oplog.db");
+
+    OpLog::Instance()->WriteOpLog(op);
+
+    S_OpResult opResult;
+    OpLog::Instance()->GetOpLog(opResult, "admin", "2018-00-00 00:00:00", "2020-00-00 00:00:00", "%示%");
+
+    return 0;
+}
+#endif
