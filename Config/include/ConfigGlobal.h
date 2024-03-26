@@ -40,6 +40,9 @@ public:
     int GetValuePushMax();
     int GetWebTimeout();
     string GetDbsDir();
+    int GetSafeMod();
+    string GetWebPortEnhance();
+
 private:
     ConfigGlobal();
 

@@ -96,5 +96,13 @@ string ConfigGlobal::GetDbsDir() {
     return tableToml_["dbs"]["sqlite"].value_or("/xbrother/data/xtsdb");
 }
 
+int ConfigGlobal::GetSafeMod(){
+    return tableToml_["web"]["safe_mod"].value_or(0);
+}
+
+string ConfigGlobal::GetWebPortEnhance(){
+    return to_string(tableToml_["web"]["port_enhance"].value_or(443));
+}
+
 }
 }
