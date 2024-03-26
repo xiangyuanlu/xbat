@@ -16,6 +16,7 @@ public:
 
 private:
     std::shared_ptr<http_server> server;
+    std::shared_ptr<http_ssl_server> server_ssl;
 
     WebAPI();
 

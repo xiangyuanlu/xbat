@@ -125,9 +125,23 @@ void HandleExportAlarm(request& req, response& res, const std::string&lg) {
 }
 
 void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {
+    if(nullptr == server){
+        SPDLOG_ERROR("init server null");
+        return;
+    }
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/latest", handleAlarmLatest, check_host{});//实时告警 - 获取（包括所有，和过滤）
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/history", handleAlarmHistory, check_host{});//历史告警 - 根据时间过滤
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime, check_host{}, log_user{});//告警亮灯时长设置
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/lighting", handleAlarmLighting, check_host{}, log_user{});//告警灯亮、灭设置
+}
 
+void InitAlarmHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
+    if(nullptr == server){
+        SPDLOG_ERROR("init server null");
+        return;
+    }
+    server->set_http_handler<GET>("/api/v3/bat/alarm/list/latest", handleAlarmLatest, check_host{});//实时告警 - 获取（包括所有，和过滤）
+    server->set_http_handler<GET>("/api/v3/bat/alarm/list/history", handleAlarmHistory, check_host{});//历史告警 - 根据时间过滤
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime, check_host{}, log_user{});//告警亮灯时长设置
+    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/lighting", handleAlarmLighting, check_host{}, log_user{});//告警灯亮、灭设置
 }

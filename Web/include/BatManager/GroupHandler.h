@@ -10,4 +10,5 @@ void HandleExportHistory(request& req, response& res, const std::string&lg = "zh
 void handleExportParam(request& req, response& res);//组放电参数文件导出
 void handleCaliFile(const std::string&lg= "zh-CN");
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server);
+void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server);
 

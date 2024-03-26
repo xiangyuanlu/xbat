@@ -10,4 +10,5 @@ void HandleSystemBackup();
 bool SystemUpdate();
 
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server);
+void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server);
 

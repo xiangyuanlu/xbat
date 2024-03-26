@@ -1069,7 +1069,39 @@ void handleRoute(request& req, response& res) {
   }
 }
 
+static void checkFriendHandler() {
+    auto& cfg = ConfigFriend::GetInstance();
+    while (true)
+    {
+      auto freds = cfg.GetAllFriends();
+      for(int i=0;i<freds.size();i++){
+        auto fred = freds[i];
+        auto rst_ck = CheckOnline(fred.ip);
+        string cur_na = std::get<0>(rst_ck);
+        auto cur_on = std::get<1>(rst_ck);
+        int cur_ac = std::get<2>(rst_ck);
+
+        if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
+          fred.online = cur_on;
+          if(true == cur_on){
+            fred.name = cur_na;
+            fred.alarm_count = cur_ac;
+          }
+          cfg.UpdateFriend(fred);
+          cfg.FileChange();
+          cfg.Save();
+        }
+        std::this_thread::sleep_for(std::chrono::seconds(2));
+      }
+      std::this_thread::sleep_for(std::chrono::seconds(2));
+    }
+  };
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
+  if(nullptr == server){
+      SPDLOG_ERROR("init server null");
+      return;
+  }
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
@@ -1103,33 +1135,75 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
-  auto checkFriendHandler = [&]() {
-    auto& cfg = ConfigFriend::GetInstance();
-    while (true)
-    {
-      auto freds = cfg.GetAllFriends();
-      for(int i=0;i<freds.size();i++){
-        auto fred = freds[i];
-        auto rst_ck = CheckOnline(fred.ip);
-        string cur_na = std::get<0>(rst_ck);
-        auto cur_on = std::get<1>(rst_ck);
-        int cur_ac = std::get<2>(rst_ck);
+  // auto checkFriendHandler = [&]() {
+  //   auto& cfg = ConfigFriend::GetInstance();
+  //   while (true)
+  //   {
+  //     auto freds = cfg.GetAllFriends();
+  //     for(int i=0;i<freds.size();i++){
+  //       auto fred = freds[i];
+  //       auto rst_ck = CheckOnline(fred.ip);
+  //       string cur_na = std::get<0>(rst_ck);
+  //       auto cur_on = std::get<1>(rst_ck);
+  //       int cur_ac = std::get<2>(rst_ck);
 
-        if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
-          fred.online = cur_on;
-          if(true == cur_on){
-            fred.name = cur_na;
-            fred.alarm_count = cur_ac;
-          }
-          cfg.UpdateFriend(fred);
-          cfg.FileChange();
-          cfg.Save();
-        }
-        std::this_thread::sleep_for(std::chrono::seconds(2));
-      }
-      std::this_thread::sleep_for(std::chrono::seconds(2));
-    }
-  };
+  //       if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
+  //         fred.online = cur_on;
+  //         if(true == cur_on){
+  //           fred.name = cur_na;
+  //           fred.alarm_count = cur_ac;
+  //         }
+  //         cfg.UpdateFriend(fred);
+  //         cfg.FileChange();
+  //         cfg.Save();
+  //       }
+  //       std::this_thread::sleep_for(std::chrono::seconds(2));
+  //     }
+  //     std::this_thread::sleep_for(std::chrono::seconds(2));
+  //   }
+  // };
+  std::thread checkThread(checkFriendHandler);
+  checkThread.detach();
+}
+
+void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
+  if(nullptr == server){
+      SPDLOG_ERROR("init server null");
+      return;
+  }
+  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
+                                           log_user{});  //白名单功能
+  server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
+  server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
+  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
+                                      log_user{});  //北向处理
+
+  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},
+                                 log_user{});  //重启or重置系统
+  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},
+                                 log_user{});  //系统升级文件上传
+  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},
+                                      log_user{});  //执行系统升级
+  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},
+                                log_user{});  //取消系统升级
+  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{},
+                                      log_user{});  //获取or设置系统时间
+  server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});  //设置时间同步
+  server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, check_host{});  //获取系统信息
+  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},
+                                      log_user{});  //获取设置继电器开闭
+
+  server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData, check_host{});  //获取环境数据
+
+  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},
+                                      log_user{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
+  server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
+  server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
+  server->set_http_handler<GET, POST>("/api/v4/system/online", handleSystemOnline, check_host{});      //为外部调用提供接口
+  server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
+  server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
+  server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   std::thread checkThread(checkFriendHandler);
   checkThread.detach();
 }

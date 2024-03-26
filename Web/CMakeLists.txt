@@ -6,6 +6,7 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(asio)
 include(cinatra)
 include(fmt)
+include(openssl)
 include(sqlite3)
 
 target_include_directories(
@@ -22,7 +23,9 @@ target_link_libraries(
         north
         sqlite3
         resource_csv
+        resource_ssl
         asio
+        ssl
         cinatra
         fmt
         pthread
