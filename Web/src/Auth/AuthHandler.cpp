@@ -154,4 +154,3 @@ void InitAuthSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
     server->set_http_handler<POST>("/api/v2/auth/logout", handleLogout, check_host{}, log_user{});
     server->set_http_handler<POST>("/api/v2/auth/change_password", handleChangePassword, check_host{}, log_user{});
 }
-
