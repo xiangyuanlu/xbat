@@ -236,6 +236,16 @@ namespace cinatra {
 			content_ = std::move(content);
 		}
 
+		std::string get_err_msg() const {
+			auto b_i = content_.rfind("error_msg=");
+			auto e_i = content_.rfind("\"");
+			std::string rsp_msg = "Succeed";
+			if (b_i != std::string::npos && e_i != std::string::npos && e_i -b_i>12){
+				rsp_msg = content_.substr(b_i+12, e_i-b_i-12);
+			}
+			return rsp_msg;
+		}
+
 		void set_chunked() {
 			//"Transfer-Encoding: chunked\r\n"
 			add_header("Transfer-Encoding", "chunked");
