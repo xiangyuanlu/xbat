@@ -48,3 +48,14 @@ cmrc_add_resource_library(
         "csv/Group.xlsx"
 )
 
+cmrc_add_resource_library(
+        resource_ssl
+        NAMESPACE
+        ssl
+        WHENCE
+        ssl
+        PREFIX
+        ssl
+        "ssl/server.crt"
+        "ssl/server.key"
+)
