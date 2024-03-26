@@ -19,6 +19,8 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/csvparser.c"
         "src/UtilFile.cpp"
         "src/HwAgent.cpp"
+        "src/XSplit.cpp"
+        "src/SslTools.cpp"
         )
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
