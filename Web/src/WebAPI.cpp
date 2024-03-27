@@ -80,7 +80,7 @@ WebAPI::WebAPI() {
     }
     //init ssl
     if(0 == confGbl.GetSafeMod()){
-        server_ssl = std::make_shared<http_ssl_server>(std::thread::hardware_concurrency() + 2);
+        server_ssl = std::make_shared<http_ssl_server>(std::thread::hardware_concurrency() + 10);   //+2 -> +10
         auto fs = cmrc::ssl::get_filesystem();
         auto cfgSsl = fs.open("ssl/server.crt");
         std::string crt_str = cfgSsl.cbegin();
