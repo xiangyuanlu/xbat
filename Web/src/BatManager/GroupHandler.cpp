@@ -452,7 +452,9 @@ void handleExportParam(request& req, response& res) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()){
+        return ;
+    }
     if (gId < 0 || gId >= XBAT_MAX_GROUP_NUM) {
         return;
     }
@@ -571,7 +573,7 @@ void handleGroupCollectH(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleExportThreshold(const std::string&lg) {
+void handleExportThreshold(request& req, response& res,const std::string&lg) {
     auto& gMsg = GroupManager::GetInstance();
     string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
 
@@ -582,6 +584,9 @@ void handleExportThreshold(const std::string&lg) {
 
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
+    }
+    if(nullptr == req.get_session().lock()) {
+        return;
     }
     //string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
     auto &language = ConfigLanguage::GetInstance();
@@ -1114,7 +1119,9 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()){
+        return;
+    }
     string context = "";
 
     auto SaveFile = [&] () {
@@ -1267,7 +1274,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     }
 }
 
-void handleCaliFile(const std::string&lg) {
+void handleCaliFile(request& req, response& res, const std::string&lg) {
     string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
@@ -1277,7 +1284,9 @@ void handleCaliFile(const std::string&lg) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-
+    if(nullptr == req.get_session().lock()){
+        return;
+    }
     auto stamp2time = [=] (int ts) {
         time_t tick = (time_t) (ts);
         struct tm tm;

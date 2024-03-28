@@ -5,7 +5,7 @@
 
 using namespace cinatra;
 
-void HandleSystemBackup();
+void HandleSystemBackup(request& req, response& res);
 
 bool SystemUpdate();
 

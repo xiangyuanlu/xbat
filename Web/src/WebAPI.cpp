@@ -35,14 +35,14 @@ static bool download_check(request &req, response &res){
 
     if (url.find("alarm_threshold.csv") != string::npos && nullptr != req.get_session().lock()) {
         std::string lg = std::string( req.get_query_value("language"));
-        handleExportThreshold(lg);
+        handleExportThreshold(req, res, lg);
     }
     if (url.find("sensor_cali.csv") != string::npos && nullptr != req.get_session().lock()) {
         std::string lg = std::string( req.get_query_value("language"));
-        handleCaliFile(lg);
+        handleCaliFile(req, res, lg);
     }
     if (url.find("system_backup.tgz") != string::npos && nullptr != req.get_session().lock()) {
-        HandleSystemBackup();
+        HandleSystemBackup(req, res);
     }
     if (url.find("history_alarm.csv") != string::npos && nullptr != req.get_session().lock()) {
         std::string lg = std::string( req.get_query_value("language"));

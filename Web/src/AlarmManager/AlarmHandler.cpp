@@ -120,6 +120,9 @@ void HandleExportAlarm(request& req, response& res, const std::string&lg) {
         remove(fileDir.c_str());
     }
 
+    if(nullptr == req.get_session().lock()){
+        return;
+    }
     auto& aMng = AlarmManager::GetInstance();
     aMng.GetHistoryAlarm(group, time_start, time_end, fileDir,lg);
 }

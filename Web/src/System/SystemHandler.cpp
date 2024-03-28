@@ -604,7 +604,7 @@ void handleLog(request& req, response& res) {
   }
 }
 
-void HandleSystemBackup() {
+void HandleSystemBackup(request& req, response& res) {
   string curPath = ConfigGlobal::GetInstance().CurrentDir();
   string downloadPath = curPath + "/www/download/";
   if (access(downloadPath.c_str(), F_OK) != 0) {
