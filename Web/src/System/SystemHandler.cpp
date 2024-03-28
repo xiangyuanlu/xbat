@@ -397,6 +397,8 @@ bool SystemUpdate() {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
   system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
+  system(string("chmod 550 "+ curDir + versionNew + "/xbat").c_str());
+  system(string("chmod 750 "+ curDir + versionNew + "/www").c_str());
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 

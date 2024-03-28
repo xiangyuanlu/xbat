@@ -237,11 +237,13 @@ int ReplaceScript() {
     if (fd >= 0) {
         write(fd, cfgMisc.cbegin(), cfgMisc.size());
         ::close(fd);
-        system(string("chmod +x " + dstPath).c_str());
+        system(string("chmod 755 " + dstPath).c_str());
         cout << "Set " << dstPath << " success." << endl;
     } else {
         cout << "Write " << dstPath << " fail." << endl;
     }
+    system("find /etc/ -name *.conf | xargs chmod 640");
+    system("chmod 660 /dev/watchdog");
     return 0;
 }
 
