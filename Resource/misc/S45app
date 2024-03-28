@@ -6,10 +6,12 @@
 case "$1" in
  start)
 	echo "Starting xbat..."
-	/xbrother/app/xbat/xbat --watchdog > /dev/null &
+	#chmod 660 /dev/watchdog
+	start-stop-daemon --start -c xbrother --exec /xbrother/app/xbat/xbat -- --watchdog > /dev/null &
+	# xbrother /xbrother/app/xbat/xbat --watchdog > /dev/null &
 	;;
   stop)
-	;;
+;;
   restart|reload)
 	;;
   *)
