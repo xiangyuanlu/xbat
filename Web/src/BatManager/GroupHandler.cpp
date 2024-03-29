@@ -20,6 +20,7 @@
 #include <DischargeManager.h>
 
 #include <spdlog/spdlog.h>
+#include <OpLog/OpLog.h>
 
 CMRC_DECLARE(csv);
 
@@ -372,6 +373,9 @@ void handleGroup(request& req, response& res) {
 //参数导入
 void handleImportParam(request& req, response& res) {
     json rJson;
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
     //0--解析出参数和参数文件
     auto &files = req.get_upload_files();
     string vol_std = req.get_multipart_value_by_key1("vol_std");
@@ -382,6 +386,21 @@ void handleImportParam(request& req, response& res) {
     }
 
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("xlsx" != file_type || s_info.st_size >= 1024*1024){
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != xlsx or file size bigger than 1M";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败，文件太大或非xlsx", "");
+            return;
+        }
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
 
@@ -389,6 +408,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败，无容量或电流", "");
         return;
     }
     float fV = atof(vol_std.c_str());//标称容量
@@ -398,6 +419,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "没有标准容量或负载电流";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败，无容量或电流", "");
         return;
     }
 
@@ -415,6 +438,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = eStr;
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败", "");
         return;
     }
 
@@ -424,6 +449,8 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "校验失败，无法计算出放电容量";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败，无法计算放电容量", "");
         return;
     }
 
@@ -431,12 +458,16 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "校验失败，放电容量与标准容量相差超出30%";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入group_param.xlsx", "失败，放电容量与标准差距过大", "");
         return;
     }
 
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "放电参数", r_addr,
+                                  "参数导入", "成功", "");
 }
 
 //参数导出
@@ -720,6 +751,8 @@ void handleGroupThreshold(request& req, response& res) {
 
 void handleImportThreshold(request& req, response& res) {
     json rJson;
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/alarm_threshold.csv";
@@ -727,10 +760,36 @@ void handleImportThreshold(request& req, response& res) {
         ::remove(filePath.c_str());
     }
 
+    if(files.empty()){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "upgrade file do not exist";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
+                                  "参数导入alarm_threshold.csv", "失败", "");
+        return;
+    }
+
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("csv" != file_type || s_info.st_size >= 1024*1024) {
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != csv or file size bigger than 1M";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr,
+                                  "参数导入alarm_threshold.csv", "失败", "");
+            return;
+        }
+
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     auto& gMsg = GroupManager::GetInstance();
+    bool file_legal = true;
     do {
         CsvParser *csvparser = CsvParser_new(filePath.c_str(), ",", 1);
         if (csvparser == nullptr) {
@@ -746,6 +805,7 @@ void handleImportThreshold(request& req, response& res) {
         int groupId = -1;
         while ((row = CsvParser_getRow(csvparser))) {
             const char **rowFields = CsvParser_getFields(row);
+            int rowCount = CsvParser_getNumFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
                 break;
@@ -755,6 +815,10 @@ void handleImportThreshold(request& req, response& res) {
                 break;
             }
             groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
+            if(-1 == groupId || rowCount < 15){ //必须有至少15列,才可以保证对rowFields的读取不越界
+                file_legal = false;
+                break;
+            }
             auto checkData = [&](const char *c, float &f) {
                 if (c == nullptr || strlen(c) == 0 || strlen(c) > 8) {
                     return;
@@ -795,10 +859,17 @@ void handleImportThreshold(request& req, response& res) {
 
         CsvParser_destroy(csvparser);
     } while (false);
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
+    std::string opStr = "成功";
+    if(false == file_legal){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "csv file is not legal";
+        opStr = "失败";
+    }else{
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "告警设置", r_addr, "参数导入", opStr, "");
 }
 
 //获取全部组的实时数据概览
@@ -1339,7 +1410,9 @@ void handleCaliFile(request& req, response& res, const std::string&lg) {
 
 void handleCaliFileImport(request& req, response& res) {
     json rJson;
-
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    std::string op_str = "成功";
     //保存文件
     auto &files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/sensor_cali.csv";
@@ -1348,6 +1421,19 @@ void handleCaliFileImport(request& req, response& res) {
     }
 
     for (auto &file : files) {
+        std::string full_file = file.get_file_path();
+        auto type_pos = full_file.find_last_of(".");
+        std::string file_type = full_file.substr(type_pos+1);
+        struct stat s_info;
+        stat(full_file.c_str(), &s_info);
+        if("csv" != file_type || s_info.st_size >= 1024*1024) {
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "upgrade file type != csv or file bigger than 1M";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            ::remove(full_file.c_str());
+            OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入sensor_cali.csv", "失败，文件过大或非csv", "");
+            return;
+        }
         rename( file.get_file_path().c_str(), filePath.c_str());
     }
     int successNum = 0;//校准成功数量
@@ -1374,8 +1460,12 @@ void handleCaliFileImport(request& req, response& res) {
         while (row = CsvParser_getRow(csvparser)) {
             rowIndex++;
             const char **rowFields = CsvParser_getFields(row);
+            int fieldCount = CsvParser_getNumFields(row);
             if (rowFields == nullptr) {
                 CsvParser_destroy_row(row);
+                break;
+            }
+            if(fieldCount < 8){
                 break;
             }
             if (rowFields[1] == nullptr || rowFields[3] == nullptr || rowFields[4] == nullptr
@@ -1386,6 +1476,9 @@ void handleCaliFileImport(request& req, response& res) {
             }
 
             int groupId = atoi(rowFields[1]) -1; //导入时组号要减1 导出时端口号要加1
+            if(-1 == groupId) {
+                break;
+            }
 
             int index = atoi(rowFields[3]);
             if (index > 255 || index <= 0) {
@@ -1424,7 +1517,6 @@ void handleCaliFileImport(request& req, response& res) {
                 fIndexList.push_back(rowIndex);
                 continue;
             }
-
 
             if (cmd_type == 0 && caliValue >= 0 && caliValue <= 60) {//电压校准
                 caliList.push_back(make_tuple(cmd_type, caliValue, sensor, 0));
@@ -1485,9 +1577,9 @@ void handleCaliFileImport(request& req, response& res) {
         rJson["error_msg"] = "Succeed";
     } else {
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "Failed";
+        rJson["error_msg"] = "Failed, csv file illegal";
+        op_str = "失败";
     }
-
 
     json data;
     data["successNum"] = successNum;
@@ -1499,6 +1591,8 @@ void handleCaliFileImport(request& req, response& res) {
 
     rJson["data"] = data;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块校准", r_addr, "批量导入sensor_cali.csv", op_str, "");
+
 }
 
 void handleDischarge(request& req, response& res) {
