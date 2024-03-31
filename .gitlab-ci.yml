@@ -16,7 +16,7 @@ build-job:
     - if [ -d "/root/xbat" ];then
     -    cd /root/xbat
     - else
-    -    git clone --no-verify-ssl git@gitlab.yanfa.xbrother.com:cpp/xbat.git
+    -    git clone git@gitlab.yanfa.xbrother.com:cpp/xbat.git
     -    cd /root/xbat
     - fi
     - git checkout .
@@ -44,7 +44,7 @@ analysis-job:
     - if [ -d "/root/xbat" ];then
     -    cd /root/xbat
     - else
-    -    git clone --no-verify-ssl git@gitlab.yanfa.xbrother.com:cpp/xbat.git --quiet
+    -    git clone git@gitlab.yanfa.xbrother.com:cpp/xbat.git
     -    cd /root/xbat
     - fi
     - git checkout .
