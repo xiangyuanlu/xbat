@@ -11,6 +11,8 @@
 #include <cmrc/cmrc.hpp>
 #include <GroupManager.h>
 #include <G3000Manager.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 CMRC_DECLARE(csv);
 using namespace std;

@@ -11,7 +11,8 @@
 #include <Monitor/MetricManager.h>
 #include <GroupManager.h>
 #include <Exec.h>
-
+#include <fcntl.h>
+#include <unistd.h>
 #include "../../Version/version.h"
 
 #define XBAT_MAX_GROUP_NUM 16 //从0开始

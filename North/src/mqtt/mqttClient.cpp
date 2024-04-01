@@ -5,7 +5,8 @@
 #include <Network.h>
 #include <GroupManager.h>
 #include <G3000Manager.h>
-
+#include <unistd.h>
+#include <fcntl.h>
 namespace Xbat {
 
 namespace XNorth {

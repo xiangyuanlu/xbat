@@ -4,6 +4,7 @@ add_library(${TARGET_NAME})
 
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(fmt)
+include(spdlog)
 
 target_include_directories(${TARGET_NAME} PUBLIC
         "include"

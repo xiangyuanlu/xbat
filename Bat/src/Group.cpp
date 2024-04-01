@@ -11,6 +11,9 @@
 #include <spdlog/spdlog.h>
 #include <ConfigLanguage.h>
 #include <DischargeManager.h>
+#include <thread>
+#include <unistd.h>
+#include <fcntl.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;

@@ -14,8 +14,10 @@
 #include <sys/socket.h>
 
 #include <thread>
-
+#include <unistd.h>
+#include <fcntl.h>
 #include "spdlog/fmt/bin_to_hex.h"
+#include <Network.h>
 
 using namespace std;
 using defer = std::shared_ptr<void>;
