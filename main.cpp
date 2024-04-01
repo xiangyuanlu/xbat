@@ -329,6 +329,7 @@ int main(int argc, char** argv) {
 
     auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
                                               confGbl.GetLogSize(), confGbl.GetLogFileNum());
+    chmod((confGbl.GetLogDir()).c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     spdlog::set_default_logger(logger);
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
 
