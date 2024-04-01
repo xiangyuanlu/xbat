@@ -39,7 +39,8 @@ void Config::PeelFile(const string &fileName, const string &prefix,
 void Config::PeelFile(const string &fileName) {
     string fullPath = CurrentDir() + "/Config";
     if (access(fullPath.c_str(), F_OK) != 0) {
-        mkdir(fullPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        // mkdir(fullPath.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        mkdir(fullPath.c_str(), 0750);
     }
     fullPath += "/" + fileName;
     bool fileOK = true;
@@ -56,7 +57,7 @@ void Config::PeelFile(const string &fileName) {
     if (!fileOK) {
         auto fs = cmrc::toml::get_filesystem();
         auto cfgToml = fs.open("toml/" + fileName);
-        int fd = open(fullPath.c_str(), O_RDWR | O_CREAT, 0660);
+        int fd = open(fullPath.c_str(), O_RDWR | O_CREAT, 0640);
         if (fd >= 0) {
             write(fd, cfgToml.cbegin(), cfgToml.size());
             close(fd);
