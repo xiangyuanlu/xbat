@@ -48,11 +48,33 @@ static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
     return succeeded;
 }
 
+std::string CurrentDir() {
+    char buffer[128];
+    int i;
+    int rslt = readlink("/proc/self/exe", buffer, 128);
+    if (rslt < 0 || (rslt >= 128)) {
+        return nullptr;
+    }
+    buffer[rslt] = '\0';
+    for (i = rslt; i >= 0; i--) {
+        if (buffer[i] == '/') {
+            buffer[i + 1] = '\0';
+            break;
+        }
+    }
+
+    return string(buffer);
+}
+
 int watchdog() {
     char line[1024 * 10];
     // file lock
-    const char* lockName = "/var/lock/watchdog.lock";
-    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    string cur_path = CurrentDir() + ".lock/";
+    if (access(cur_path.c_str(), F_OK) != 0) {
+        mkdir(cur_path.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+    std::string lockName = cur_path + "watchdog.lock";
+    lockfd = open(lockName.c_str() , O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (-1 == lockfd) {
         fprintf(stderr, "Error opening lock file %s\n", lockName);
         return EXIT_FAILURE;
@@ -71,6 +93,8 @@ int watchdog() {
     auto max_fd = confGbl.GetWtdMaxFd();
     auto logger = spdlog::rotating_logger_mt(
             "watchdog", confGbl.GetLogDir() + "/watchdog.log", max_size, max_files);
+    std::string log_f = confGbl.GetLogDir() + "/watchdog.log";
+    chmod(log_f.c_str(), 0640);
     spdlog::set_default_logger(logger);
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%s:%#][%L] : %v");
     spdlog::set_level(static_cast<spdlog::level::level_enum>(1));
@@ -306,15 +330,20 @@ int main(int argc, char** argv) {
     }
 
     // file lock
-    const char* lockName = "/var/lock/xbat.lock";
-    lockfd = open(lockName, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    string cur_path = CurrentDir() + ".lock/";
+    if (access(cur_path.c_str(), F_OK) != 0) {
+        mkdir(cur_path.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+        chmod(cur_path.c_str(), 0750);
+    }
+    std::string xb_lk = cur_path + "xbat.lock";
+    lockfd = open(xb_lk.c_str() , O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (-1 == lockfd) {
-        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        fprintf(stderr, "Error opening lock file %s\n", xb_lk.c_str());
         return EXIT_FAILURE;
     }
 
     if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
-        fprintf(stderr, "Error locking file %s\n", lockName);
+        fprintf(stderr, "Error locking file %s\n", xb_lk.c_str());
         ::close(lockfd);
         return EXIT_FAILURE;
     }
