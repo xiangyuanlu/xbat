@@ -6,9 +6,10 @@ target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
 include(modbus)
 include(snmp)
+include(mosquitto)
 
-find_package(PkgConfig REQUIRED)
-pkg_search_module(PKG_MOSQUITTO REQUIRED  "libmosquittopp")
+# find_package(PkgConfig REQUIRED)
+# pkg_search_module(PKG_MOSQUITTO REQUIRED  "libmosquittopp")
 
 target_include_directories(${TARGET_NAME} PUBLIC
         "include"
@@ -17,7 +18,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/modbus"
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/snmp"
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/cinatra/include"
-        ${PKG_MOSQUITTO_INCLUDE_DIRS}
+        "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/mosquitto-2.0.14/include"
         )
 
 find_package(Protobuf REQUIRED)
@@ -38,5 +39,5 @@ target_sources(${TARGET_NAME} PRIVATE
 
 target_link_libraries(${TARGET_NAME} PUBLIC
         bat modbus snmp config spdlog resource_csv crypto
-        ${Protobuf_LIBRARIES} ${PKG_MOSQUITTO_LIBRARIES} pthread -lstdc++fs -latomic)
+        ${Protobuf_LIBRARIES} ${PKG_MOSQUITTO_LIBRARIES} pthread -lstdc++fs -latomic mosquittopp_static)
 message(STATUS "mqtt 11 ${PKG_MOSQUITTO_LIBRARIES}")
