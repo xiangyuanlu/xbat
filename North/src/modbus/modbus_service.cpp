@@ -126,7 +126,8 @@ int ModbusService::Stop() {
   //关闭socket
   if (protocol_ == N_Modbus_TCP) {
     if (socket_ >= -1) {
-      close(socket_);
+//      close(socket_);
+      shutdown(socket_, SHUT_RDWR);
       socket_ = -1;
     }
   }
