@@ -143,6 +143,7 @@ CLOSE = "关闭"
 RESTORE = "重置"
 SURE_R_FACTORY = "确认恢复?"
 RESTARTING = "重启中..."
+LOGIN_F_TOO_MUCH = "密码错误次数过多,请2分钟后再尝试登录"
 
 [en]
 V = "Voltage"
@@ -284,3 +285,4 @@ CLOSE = "Close"
 RESTORE = "Restore"
 SURE_R_FACTORY = "Are you sure?"
 RESTARTING = "Restarting..."
+LOGIN_F_TOO_MUCH = "password failed too many times, please try again after 2 minutes"
