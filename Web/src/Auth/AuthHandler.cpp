@@ -18,6 +18,11 @@ void handleLogin(request& req, response& res) {
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     json body = json::parse(bodyStr.c_str());
+
+    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
+    int confRet = -1;
     do {
         try {
             body["account"].get_to(account);
@@ -27,7 +32,8 @@ void handleLogin(request& req, response& res) {
         }
 
         ConfigAuth& confAuth = ConfigAuth::GetInstance();
-        if (!confAuth.Login(account, password)) {
+        confRet = confAuth.Login(account, password);
+        if (0 != confRet) {
             break;
         }
 
@@ -51,10 +57,15 @@ void handleLogin(request& req, response& res) {
     std::string lg = {lgv.begin(), lgv.end()};
     auto &language = ConfigLanguage::GetInstance();
 
-    rJs["error_code"] = "99";
-    rJs["error_msg"] = language.Get(lg, "LOGIN_F");
-    res.set_status_and_content(status_type::ok, rJs.dump(),
-                               req_content_type::json);
+    if (-2 == confRet) {
+        rJs["error_code"] = "98";
+        rJs["error_msg"] = language.Get(lg, "LOGIN_F_TOO_MUCH");
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    }else{
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = language.Get(lg, "LOGIN_F");
+        res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
+    }
 }
 
 void handleLogout(request& req, response& res) {
@@ -124,10 +135,22 @@ void handleChangePassword(request& req, response& res) {
     }
 
     ConfigAuth& confAuth = ConfigAuth::GetInstance();
-    if (!confAuth.ChangePassword(account, old_password, new_password)) {
+    int ch_ret = confAuth.ChangePassword(account, old_password, new_password);
+
+    if (-2 == ch_ret) {
+        rJs["error_code"] = "401";
+        rJs["error_msg"] = "unauthorized";
+        res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                 req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败：密码错误次数过多", "失败", "");
+        return;
+    }else if(-1 == ch_ret){
         rJs["error_code"] = "99";
-        rJs["error_msg"] = "修改密码失败";
+        rJs["error_msg"] = "原密码错误";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", "系统配置", "修改", r_addr,
+                                  "修改密码失败", "失败", "");
         return;
     }
     rJs["error_code"] = "00";
