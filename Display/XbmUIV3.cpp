@@ -10,6 +10,7 @@
 #include <UtilTime.h>
 #include <ConfigLanguage.h>
 #include <spdlog/spdlog.h>
+#include <ConfigAuth.h>
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -32,6 +33,7 @@ static string network_set =  language.Get("NETWORK_SET");
 
 static string input_g_num =  language.Get("INPUT_G_NUM");
 static string input_passwd =  language.Get("INPUT_PASSWD");
+static string input_new_passwd =  language.Get("INPUT_NEW_PASSWD");
 static string input_ip =  language.Get("INPUT_IP");
 static string input_netmask =  language.Get("INPUT_NETMASK");
 static string input_gw =  language.Get("INPUT_GW");
@@ -85,6 +87,8 @@ static string net_set_1 =  language.Get("NETWORK_SET_01");
 static string auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
 static string r_test_3 =  language.Get("R_TEST_03");
 static string res_factory =  language.Get("R_FACTORY");
+static string change_passwd =  language.Get("CHANGE_PASSWD");
+static string change_success =  language.Get("CHANGE_SUCCESS");
 static string north_set_1 =  language.Get("NORTH_SET_1");
 static string ip_set_2 =  language.Get("IP_SET_2");
 static string ip_whitelist_3 =  language.Get("IP_WHITE_3");
@@ -123,6 +127,9 @@ static void RloadLanguage(){
 
     input_g_num =  language.Get("INPUT_G_NUM");
     input_passwd =  language.Get("INPUT_PASSWD");
+    change_passwd =  language.Get("CHANGE_PASSWD");
+    change_success =  language.Get("CHANGE_SUCCESS");
+    input_new_passwd =  language.Get("INPUT_NEW_PASSWD");
     input_ip =  language.Get("INPUT_IP");
     input_netmask =  language.Get("INPUT_NETMASK");
     input_gw =  language.Get("INPUT_GW");
@@ -318,6 +325,8 @@ XbmUIV3::XbmUIV3()
     this->lbProjectSet->AddItem((char*)auto_addr_2.c_str());    //自动编址
     this->lbProjectSet->AddItem((char*)r_test_3.c_str());       //内阻测试
     this->lbProjectSet->AddItem((char*)res_factory.c_str());    //恢复出厂
+    this->lbProjectSet->AddItem((char*)change_passwd.c_str());    //修改密码
+
     this->lbProjectSet->AddEventHandler(this);
     this->wProjectSet->AddWidget(this->lbProjectSet);
 
@@ -555,6 +564,25 @@ XbmUIV3::XbmUIV3()
     // this->lPasswd->SetText("请输入密码");
     this->lPasswd->SetText(input_passwd.c_str());
     this->wPasswd->AddWidget(this->lPasswd);
+
+////////////////////////////////new passwd
+    this->wNewPasswd = wm->CreateWindow("NewPassword");
+    this->wNewPasswd->SetParent(this->wMain);
+    this->teNewPasswd = new TextEditV3(this->wNewPasswd, 0, 15, 128, 16);
+    this->teNewPasswd->SetTipMessage((char*)"  ");
+    this->teNewPasswd->SetMaxInputLength(4);
+    this->teNewPasswd->SetPassword(true);
+    this->teNewPasswd->AddEventHandler(this);
+    this->wNewPasswd->AddWidget(this->teNewPasswd);
+    this->lNewPasswd = new widget::Label(this->wNewPasswd, 0, 0, 128, 16);
+    // this->lPasswd->SetText("请输入密码");
+    this->lNewPasswd->SetText(input_new_passwd.c_str());
+    this->wNewPasswd->AddWidget(this->lNewPasswd);
+
+    this->wChangePasswdResult= wm->CreateWindow("NewPasswordResult");
+    this->wChangePasswdResult->SetParent(this->wNewPasswd);
+    this->lChangePasswdResult = new widget::Label(this->wChangePasswdResult, 0,8, 128, 16);
+    this->wChangePasswdResult->AddWidget(this->lChangePasswdResult);
 
     this->wNet = wm->CreateWindow("Net");
     this->wNet->SetParent(this->wMain);
@@ -915,6 +943,7 @@ XbmUIV3::XbmUIV3()
     });
     dgGroupInfo->SetMaxXY(3,-1);
     winGroupInfo->AddWidget(dgGroupInfo);
+    passwdStore_ = ConfigAuth::GetInstance().GetLcdPasswd();
 }
 
 void XbmUIV3::getNetWorkInfo() {
@@ -1115,6 +1144,10 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         case 3:     //恢复出场
             this->wRestore->Show();
             break;
+        case 4:    //修改密码
+            this->wNewPasswd->Show();
+            this->teNewPasswd->ClearText();
+            break;
         default:
             break;
         }
@@ -1172,7 +1205,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
     auto &language = ConfigLanguage::GetInstance();
     if (w == this->tePasswd) //密码确认输入
     {
-        if (!strcmp(txt, "4321"))
+        if (!strcmp(txt, passwdStore_.c_str()))
         {
             switch (this->menuLevel)
             {
@@ -1424,6 +1457,11 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         }
         m_iGroupIndex=grpNum;
         this->winGroupInfo->Show();
+    }else if(w==teNewPasswd) {
+        passwdStore_ = std::string(txt);
+        ConfigAuth::GetInstance().SetLcdPasswd(passwdStore_);
+        lChangePasswdResult->SetText("密码修改成功");
+        wChangePasswdResult->Show();
     }
 }
 

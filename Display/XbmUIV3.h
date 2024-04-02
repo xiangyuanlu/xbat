@@ -191,6 +191,14 @@ private:
     Window *wNetSetResult;
     widget::Label *lNetSetResult;
 
+//new password
+    Window *wNewPasswd;
+    TextEditV3 *teNewPasswd;
+    widget::Label *lNewPasswd;
+    Window *wChangePasswdResult;
+    widget::Label *lChangePasswdResult;
+    std::string passwdStore_;
+
     string ipaddress1="192.168.005.249";
     string netmask1="255.255.255.000";
     string gateway1="192.168.005.001";
