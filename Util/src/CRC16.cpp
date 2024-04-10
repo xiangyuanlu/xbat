@@ -1,8 +1,8 @@
 
 #include "CRC16.h"
 
-namespace xbat {
-namespace util {
+namespace Xbat {
+namespace Util {
 
 uint16_t CRC16::crcTable[256] = {
 

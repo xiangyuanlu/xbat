@@ -13,8 +13,8 @@
 #include <sstream>
 #include <thread>
 
-namespace xbat {
-namespace util {
+namespace Xbat {
+namespace Util {
 
 //格式："2019-07-18 12:00:00"
 string CTime::GetSystemTime() {

@@ -119,6 +119,10 @@ string UtilString::ExpanString(const string &inputStr, int targetLen){
     return inputStr + expanStr;
 }
 
+int UtilString::DecStringToInt(const string &srcStr) {
+    char *end;
+    return static_cast<int>(strtol(srcStr.c_str(), &end, 10));
+}
 
 }
 }

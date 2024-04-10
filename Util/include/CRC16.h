@@ -4,9 +4,8 @@
 #include <string>
 
 using namespace std;
-namespace xbat {
-
-namespace util {
+namespace Xbat {
+namespace Util {
 
 class CRC16 {
  public:

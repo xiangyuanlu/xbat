@@ -21,6 +21,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/HwAgent.cpp"
         "src/XSplit.cpp"
         "src/SslTools.cpp"
+        "src/Shell.cpp"
         )
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)

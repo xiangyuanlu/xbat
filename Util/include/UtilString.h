@@ -27,6 +27,7 @@ public:
 
     static string ExpanString(const string &inputStr, int targetLen);
 
+    static int DecStringToInt(const string &srcStr);
 };
 }
 }
