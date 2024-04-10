@@ -81,7 +81,7 @@ static string running =  language.Get("RUNNING");
 static string alarm_str =  language.Get("ALARM");
 static string normal =  language.Get("NORMAL");
 //for cn
-static string project_config =  language.Get("PROJECT_CONFIG");
+static string project_config =  language.Get("PROJECT_CONFIG_03");
 static string version =  language.Get("VERSION");
 static string net_set_1 =  language.Get("NETWORK_SET_01");
 static string auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
@@ -177,7 +177,7 @@ static void RloadLanguage(){
     alarm_str =  language.Get("ALARM");
     normal =  language.Get("NORMAL");
     //new add
-    project_config =  language.Get("PROJECT_CONFIG");
+    project_config =  language.Get("PROJECT_CONFIG_03");
     version =  language.Get("VERSION");
     net_set_1 =  language.Get("NETWORK_SET_01");
     auto_addr_2 =  language.Get("AUTO_ADDRESS_02");
