@@ -9,13 +9,14 @@
 #include <UserLog.h>
 #include <GroupManager.h>
 #include <NorthManager.h>
+#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Transfer;
 using namespace Xbat::Config;
 using namespace Xbat::XNorth;
-
+static bool is_ssl = false;
 //获取端口列表，包含模块数量、编址状态
 void handlePortList(request& req, response& res) {
     json jsData;
@@ -44,6 +45,8 @@ void handleAutoAddr(request& req, response& res) {
     json js = json::parse(bodyStr.c_str());
     int32_t port = js["port"].get<int32_t>();
 
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
@@ -59,6 +62,8 @@ void handleAutoAddr(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = r_testing;     //"内阻测试中";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_R_TESTING"), "");
             return;
         }
     }
@@ -67,6 +72,8 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = m_sleeping;        //"休眠状态下，无法编址";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_SLEEPING"), "");
         return;
     }
 
@@ -77,6 +84,8 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port invalid";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_PORT_ILLEGAL"), "");
         return;
     }
     int rc = xbus->ExcAutoAddress();
@@ -104,6 +113,8 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "SUCCESS"), "");
         return;
     }
 
@@ -114,6 +125,8 @@ void handleAutoAddr(request& req, response& res) {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = msg;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+                            language.Get(lg, "RE_ADDRESS"),language.Get(lg, "FAILED_ADDRESS_XBUS_BUSY"), "");
     return;
     //编址中，无法再进行编址  内阻测试中，无法进行编址  波特率设置中，无法进行编址 端口忙，无法进行编址
     //直接编址并先返回已经启动自动编址
@@ -369,6 +382,8 @@ void handleTest(request& req, response& res) {
     auto& language = ConfigLanguage::GetInstance();
     std::string r_test_f = language.Get(lg, "R_TEST_F") +" "+ language.Get(lg, "T_TOO_HIGH_OR_FREQUENTLY");
     std::string m_test_f = language.Get(lg, "MANUAL_TEST_F") ;
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     if (rc != 0 || value <= ERROR_DATA_VALUE + 1) {
         rJson["error_code"] = to_string(rc);
@@ -379,6 +394,8 @@ void handleTest(request& req, response& res) {
 
         }
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                            language.Get(lg, "MANUAL_TEST"), r_test_f, "");
         return;
     }
 
@@ -387,6 +404,8 @@ void handleTest(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                            language.Get(lg, "MANUAL_TEST"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleClearAlarm(request& req, response& res) {
@@ -410,7 +429,16 @@ void handleClearAlarm(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                    language.Get(lg, "CLEAR_SENSOR_ALARM"), language.Get(lg, "SUCCESS"), "");
+
 }
+
 
 void handleSetSensor(request& req, response& res) {
     json rJson;
@@ -421,6 +449,12 @@ void handleSetSensor(request& req, response& res) {
     int32_t type = js["type"].get<int32_t>();
     int32_t baudrate = js["baudrate"].get<int32_t>();
     int32_t index = js["index"].get<int32_t>();
+
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
 
     int rc = 1;
     auto xbus = XbusManager::GetInstance().GetXbus(port);
@@ -435,9 +469,11 @@ void handleSetSensor(request& req, response& res) {
             }else{
                 sensor->SetSleepStatusSync(SENSOR_SLEEP);
             }
-            rJson["error_code"] = "000";
+            rJson["error_code"] = "00";
             rJson["error_msg"] = "Set port index sleep or weak Succeed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                    language.Get(lg, "MOD_SLEEP_UPDATE"), language.Get(lg, "SUCCESS"), "");
         }
         return;
     }
@@ -448,16 +484,29 @@ void handleSetSensor(request& req, response& res) {
             rJson["error_code"] = "00";
             rJson["error_msg"] = "Succeed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                        language.Get(lg, "MOD_INFO_UPDATE"), language.Get(lg, "SUCCESS"), "");
             return;
         }
     }
+
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
+                language.Get(lg, "MOD_INFO_UPDATE"), language.Get(lg, "FAILED"), "");
 }
 
 void handleFirmware(request &req, response &res) {
     json rJs;
+
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    std::string op_str = "SUCCESS";
+
     if (req.get_content_type() == content_type::multipart) {
         auto &files = req.get_upload_files();
         string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/firmware.bin";
@@ -465,6 +514,22 @@ void handleFirmware(request &req, response &res) {
             ::remove(filePath.c_str());
         }
         for (auto &file : files) {
+            std::string full_file = file.get_file_path();
+            auto type_pos = full_file.find_last_of(".");
+            std::string file_type = full_file.substr(type_pos+1);
+
+            struct stat s_info;
+            stat(full_file.c_str(), &s_info);
+
+            if("bin" != file_type || s_info.st_size > 1024*1024) {
+                rJs["error_code"] = "99";
+                rJs["error_msg"] = "upgrade file type != bin or size > 1M";
+                res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+                ::remove(full_file.c_str());
+                OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                  "firmware.bin", language.Get(lg, "FAILED_UPGRADE_LARGE_NOT_BIN"), "");
+                return;
+            }
             rename( file.get_file_path().c_str(), filePath.c_str());
         }
 
@@ -472,6 +537,8 @@ void handleFirmware(request &req, response &res) {
             rJs["error_code"] = "99";
             rJs["error_msg"] = "upgrade file cannot access";
             res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                  "firmware.bin", language.Get(lg, "FAILED_UPGRADE_NOT_READ"), "");
             return;
         }
 
@@ -483,13 +550,17 @@ void handleFirmware(request &req, response &res) {
         } else {
             rJs["error_code"] = to_string(rc);
             rJs["error_msg"] = "upgrade file check fail.";
+            op_str = "FAILED";
         }
     } else {
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed";
+        op_str = "FAILED";
     }
 
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                  "firmware.bin", op_str, "");
 }
 
 void handleUpgrade(request& req, response& res) {
@@ -501,11 +572,21 @@ void handleUpgrade(request& req, response& res) {
     int32_t type = js["type"].get<int32_t>();
     int32_t addr = js["addr"].get<int32_t>();
 
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+
+    std::string op_str = "SUCCESS";
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus == nullptr) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_PORT_ERR"), "");
         return;
     }
 
@@ -514,6 +595,8 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Protocol < 2, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_PROTOCOL_LOW"), "");
         return;
     }
 
@@ -522,6 +605,8 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Xbus BUSY, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_XBUS_BUSY"), "");
         return;
     }
 
@@ -538,6 +623,8 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "addr error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
+                            language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_ADDRESS_ERROR"), "");
         return;
     }
 
@@ -568,6 +655,7 @@ void handleUpgrade(request& req, response& res) {
     } else {
         rJson["error_code"] = to_string(rc);
         rJson["error_msg"] = "Failed";
+        op_str = "FAILED";
     }
     FirmwareManager::GetInstance().SetUpgradeSensor(port, addr, type);
     xbus->SetXbusStatus(XBUS_FREE);
@@ -582,6 +670,8 @@ void handleUpgrade(request& req, response& res) {
 //        std::this_thread::sleep_for(1000ms);
 //    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"),r_addr,
+                language.Get(lg, "UPGRADE"), op_str, "");
 }
 
 void handleResult(request& req, response& res) {
@@ -763,6 +853,7 @@ void handleSensorVersion(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
 void handleSensorCali(request& req, response& res) {
     json rJson;
     auto body = req.body();
@@ -780,16 +871,20 @@ void handleSensorCali(request& req, response& res) {
         caliValue = js["value"].get<float>();
     }
 
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+
     auto xbus = XbusManager::GetInstance().GetXbus(port);
     if (xbus == nullptr) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+                        language.Get(lg, "CALIBRATE"), language.Get(lg, "FAILED"), "");
     }
-
-    auto lgv = req.get_header_value("Accept-language");
-    std::string lg = {lgv.begin(), lgv.end()};
-    auto& language = ConfigLanguage::GetInstance();
 
     string errMsg = "";
     if (sensor_type == 0) {//内阻校准，对值进行限制
@@ -823,6 +918,8 @@ void handleSensorCali(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = errMsg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+                        language.Get(lg, "CALIBRATE"), errMsg, "");
             return;
         }
     }
@@ -935,15 +1032,15 @@ void handleSensorCali(request& req, response& res) {
     }
     if ((rc != 0 || rtValue <= ERROR_DATA_VALUE+1) && addr != 0) {
         if (sensor_type == 0 && cmd_type == 1 && rc >= -2) {
-            auto lgv = req.get_header_value("Accept-language");
-            std::string lg = {lgv.begin(), lgv.end()};
-            auto& language = ConfigLanguage::GetInstance();
             rJson["error_msg"] = language.Get(lg, "INTERVAL_SHORT_OR_TMP_HIGH_TYR_LATER");//"内阻校准时间间隔过短或温度过高，请稍后再试";
         } else {
             rJson["error_msg"] = "Failed";
         }
         rJson["error_code"] = to_string(rc);
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+                language.Get(lg, "CALIBRATE"), language.Get(lg, "INTERVAL_SHORT_OR_TMP_HIGH_TYR_LATER"), "");
+
         return;
     }
 
@@ -964,6 +1061,8 @@ void handleSensorCali(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+                language.Get(lg, "CALIBRATE"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleTestStatus(request& req, response& res) {
@@ -1106,6 +1205,7 @@ void InitXbusHandler(std::shared_ptr<cinatra::http_server> server) {
         SPDLOG_ERROR("init server null");
         return;
     }
+    is_ssl = false;
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList, check_host{});//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
     server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList, check_host{});//查询内阻模块编号列表
@@ -1133,6 +1233,7 @@ void InitXbusHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
         SPDLOG_ERROR("init server null");
         return;
     }
+    is_ssl = true;
     server->set_http_handler<GET>("/api/v3/bat/port/list", handlePortList, check_host{});//获取端口列表
     server->set_http_handler<POST>("/api/v3/bat/port/autoaddress", handleAutoAddr, check_host{}, log_user{});//端口 - 自动编址
     server->set_http_handler<GET>("/api/v3/bat/group/r_num_list", handleBatRIndexList, check_host{});//查询内阻模块编号列表

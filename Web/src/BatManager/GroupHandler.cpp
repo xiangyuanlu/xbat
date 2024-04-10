@@ -29,6 +29,8 @@ using namespace Xbat;
 using namespace Xbat::Util;
 using namespace Xbat::Config;
 
+static bool is_ssl = false;
+
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
     json jsData;
@@ -64,7 +66,7 @@ void handleAddGroup(request& req, response& res) {
     int v_port_index = 0;
     int v_index = 0;
 
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto lgv = req.get_header_value("Accept-language");
@@ -372,7 +374,7 @@ void handleGroup(request& req, response& res) {
         groupMgr.DelGroup(groupId);
         AlarmManager::GetInstance().DelAlarm(groupId);
 
-        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
         OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,language.Get(lg, "DEL_GROUP"),language.Get(lg, "SUCCESS"), "");
     }
@@ -387,7 +389,7 @@ void handleImportParam(request& req, response& res) {
     auto &language = ConfigLanguage::GetInstance();
 
     json rJson;
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     std::string op_str = "成功";
     //0--解析出参数和参数文件
@@ -530,7 +532,7 @@ void handleExportParam(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto &language = ConfigLanguage::GetInstance();
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
                                     language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
@@ -586,7 +588,7 @@ void handleGroupCollectR(request& req, response& res) {
         auto lgv = req.get_header_value("Accept-language");
         std::string lg = {lgv.begin(), lgv.end()};
         auto &language = ConfigLanguage::GetInstance();
-        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
         OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
                                     language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
@@ -630,7 +632,7 @@ void handleGroupCollectH(request& req, response& res) {
         std::string lg = {lgv.begin(), lgv.end()};
         auto &language = ConfigLanguage::GetInstance();
 
-        string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+        string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
         OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
                             language.Get(lg, "ADVANCE_SET"), language.Get(lg, "SUCCESS"), "");
@@ -680,7 +682,7 @@ void handleExportThreshold(request& req, response& res,const std::string&lg) {
         ::close(fd);
         system("sync");
     }
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
@@ -794,7 +796,7 @@ void handleGroupThreshold(request& req, response& res) {
 
 void handleImportThreshold(request& req, response& res) {
     json rJson;
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
@@ -1087,7 +1089,7 @@ void handleGroupRTest(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto &language = ConfigLanguage::GetInstance();
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto body = req.body();
@@ -1248,7 +1250,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     string context = "";
 
     auto &language = ConfigLanguage::GetInstance();
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
     auto SaveFile = [&] () {
@@ -1468,7 +1470,7 @@ void handleCaliFile(request& req, response& res, const std::string&lg) {
         ::close(fd);
         system("sync");
     }
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
                             language.Get(lg, "BATCH_EXPORT"), language.Get(lg, "SUCCESS"), "");
@@ -1477,7 +1479,7 @@ void handleCaliFile(request& req, response& res, const std::string&lg) {
 
 void handleCaliFileImport(request& req, response& res) {
     json rJson;
-    string r_host = req.get_conn<cinatra::SSL>()->remote_address();
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     std::string op_str = "SUCCESS";
     auto &language = ConfigLanguage::GetInstance();
@@ -1714,6 +1716,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
         SPDLOG_ERROR("init server null");
         return;
     }
+    is_ssl = false;
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList,check_host{});//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam, check_host{}, log_user{});//电池组 - 导入放电参数
@@ -1741,6 +1744,7 @@ void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
         SPDLOG_ERROR("init server null");
         return;
     }
+    is_ssl = true;
     server->set_http_handler<GET>("/api/v3/bat/group/list", handleGroupList,check_host{});//电池组 - 获取列表
     server->set_http_handler<GET, POST, DEL>("/api/v3/bat/group", handleGroup, check_host{}, log_user{});//电池组 - 获取单个电池组信息/新增/更改/删除
     server->set_http_handler<POST>("/api/v3/bat/group/param_import", handleImportParam, check_host{}, log_user{});//电池组 - 导入放电参数

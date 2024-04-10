@@ -22,6 +22,7 @@ using namespace Xbat::Util;
 using namespace Xbat::XNorth;
 
 static string ip_self = "-";
+static bool is_ssl = false;
 
 void handleWhitelist(request& req, response& res) {
   json rJson;
@@ -61,15 +62,24 @@ void handleWhitelist(request& req, response& res) {
     string end_ip = string(req.get_query_value("end_ip"));
     rc = config.DelWhiteList(start_ip, end_ip);
   }
-
+  std::string op_rst = "SUCCESS";
   if (rc == 0) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
   } else {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
+    op_rst = "FAILED";
   }
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "IP_WHITE"), r_addr,
+                                  language.Get(lg, "IP_WHITE_CONFIG"), op_rst, "");
 }
 
 void handleNetWork(request& req, response& res) {
@@ -86,6 +96,12 @@ void handleNetWork(request& req, response& res) {
     jsData["mac"] = std::get<3>(data);
     rJson["data"] = jsData;
   } else {
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
@@ -94,11 +110,16 @@ void handleNetWork(request& req, response& res) {
       string mask = js["mask"].get<string>();
       string gateway = js["gateway"].get<string>();
       bRet = Network::SetNetwork(ip, mask, gateway);
+      OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "CONFIG_NET"), r_addr,
+                                  language.Get(lg, "CONFIG_NET"), language.Get(lg, "SUCCESS"), "");
     } catch (const std::exception& e) {
       json rJson;
       rJson["error_code"] = "99";
       rJson["error_msg"] = "Add failed, param error";
       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "CONFIG_NET"), r_addr,
+                                  language.Get(lg, "CONFIG_NET"), language.Get(lg, "FAILED"), "");
+
       return;
     }
   }
@@ -119,11 +140,19 @@ void handleTempThreshold(request& req, response& res) {
   string bodyStr = string(body.begin(), body.end());
   json js = json::parse(bodyStr.c_str());
 
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+
   float t_max = js["t_max"].get<float>();
   float t_min = js["t_min"].get<float>();
   if (t_min >= t_max) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
+                      language.Get(lg, "SET_ENV_TEMP_THRESHOLD"), language.Get(lg, "FAILED"), "");
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
     return;
   }
@@ -134,8 +163,11 @@ void handleTempThreshold(request& req, response& res) {
 
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
+                      language.Get(lg, "SET_ENV_TEMP_THRESHOLD"), language.Get(lg, "SUCCESS"), "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
+
 
 void handleNorth(request& req, response& res) {
   json rJson;
@@ -257,7 +289,21 @@ void handleNorth(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+  if (req.get_method() != "GET") {
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SOUTH_NORTH_CONFIG"), language.Get(lg, "NORTH_COMM"), r_addr,
+                                  language.Get(lg, "SETTING"), language.Get(lg, "SUCCESS"), "");
+  }
 }
+
+
+
+
 
 void handleOperation(request& req, response& res) {
   json rJson;
@@ -265,6 +311,13 @@ void handleOperation(request& req, response& res) {
   string bodyStr = string(body.begin(), body.end());
   json js = json::parse(bodyStr.c_str());
   int action = js["action"].get<int>();
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+
   if (action == 0) {
     //等待超时再重启
     auto rebootHandler = [&]() {
@@ -275,6 +328,8 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SYS_REBOOT"), r_addr,
+                                  language.Get(lg, "REBOOT"), language.Get(lg, "SUCCESS"), "");
   } else {
     auto rebootHandler = [&]() {
       // 等待1000ms，足够回复resp给网页的时间
@@ -309,6 +364,8 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
+                                  language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "SUCCESS"), "");
   }
 
   rJson["error_code"] = "00";
@@ -318,6 +375,14 @@ void handleOperation(request& req, response& res) {
 
 void handleUpdateFile(request& req, response& res) {
   json rJs;
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+  std::string op_res = "SUCCESS";
+
   if (req.get_content_type() == content_type::multipart) {
     auto& files = req.get_upload_files();
     string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/upgrade.tgz";
@@ -326,6 +391,23 @@ void handleUpdateFile(request& req, response& res) {
     }
 
     for (auto& file : files) {
+
+      std::string full_file = file.get_file_path();
+      auto type_pos = full_file.find_last_of(".");
+      std::string file_type = full_file.substr(type_pos+1);
+
+      struct stat s_info;
+      stat(full_file.c_str(), &s_info);
+
+      if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "Failed file type not tgz or too large";
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
+                                  "upgrade.tgz", language.Get(lg, "FAILED_UPGRADE_LARGE_NOT_TGZ"), "");
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        ::remove(full_file.c_str());
+        return;
+      }
       rename(file.get_file_path().c_str(), filePath.c_str());
     }
 
@@ -341,8 +423,10 @@ void handleUpdateFile(request& req, response& res) {
   } else {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
+    op_res = "FAILED";
   }
-
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
+                                  "upgrade.tgz", op_res, "");
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -417,6 +501,12 @@ bool SystemUpdate() {
 
 void handleSystemUpdate(request& req, response& res) {
   json rJs;
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+
   if (req.get_method() == "POST") {
     handleUpdateFile(req, res);
   }
@@ -425,11 +515,15 @@ void handleSystemUpdate(request& req, response& res) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
+                                  language.Get(lg, "SYS_MANAGE"), language.Get(lg, "FAILED"), "");
     return;
   }
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Okay";
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
+                                  language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleTime(request& req, response& res) {
@@ -450,6 +544,16 @@ void handleTime(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  if (req.get_method() != "GET"){
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "PROJECT_CONFIG"), language.Get(lg, "SETTING"), r_addr,
+                                    language.Get(lg, "SET_SYS_TIME"), language.Get(lg, "SUCCESS"), "");
+  }
+
 }
 
 void handleSystemInfo(request& req, response& res) {
@@ -471,16 +575,27 @@ void handleTimeSync(request& req, response& res) {
   bool auto_update = js["auto_update"].get<bool>();
   bool now_update = js["now_update"].get<bool>();
   int ret = G3000Manager::GetInstance().SetSystemTimeSync(time_server, auto_update, now_update);
+  std::string op_res = "SUCCESS";
+
   if (ret == 0) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
   } else {
     rJson["error_code"] = "1";
     rJson["error_msg"] = "Failed";
+    op_res = "FAILED";
   }
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "PROJECT_CONFIG"), language.Get(lg, "SETTING"), r_addr,
+                                    language.Get(lg, "SYS_TIME_SYNC"), op_res, "");
 }
 
 void handleRelay(request& req, response& res) {
@@ -554,6 +669,19 @@ void handleSleepConfig(request& req, response& res) {
     nConfig.FileChange();
     nConfig.Save();
     NorthManager::GetInstance().SetSleepConfig(status, time);
+
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+
+    std::string op_str = language.Get(lg, "SLEEP_MOD_OPEN");
+    if (0 == status) {
+      std::string op_str = language.Get(lg, "SLEEP_MOD_OPEN");
+    }
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "COLLECT_PARAM_SET"), r_addr,
+                      op_str, language.Get(lg, "SUCCESS"), "");
   }
 
   rJson["error_code"] = "00";
@@ -625,10 +753,25 @@ void HandleSystemBackup(request& req, response& res) {
 
   cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
   system(cmd.c_str());
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "BACKUP"), r_addr,
+                                    language.Get(lg, "BACKUP_DOWNLOAD"), "成功", "");
+
 }
 
 void handleSystemImport(request& req, response& res) {
   json rJson;
+
+  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  std::string r_addr = r_host.substr(0, r_host.find(":"));
+  auto lgv = req.get_header_value("Accept-language");
+  std::string lg = {lgv.begin(), lgv.end()};
+  auto& language = ConfigLanguage::GetInstance();
 
   auto& files = req.get_upload_files();
   string curPath = ConfigGlobal::GetInstance().CurrentDir();
@@ -639,6 +782,20 @@ void handleSystemImport(request& req, response& res) {
   }
 
   for (auto& file : files) {
+    std::string full_file = file.get_file_path();
+    auto type_pos = full_file.find_last_of(".");
+    std::string file_type = full_file.substr(type_pos+1);
+    struct stat s_info;
+      stat(full_file.c_str(), &s_info);
+      if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "Failed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        remove(full_file.c_str());
+        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
+                                    language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "FAILED"), "");
+        return;
+      }
     rename(file.get_file_path().c_str(), filePath.c_str());
   }
 
@@ -677,6 +834,8 @@ void handleSystemImport(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
+                                    language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleSystemCancel(request& req, response& res) {
@@ -702,9 +861,9 @@ void handleLcdLanguage(request& req, response& res) {
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
-    string lg = js["language"].get<string>();
+    string lg_set = js["language"].get<string>();
 
-    auto rt =  nConfig.SetLanguage(lg);
+    auto rt =  nConfig.SetLanguage(lg_set);
     if (false == rt) {
       rJson["error_code"] = "1";
       rJson["error_msg"] = "Failed";
@@ -714,6 +873,15 @@ void handleLcdLanguage(request& req, response& res) {
     nConfig.FileChange();
     nConfig.Save();
     }
+
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    std::string set_rt = false == rt ? "FAILED" : "SUCCESS";
+    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SYS_MANAGE"), r_addr,
+                                    language.Get(lg, "LCD_LANGUAGE"), set_rt, "");
   }
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
@@ -1099,11 +1267,96 @@ static void checkFriendHandler() {
     }
   };
 
+void handleStorageInfo(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  rJson["data"] = gMng.GetStorageInfo();
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSystemOpRecord(request& req, response& res) {
+  json rJson;
+  auto body = req.body();
+  string bodyStr = string(body.begin(), body.end());
+  json js = json::parse(bodyStr.c_str());
+  auto js_page = js["page"];
+  int page_number = js_page["number"];
+  int page_size = js_page["size"];
+
+  std::string where_desc = "";
+  std::string where_t_gt = "";
+  std::string where_t_lt = "";
+  std::string where_user = "";
+
+  json js_where_terms = js["where"][0]["terms"];
+  int where_term_c = js_where_terms.size();
+  for(int i = 0; i< where_term_c; i++){
+    std::string field_v = js_where_terms[i]["field"];
+    std::string op_v = js_where_terms[i]["operator"];
+    std::string value_v = js_where_terms[i]["value"];
+
+    if (field_v == "desc") {
+            where_desc = value_v;
+    } else if (field_v == "time") {
+        if (op_v == "gt") {
+            where_t_gt = value_v;
+        } else if (op_v == "lt") {
+            where_t_lt = value_v;
+        }
+    } else if (field_v == "user") {
+        where_user = value_v;
+    } else {
+        continue;
+    }
+  }
+
+  std::string sort_field = js["sorts"][0]["field"];
+  std::string sort_type = js["sorts"][0]["type"];
+
+  SPDLOG_TRACE(" handle op log number:{0} size:{1} gt:{2} lt:{3} field:{4} type:{5}", page_number, page_size, where_t_gt, where_t_lt, sort_field, sort_type);
+
+  S_OpLogResult log_result;
+  int res_count = 0;
+  OpLog::GetInstance().GetOpLog(log_result, where_user, where_t_gt, where_t_lt, where_desc, sort_field, sort_type, page_number, page_size, res_count);
+  int log_count = log_result.id.size();
+  json js_data;
+  auto res_arr = json::array();
+
+  SPDLOG_TRACE(" log_return:{0} log_count:{1}",res_count,log_count);
+  for(int i=0; i<log_count; i++){
+    json js_obj;
+    js_obj["id"] = log_result.id[i];
+    js_obj["user"] = log_result.user[i];
+    js_obj["module"] = log_result.module[i];
+    js_obj["type"] = log_result.type[i];
+    js_obj["ip"] = log_result.ip[i];
+    js_obj["desc"] = log_result.desc[i];
+    js_obj["result"] = log_result.result[i];
+    js_obj["time"] = log_result.time[i];
+    res_arr.push_back(js_obj);
+  }
+
+  js_data["records"] = res_arr;
+  json rsp_page;
+  rsp_page["size"] = 20;
+  rsp_page["number"] = page_number;
+  rsp_page["total"] = res_count;
+  js_data["page"] = rsp_page;
+
+  rJson["data"] = js_data;
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   if(nullptr == server){
       SPDLOG_ERROR("init server null");
       return;
   }
+  is_ssl = false;
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
@@ -1137,6 +1390,9 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
+  server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
+  server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
+
   // auto checkFriendHandler = [&]() {
   //   auto& cfg = ConfigFriend::GetInstance();
   //   while (true)
@@ -1173,6 +1429,7 @@ void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
       SPDLOG_ERROR("init server null");
       return;
   }
+  is_ssl = true;
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
                                            log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
@@ -1206,6 +1463,8 @@ void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
+  server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
+  server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
   std::thread checkThread(checkFriendHandler);
   checkThread.detach();
 }
