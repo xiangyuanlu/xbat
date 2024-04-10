@@ -14,6 +14,9 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include "../../Version/version.h"
+#include <Shell.h>
+#include <UtilString.h>
+#include <vector>
 
 #define XBAT_MAX_GROUP_NUM 16 //从0开始
 
@@ -447,6 +450,79 @@ tuple<string , string> G3000Manager::GetVersion(){
     }
 
     return {fw_version_,swVer};
+}
+
+
+// void handleGroupList(request& req, response& res) {
+//     json jsData;
+//     json listJson = json::array();
+
+//     //调用GroupManager获取对应组，然后调用接口获取
+//     GroupManager& groupMgr = GroupManager::GetInstance();
+//     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+//         auto group = groupMgr.GetGroup(i);
+//         if (group) {
+//             auto js = group->GetInfo();
+//             listJson.push_back(js);
+//         }
+//     }
+//     json rJson;
+//     jsData["list"] = listJson;
+//     rJson["data"] = jsData;
+//     rJson["error_code"] = "00";
+//     rJson["error_msg"] = "Succeed";
+//     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+// }
+
+
+static string formatBlockSize(const string &src, const string &sUnit) {
+  string rtn;
+  float fSrc = atol(src.c_str());
+  if (sUnit == "G") {
+    rtn = to_string(fSrc / 1024 / 1024);
+    rtn = rtn.substr(0, rtn.find(".") + 3) + "G";
+  } else if (sUnit == "M") {
+    rtn = to_string(fSrc / 1024);
+    rtn = rtn.substr(0, rtn.find(".") + 3) + "M";
+  }
+  return rtn;
+}
+
+json G3000Manager::GetStorageInfo() {
+    json js;
+    json jsarray = json::array();
+    string result = "";
+    Shell::ExecCmdWithResultOriginal("df -k", result);
+
+    vector<string> lineStr;
+    lineStr = UtilString::splitString(result, "\n");
+
+    for (string &line : lineStr) {
+        vector<string> tempV = UtilString::splitString(line, " ");
+        if (tempV.size() >= 6) {
+            if (tempV[5].find("/home") != string::npos) {
+                json js;
+                js["name"] = "home";
+                js["description"] = "Disk";
+                js["size"] = formatBlockSize(tempV[1], "M");
+                js["used"] = formatBlockSize(tempV[2], "M");
+                js["avaliable"] = formatBlockSize(tempV[3], "M");
+                jsarray.push_back(js);
+            }
+
+            if (tempV[5].find("/media/mmcblk") != string::npos) {
+                json js;
+                js["name"] = "mnt";
+                js["description"] = "TF Card";
+                js["size"] = formatBlockSize(tempV[1], "M");
+                js["used"] = formatBlockSize(tempV[2], "M");
+                js["avaliable"] = formatBlockSize(tempV[3], "M");
+                jsarray.push_back(js);
+            }
+        }
+    }
+    js["blocks"] = jsarray;
+    return js;
 }
 
 }

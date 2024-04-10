@@ -47,6 +47,8 @@ public:
     void RestoreFactory();
     //os + sw
     tuple<string , string> GetVersion();
+    json GetStorageInfo();
+
 private:
     void OpenDevFile();
     void MeasureT();
