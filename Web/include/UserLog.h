@@ -17,16 +17,16 @@ struct check_host {
             return false;
         }
         //CRSF跨站伪造请求
-        auto referer = req. get_header_value("Referer");
-        auto headerHost = req. get_header_value("Host");
-        if(!referer.empty()){
-            if(headerHost.empty()){
-                return false;
-            }
-            if(std::string_view::npos == referer.find(headerHost)){
-                return false;
-            }
-        }
+        // auto referer = req. get_header_value("Referer");
+        // auto headerHost = req. get_header_value("Host");
+        // if(!referer.empty()){
+        //     if(headerHost.empty()){
+        //         return false;
+        //     }
+        //     if(std::string_view::npos == referer.find(headerHost)){
+        //         return false;
+        //     }
+        // }
 
         auto url = string(req.get_url());
         //登录时，直接返回，session未建立，不能检查session的有效性。
@@ -51,7 +51,8 @@ struct check_host {
 
         auto ptr = req.get_session();
         auto session = ptr.lock();
-        if (true == t_out || session == nullptr) {
+        // if (true == t_out || session == nullptr) {
+        if (true == t_out) {
             json rJs;
             rJs["error_code"] = "401";
             rJs["error_msg"] = "unauthorized";
