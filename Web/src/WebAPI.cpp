@@ -79,7 +79,7 @@ WebAPI::WebAPI() {
         chmod(up_dir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
     //init ssl
-    if(0 == confGbl.GetSafeMod()){
+    if(1 == confGbl.GetSafeMod()){
         server_ssl = std::make_shared<http_ssl_server>(std::thread::hardware_concurrency() + 10);   //+2 -> +10
         auto fs = cmrc::ssl::get_filesystem();
         auto cfgSsl = fs.open("ssl/server.crt");
