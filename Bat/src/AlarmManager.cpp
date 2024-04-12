@@ -323,6 +323,96 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
   return {"", ""};
 }
 
+std::tuple<std::string, std::string> AlarmInfo::GetAlarmModuleAndMsg() {
+  std::string lang = "lcd";
+  string sModule = to_string(group_ + 1) + "-" + GetName(lang);
+  string sContent = "";
+  auto &language = ConfigLanguage::GetInstance();
+
+  switch (alarmType_) {
+    case ALARM_R_CHANGE_TOO_LARGE:
+      sContent = language.Get("R_CHANGE_RATE_EX");
+      break;
+    case ALARM_R_EQUILIBRIUM_TOO_LARGE:
+      sContent = language.Get("R_IMBLANCE_EX");
+      break;
+      // 0x20 电压告警
+    case ALARM_V_FC_TOO_LARGE:  //浮充电压过大
+      sContent = language.Get("V_FLOAT_EX");
+      break;
+    case ALARM_V_FC_TOO_SMALL:  //浮充电压过小
+      sContent = language.Get("V_FLOAT_IN");
+      break;
+    case ALARM_V_CHARGE_TOO_LARGE:  //充电电压过大
+      sContent = language.Get("V_CHARGE_EX");
+      break;
+    case ALARM_V_DISCHARGE_TOO_SMALL:  //放电电压过小
+      sContent = language.Get("V_DISCHARGE_EX");
+      break;
+    case ALARM_V_EQUILIBRIUM_TOO_LARGE:  //电压均衡度过大
+      sContent = language.Get("V_IMBLANCE_EX");
+      break;
+    case ALARM_V_GROUP_TOO_LARGE:  //组电压过大
+      sContent =  language.Get("GV_EX");
+      break;
+    case ALARM_V_GROUP_TOO_SMALL:  //组电压过小
+      sContent = language.Get("GV_IN");
+      break;
+      // 0x40 温度告警
+    case ALARM_T_BATTERY_TOO_LARGE:
+      sContent = language.Get("BAT_TEMP_H");
+      break;
+    case ALARM_T_BATTERY_TOO_SMALL:
+      sContent = language.Get("BAT_TEMP_L");
+      break;
+    case ALARM_T_CHARGE_TOO_LARGE:
+      sContent = language.Get("BAT_TEMP_CHANGE_RATE_H");
+      break;
+      // 0x60 电流告警
+    case ALARM_I_CHARGE_TOO_LARGE:
+      sContent = language.Get("I_CHARGE_EX");
+      break;
+    case ALARM_I_DISCHARGE_TOO_LARGE:
+      // sName = to_string(group_ + 1) + "放电电流过大";
+      sContent = language.Get("I_DISCHARGE_EX");
+      break;
+      /*---以下属于系统类告警----*/
+    case ALARM_T_ENV_TOO_LARGE:
+      sContent = to_string(sIndex_) + language.Get("ENV_TEMP_H");
+      break;
+    case ALARM_T_ENV_TOO_SMALL:
+      sContent = language.Get("ENV_TEMP_L");
+      break;
+    case ALARM_BAT_COMMUNICATION_EXCEPTION:
+      if (addr_ > 0x9000) {
+        sContent = language.Get("V") + language.Get("MOD_COMM_F");
+      } else if (addr_ > 0x8000) {
+        sContent = language.Get("I") + language.Get("MOD_COMM_F");
+      } else {
+        sContent = language.Get("R") + language.Get("MOD_COMM_F");
+      }
+      break;
+    case ALARM_BAT_MEASURE_FAIL:
+      if (addr_ > 0x9000) {
+        sContent = language.Get("V") + language.Get("MOD_CONN_F");
+      } else if (addr_ > 0x8000) {
+        sContent = language.Get("I") + language.Get("MOD_CONN_F");
+      } else {
+        sContent = language.Get("R") + language.Get("MOD_CONN_F");
+      }
+      break;
+    case ALARM_PORT_COMMUNICATION_EXCEPTION:
+      sModule = "端口" + to_string(port_ + 1);
+      sContent = language.Get("PORT") + language.Get("COMM_F");
+      break;
+    default:
+      break;
+  }
+
+      return {sModule, sContent};
+}
+
+
 std::string AlarmInfo::GetName(const std::string &lg) {
   string name = "";
     auto &language = ConfigLanguage::GetInstance();

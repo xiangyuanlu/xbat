@@ -87,11 +87,17 @@ void DataGrid::OnDraw()
     disp->SetBrush(0, 0);
     disp->FillRectangle(x,y, width, height);
     disp->SetPen(0, 1);
+
+    if(1 == this->itemNum){
+        disp->DrawText(this->itemsHeader[0], -1, y, 128);
+        disp->DrawText(this->itemsValue[0], -1, y + 16, 128);
+        return;
+    }
+
     auto step = 128 / this->itemNum;
     for (int i = 0; i < this->itemNum; i++)
     {
         if(-1 != this->itemXPos[i]){
-            SPDLOG_TRACE("------ DataGrid ondraw, set pos:{0}", this->itemXPos[i]);
             disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
             disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
         }else{

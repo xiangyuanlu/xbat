@@ -768,11 +768,7 @@ XbmUIV3::XbmUIV3()
             std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
             //组号为0，查询环境温度告警及端口通讯故障告警
             //查询单个组  注 输入从1开始  取数据从0开始
-            if (grpNum == 0) {
-                grpNum = XBAT_MAX_GROUP_NUM;
-            } else {
-                grpNum -= 1;
-            }
+
             SPDLOG_TRACE("------ 00 group num:{0}", grpNum);
 
             aMng.GetRealTimeAlarm(grpNum, alarmList);
@@ -780,10 +776,12 @@ XbmUIV3::XbmUIV3()
                 this->lTip->SetText(no_data.c_str());  //无数据
                 return FAILED;
             }
+            SPDLOG_TRACE("------ alarmList size:{0}", alarmList.size());
+            dgAlarmDG->ClearItems();
 
             for (auto &alarm : alarmList) {
-            auto[sName, sValue] = alarm->GetAlarmData();
-            if (sName != "" || sValue != "") {
+            auto[sName, sContent] = alarm->GetAlarmModuleAndMsg();
+            if (sName != "" || sContent != "") {
                 //分生2行显示
                 char line1[80];
                 int line1Len=0;
@@ -791,62 +789,62 @@ XbmUIV3::XbmUIV3()
                 int cNum2=0;
                 char line2[80];
                 int line2Len=0;
-                char *c=(char*)sName.c_str();
+                memset(line1,0, 80);
+                memset(line2,0, 80);
+                char *c1=(char*)sName.c_str();
+                char *c2=(char*)sContent.c_str();
 
-                while(*c!='\0'){
-                    if(line1Len<40 && cNum1<12 ){ //最大12个字符 汉字占2个
-
-                        if(((*c) &0x80)==0){ //单字节
-                            line1[line1Len]=*c;
-                            line1Len++;
-                            c++;
-                            cNum1++;
-                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
-                            line1[line1Len]=*c;
-                            c++;
-                            line1[line1Len+1]=*c;
-                            c++;
-                            line1Len+=2;
-                            cNum1+=2;
-                        }else if(((*c) &0xf0) ==0xe0){ //三字节
-                            line1[line1Len]=*c;
-                            c++;
-                            line1[line1Len+1]=*c;
-                            c++;
-                            line1[line1Len+2]=*c;
-                            c++;
-                            line1Len+=3;
-                            cNum1+=2;
-                        }
-                    }else{
-                        line1[line1Len]=0;
-
-                        if(((*c) &0x80)==0){ //单字节
-                            line2[line2Len]=*c;
-                            line2Len++;
-                            c++;
-                            cNum2++;
-                        }else if( ((*c) &0xe0) ==0xc0) { //双字节
-                            line2[line2Len]=*c;
-                            c++;
-                            line2[line2Len+1]=*c;
-                            c++;
-                            line2Len+=2;
-                            cNum2+=2;
-                        }else if(((*c) &0xf0) ==0xe0){ //三字节
-                            line2[line2Len]=*c;
-                            c++;
-                            line2[line2Len+1]=*c;
-                            c++;
-                            line2[line2Len+2]=*c;
-                            c++;
-                            line2Len+=3;
-                            cNum2+=2;
-                        }
+                while(*c1!='\0'){
+                    if(((*c1) &0x80)==0){ //单字节
+                        line1[line1Len]=*c1;
+                        line1Len++;
+                        c1++;
+                        cNum1++;
+                    }else if( ((*c1) &0xe0) ==0xc0) { //双字节
+                        line1[line1Len]=*c1;
+                        c1++;
+                        line1[line1Len+1]=*c1;
+                        c1++;
+                        line1Len+=2;
+                        cNum1+=2;
+                    }else if(((*c1) &0xf0) ==0xe0){ //三字节
+                        line1[line1Len]=*c1;
+                        c1++;
+                        line1[line1Len+1]=*c1;
+                        c1++;
+                        line1[line1Len+2]=*c1;
+                        c1++;
+                        line1Len+=3;
+                        cNum1+=2;
                     }
                 }
-                line2[line2Len]=0;
 
+                while(*c2!='\0'){
+                    if(((*c2) &0x80)==0){ //单字节
+                        line2[line2Len]=*c2;
+                        line2Len++;
+                        c2++;
+                        cNum2++;
+                    }else if( ((*c2) &0xe0) ==0xc0) { //双字节
+                        line2[line2Len]=*c2;
+                        c2++;
+                        line2[line2Len+1]=*c2;
+                        c2++;
+                        line2Len+=2;
+                        cNum2+=2;
+                    }else if(((*c2) &0xf0) ==0xe0){ //三字节
+                        line2[line2Len]=*c2;
+                        c2++;
+                        line2[line2Len+1]=*c2;
+                        c2++;
+                        line2[line2Len+2]=*c2;
+                        c2++;
+                        line2Len+=3;
+                        cNum2+=2;
+                    }
+                }
+
+                SPDLOG_TRACE("------ alarm line1:{0}  line2:{1}", line1, line2);
                 dgAlarmDG->AddItem(line1,line2);
             }
             }
@@ -1253,13 +1251,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         } else {
             grpNum -= 1;
         }
-        AlarmManager::GetInstance().GetRealTimeAlarm(grpNum, alarmList);
         SPDLOG_TRACE("------ 01 group num:{0}", grpNum);
-        if (alarmList.empty()) {
-            this->lTip->SetText(no_data.c_str());  //无数据
-            return;
-        }
-
         m_iGroupIndex=grpNum;
         this->winAlarmDG->Show();
 

@@ -55,8 +55,12 @@ string ConfigLanguage::Get(const string &key){
     }
 
 string ConfigLanguage::Get(const string &language, const string &key){
-        string lg = lgAll.count(language) == 0 ? "zh-CN" : language;
-        return tableToml_[lg][key].value_or(key);
+        if("lcd" == language){
+            return Get(key);
+        }else{
+            string lg = lgAll.count(language) == 0 ? "zh-CN" : language;
+            return tableToml_[lg][key].value_or(key);
+        }
     }
 }
 }

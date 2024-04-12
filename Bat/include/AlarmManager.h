@@ -52,9 +52,10 @@ class AlarmInfo {
   char GetAlarmCmd();
   std::string GetContent(const std::string &lg = "zh-CN");
   std::tuple<std::string, std::string> GetAlarmData();  // LCD 显示使用
-  std::string GetName(const std::string &lg = "zh-CN");
+  std::string GetName(const std::string &lg);
   int GetSensorType();
   int GetInfoToChar(char* buf);
+  std::tuple<std::string, std::string> GetAlarmModuleAndMsg();  // new LCD 显示使用
 
  public:
   int port_;             //端口号
