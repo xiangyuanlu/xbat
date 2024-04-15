@@ -760,10 +760,10 @@ XbmUIV3::XbmUIV3()
         [&](int mod, int batNum, int field)->std::string{
             //mod batNum field do not use in alarm
             int grpNum = m_iGroupIndex;
-            if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
-                this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
-                return FAILED;
-            }
+            // if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
+            //     this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
+            //     return FAILED;
+            // }
             auto& aMng = AlarmManager::GetInstance();
             std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
             //组号为0，查询环境温度告警及端口通讯故障告警
@@ -772,10 +772,13 @@ XbmUIV3::XbmUIV3()
             SPDLOG_TRACE("------ 00 group num:{0}", grpNum);
 
             aMng.GetRealTimeAlarm(grpNum, alarmList);
-            if (alarmList.empty()) {
-                this->lTip->SetText(no_data.c_str());  //无数据
-                return FAILED;
-            }
+            // lTip do not belong DataGrid
+            // if (alarmList.empty()) {
+            //     SPDLOG_TRACE("------ alarmList empty ");
+
+            //     this->lTip->SetText(no_data.c_str());  //无数据
+            //     return FAILED;
+            // }
             SPDLOG_TRACE("------ alarmList size:{0}", alarmList.size());
             dgAlarmDG->ClearItems();
 
@@ -1243,7 +1246,6 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
             return;
         }
-        std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
         //组号为0，查询环境温度告警及端口通讯故障告警
         //查询单个组  注 输入从1开始  取数据从0开始, 应该i用 :?表达式来计算
         if (grpNum == 0) {
@@ -1251,6 +1253,17 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         } else {
             grpNum -= 1;
         }
+
+        auto& aMng = AlarmManager::GetInstance();
+        std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
+        //组号为0，查询环境温度告警及端口通讯故障告警
+        //查询单个组  注 输入从1开始  取数据从0开始
+        aMng.GetRealTimeAlarm(grpNum, alarmList);
+        if(alarmList.empty()){
+            this->lTip->SetText(no_data.c_str());  //无数据
+            return;
+        }
+
         SPDLOG_TRACE("------ 01 group num:{0}", grpNum);
         m_iGroupIndex=grpNum;
         this->winAlarmDG->Show();

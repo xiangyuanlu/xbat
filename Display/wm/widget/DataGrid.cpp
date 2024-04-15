@@ -81,20 +81,21 @@ void DataGrid::OnDraw()
 {
     //x代表不同类的数据,y代表同类数据.
     this->getter(this->mod, this->xNum, this->yNum);
-    SPDLOG_TRACE("------ DataGrid ondraw, itemNum:{0}", this->itemNum);
     DisplayDevice *disp = this->win->GetDisplay();
-
     disp->SetBrush(0, 0);
     disp->FillRectangle(x,y, width, height);
     disp->SetPen(0, 1);
 
-    if(1 == this->itemNum){
-        disp->DrawText(this->itemsHeader[0], -1, y, 128);
-        disp->DrawText(this->itemsValue[0], -1, y + 16, 128);
-        return;
-    }
+    // if(1 == this->itemNum){
+    //     disp->DrawText(this->itemsHeader[0], -1, y, 128);
+    //     disp->DrawText(this->itemsValue[0], -1, y + 16, 128);
+    //     return;
+    // }
 
-    auto step = 128 / this->itemNum;
+    // return;
+
+    auto step = (0 == this->itemNum)? 0 : 128 / this->itemNum;
+
     for (int i = 0; i < this->itemNum; i++)
     {
         if(-1 != this->itemXPos[i]){
