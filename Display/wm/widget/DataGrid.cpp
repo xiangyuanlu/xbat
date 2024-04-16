@@ -86,25 +86,21 @@ void DataGrid::OnDraw()
     disp->FillRectangle(x,y, width, height);
     disp->SetPen(0, 1);
 
-    // if(1 == this->itemNum){
-    //     disp->DrawText(this->itemsHeader[0], -1, y, 128);
-    //     disp->DrawText(this->itemsValue[0], -1, y + 16, 128);
-    //     return;
-    // }
-
-    // return;
 
     auto step = (0 == this->itemNum)? 0 : 128 / this->itemNum;
+    auto len = (0 == this->itemNum)? 128 : 128 / this->itemNum;
 
     for (int i = 0; i < this->itemNum; i++)
     {
-        if(-1 != this->itemXPos[i]){
-            disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
-            disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
-        }else{
-            disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
-            disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
-        }
+        disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
+        disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
+        // if(-1 != this->itemXPos[i]){
+        //     disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
+        //     disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
+        // }else{
+        //     disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
+        //     disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
+        // }
     }
 }
 
