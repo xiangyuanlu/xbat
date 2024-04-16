@@ -323,6 +323,7 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmData() {
   return {"", ""};
 }
 
+//used for lcd
 std::tuple<std::string, std::string> AlarmInfo::GetAlarmModuleAndMsg() {
   std::string lang = "lcd";
   string sModule = to_string(group_ + 1) + "-" + GetName(lang);
@@ -384,22 +385,24 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmModuleAndMsg() {
       sContent = language.Get("ENV_TEMP_L");
       break;
     case ALARM_BAT_COMMUNICATION_EXCEPTION:
-      if (addr_ > 0x9000) {
-        sContent = language.Get("V") + language.Get("MOD_COMM_F");
-      } else if (addr_ > 0x8000) {
-        sContent = language.Get("I") + language.Get("MOD_COMM_F");
-      } else {
-        sContent = language.Get("R") + language.Get("MOD_COMM_F");
-      }
+      // if (addr_ > 0x9000) {
+      //   sContent = language.Get("V") + language.Get("MOD_COMM_F");
+      // } else if (addr_ > 0x8000) {
+      //   sContent = language.Get("I") + language.Get("MOD_COMM_F");
+      // } else {
+      //   sContent = language.Get("R") + language.Get("MOD_COMM_F");
+      // }
+      sContent = language.Get("MOD_COMM_F");
       break;
     case ALARM_BAT_MEASURE_FAIL:
-      if (addr_ > 0x9000) {
-        sContent = language.Get("V") + language.Get("MOD_CONN_F");
-      } else if (addr_ > 0x8000) {
-        sContent = language.Get("I") + language.Get("MOD_CONN_F");
-      } else {
-        sContent = language.Get("R") + language.Get("MOD_CONN_F");
-      }
+      // if (addr_ > 0x9000) {
+      //   sContent = language.Get("V") + language.Get("MOD_CONN_F");
+      // } else if (addr_ > 0x8000) {
+      //   sContent = language.Get("I") + language.Get("MOD_CONN_F");
+      // } else {
+      //   sContent = language.Get("R") + language.Get("MOD_CONN_F");
+      // }
+      sContent = language.Get("MOD_CONN_F_SHORT");
       break;
     case ALARM_PORT_COMMUNICATION_EXCEPTION:
       sModule = "端口" + to_string(port_ + 1);
