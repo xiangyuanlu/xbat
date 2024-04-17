@@ -235,6 +235,7 @@ json DischargeManager::GetDischargeJson(int group, int size, int num, int64_t sT
   }
 
   int iCount = 0;
+  int index = 0;
   int start = (num - 1) * size;
   int end = num * size;
   for (auto &item : discharges_[group]) {
@@ -248,7 +249,7 @@ json DischargeManager::GetDischargeJson(int group, int size, int num, int64_t sT
     }
 
     json js;
-    js["id"] = iCount;
+    js["id"] = index++;
     js["group"] = item.group_;
     js["start_time"] = item.startTime_;
     js["stop_time"] = item.stopTime_;
