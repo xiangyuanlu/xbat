@@ -242,6 +242,14 @@ json Group::GetParam() {
   js["period_dc"] = groupParam_.c_cycle;
   js["period_fc"] = groupParam_.fc_cycle;
   js["retry_count"] = groupParam_.try_cnt;
+
+  float per = (float)collectRSuccessCount_ / (float)batterys_.size();
+  string perStr = fmt::format("{:.{}f}", per, 2);  //两位精度
+
+  js["r_collect_percent"] = perStr;  //内阻采集状态
+  //假设
+  js["r_collect_remain_time"] = (batterys_.size() - collectRSuccessCount_)*2;  //内阻采集状态
+
   return js;
 }
 
@@ -1156,6 +1164,7 @@ void Group::CalAverage(bool allCal) {
   list<shared_ptr<Battery>> vList;
   list<shared_ptr<Battery>> rList;
   int index = 0;
+  int rSuccess = 0;
   for (auto bat : batterys_) {
     if (!groupRun_) return;
 
@@ -1173,7 +1182,12 @@ void Group::CalAverage(bool allCal) {
 
     if (rTime >= groupParam_.r_last_time ||
         bat->GetSensor() == nullptr) {  //电池没有对应的内阻模块（重新编址后模块数量发生变化）
-      rCount++;                         //计算本轮采集周期内已采集的内阻数
+        rCount++;                         //计算本轮采集周期内已采集的内阻数
+        if( nullptr != bat->GetSensor()){
+          if(0 == bat->GetSensor()->GetRTestRet()){
+            rSuccess ++;
+          }
+        }
     }
     if (r > ERROR_DATA_VALUE + 1) {
       rSumValue += r;
@@ -1188,6 +1202,7 @@ void Group::CalAverage(bool allCal) {
     }
   }
 
+  collectRSuccessCount_ = rSuccess;
   //如果当前处于内阻测试状态，并且所有内阻已经测试完毕，将数据保存文件
   if (rCount == batterys_.size()) {
     if (collectRStatus_ != 0) {

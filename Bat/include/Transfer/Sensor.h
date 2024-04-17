@@ -71,6 +71,7 @@ public:
     int UpdateAlarmLigthTime();
 
     int GetOnlineStatus();
+    int GetRTestRet();
 
 protected:
     int DO();
@@ -101,6 +102,7 @@ private:
     int alarmLigthTime_;
 
     int errorCount_;
+    int rTestRet_;
 };
 }
 }

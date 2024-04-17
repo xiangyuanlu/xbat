@@ -822,7 +822,7 @@ int Sensor::DO() {
 
     if (lastMeasureRTime_ < rTime && rTime <= ct) {
       SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
-      MeasureR();
+      rTestRet_ = MeasureR();
       lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
       updateData = true;
     }
@@ -835,5 +835,10 @@ int Sensor::DO() {
   Invalidate();
   return 0;
 }
+
+int Sensor::GetRTestRet(){
+  return rTestRet_ ;
+}
+
 }  // namespace Transfer
 }  // namespace Xbat

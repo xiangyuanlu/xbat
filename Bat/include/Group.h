@@ -118,6 +118,6 @@ class Group : public Transfer::Transaction {
 
   shared_ptr<Config::ConfigSOC> soc_;
   int startBat;
-};
+  int collectRSuccessCount_;  //内阻测试成功个数
 //初始化全部内阻、电流、电压模块，
 }  // namespace Xbat
