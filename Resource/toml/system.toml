@@ -16,3 +16,6 @@ DCPeriodTime = 10 #放电下历史记录存储周期（s）
 
 [discharge]
 saveTime = 1800 #告警记录存储周期
+
+[rtestrecord]
+saveTime = 1800 #告警记录存储周期

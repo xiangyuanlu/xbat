@@ -43,6 +43,8 @@ public:
 
     string GetDischargeFilePath();
     int GetDischargeSaveTime();
+    string GetRTestRecordFilePath();
+    int GetRTestRecordSaveTime();
 
     tuple<int, int, int> GetHistoryInfo();//历史记录开关，0关闭 1打开   非放电存储周期，放电存周期
 

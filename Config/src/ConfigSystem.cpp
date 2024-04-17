@@ -216,6 +216,10 @@ int ConfigSystem::GetDischargeSaveTime() {
     return tableToml_["discharge"]["saveTime"].value_or(900);
 }
 
+int ConfigSystem::GetRTestRecordSaveTime() {
+    return tableToml_["rtestrecord"]["saveTime"].value_or(900);
+}
+
 string ConfigSystem::GetAlarmFilePath() {
     string path = tableToml_["alarm"]["filePtah"].value_or("");
     if (path == "") {
@@ -259,6 +263,20 @@ string ConfigSystem::GetDischargeFilePath() {
     //     cmd = "rm -rf /xbrother/app/xbat/AlarmData";
     //     system(cmd.c_str());
     // }
+
+    return path;
+}
+
+string ConfigSystem::GetRTestRecordFilePath() {
+    string path = tableToml_["rtestrecord"]["filePtah"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "Data/RTestRecord/";
+    }
+
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
 
     return path;
 }
