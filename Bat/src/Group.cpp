@@ -249,7 +249,7 @@ json Group::GetParam() {
 
   js["r_collect_percent"] = perStr;  //内阻采集状态
   //假设
-  js["r_collect_remain_time"] = (batterys_.size() - collectRSuccessCount_)*2;  //内阻采集状态
+  js["r_collect_remain_time"] = (batterys_.size() - collectRSuccessCount_) * 3;  //内阻采集状态
 
   return js;
 }
@@ -621,6 +621,8 @@ void Group::SaveAllBatRValue() {
 int Group::GetStartBat() { return startBat; }
 void Group::SetStartBat(int batIdx) { startBat = batIdx; }
 int Group::GetBatsSize(){ return batterys_.size();}
+
+int Group::GetGroupIndex(){ return groupIndex_;}
 
 float Group::GetStdV(){
         return groupInfo_.std_vol;
@@ -1211,7 +1213,7 @@ void Group::CalAverage(bool allCal) {
       SaveAllBatRValue();
       //add r_test_record
       RTestRecode rcd(groupIndex_, groupParam_.r_last_time, rCount,collectRSuccessCount_, rCount-collectRSuccessCount_);
-      SPDLOG_DEBUG("++++++ r_test_record group:{0}  last:{1} size:{2} succes:{3} failure:{4}",
+      SPDLOG_DEBUG("+++++++++ r_test_record group:{0}  last:{1} size:{2} succes:{3} failure:{4}",
           groupIndex_, groupParam_.r_last_time, rCount,collectRSuccessCount_, rCount-collectRSuccessCount_);
       RTestRecordManager::GetInstance().InsertRecord(rcd);
     }

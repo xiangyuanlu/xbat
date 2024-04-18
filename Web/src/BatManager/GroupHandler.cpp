@@ -565,10 +565,15 @@ void handleGroupCollectR(request& req, response& res) {
     json rJson;
     GroupManager& groupMgr = GroupManager::GetInstance();
     if (req.get_method() == "GET") {
+        int32_t groupid = -2;
+        if (!req.get_query_value("group").empty()) {
+            groupid = req.get_query_value<int32_t>("group");
+        }
+
         json jsList = json::array();
         for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
             auto group = groupMgr.GetGroup(i);
-            if (group) {
+            if (group &&(-2 == groupid || groupid == group->GetGroupIndex())) {
                 jsList.push_back(group->GetParam());
             }
         }

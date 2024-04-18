@@ -42,7 +42,7 @@ class RTestRecordManager {
   void SaveRecord();
 
   //size page parameters for later use
-  std::list<RTestRecode> GetRecord(int group, int size, int page);
+  std::list<RTestRecode> GetRecord(int group, int size, int page, int& total);
   json GetJson(int group, int size, int page);
 
  private:

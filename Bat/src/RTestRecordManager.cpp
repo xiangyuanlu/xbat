@@ -108,7 +108,7 @@ int RTestRecordManager::InsertRecord(const RTestRecode &info){
 }
 
 int RTestRecordManager::DeleteRecord(int group, int64_t startTime){
-  if(group > XBAT_MAX_GROUP_NUM || group < 1){
+  if(group >= XBAT_MAX_GROUP_NUM || group < 0){
     return -1;
   }
 
@@ -118,7 +118,7 @@ int RTestRecordManager::DeleteRecord(int group, int64_t startTime){
   }
   //xbat group begin from 0
   for(auto iter = records_.begin(); iter != records_.end(); iter++){
-    if(iter->group_ == group-1 && startTime == iter->startTime_){
+    if(iter->group_ == group && startTime == iter->startTime_){
       records_.erase(iter);
       lastSaveTime_ = 0;
       break;
@@ -132,7 +132,7 @@ void RTestRecordManager::SaveRecord(){
 }
 
   //size page parameters for later use
-std::list<RTestRecode> RTestRecordManager::GetRecord(int group, int size, int page){
+std::list<RTestRecode> RTestRecordManager::GetRecord(int group, int size, int page, int& total){
   std::list<RTestRecode> ret;
 
   std::unique_lock<mutex> lk(mtx_);
@@ -155,7 +155,8 @@ std::list<RTestRecode> RTestRecordManager::GetRecord(int group, int size, int pa
       ret.push_back(item);
     }
   }
-  ret;
+  total = iCount;
+  return ret;
 }
 
 json RTestRecordManager::GetJson(int group, int size, int page){
@@ -164,13 +165,14 @@ json RTestRecordManager::GetJson(int group, int size, int page){
   js["list"] = jsList;
   js["total"] = 0;
 
-  if(group > XBAT_MAX_GROUP_NUM || group < 1){
+  if(group >= XBAT_MAX_GROUP_NUM || group < 0){
     return js;
   }
 
   int count = 0;
+  int total = 0;
   //xbat group begin from 0, but web begin from 1
-  auto records = GetRecord(group-1, size, page);
+  auto records = GetRecord(group, size, page, total);
   // SPDLOG_ERROR("------ get size:{0}", records.size());
   for (auto &item : records) {
     count ++;
@@ -184,7 +186,7 @@ json RTestRecordManager::GetJson(int group, int size, int page){
     jsList.push_back(js);
   }
   js["list"] = jsList;
-  js["total"] = count;
+  js["total"] = total;
   return js;
 }
 

@@ -64,6 +64,7 @@ class Group : public Transfer::Transaction {
   void SetStartBat(int batIdx);
   float GetStdV();
   int GetBatsSize();
+  int GetGroupIndex();
 
  private:
   void InitTelemetry();
