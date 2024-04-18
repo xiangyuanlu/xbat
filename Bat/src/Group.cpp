@@ -14,6 +14,7 @@
 #include <thread>
 #include <unistd.h>
 #include <fcntl.h>
+#include <RTestRecordManager.h>
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -1208,6 +1209,11 @@ void Group::CalAverage(bool allCal) {
     if (collectRStatus_ != 0) {
       collectRStatus_ = 0;
       SaveAllBatRValue();
+      //add r_test_record
+      RTestRecode rcd(groupIndex_, groupParam_.r_last_time, rCount,collectRSuccessCount_, rCount-collectRSuccessCount_);
+      SPDLOG_DEBUG("++++++ r_test_record group:{0}  last:{1} size:{2} succes:{3} failure:{4}",
+          groupIndex_, groupParam_.r_last_time, rCount,collectRSuccessCount_, rCount-collectRSuccessCount_);
+      RTestRecordManager::GetInstance().InsertRecord(rcd);
     }
   }
 

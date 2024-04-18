@@ -1,4 +1,4 @@
-#include <RTestRecodeManager.h>
+#include <RTestRecordManager.h>
 #include <ConfigSystem.h>
 #include <Transfer/XbusManager.h>
 #include <UtilFile.h>
@@ -47,14 +47,15 @@ int RTestRecode::InfoToChar(char* buf) {
   return index;
 }
 
+//group use 1 char
 int RTestRecode::size(){
-  return sizeof(int) + sizeof(int64_t) + sizeof(int) + sizeof(int) + sizeof(int);
+  return 1 + sizeof(int64_t) + sizeof(int) + sizeof(int) + sizeof(int);
 }
 
 RTestRecode::~RTestRecode() {}
 
 //start del only start
-RTestRecodeManager::RTestRecodeManager() {
+RTestRecordManager::RTestRecordManager() {
   auto& config = ConfigSystem::GetInstance();
 
   saveInterval_ = config.GetRTestRecordSaveTime();
@@ -72,8 +73,10 @@ RTestRecodeManager::RTestRecodeManager() {
     int index = 0;
     while (index < dataLen) {
       auto info = RTestRecode(buf, index);
+      SPDLOG_ERROR("------ read from file group:{0} total:{1}", info.group_, info.total_);
+
       int group = info.group_;
-      if(group >= XBAT_MAX_GROUP_NUM){
+      if(group >= XBAT_MAX_GROUP_NUM || group < 0){
         continue;
       }
       records_.push_back(info);
@@ -81,27 +84,31 @@ RTestRecodeManager::RTestRecodeManager() {
     delete buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
-  FileTool::RemoveFile(recordFile.c_str());
+  //不能删,删除后重启,就没数据了.
+  // FileTool::RemoveFile(recordFile.c_str());
   //启动线程
-  thread trdWork(&RTestRecodeManager::workLoop, this);
+  thread trdWork(&RTestRecordManager::workLoop, this);
   trdWork.detach();
 
 }
 
-RTestRecodeManager::~RTestRecodeManager() {}
+RTestRecordManager::~RTestRecordManager() {}
 
-RTestRecodeManager& RTestRecodeManager::GetInstance() {
-  static RTestRecodeManager inst;
+RTestRecordManager& RTestRecordManager::GetInstance() {
+  static RTestRecordManager inst;
   return inst;
 }
 
-int RTestRecodeManager::InsertRecord(const RTestRecode &info){
+int RTestRecordManager::InsertRecord(const RTestRecode &info){
   std::unique_lock<mutex> lk(mtx_);
+  SPDLOG_ERROR("------> insert group:{0}", info.group_);
   records_.push_back(info);
+  //触发落盘
+  lastSaveTime_ = 0;
 }
 
-int RTestRecodeManager::DeleteRecord(int group, int64_t startTime){
-  if(group >= XBAT_MAX_GROUP_NUM || group < 0){
+int RTestRecordManager::DeleteRecord(int group, int64_t startTime){
+  if(group > XBAT_MAX_GROUP_NUM || group < 1){
     return -1;
   }
 
@@ -109,9 +116,9 @@ int RTestRecodeManager::DeleteRecord(int group, int64_t startTime){
   if(records_.empty()){
     return -2;
   }
-
+  //xbat group begin from 0
   for(auto iter = records_.begin(); iter != records_.end(); iter++){
-    if(iter->group_ == group && startTime == iter->startTime_){
+    if(iter->group_ == group-1 && startTime == iter->startTime_){
       records_.erase(iter);
       break;
     }
@@ -119,18 +126,15 @@ int RTestRecodeManager::DeleteRecord(int group, int64_t startTime){
   return 0;
 }
 
-void RTestRecodeManager::SaveRecord(){
+void RTestRecordManager::SaveRecord(){
 
 }
 
   //size page parameters for later use
-std::list<RTestRecode> RTestRecodeManager::GetRecord(int group, int size, int page){
+std::list<RTestRecode> RTestRecordManager::GetRecord(int group, int size, int page){
   std::list<RTestRecode> ret;
-  if(group >= XBAT_MAX_GROUP_NUM || group < 0){
-    return ret;
-  }
-  std::unique_lock<mutex> lk(mtx_);
 
+  std::unique_lock<mutex> lk(mtx_);
   if(records_.empty()){
     return ret;
   }
@@ -138,9 +142,12 @@ std::list<RTestRecode> RTestRecodeManager::GetRecord(int group, int size, int pa
   int iCount = 0;
   int start = (page - 1) * size;
   int end = page * size;
+  SPDLOG_ERROR("------> get record rgoup:{0} start:{1} end:{2}", group, start,end);
+
   for (auto &item : records_) {
     if(item.group_ == group){
       iCount++;
+        SPDLOG_ERROR("------> get record icount:{0}", iCount);
       if (iCount <= start || iCount > end) {
         continue;
       }
@@ -150,25 +157,27 @@ std::list<RTestRecode> RTestRecodeManager::GetRecord(int group, int size, int pa
   ret;
 }
 
-json RTestRecodeManager::GetRecordJson(int group, int size, int page){
+json RTestRecordManager::GetJson(int group, int size, int page){
   json js;
   json jsList = json::array();
   js["list"] = jsList;
   js["total"] = 0;
 
-  if(group >= XBAT_MAX_GROUP_NUM || group < 0){
+  if(group > XBAT_MAX_GROUP_NUM || group < 1){
     return js;
   }
 
   int count = 0;
-  auto records = GetRecord(group, size, page);
+  //xbat group begin from 0, but web begin from 1
+  auto records = GetRecord(group-1, size, page);
+  SPDLOG_ERROR("------ get size:{0}", records.size());
   for (auto &item : records) {
     count ++;
     json js;
     js["id"] = count;
-    js["group"] = item.group_;
+    js["group"] = item.group_ + 1;
     js["start_time"] = item.startTime_;
-    js["total"] = item.total_;
+    js["total_module"] = item.total_;
     js["success"] = item.success_;
     js["failure"] = item.failure_;
     jsList.push_back(js);
@@ -178,21 +187,22 @@ json RTestRecodeManager::GetRecordJson(int group, int size, int page){
   return js;
 }
 
-void RTestRecodeManager::workLoop() {
+void RTestRecordManager::workLoop() {
   std::this_thread::sleep_for(2000ms);
   while (true) {
     std::this_thread::sleep_for(500ms);
     //定时将告警存储到文件
     if (UtilTime::GetSystemTimeCount() - lastSaveTime_ > saveInterval_) {
       lastSaveTime_ = UtilTime::GetSystemTimeCount();
-      char* buf = nullptr;
       int len = 0;
       int count = records_.size();
 
-      buf = new char[RTestRecode::size() * count + 1];
+      char *buf = new char[RTestRecode::size() * count + 1];
       for( auto &item : records_){
-        len += item.InfoToChar(buf + len);
+        int next_pos = item.InfoToChar(buf + len);
+        len += next_pos;
       }
+      SPDLOG_ERROR("------ write len:{0}", len);
 
       auto& cfg = ConfigSystem::GetInstance();
       string file = cfg.GetRTestRecordFilePath();

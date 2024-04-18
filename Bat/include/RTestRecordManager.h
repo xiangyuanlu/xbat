@@ -26,15 +26,15 @@ class RTestRecode {
   int failure_ = 0;            //失败个数
 };
 
-class RTestRecodeManager {
+class RTestRecordManager {
  private:
-  RTestRecodeManager();
-  ~RTestRecodeManager();
-  RTestRecodeManager(const RTestRecodeManager&) = delete;
-  RTestRecodeManager& operator=(const RTestRecodeManager&) = delete;
+  RTestRecordManager();
+  ~RTestRecordManager();
+  RTestRecordManager(const RTestRecordManager&) = delete;
+  RTestRecordManager& operator=(const RTestRecordManager&) = delete;
 
  public:
-  static RTestRecodeManager& GetInstance();
+  static RTestRecordManager& GetInstance();
 
   int InsertRecord(const RTestRecode &dInfo);
   int DeleteRecord(int group, int64_t startTime);
@@ -43,7 +43,7 @@ class RTestRecodeManager {
 
   //size page parameters for later use
   std::list<RTestRecode> GetRecord(int group, int size, int page);
-  json GetRecordJson(int group, int size, int page);
+  json GetJson(int group, int size, int page);
 
  private:
   void workLoop();
