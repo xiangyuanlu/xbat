@@ -35,4 +35,5 @@ target_sources(
         "src/Monitor/MetricQueue.cpp"
         "src/Monitor/Telemetry.cpp"
         "src/DischargeManager.cpp"
+        "src/RTestRecodeManager.cpp"
 )
