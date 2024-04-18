@@ -49,7 +49,7 @@ class DischargeManager {
   std::list<DischargeInfo> GetAll(int group);
   std::list<DischargeInfo> GetDischarge(int group, int size, int num);
   std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num);
-  json GetDischargeJson(int group, int size, int num, int64_t sTime = 0, int64_t eTime = 0);
+  json GetJson(int group, int size, int num, int64_t sTime = 0, int64_t eTime = 0);
 
  private:
   void workLoop();

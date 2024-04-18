@@ -219,7 +219,7 @@ std::list<DischargeInfo> DischargeManager::GetHistory(int group, int sTime, int 
   return ret;
 }
 
-json DischargeManager::GetDischargeJson(int group, int size, int num, int64_t sTime, int64_t eTime){  
+json DischargeManager::GetJson(int group, int size, int num, int64_t sTime, int64_t eTime){
   json js;
   json jsList = json::array();
   js["list"] = jsList;
