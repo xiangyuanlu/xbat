@@ -73,7 +73,7 @@ RTestRecordManager::RTestRecordManager() {
     int index = 0;
     while (index < dataLen) {
       auto info = RTestRecode(buf, index);
-      SPDLOG_ERROR("------ read from file group:{0} total:{1}", info.group_, info.total_);
+      // SPDLOG_ERROR("------ read from file group:{0} total:{1}", info.group_, info.total_);
 
       int group = info.group_;
       if(group >= XBAT_MAX_GROUP_NUM || group < 0){
@@ -101,7 +101,7 @@ RTestRecordManager& RTestRecordManager::GetInstance() {
 
 int RTestRecordManager::InsertRecord(const RTestRecode &info){
   std::unique_lock<mutex> lk(mtx_);
-  SPDLOG_ERROR("------> insert group:{0}", info.group_);
+  // SPDLOG_ERROR("------> insert group:{0}", info.group_);
   records_.push_back(info);
   //触发落盘
   lastSaveTime_ = 0;
@@ -120,6 +120,7 @@ int RTestRecordManager::DeleteRecord(int group, int64_t startTime){
   for(auto iter = records_.begin(); iter != records_.end(); iter++){
     if(iter->group_ == group-1 && startTime == iter->startTime_){
       records_.erase(iter);
+      lastSaveTime_ = 0;
       break;
     }
   }
@@ -142,12 +143,12 @@ std::list<RTestRecode> RTestRecordManager::GetRecord(int group, int size, int pa
   int iCount = 0;
   int start = (page - 1) * size;
   int end = page * size;
-  SPDLOG_ERROR("------> get record rgoup:{0} start:{1} end:{2}", group, start,end);
+  // SPDLOG_ERROR("------> get record rgoup:{0} start:{1} end:{2}", group, start,end);
 
   for (auto &item : records_) {
     if(item.group_ == group){
       iCount++;
-        SPDLOG_ERROR("------> get record icount:{0}", iCount);
+        // SPDLOG_ERROR("------> get record icount:{0}", iCount);
       if (iCount <= start || iCount > end) {
         continue;
       }
@@ -170,7 +171,7 @@ json RTestRecordManager::GetJson(int group, int size, int page){
   int count = 0;
   //xbat group begin from 0, but web begin from 1
   auto records = GetRecord(group-1, size, page);
-  SPDLOG_ERROR("------ get size:{0}", records.size());
+  // SPDLOG_ERROR("------ get size:{0}", records.size());
   for (auto &item : records) {
     count ++;
     json js;
@@ -202,7 +203,7 @@ void RTestRecordManager::workLoop() {
         int next_pos = item.InfoToChar(buf + len);
         len += next_pos;
       }
-      SPDLOG_ERROR("------ write len:{0}", len);
+      // SPDLOG_ERROR("------ write len:{0}", len);
 
       auto& cfg = ConfigSystem::GetInstance();
       string file = cfg.GetRTestRecordFilePath();
