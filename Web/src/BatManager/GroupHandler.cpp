@@ -18,6 +18,7 @@
 #include <NorthManager.h>
 #include <ConfigLanguage.h>
 #include <DischargeManager.h>
+#include <RTestRecordManager.h>
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
@@ -1114,7 +1115,7 @@ void handleGroupRTest(request& req, response& res) {
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
     OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "COLLECT_PARAM_SET"), r_addr,
-                                    language.Get(lg, "MANUAL_TEST"), language.Get(lg, "SUCCESS"), "");
+                                    language.Get(lg, "MANUAL_XBUS_RTEST"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleGroupBatList(request& req, response& res) {
@@ -1671,17 +1672,17 @@ void handleCaliFileImport(request& req, response& res) {
 }
 
 void handleDischarge(request& req, response& res) {
-    int32_t number = req.get_query_value<int32_t>("number");
+    int32_t number = req.get_query_value<int32_t>("page");
     int32_t size = req.get_query_value<int32_t>("size");
     int32_t group = req.get_query_value<int32_t>("group");
 
-    int64_t time_start = 0;
-    if (!req.get_query_value("time_start").empty()) {
-        time_start = req.get_query_value<int64_t>("time_start");
+    int64_t start_time = 0;
+    if (!req.get_query_value("start_time").empty()) {
+        start_time = req.get_query_value<int64_t>("start_time");
     }
-    int64_t time_end = 0;
-    if (!req.get_query_value("time_end").empty()) {
-        time_end = req.get_query_value<int64_t>("time_end");
+    int64_t end_time = 0;
+    if (!req.get_query_value("end_time").empty()) {
+        end_time = req.get_query_value<int64_t>("end_time");
     }
 
     auto lgv = req.get_header_value("Accept-language");
@@ -1702,9 +1703,41 @@ void handleDischarge(request& req, response& res) {
     auto& mgr = DischargeManager::GetInstance();
     //增加手动删除放电记录的后门url,以便不时之需
     if(2 == action){
-        mgr.DelDischarge (group, time_start);
+        mgr.DelDischarge (group, start_time);
     }else{
-        rJson["data"] = mgr.GetDischargeJson(group, size, number, time_start, time_end);
+        rJson["data"] = mgr.GetJson(group, size, number, start_time, end_time);
+    }
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleRTestRecord(request& req, response& res) {
+    int32_t page = req.get_query_value<int32_t>("page");
+    int32_t size = req.get_query_value<int32_t>("size");
+    int32_t group = req.get_query_value<int32_t>("group");
+
+
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    json rJson;
+
+    int action = 0;
+    if (!req.get_query_value("action").empty()) {
+        action = req.get_query_value<int>("action");
+    }
+    int64_t start_time = 0;
+    if (!req.get_query_value("start_time").empty()) {
+        start_time = req.get_query_value<int64_t>("start_time");
+    }
+
+    auto& mgr = RTestRecordManager::GetInstance();
+    //增加手动删除放录的后门url,以便不时之需
+    if(2 == action){
+        mgr.DeleteRecord(group, start_time);
+    }else{
+        rJson["data"] = mgr.GetJson(group,size, page);
     }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -1737,6 +1770,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
     //discharge
     server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
+    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
 }
 
 void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
@@ -1765,4 +1799,5 @@ void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
     server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
     //discharge
     server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
+    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
 }

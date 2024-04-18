@@ -33,6 +33,8 @@
 #include <cmrc/cmrc.hpp>
 #include <db.h>
 #include "XbmUIV3.h"
+#include <RTestRecordManager.h>
+#include <DischargeManager.h>
 
 CMRC_DECLARE(misc);
 using namespace std;
@@ -379,6 +381,8 @@ int main(int argc, char** argv) {
 
     Xbat::GroupManager::GetInstance();
     Xbat::G3000Manager::GetInstance();
+    Xbat::DischargeManager::GetInstance();
+    Xbat::RTestRecordManager::GetInstance();
 
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
