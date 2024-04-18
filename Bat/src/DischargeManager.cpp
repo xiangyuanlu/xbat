@@ -96,7 +96,7 @@ DischargeManager::DischargeManager() {
     delete buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
-  FileTool::RemoveFile(recordFile.c_str());
+  // FileTool::RemoveFile(recordFile.c_str());
   //启动线程
   thread trdWork(&DischargeManager::workLoop, this);
   trdWork.detach();
@@ -122,6 +122,7 @@ int DischargeManager::dischargeStart( int group, int depth){
   std::unique_lock<mutex> lk(mtx_);
   discharges_[group].push_back(DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth));
   // discharges_[group].sort(sortStartTime);
+  lastSaveTime_ = 0;
   return 0;
 }
 
@@ -139,6 +140,7 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, int depth){
     discharges_[group].back().stopTime_ = stopT;
     discharges_[group].back().sustain_ = stopT - discharges_[group].back().startTime_;
   }
+  lastSaveTime_ = 0;
   //at(key) return ref
   return 0;
 }
@@ -277,6 +279,7 @@ int DischargeManager::DelDischarge(int group, int64_t sTime){
   for(auto iter = discharges_[group].begin(); iter != discharges_[group].end(); iter++){
     if(sTime == iter->startTime_){
       discharges_[group].erase(iter);
+      lastSaveTime_ = 0;
       break;
     }
   }
