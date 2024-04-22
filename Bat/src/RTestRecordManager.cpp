@@ -19,6 +19,10 @@ using namespace std;
 
 namespace Xbat {
 
+bool sortStartTime(const RTestRecode& d1,
+                   const RTestRecode& d2) {
+  return d1.startTime_ > d2.startTime_;
+}
 
 RTestRecode::RTestRecode(const char* buf, int& index) {
   group_ = buf[index++];
@@ -81,6 +85,7 @@ RTestRecordManager::RTestRecordManager() {
       }
       records_.push_back(info);
     }
+    records_.sort(sortStartTime);
     delete buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
@@ -105,6 +110,7 @@ int RTestRecordManager::InsertRecord(const RTestRecode &info){
   records_.push_back(info);
   //触发落盘
   lastSaveTime_ = 0;
+  records_.sort(sortStartTime);
 }
 
 int RTestRecordManager::DeleteRecord(int group, int64_t startTime){

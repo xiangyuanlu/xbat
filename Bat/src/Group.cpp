@@ -1260,17 +1260,17 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   auto curTime = UtilTime::GetSystemTimeCount();
 
   //test charge discharge switch
-  // static int last_time = 0;
-  // if(curTime != last_time && curTime %30 == 0){
-  //   if(GROUP_FULLCHARGE == chargeStatus_){
-  //     chargeStatus_ = GROUP_DISCHARGE;
-  //     SPDLOG_DEBUG("--- charge -> discharge");
-  //     }else{
-  //       chargeStatus_ = GROUP_FULLCHARGE;
-  //       SPDLOG_DEBUG("--- discharge -> charge");
-  //     }
-  //     last_time = curTime;
-  // }
+  static int last_time = 0;
+  if(curTime != last_time && curTime %3600 == 0){
+    if(GROUP_FULLCHARGE == chargeStatus_){
+      chargeStatus_ = GROUP_DISCHARGE;
+      SPDLOG_DEBUG("--- charge -> discharge");
+      }else{
+        chargeStatus_ = GROUP_FULLCHARGE;
+        SPDLOG_DEBUG("--- discharge -> charge");
+      }
+      last_time = curTime;
+  }
 
   if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
     CalAverage(true);

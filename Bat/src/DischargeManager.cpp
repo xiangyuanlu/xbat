@@ -92,6 +92,7 @@ DischargeManager::DischargeManager() {
         continue;
       }
       discharges_[group].push_back(info);
+      discharges_[group].sort(sortStartTime);
     }
     delete buf;
   }
@@ -121,7 +122,7 @@ int DischargeManager::dischargeStart( int group, int depth){
   }
   std::unique_lock<mutex> lk(mtx_);
   discharges_[group].push_back(DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth));
-  // discharges_[group].sort(sortStartTime);
+  discharges_[group].sort(sortStartTime);
   lastSaveTime_ = 0;
   return 0;
 }
