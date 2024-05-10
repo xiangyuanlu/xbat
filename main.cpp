@@ -251,6 +251,8 @@ int watchdog() {
 }
 
 int ReplaceScript() {
+    system(string("sudo chmod -R 757 /etc/init.d").c_str());
+
     string dstPath = "/etc/init.d/S45app";
     string srcPath = "misc/S45app";
     if (access(dstPath.c_str(), F_OK) == 0) {
@@ -263,13 +265,19 @@ int ReplaceScript() {
     if (fd >= 0) {
         write(fd, cfgMisc.cbegin(), cfgMisc.size());
         ::close(fd);
-        system(string("chmod 755 " + dstPath).c_str());
+        // system(string("chmod 755 " + dstPath).c_str());
         cout << "Set " << dstPath << " success." << endl;
     } else {
         cout << "Write " << dstPath << " fail." << endl;
     }
-    system("find /etc/ -name *.conf | xargs chmod 640");
-    system("chmod 660 /dev/watchdog");
+
+    system("sudo chmod a+x /etc/init.d/S45app");
+    system("sudo find /etc/ -name *.conf | xargs chmod 640");
+    system("sudo chmod 660 /dev/watchdog");
+    system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");
+    system("sudo chown -R xbrother /dev/fb0");
+    system("sudo chown -R xbrother /dev/input");
+    system("sudo chown -R xbrother /dev/ttyS1 /dev/ttyS2 /dev/ttyS3 /dev/ttyS4");
     return 0;
 }
 
