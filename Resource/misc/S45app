@@ -7,10 +7,11 @@ case "$1" in
  start)
 	echo "Starting xbat..."
 	#chmod 660 /dev/watchdog
+	setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat
 	start-stop-daemon --start -c xbrother --exec /xbrother/app/xbat/xbat -- --watchdog > /dev/null &
 	# xbrother /xbrother/app/xbat/xbat --watchdog > /dev/null &
 	;;
-  stop)
+stop)
 ;;
   restart|reload)
 	;;

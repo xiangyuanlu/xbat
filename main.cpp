@@ -251,7 +251,7 @@ int watchdog() {
 }
 
 int ReplaceScript() {
-    system(string("sudo chmod -R 757 /etc/init.d").c_str());
+    // system(string("sudo chmod -R 757 /etc/init.d").c_str()); //install use root
 
     string dstPath = "/etc/init.d/S45app";
     string srcPath = "misc/S45app";
@@ -261,7 +261,7 @@ int ReplaceScript() {
 
     auto fs = cmrc::misc::get_filesystem();
     auto cfgMisc = fs.open(srcPath.c_str());
-    int fd = open(dstPath.c_str(), O_RDWR | O_CREAT, 0660);
+    int fd = open(dstPath.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0755);
     if (fd >= 0) {
         write(fd, cfgMisc.cbegin(), cfgMisc.size());
         ::close(fd);
@@ -271,13 +271,13 @@ int ReplaceScript() {
         cout << "Write " << dstPath << " fail." << endl;
     }
 
-    system("sudo chmod a+x /etc/init.d/S45app");
-    system("sudo find /etc/ -name *.conf | xargs chmod 640");
-    system("sudo chmod 660 /dev/watchdog");
-    system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");
-    system("sudo chown -R xbrother /dev/fb0");
-    system("sudo chown -R xbrother /dev/input");
-    system("sudo chown -R xbrother /dev/ttyS1 /dev/ttyS2 /dev/ttyS3 /dev/ttyS4");
+    // system("sudo chmod a+x /etc/init.d/S45app"); //修改源文件权限即可
+    // system("sudo find /etc/ -name *.conf | xargs chmod 640");
+    // system("sudo chmod 660 /dev/watchdog");     //配置udev
+    // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //move to start
+    // system("sudo chown -R xbrother /dev/fb0");       xbrother添加到vedio和input组
+    // system("sudo chown -R xbrother /dev/input");
+    // system("sudo chown -R xbrother /dev/ttyS1 /dev/ttyS2 /dev/ttyS3 /dev/ttyS4");    //dailout组有ttyS的操作权限
     return 0;
 }
 
@@ -383,6 +383,9 @@ int main(int argc, char** argv) {
     oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
 
     SPDLOG_ERROR("system start");
+    // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //enable first
+    system("sudo find /etc/ -name *.conf | xargs chmod 640");   //for hw encryption
+    system("sudo chmod 660 /dev/watchdog");
 
     Xbat::AlarmManager::GetInstance();
     XbusManager::GetInstance();
