@@ -384,7 +384,7 @@ int main(int argc, char** argv) {
 
     SPDLOG_ERROR("system start");
     // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //enable first
-    system("sudo find /etc/ -name *.conf | xargs chmod 640");   //for hw encryption
+    system("sudo find /etc/ -name \"*.conf\" | xargs sudo chmod 640");   //for hw encryption
     system("sudo chmod 660 /dev/watchdog");
 
     Xbat::AlarmManager::GetInstance();
