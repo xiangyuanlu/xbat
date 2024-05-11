@@ -2,17 +2,22 @@
 
 #include <fstream>
 #include <iostream>
+#include <string.h>
+#include <unistd.h>   // write(), read(), close()
+
 using namespace std;
 namespace Xbat {
 namespace Util {
 
 Gpio::Gpio(const string &name, const string &dir, int port) {
-    ofstream exp("/sys/class/gpio/export");
-    if (exp.is_open() == false) {
-        return;
+    string value_path = "/sys/class/gpio/gpio" + std::to_string(port) + "/value";
+    if (0 != access(value_path.c_str(), F_OK)){
+        ofstream exp("/sys/class/gpio/export");
+        if (exp.is_open() == false) {
+            return;
+        }
+        exp << std::to_string(port) << std::endl;
     }
-    exp << std::to_string(port) << std::endl;
-
     ofstream direct("/sys/class/gpio/gpio" + std::to_string(port) + "/direction");
     if (direct.is_open() == false) {
         return;
