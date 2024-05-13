@@ -305,6 +305,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   auto req = make_shared<Request>(addr, cmd);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
     SPDLOG_TRACE("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
+  }else if(spdlog::default_logger()->level() == spdlog::level::debug) {
+    SPDLOG_DEBUG("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
@@ -323,6 +325,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
   auto req = make_shared<Request>(addr, cmd, baudrate);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
     SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+  }else if(spdlog::default_logger()->level() == spdlog::level::debug) {
+    SPDLOG_DEBUG("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
@@ -336,6 +340,8 @@ shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
   auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
     SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+  }else if(spdlog::default_logger()->level() == spdlog::level::debug){
+    SPDLOG_DEBUG("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
@@ -417,35 +423,61 @@ void Xbus::recvLoop() {
   char buffer[128];
   char frm[256];
   int frmLen = 0;
-  char buffer_debug[128];
-  int index_debug = 0;
+  int length = 0;
+
+  auto f_trace_pkg = [&](){
+    std::array<char, 256> rh;
+    rh.fill(0);
+    std::memcpy(rh.data(), frm, frmLen);
+    if(spdlog::default_logger()->level() <= spdlog::level::trace){
+        SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+    }else if (spdlog::default_logger()->level() == spdlog::level::debug){
+        SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+    }
+  };
+
+  auto f_trace_buffer = [&](){
+    if(length > 0){
+      std::array<char, 256> rh;
+      rh.fill(0);
+      std::memcpy(rh.data(), buffer, length);
+
+      std::array<char, 256> rhf;
+      rhf.fill(0);
+      std::memcpy(rhf.data(), frm, frmLen);
+      if(spdlog::default_logger()->level() <= spdlog::level::trace){
+          SPDLOG_TRACE("XBUS{0} port rec bufer length:{1}  bufer:{2:n}", portIndex_ + 1,length,
+                      spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+          SPDLOG_TRACE("XBUS{0} port rec frame frmLen:{1}  frmme:{2:n}", portIndex_ + 1,frmLen,
+                      spdlog::to_hex(std::begin(rhf), std::begin(rhf) + frmLen));
+      }
+    }
+  };
+
   while (true) {
-    int length = serialPort_->Read(buffer, 128);
+    length = serialPort_->Read(buffer, 128);
 //        if (length < 0 && tempLen_ > 0) {
 //            length = tempLen_;
 //            memcpy(buffer, tempTest_, length);
 //            tempLen_ = 0;
 //        }
-    if(0 == access("/proc/net/can",F_OK) && spdlog::default_logger()->level() <= spdlog::level::trace){
-      for (int i = 0; i < length; i++) {
-        buffer_debug[index_debug++] = buffer[i];
-      }
-      if(0 == length && 0!= index_debug){
-        std::array<char, 256> rh;
-        std::memcpy(rh.data(), buffer_debug, index_debug);
-        SPDLOG_TRACE("XBUS{0} port rec data {1:n}", portIndex_ + 1,
-                    spdlog::to_hex(std::begin(rh),  std::begin(rh) + index_debug));
-        memset(buffer_debug,0,128);
-        index_debug = 0;
-      }
-    }else{
-      if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-        std::array<char, 256> rh;
-        std::memcpy(rh.data(), buffer, length);
-        SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
-                    spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
-      }
-    }
+    f_trace_buffer();
+    // if(0 == access("/proc/net/can",F_OK) && spdlog::default_logger()->level() <= spdlog::level::trace){
+    //     std::array<char, 256> rh;
+    //     rh.fill(0);
+    //     std::memcpy(rh.data(), frm, frmLen);
+    //     SPDLOG_TRACE("+++XBUS{0} port rec data {1:n}", portIndex_ + 1,
+    //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + frmLen));
+    // }else{
+    //   if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+    //     std::array<char, 256> rh;
+    //     std::memcpy(rh.data(), buffer, length);
+    //     SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
+    //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
+    //   }
+    // }
     if (length <= 0) {
       if (frmLen >= 5) {
         auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
@@ -463,6 +495,7 @@ void Xbus::recvLoop() {
             req->Ack(frm, frmLen);
           }
         }
+        f_trace_pkg();
       }
       frmLen = 0;
       if (rSensorNum_ == 0) {
@@ -486,6 +519,7 @@ void Xbus::recvLoop() {
         auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+          f_trace_pkg();
           SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
           unsigned char ch = frm[1];
@@ -542,6 +576,8 @@ void Xbus::workLoop() {
     while (reqRealtime_ != nullptr) {
       if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         SPDLOG_TRACE("XBUS{0} Send data {1}", portIndex_ + 1, reqRealtime_->Dump().c_str());
+      }else if(spdlog::default_logger()->level() == spdlog::level::debug){
+        SPDLOG_DEBUG("XBUS{0} Send data {1}", portIndex_ + 1, reqRealtime_->Dump().c_str());
       }
       std::unique_lock<mutex> lk(mtxReq_);
       int tWait = 1000;                                                       //根据不同命令等待不同时间
