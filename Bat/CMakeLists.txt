@@ -30,10 +30,12 @@ target_sources(
         "src/Transfer/Transaction.cpp"
         "src/Transfer/Request.cpp"
         "src/Transfer/Response.cpp"
+        "src/Transfer/DCDCManager.cpp"
         "src/Monitor/Metric.cpp"
         "src/Monitor/MetricManager.cpp"
         "src/Monitor/MetricQueue.cpp"
         "src/Monitor/Telemetry.cpp"
         "src/DischargeManager.cpp"
         "src/RTestRecordManager.cpp"
+        "src/CheckCapacity.cpp"
 )
