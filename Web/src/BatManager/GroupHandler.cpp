@@ -19,6 +19,7 @@
 #include <ConfigLanguage.h>
 #include <DischargeManager.h>
 #include <RTestRecordManager.h>
+#include <CheckCapacity.h>
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
@@ -1749,6 +1750,20 @@ void handleRTestRecord(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
+void handleCheckCap(request& req, response& res) {
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    json rJson;
+
+    auto& mgr = CheckCapacity::GetInstance();
+    mgr.DevCheck();
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     if(nullptr == server){
         SPDLOG_ERROR("init server null");
@@ -1776,6 +1791,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     //discharge
     server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
     server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/group/check_cap", handleCheckCap,log_user{});
 }
 
 void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
@@ -1805,4 +1821,6 @@ void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
     //discharge
     server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
     server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/group/check_cap", handleCheckCap,log_user{});
+
 }
