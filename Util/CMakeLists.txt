@@ -22,7 +22,8 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/XSplit.cpp"
         "src/SslTools.cpp"
         "src/Shell.cpp"
+        "src/SocketCan.cpp"
         )
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
-target_link_libraries(${TARGET_NAME} PUBLIC cinatra resource_misc fmt ssl)
+target_link_libraries(${TARGET_NAME} PUBLIC cinatra resource_misc fmt ssl spdlog)
