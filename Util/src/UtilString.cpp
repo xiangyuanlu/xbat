@@ -138,5 +138,11 @@ string UtilString::Uint8ToString(uint8_t src){
     return  ss.str();
 }
 
+string UtilString::Uint64ToString(uint64_t src){
+    std::ostringstream ss;
+    ss << "0x" << std::setfill('0') <<std::setw(16) << std::hex << src;
+    return  ss.str();
+}
+
 }
 }

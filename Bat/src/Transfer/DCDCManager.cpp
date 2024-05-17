@@ -13,8 +13,9 @@ DCDCManager::DCDCManager() {
         SPDLOG_ERROR("socket can open failed, return value:{0}", can_open);
         return;
     }
-    thread detThread(&DCDCManager::StartDetect, this);
-    detThread.detach();
+    // thread detThread(&DCDCManager::StartDetect, this);
+    // detThread.detach();
+
     thread recvThread(&DCDCManager::RecvLoop, this);
     recvThread.detach();
 }
@@ -59,8 +60,10 @@ void DCDCManager::RecvLoop(){
             auto rsp_can_frm = std::make_shared<Util::CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
             uint64_t pair_id = rsp_can_frm->GetPairFrameId();
             auto pair_req = GetReq(pair_id);
-            pair_req->SetRsp(rsp_can_frm);
-            RmReq(pair_id);
+            if (nullptr != pair_req){
+                pair_req->SetRsp(rsp_can_frm);
+                RmReq(pair_id);
+            }
             memset(&sock_frm, 0, sizeof(Util::CanFrameSocket));
         }
     }

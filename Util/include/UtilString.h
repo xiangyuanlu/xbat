@@ -31,7 +31,7 @@ public:
 
     static string Uint32ToString(uint32_t src);
     static string Uint8ToString(uint8_t src);
-
+    static string Uint64ToString(uint64_t src);
 };
 }
 }

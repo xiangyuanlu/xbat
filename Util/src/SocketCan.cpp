@@ -85,13 +85,26 @@ namespace Util {
         err =( data[0] & 0x80) >> 7;
 
     }
+
+    uint8_t CanFrame::GetSrcAddr(){
+        return src_id;
+    }
+
+    uint8_t CanFrame::GetDstAddr(){
+        return dst_id;
+    }
+
     //src dst msg_type value_type
     uint64_t CanFrame::GetFrameId(){
         if(true == is_req){
+            uint64_t m_tp = req_msg_type;
+            uint64_t d_id = dst_id;
+            uint64_t s_id = src_id;
+
             uint64_t frame_id = value_type;
-            frame_id = frame_id | req_msg_type << 16;
-            frame_id = frame_id | dst_id << 24;
-            frame_id = frame_id | src_id << 32;
+            frame_id = frame_id | m_tp << 16;
+            frame_id = frame_id | d_id << 24;
+            frame_id = frame_id | s_id << 32;
             return frame_id;
         }else{
             return 0;
@@ -102,10 +115,13 @@ namespace Util {
         if(false == is_req){
             uint8_t pair_msg_type = rsp_msg_type - 0x40;
 
+            uint64_t m_tp = pair_msg_type;
+            uint64_t d_id = dst_id;
+            uint64_t s_id = src_id;
             uint64_t frame_id = value_type;
             frame_id = frame_id | pair_msg_type << 16;
-            frame_id = frame_id | dst_id << 24;
-            frame_id = frame_id | src_id << 32;
+            frame_id = frame_id | d_id << 24;
+            frame_id = frame_id | s_id << 32;
             return frame_id;
         }else{
             return 0;

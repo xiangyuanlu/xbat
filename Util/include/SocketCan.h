@@ -41,7 +41,8 @@ namespace Util {
         uint32_t GetCanId();
         uint8_t GetData(uint8_t* buf);
         void SetRsp(std::shared_ptr<CanFrame> rp);
-
+        uint8_t GetSrcAddr();
+        uint8_t GetDstAddr();
     };
 
     struct CanFrameSocket
