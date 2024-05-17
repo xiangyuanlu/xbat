@@ -48,6 +48,82 @@ unsigned char can_len2dlc(unsigned char len)
 
 namespace Xbat {
 namespace Util {
+#define SRC_ADD_MASK 0x000007F8
+#define DST_ADD_MASK 0x0007F800
+
+    CanFrame::CanFrame(uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t *buf, uint8_t blen){
+        src_id = s_id;
+        dst_id = d_id;
+        value_type = v_type;
+        is_req = true;
+        req_msg_type = m_type;
+
+        can_id = 0x064 << 20;
+        can_id = can_id | 1 << 19;
+        can_id = can_id | d_id << 11;
+        can_id = can_id | s_id << 3;
+        can_id = can_id | 0x01 << 1;
+        can_id = can_id | 0x01;
+
+        data[0] = m_type;
+        data[1] = 0xF0;
+        data[2] = (v_type & 0xFF00) >> 8;
+        data[3] = v_type & 0x00FF;
+        memcpy(&data[4],buf,blen);
+        len = blen + 4;
+    }
+
+    CanFrame::CanFrame(uint32_t c_id, uint8_t* buf, uint8_t blen){
+        can_id = c_id;
+        memcpy(data,buf,blen);
+        is_req = false;
+
+        src_id = (can_id & SRC_ADD_MASK) >> 3;
+        dst_id = (can_id & DST_ADD_MASK) >> 11;
+        value_type = data[2] << 8 | data[3];
+        rsp_msg_type = data[0] & 0x7F;
+        err =( data[0] & 0x80) >> 7;
+
+    }
+    //src dst msg_type value_type
+    uint64_t CanFrame::GetFrameId(){
+        if(true == is_req){
+            uint64_t frame_id = value_type;
+            frame_id = frame_id | req_msg_type << 16;
+            frame_id = frame_id | dst_id << 24;
+            frame_id = frame_id | src_id << 32;
+            return frame_id;
+        }else{
+            return 0;
+        }
+    }
+
+    uint64_t CanFrame::GetPairFrameId(){
+        if(false == is_req){
+            uint8_t pair_msg_type = rsp_msg_type - 0x40;
+
+            uint64_t frame_id = value_type;
+            frame_id = frame_id | pair_msg_type << 16;
+            frame_id = frame_id | dst_id << 24;
+            frame_id = frame_id | src_id << 32;
+            return frame_id;
+        }else{
+            return 0;
+        }
+    }
+
+    uint32_t CanFrame::GetCanId(){
+        return can_id;
+    }
+
+    uint8_t CanFrame::GetData(uint8_t* buf){
+        memcpy(buf,data,len);
+        return len;
+    }
+
+    void CanFrame::SetRsp(std::shared_ptr<CanFrame> rp){
+        rsp = rp;
+    }
 
     SocketCan::SocketCan()
     {
@@ -130,23 +206,15 @@ namespace Util {
         return STATUS_OK;
     }
 
-    SocketCanStatus SocketCan::Write(const CanFrame & msg)
+    SocketCanStatus SocketCan::Write(const CanFrameSocket &can_frm)
     {
-        uint32_t can_id = 0x064 << 20;
-        can_id = can_id | 1 << 19;
-        can_id = can_id | msg.id << 11;
-        can_id = can_id | 0xF0 << 3;
-        can_id = can_id | 0x01 << 1;
-        can_id = can_id | 0x01;
-
-        can_id = can_id | CAN_EFF_FLAG ;
         struct canfd_frame frame;
         memset(&frame, 0, sizeof(frame)); /* init CAN FD frame, e.g. LEN = 0 */
         //convert CanFrame to canfd_frame
-        frame.can_id = can_id;
-        frame.len = msg.len;
+        frame.can_id = can_frm.can_id | CAN_EFF_FLAG;
+        frame.len = can_frm.len;
         // frame.flags = msg.flags;
-        memcpy(frame.data, msg.data, msg.len);
+        memcpy(frame.data, can_frm.data, frame.len);
 
         if (m_socket_mode == MODE_CANFD_MTU)
         {
@@ -167,10 +235,9 @@ namespace Util {
         return STATUS_OK;
     }
 
-    SocketCanStatus SocketCan::Read(CanFrame & msg)
+    SocketCanStatus SocketCan::Read(CanFrameSocket &can_frm)
     {
         struct canfd_frame frame;
-
         // Read in a CAN frame
         auto num_bytes = read(m_socket, &frame, CANFD_MTU);
         if (num_bytes != CAN_MTU && num_bytes != CANFD_MTU)
@@ -178,11 +245,9 @@ namespace Util {
             //perror("Can read error");
             return STATUS_READ_ERROR;
         }
-
-        msg.id = frame.can_id;
-        msg.len = frame.len;
-        msg.flags = frame.flags;
-        memcpy(msg.data, frame.data, frame.len);
+        can_frm.can_id = frame.can_id;
+        can_frm.len = frame.len;
+        memcpy(can_frm.data, frame.data, frame.len);
         std::array<char, 256> rh;
 
         rh.fill(0);

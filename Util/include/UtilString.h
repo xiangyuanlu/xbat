@@ -28,6 +28,10 @@ public:
     static string ExpanString(const string &inputStr, int targetLen);
 
     static int DecStringToInt(const string &srcStr);
+
+    static string Uint32ToString(uint32_t src);
+    static string Uint8ToString(uint8_t src);
+
 };
 }
 }

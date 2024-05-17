@@ -124,5 +124,19 @@ int UtilString::DecStringToInt(const string &srcStr) {
     return static_cast<int>(strtol(srcStr.c_str(), &end, 10));
 }
 
+
+
+string UtilString::Uint32ToString(uint32_t src){
+    std::ostringstream ss;
+    ss << "0x" << std::setfill('0') <<std::setw(8) << std::hex << src;
+    return  ss.str();
+
+}
+string UtilString::Uint8ToString(uint8_t src){
+    std::ostringstream ss;
+    ss << "0x" << std::setfill('0') <<std::setw(2) << std::hex << src;
+    return  ss.str();
+}
+
 }
 }
