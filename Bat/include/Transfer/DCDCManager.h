@@ -9,7 +9,8 @@ using namespace std;
 
 namespace Xbat {
 namespace Transfer {
-
+#define SRC_ADD_MASK 0x000007F8
+#define DST_ADD_MASK 0x0007F800
 class CanDCDC{
 public:
     CanDCDC(int add,char dir);
@@ -35,6 +36,7 @@ public:
     void StartDetect();
     void DischargeStart(float v, float i);
     void DischargeStop();
+    void RecvLoop();
 
 private:
     DCDCManager();
