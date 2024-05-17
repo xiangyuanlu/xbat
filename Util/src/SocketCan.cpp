@@ -146,7 +146,6 @@ namespace Util {
         frame.can_id = can_id;
         frame.len = msg.len;
         // frame.flags = msg.flags;
-       frame.flags = 1;
         memcpy(frame.data, msg.data, msg.len);
 
         if (m_socket_mode == MODE_CANFD_MTU)
@@ -154,13 +153,10 @@ namespace Util {
             /* ensure discrete CAN FD length values 0..8, 12, 16, 20, 24, 32, 64 */
             frame.len = can_dlc2len(can_len2dlc(frame.len));
         }
-        SPDLOG_ERROR("------ before cansock write");
         std::array<char, 256> rh;
         rh.fill(0);
         std::memcpy(rh.data(), &frame, 8 + frame.len);
-        SPDLOG_ERROR("------ send frame:{0:n}",
-                spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
-
+        SPDLOG_INFO("------> send frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
 
         /* send frame */
         if (::write(m_socket, &frame, int(m_socket_mode)) != int(m_socket_mode)) {
@@ -191,7 +187,7 @@ namespace Util {
 
         rh.fill(0);
         std::memcpy(rh.data(), &frame, frame.len + 8);
-        SPDLOG_ERROR("------ read frame:{0:n}",
+        SPDLOG_ERROR("<------ read frame:{0:n}",
         spdlog::to_hex(std::begin(rh), std::begin(rh) + frame.len + 8));
         return STATUS_OK;
     }
