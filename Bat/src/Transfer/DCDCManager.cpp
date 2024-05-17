@@ -59,6 +59,11 @@ void DCDCManager::RecvLoop(){
         if(Util::STATUS_OK == rt_read){
             auto rsp_can_frm = std::make_shared<Util::CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
             uint64_t pair_id = rsp_can_frm->GetPairFrameId();
+                        SPDLOG_INFO("<------ read can_id:{0} src:{1} dst:{2} frm_id:{3}",
+                Util::UtilString::Uint32ToString(sock_frm.can_id),
+                Util::UtilString::Uint32ToString(rsp_can_frm->GetSrcAddr()),
+                Util::UtilString::Uint32ToString(rsp_can_frm->GetDstAddr()),
+                Util::UtilString::Uint64ToString(pair_id));
             auto pair_req = GetReq(pair_id);
             if (nullptr != pair_req){
                 pair_req->SetRsp(rsp_can_frm);
@@ -90,6 +95,11 @@ void DCDCManager::StartDetect(){
             AddReq(req_can_frm);
 
             SPDLOG_INFO("------> send ret:{0}", rt_write);
+            SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
+                Util::UtilString::Uint32ToString(sock_frm.can_id),
+                Util::UtilString::Uint32ToString(req_can_frm->GetSrcAddr()),
+                Util::UtilString::Uint32ToString(req_can_frm->GetDstAddr()),
+                Util::UtilString::Uint64ToString(req_can_frm->GetFrameId()));
             // Util::CanFrame cf_to_read;
             // int k = 0;
             // while (k++ < 10){
