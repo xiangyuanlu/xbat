@@ -4,13 +4,13 @@
 #include <unordered_map>
 #include <vector>
 #include <memory>
+#include <mutex>
 
 using namespace std;
 
 namespace Xbat {
 namespace Transfer {
-#define SRC_ADD_MASK 0x000007F8
-#define DST_ADD_MASK 0x0007F800
+
 class CanDCDC{
 public:
     CanDCDC(int add,char dir);
@@ -37,7 +37,9 @@ public:
     void DischargeStart(float v, float i);
     void DischargeStop();
     void RecvLoop();
-
+    void AddReq(shared_ptr<Util::CanFrame> req);
+    shared_ptr<Util::CanFrame> GetReq(uint64_t pair_id);
+    void RmReq(uint64_t pair_id);
 private:
     DCDCManager();
 
@@ -48,6 +50,9 @@ private:
     DCDCManager &operator=(const DCDCManager &) = delete;
     shared_ptr<Util::SocketCan> socket_can_ = nullptr;
     std::unordered_map<int, shared_ptr<CanDCDC>> can_devs_;
+
+    std::mutex mtxReqs_;
+    std::unordered_map<uint64_t, shared_ptr<Util::CanFrame>> req_frames_;
 };
 }
 }
