@@ -5,6 +5,8 @@ add_library(${TARGET_NAME})
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(fmt)
 include(spdlog)
+include(concurrentqueue)
+
 
 target_include_directories(${TARGET_NAME} PUBLIC
         "include"
@@ -13,7 +15,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
 
 target_compile_features(${TARGET_NAME} PRIVATE cxx_std_17)
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
-target_link_libraries(${TARGET_NAME} PUBLIC config util spdlog pthread fmt)
+target_link_libraries(${TARGET_NAME} PUBLIC config util spdlog pthread fmt concurrentqueue)
 target_sources(
         ${TARGET_NAME}
         PRIVATE
@@ -31,6 +33,7 @@ target_sources(
         "src/Transfer/Request.cpp"
         "src/Transfer/Response.cpp"
         "src/Transfer/DCDCManager.cpp"
+        "src/Transfer/Can.cpp"
         "src/Monitor/Metric.cpp"
         "src/Monitor/MetricManager.cpp"
         "src/Monitor/MetricQueue.cpp"

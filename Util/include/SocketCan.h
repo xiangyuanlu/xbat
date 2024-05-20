@@ -3,6 +3,7 @@
 #include <string>
 #include <linux/can.h>
 #include <memory>
+
 namespace Xbat {
 namespace Util {
 
@@ -12,39 +13,6 @@ namespace Util {
         MODE_CAN_MTU = CAN_MTU,
         MODE_CANFD_MTU = CANFD_MTU
     };
-
-    class CanFrame
-    {
-    private:
-        uint8_t dst_id = 0;
-        uint8_t src_id = 0;
-        uint8_t err_type = 0;
-        uint8_t req_msg_type = 0;
-        uint8_t rsp_msg_type = 0;
-        uint8_t len = 0;
-        uint8_t flags = 0;
-        uint8_t data[FRAM_DATA_SIZE];
-        uint16_t value_type = 0;
-        uint32_t can_id;
-        bool is_req = true;
-        bool err = false;
-        std::shared_ptr<CanFrame> rsp;
-
-    public:
-        CanFrame(uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
-        CanFrame(uint32_t c_id, uint8_t* buf, uint8_t blen);
-        CanFrame(const CanFrame &) = delete;
-        CanFrame & operator=(const CanFrame &) = delete;
-        // src dst msg_type val_type
-        uint64_t GetFrameId();
-        uint64_t GetPairFrameId();
-        uint32_t GetCanId();
-        uint8_t GetData(uint8_t* buf);
-        void SetRsp(std::shared_ptr<CanFrame> rp);
-        uint8_t GetSrcAddr();
-        uint8_t GetDstAddr();
-    };
-
     struct CanFrameSocket
     {
         uint32_t can_id;

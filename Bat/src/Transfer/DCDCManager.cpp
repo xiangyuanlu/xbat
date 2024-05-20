@@ -40,7 +40,7 @@ DCDCManager &DCDCManager::GetInstance() {
             // Util::CanFrameSocket sock_frm(sock_frm);
             // auto rt_write = socket_can_->Write(sock_frm);
 
-shared_ptr<Util::CanFrame> DCDCManager::GetReq(uint64_t pair_id){
+shared_ptr<CanFrame> DCDCManager::GetReq(uint64_t pair_id){
     std::unique_lock<mutex> lk(mtxReqs_);
     if(0!= req_frames_.count(pair_id)){
         return req_frames_[pair_id];
@@ -60,7 +60,7 @@ void DCDCManager::RecvLoop(){
     while (true){
         auto rt_read = socket_can_->Read(sock_frm);
         if(Util::STATUS_OK == rt_read){
-            auto rsp_can_frm = std::make_shared<Util::CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
+            auto rsp_can_frm = std::make_shared<CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
             rsp_frm_que_.enqueue(rsp_can_frm);
             memset(&sock_frm, 0, sizeof(Util::CanFrameSocket));
         }
@@ -68,7 +68,7 @@ void DCDCManager::RecvLoop(){
 }
 
 void DCDCManager::ProcessRsp(){
-    std::shared_ptr<Util::CanFrame> frm = nullptr;
+    std::shared_ptr<CanFrame> frm = nullptr;
         while (true){
         frm = nullptr;
         bool has_frm = rsp_frm_que_.try_dequeue(frm);
@@ -82,7 +82,7 @@ void DCDCManager::ProcessRsp(){
             auto pair_req = GetReq(pair_id);
             if (nullptr != pair_req){
                 SPDLOG_INFO("<+++++ read find pair request");
-                pair_req->SetRsp(frm);
+                pair_req->Ack(frm);
                 RmReq(pair_id);
             }
         }
@@ -90,7 +90,7 @@ void DCDCManager::ProcessRsp(){
 }
 
 
-void DCDCManager::AddReq(shared_ptr<Util::CanFrame> req){
+void DCDCManager::AddReq(shared_ptr<CanFrame> req){
     std::unique_lock<mutex> lk(mtxReqs_);
     req_frames_[req->GetFrameId()] = req;
 }
@@ -103,19 +103,22 @@ void DCDCManager::StartDetect(){
             uint8_t data[4];
             memset(data, 0, 4);
             // Util::CanFrame cf_to_write(0x0F, add, 0x01, 0x0056,data, 4);
-            auto req_can_frm = std::make_shared<Util::CanFrame>(0xF0, add, 0x01, 0x0056,data, 4);
+            auto req_can_frm = std::make_shared<CanFrame>(0xF0, add, 0x01, 0x0056,data, 4);
             Util::CanFrameSocket sock_frm;
             sock_frm.len = req_can_frm->GetData(sock_frm.data);
             sock_frm.can_id = req_can_frm->GetCanId();
             auto rt_write = socket_can_->Write(sock_frm);
             AddReq(req_can_frm);
-
             SPDLOG_INFO("------> send ret:{0}", rt_write);
             SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
                 Util::UtilString::Uint32ToString(sock_frm.can_id),
                 Util::UtilString::Uint32ToString(req_can_frm->GetSrcAddr()),
                 Util::UtilString::Uint32ToString(req_can_frm->GetDstAddr()),
                 Util::UtilString::Uint64ToString(req_can_frm->GetFrameId()));
+            auto rsp = req_can_frm->Wait(TIMEOUT_50);
+            if(nullptr != rsp){
+
+            }
             // Util::CanFrame cf_to_read;
             // int k = 0;
             // while (k++ < 10){
