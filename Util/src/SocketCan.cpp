@@ -254,6 +254,7 @@ namespace Util {
     SocketCanStatus SocketCan::Read(CanFrameSocket &can_frm)
     {
         struct canfd_frame frame;
+        memset(&frame, 0, sizeof(canfd_frame));
         // Read in a CAN frame
         auto num_bytes = read(m_socket, &frame, CANFD_MTU);
         if (num_bytes != CAN_MTU && num_bytes != CANFD_MTU)
