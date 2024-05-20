@@ -10,6 +10,7 @@
 #include <iomanip>
 #include <sstream>
 #include <CRC.h>
+#include "UtilString.h"
 
 /* CAN DLC to real data length conversion helpers */
 
@@ -18,18 +19,24 @@ namespace Transfer {
 #define SRC_ADD_MASK 0x000007F8
 #define DST_ADD_MASK 0x0007F800
 
-    CanFrame::CanFrame(uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t *buf, uint8_t blen){
+    CanFrame::CanFrame(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t *buf, uint8_t blen){
+        dcdc_type = dc_type;
         src_id = s_id;
         dst_id = d_id;
         value_type = v_type;
         is_req = true;
         req_msg_type = m_type;
 
-        can_id = 0x064 << 20;
-        can_id = can_id | 1 << 19;
-        can_id = can_id | d_id << 11;
-        can_id = can_id | s_id << 3;
-        can_id = can_id | 0x01 << 1;
+        uint32_t v_tmp = dcdc_type;
+        can_id = v_tmp << 20;
+        v_tmp = 1;
+        can_id = can_id | v_tmp << 19;
+        v_tmp = d_id;
+        can_id = can_id | v_tmp << 11;
+        v_tmp = src_id;
+        can_id = can_id | v_tmp << 3;
+        v_tmp = 0x01;
+        can_id = can_id | v_tmp << 1;
         can_id = can_id | 0x01;
 
         data[0] = m_type;
@@ -59,6 +66,20 @@ namespace Transfer {
 
     uint8_t CanFrame::GetDstAddr(){
         return dst_id;
+    }
+
+    std::string CanFrame::DumpId(){
+        std::string id = "can_id:";
+        id.append(Util::UtilString::Uint32ToString(can_id));
+        id.append("  src_id:");
+        id.append(Util::UtilString::Uint32ToString(src_id));
+        id.append("  dst_id:");
+        id.append(Util::UtilString::Uint32ToString(dst_id));
+        id.append("  frm_id:");
+        id.append(Util::UtilString::Uint64ToString(GetFrameId()));
+        id.append("  pair_id:");
+        id.append(Util::UtilString::Uint64ToString(GetPairFrameId()));
+        return id;
     }
 
     //src dst msg_type value_type

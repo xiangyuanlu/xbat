@@ -23,6 +23,7 @@ namespace Transfer {
         uint8_t flags = 0;
         uint8_t data[FRAM_DATA_SIZE];
         uint16_t value_type = 0;
+        uint16_t dcdc_type;
         uint32_t can_id;
         bool is_req = true;
         bool err = false;
@@ -32,7 +33,7 @@ namespace Transfer {
         std::condition_variable cond_;
 
     public:
-        CanFrame(uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
+        CanFrame(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
         CanFrame(uint32_t c_id, uint8_t* buf, uint8_t blen);
         CanFrame(const CanFrame &) = delete;
         CanFrame & operator=(const CanFrame &) = delete;
@@ -46,6 +47,8 @@ namespace Transfer {
         uint8_t GetDstAddr();
         std::shared_ptr<CanFrame> Wait(int to);
         std::string Dump();
+        std::string DumpId();
+
         void Ack(std::shared_ptr<CanFrame> rp);
     };
 

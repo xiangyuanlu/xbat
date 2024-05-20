@@ -6,6 +6,11 @@
 namespace Xbat {
 namespace Transfer {
 
+CanDCDC::CanDCDC(uint8_t add,uint16_t tp){
+    address = add;
+    type = tp;
+}
+
 DCDCManager::DCDCManager() {
     socket_can_ = make_shared<Util::SocketCan>();
     auto can_open  = socket_can_->Open("can0");
@@ -74,14 +79,10 @@ void DCDCManager::ProcessRsp(){
         bool has_frm = rsp_frm_que_.try_dequeue(frm);
         if(has_frm && frm){
             uint64_t pair_id = frm->GetPairFrameId();
-                        SPDLOG_INFO("<------02 read can_id:{0} src:{1} dst:{2} frm_id:{3}",
-                Util::UtilString::Uint32ToString(frm->GetCanId()),
-                Util::UtilString::Uint32ToString(frm->GetSrcAddr()),
-                Util::UtilString::Uint32ToString(frm->GetDstAddr()),
-                Util::UtilString::Uint64ToString(pair_id));
+            SPDLOG_INFO("<------03 read:{0}",frm->DumpId());
             auto pair_req = GetReq(pair_id);
             if (nullptr != pair_req){
-                SPDLOG_INFO("<+++++ read find pair request");
+                SPDLOG_INFO("<+++++  find pair request");
                 pair_req->Ack(frm);
                 RmReq(pair_id);
             }
@@ -95,48 +96,48 @@ void DCDCManager::AddReq(shared_ptr<CanFrame> req){
     req_frames_[req->GetFrameId()] = req;
 }
 
+void DCDCManager::AddDcdc(uint8_t add, uint16_t type){
+    std::shared_ptr<CanDCDC> dc = std::make_shared<CanDCDC>(add, type);
+    if(CHARGE_DCDC_TYPE == type){
+        std::lock_guard<std::mutex> lk(mtx_chs_);
+        charge_dcdcs_[add] = dc;
+    }else if(CHARGE_DCDC_TYPE == type){
+        std::lock_guard<std::mutex> lk(mtx_dischs_);
+        discharge_dcdcs_[add] = dc;       
+    }
+}
+
+
 void DCDCManager::StartDetect(){
     // std::this_thread::sleep_for(10000ms);       //dcdc need 9s to address
 
     for (int i = 0; i <1; i++){
-        for(int add = 0; add <3; add++){
-            uint8_t data[4];
-            memset(data, 0, 4);
-            // Util::CanFrame cf_to_write(0x0F, add, 0x01, 0x0056,data, 4);
-            auto req_can_frm = std::make_shared<CanFrame>(0xF0, add, 0x01, 0x0056,data, 4);
-            Util::CanFrameSocket sock_frm;
-            sock_frm.len = req_can_frm->GetData(sock_frm.data);
-            sock_frm.can_id = req_can_frm->GetCanId();
-            auto rt_write = socket_can_->Write(sock_frm);
-            AddReq(req_can_frm);
-            SPDLOG_INFO("------> send ret:{0}", rt_write);
-            SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
-                Util::UtilString::Uint32ToString(sock_frm.can_id),
-                Util::UtilString::Uint32ToString(req_can_frm->GetSrcAddr()),
-                Util::UtilString::Uint32ToString(req_can_frm->GetDstAddr()),
-                Util::UtilString::Uint64ToString(req_can_frm->GetFrameId()));
-            auto rsp = req_can_frm->Wait(TIMEOUT_50);
-            if(nullptr != rsp){
-
-            }
-            // Util::CanFrame cf_to_read;
-            // int k = 0;
-            // while (k++ < 10){
-            //     auto rt_read = socket_can_->Read(cf_to_read);
-            //     uint32_t can_id = cf_to_read.id;
-
-            //     if(1 == rt_read){
-            //         uint8_t src_addr = (can_id & SRC_ADD_MASK) >> 3;
-            //         uint8_t dst_addr = (can_id & DST_ADD_MASK) >> 11;
-
-            //         SPDLOG_INFO("<------ read can_id:{0} src:{1} dst:{2}",
-            //                     Util::UtilString::Uint32ToString(can_id),
-            //                     Util::UtilString::Uint32ToString(src_addr),
-            //                     Util::UtilString::Uint32ToString(dst_addr));
-            //         break;
-            //     }
-            // }
-            std::this_thread::sleep_for(100ms);       //dcdc need 9s to address
+        for(int add = 0; add < 3; add++){ 
+            for(int j = 0; j < 2;j++){
+                uint16_t dc_type = dcdc_type[j];
+                uint8_t data[4];
+                memset(data, 0, 4);
+                // Util::CanFrame cf_to_write(0x0F, add, 0x01, 0x0056,data, 4);
+                auto req_can_frm = std::make_shared<CanFrame>(dc_type ,0xF0, add, 0x01, 0x0056,data, 4);
+                Util::CanFrameSocket sock_frm;
+                sock_frm.len = req_can_frm->GetData(sock_frm.data);
+                sock_frm.can_id = req_can_frm->GetCanId();
+                auto rt_write = socket_can_->Write(sock_frm);
+                AddReq(req_can_frm);
+                SPDLOG_INFO("------> send ret:{0}", rt_write);
+                SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
+                    Util::UtilString::Uint32ToString(sock_frm.can_id),
+                    Util::UtilString::Uint32ToString(req_can_frm->GetSrcAddr()),
+                    Util::UtilString::Uint32ToString(req_can_frm->GetDstAddr()),
+                    Util::UtilString::Uint64ToString(req_can_frm->GetFrameId()));
+                auto rsp = req_can_frm->Wait(TIMEOUT_50);
+                if(nullptr != rsp){
+                    AddDcdc(add, dc_type);
+                    SPDLOG_INFO("dcdc detect success, addr:{0} type:{1}", add, dc_type);
+                }else{
+                    SPDLOG_ERROR("dcdc detect failed, add:{0} type:{1}", add, dc_type);
+                }
+        }
         }
     }
 }
