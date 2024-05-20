@@ -120,8 +120,8 @@ namespace Util {
             uint64_t s_id = src_id;
             uint64_t frame_id = value_type;
             frame_id = frame_id | pair_msg_type << 16;
-            frame_id = frame_id | d_id << 24;
-            frame_id = frame_id | s_id << 32;
+            frame_id = frame_id | s_id << 24;
+            frame_id = frame_id | d_id << 32;
             return frame_id;
         }else{
             return 0;

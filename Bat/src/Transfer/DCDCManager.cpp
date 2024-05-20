@@ -18,6 +18,9 @@ DCDCManager::DCDCManager() {
 
     thread recvThread(&DCDCManager::RecvLoop, this);
     recvThread.detach();
+
+    thread processThread(&DCDCManager::ProcessRsp, this);
+    processThread.detach();
 }
 
 DCDCManager::~DCDCManager() {
@@ -58,21 +61,34 @@ void DCDCManager::RecvLoop(){
         auto rt_read = socket_can_->Read(sock_frm);
         if(Util::STATUS_OK == rt_read){
             auto rsp_can_frm = std::make_shared<Util::CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
-            uint64_t pair_id = rsp_can_frm->GetPairFrameId();
-                        SPDLOG_INFO("<------ read can_id:{0} src:{1} dst:{2} frm_id:{3}",
-                Util::UtilString::Uint32ToString(sock_frm.can_id),
-                Util::UtilString::Uint32ToString(rsp_can_frm->GetSrcAddr()),
-                Util::UtilString::Uint32ToString(rsp_can_frm->GetDstAddr()),
-                Util::UtilString::Uint64ToString(pair_id));
-            auto pair_req = GetReq(pair_id);
-            if (nullptr != pair_req){
-                pair_req->SetRsp(rsp_can_frm);
-                RmReq(pair_id);
-            }
+            rsp_frm_que_.enqueue(rsp_can_frm);
             memset(&sock_frm, 0, sizeof(Util::CanFrameSocket));
         }
     }
 }
+
+void DCDCManager::ProcessRsp(){
+    std::shared_ptr<Util::CanFrame> frm = nullptr;
+        while (true){
+        frm = nullptr;
+        bool has_frm = rsp_frm_que_.try_dequeue(frm);
+        if(has_frm && frm){
+            uint64_t pair_id = frm->GetPairFrameId();
+                        SPDLOG_INFO("<------02 read can_id:{0} src:{1} dst:{2} frm_id:{3}",
+                Util::UtilString::Uint32ToString(frm->GetCanId()),
+                Util::UtilString::Uint32ToString(frm->GetSrcAddr()),
+                Util::UtilString::Uint32ToString(frm->GetDstAddr()),
+                Util::UtilString::Uint64ToString(pair_id));
+            auto pair_req = GetReq(pair_id);
+            if (nullptr != pair_req){
+                SPDLOG_INFO("<+++++ read find pair request");
+                pair_req->SetRsp(frm);
+                RmReq(pair_id);
+            }
+        }
+    }
+}
+
 
 void DCDCManager::AddReq(shared_ptr<Util::CanFrame> req){
     std::unique_lock<mutex> lk(mtxReqs_);
@@ -87,7 +103,7 @@ void DCDCManager::StartDetect(){
             uint8_t data[4];
             memset(data, 0, 4);
             // Util::CanFrame cf_to_write(0x0F, add, 0x01, 0x0056,data, 4);
-            auto req_can_frm = std::make_shared<Util::CanFrame>(0x0F, add, 0x01, 0x0056,data, 4);
+            auto req_can_frm = std::make_shared<Util::CanFrame>(0xF0, add, 0x01, 0x0056,data, 4);
             Util::CanFrameSocket sock_frm;
             sock_frm.len = req_can_frm->GetData(sock_frm.data);
             sock_frm.can_id = req_can_frm->GetCanId();

@@ -5,6 +5,7 @@
 #include <vector>
 #include <memory>
 #include <mutex>
+#include "concurrentqueue.h"
 
 using namespace std;
 
@@ -37,6 +38,8 @@ public:
     void DischargeStart(float v, float i);
     void DischargeStop();
     void RecvLoop();
+    void ProcessRsp();
+
     void AddReq(shared_ptr<Util::CanFrame> req);
     shared_ptr<Util::CanFrame> GetReq(uint64_t pair_id);
     void RmReq(uint64_t pair_id);
@@ -53,6 +56,7 @@ private:
 
     std::mutex mtxReqs_;
     std::unordered_map<uint64_t, shared_ptr<Util::CanFrame>> req_frames_;
+    moodycamel::ConcurrentQueue<shared_ptr<Util::CanFrame>> rsp_frm_que_;
 };
 }
 }
