@@ -11,17 +11,20 @@ using namespace std;
 
 namespace Xbat {
 
+
 struct CheckParam{
-  int group;
-  float dischage_i;
-  int stop_cap;
-  float stop_bat_v;
-  float stop_time_len;
-  float stop_group_v;
-  float stop_bat_t;
+  int group = 0;
+  float group_i = 0.0;
+  float volume = 0.0;
+  float group_v_threshold = 0.0;
+  float bat_v_threshold = 0.0;
+  float bat_t_threshold = 0.0;
+  float time = 0.0;
 };
 
-struct CheckStatus{
+enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
+const string CapCheckName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+struct CapCheckInfo{
   int group;
   float dcdc_temp;
   float k1_r;
@@ -29,7 +32,7 @@ struct CheckStatus{
   float d1_v;
   float d1_i;
   bool k1_status;
-  ChargeStatus status;
+  CapCheckStatus status;
   bool k1_alarm;
   bool d1_alarm;
   float bat_cap;
@@ -39,7 +42,24 @@ struct CheckStatus{
   float bat_t_max;
   int64_t time_start;
   int64_t time_stop;
+};
 
+class CheckCapRecode {
+ public:
+  CheckCapRecode(const char* buf, int& index);
+  CheckCapRecode(int group, int64_t startT, int total,int success, int failure):
+     group_(group), startTime_(startT), total_(total), success_(success), failure_(failure){};
+  ~CheckCapRecode();
+  int InfoToChar(char* buf);
+  static int size();
+
+ public:
+  int group_;                   //组号
+  int64_t startTime_ = 0;       //内阻测试开始时间
+  int64_t end7Time_ = 0;       //内阻测试开始时间
+  int total_ = 0;               //总模块数
+  int success_ = 0;            //成功个数
+  int failure_ = 0;            //失败个数
 };
 
 class CheckCapacity {
@@ -53,16 +73,20 @@ class CheckCapacity {
     CheckCapacity &operator=(const CheckCapacity &) = delete;
 
   public:
+    int SetCheckParam(const CheckParam& param);
+    json GetCheckParamJson(int gno);
+    json GetDetailJson(int gno);
     int DevCheck();
     int PreCheck(std::shared_ptr<CheckParam> param);
     int StartCheck(std::shared_ptr<CheckParam> param);
     int StopCheck(int group);
-    CheckStatus GetCheckStatus(int group);
+    CapCheckStatus GetCheckStatus(int group);
 
   private:
     int64_t time_start;
     int64_t time_stop;
     bool dcdc_status;
+    CheckParam check_param;
 //  mutex mtxGroups_;
 };
 }  // namespace Xbat
