@@ -20,11 +20,20 @@ CheckCapacity &CheckCapacity::GetInstance() {
 }
 
 int CheckCapacity::SetCheckParam(const CheckParam& param){
-  //todo
+  memcpy(&check_param, &param, sizeof(CheckParam));
+  return 0;
 }
 
+CheckParam CheckCapacity::GetCheckParam(const int gno){
+  if(gno == check_param.group){
+    return check_param;
+  }else{
+    CheckParam pm;
+    return pm;
+  }
+}
 
-json CheckCapacity::GetCheckParamJson(int gno) {
+json CheckCapacity::GetCheckParamJson(const int gno) {
   json js;
   js["group"] = gno;
   // js["i_discharge"] = groupParam_.r_cycle;
@@ -154,6 +163,25 @@ int CheckCapacity::DevCheck(){
 int CheckCapacity::PreCheck(std::shared_ptr<CheckParam> param){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   return 0;
+}
+
+// check_param
+// struct CheckParam{
+//   int group = 0;
+//   float i_discharge = 0.0;
+//   float vol_discharge = 0.0;
+//   float v_group_thr = 0.0;
+//   float v_bat_thr = 0.0;
+//   float t_bat_thr = 0.0;
+//   float time_discharge = 0.0;
+// };
+PreCheckStatus CheckCapacity::KdCheck(int group){
+  // check todo
+  //group xbus module work well,  answer ritght
+  //value threshold
+  //开关.
+  //dcdc_mgr是否有alarm
+  return PreCheckStatus::PRE_SUCCESS;
 }
 
 

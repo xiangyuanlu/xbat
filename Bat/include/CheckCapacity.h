@@ -14,16 +14,19 @@ namespace Xbat {
 
 struct CheckParam{
   int group = 0;
-  float group_i = 0.0;
-  float volume = 0.0;
-  float group_v_threshold = 0.0;
-  float bat_v_threshold = 0.0;
-  float bat_t_threshold = 0.0;
-  float time = 0.0;
+  float i_discharge = 0.0;
+  float vol_discharge = 0.0;
+  float v_group_thr = 0.0;
+  float v_bat_thr = 0.0;
+  float t_bat_thr = 0.0;
+  float time_discharge = 0.0;
 };
 
 enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 const string CapCheckName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+enum PreCheckStatus { PRE_SUCCESS };
+const string PreCheckName[7] = {"成功","目前内阻过高","在线充电","核容自检","核容放电","补充等待","核容充电"};
+
 struct CapCheckInfo{
   int group;
   float dcdc_temp;
@@ -74,13 +77,15 @@ class CheckCapacity {
 
   public:
     int SetCheckParam(const CheckParam& param);
-    json GetCheckParamJson(int gno);
+    CheckParam GetCheckParam(const int gno);
+    json GetCheckParamJson(const int gno);
     json GetDetailJson(int gno);
     int DevCheck();
     int PreCheck(std::shared_ptr<CheckParam> param);
     int StartCheck(std::shared_ptr<CheckParam> param);
     int StopCheck(int group);
     CapCheckStatus GetCheckStatus(int group);
+    PreCheckStatus KdCheck(int group);
 
   private:
     int64_t time_start;
