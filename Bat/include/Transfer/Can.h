@@ -10,7 +10,6 @@ namespace Transfer {
 
     const uint8_t FRAM_DATA_SIZE = 64;
 
-
     class CanFrame
     {
     private:
@@ -27,6 +26,7 @@ namespace Transfer {
         uint32_t can_id;
         bool is_req = true;
         bool err = false;
+        bool ptp = true;
         std::shared_ptr<CanFrame> rsp = nullptr;
 
         std::mutex mtx_;
@@ -48,6 +48,7 @@ namespace Transfer {
         std::shared_ptr<CanFrame> Wait(int to);
         std::string Dump();
         std::string DumpId();
+        bool IsPtp(){return ptp;};
 
         void Ack(std::shared_ptr<CanFrame> rp);
     };

@@ -18,6 +18,8 @@ namespace Xbat {
 namespace Transfer {
 #define SRC_ADD_MASK 0x000007F8
 #define DST_ADD_MASK 0x0007F800
+#define PTP_MASK     0x00080000
+
 
     CanFrame::CanFrame(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t *buf, uint8_t blen){
         dcdc_type = dc_type;
@@ -52,6 +54,7 @@ namespace Transfer {
         memcpy(data,buf,blen);
         is_req = false;
 
+        ptp = (can_id & PTP_MASK) >> 19;
         src_id = (can_id & SRC_ADD_MASK) >> 3;
         dst_id = (can_id & DST_ADD_MASK) >> 11;
         value_type = data[2] << 8 | data[3];

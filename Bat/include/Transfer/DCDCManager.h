@@ -6,6 +6,8 @@
 #include <mutex>
 #include "concurrentqueue.h"
 #include <Transfer/Can.h>
+#include <GroupManager.h>
+
 
 const int TIMEOUT_500 = 500;
 const int TIMEOUT_400 = 400;
@@ -42,7 +44,7 @@ private:
     uint16_t type; //charge discharge
     char state;     //charge
     bool sw;        //switch
-    std::vector<int> alarms_;
+    moodycamel::ConcurrentQueue<int> alarms_;
 };
 
 class DCDCManager {

@@ -78,13 +78,19 @@ void DCDCManager::ProcessRsp(){
         frm = nullptr;
         bool has_frm = rsp_frm_que_.try_dequeue(frm);
         if(has_frm && frm){
-            uint64_t pair_id = frm->GetPairFrameId();
-            SPDLOG_INFO("<------03 read:{0}",frm->DumpId());
-            auto pair_req = GetReq(pair_id);
-            if (nullptr != pair_req){
-                SPDLOG_INFO("<+++++  find pair request");
-                pair_req->Ack(frm);
-                RmReq(pair_id);
+            //broadcast
+            if(false == frm->IsPtp())
+            {
+                SPDLOG_INFO("<bbbb read broadcast:{0}",frm->DumpId());
+            }else{
+                uint64_t pair_id = frm->GetPairFrameId();
+                SPDLOG_INFO("<------03 read:{0}",frm->DumpId());
+                auto pair_req = GetReq(pair_id);
+                if (nullptr != pair_req){
+                    SPDLOG_INFO("<+++++  find pair request");
+                    pair_req->Ack(frm);
+                    RmReq(pair_id);
+                }
             }
         }
     }
