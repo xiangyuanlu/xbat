@@ -1818,4 +1818,25 @@ void Group::UpdateRemainVolume() {
   }
 }
 
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度）
+tuple<float, float, float, float, float> Group::GetDataForCapCheck(){
+  float v_min = 9999;
+  float t_max = -9999;
+
+  for (auto& bat : batterys_) {
+    if (bat) {
+      auto[v, t, r, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] = bat->GetMeasureData();
+      if(v_min > v){
+        v_min = v;
+      }
+      if(t_max < t){
+        t_max = t;
+      }
+    }
+  }
+
+  return {groupInfo_.std_cap, groupIValue_, groupVValue_, v_min, t_max};
+
+}
+
 }  // namespace Xbat

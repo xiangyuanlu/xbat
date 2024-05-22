@@ -25,7 +25,7 @@ struct CheckParam{
 enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 const string CapCheckName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 enum PreCheckStatus { PRE_SUCCESS };
-const string PreCheckName[7] = {"成功","目前内阻过高","在线充电","核容自检","核容放电","补充等待","核容充电"};
+const string PreCheckName[7] = {"成功","检测中","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
 struct CapCheckInfo{
   int group;
@@ -38,13 +38,25 @@ struct CapCheckInfo{
   CapCheckStatus status;
   bool k1_alarm;
   bool d1_alarm;
-  float bat_cap;
-  float discharge_cap;
-  float v_main;
+  float volume;
+  float volume_dis;
+  float v_group;
+  float i_group;
+  float v_generatrix;
   float bat_v_min;
   float bat_t_max;
   int64_t time_start;
   int64_t time_stop;
+};
+
+struct KdCheckInfo{
+  int group = 0;
+  float i_discharge = 0.0;
+  float vol_discharge = 0.0;
+  float v_group_thr = 0.0;
+  float v_bat_thr = 0.0;
+  float t_bat_thr = 0.0;
+  float time_discharge = 0.0;
 };
 
 class CheckCapRecode {
@@ -76,23 +88,27 @@ class CheckCapacity {
     CheckCapacity &operator=(const CheckCapacity &) = delete;
 
   public:
-    int SetCheckParam(const CheckParam& param);
-    CheckParam GetCheckParam(const int gno);
-    json GetCheckParamJson(const int gno);
-    json GetDetailJson(int gno);
+    // json GetCheckParamJson(const int gno);
+    int SetParam(const CheckParam& param);
+    CheckParam GetParam(int gno);
+      //async add cget check status, net thread ,ke chongru
+    int StartKdCheck(int gno);
+    PreCheckStatus GetKdChectInfo(int gno);
+
+    // int PreCheck(int gno); net thread
+    int StartCheck(int gno);
+    int StopCheck(int gno);
+
+    CapCheckInfo GetCheckInfo(int gno);
     int DevCheck();
-    int PreCheck(std::shared_ptr<CheckParam> param);
-    int StartCheck(std::shared_ptr<CheckParam> param);
-    int StopCheck(int group);
-    CapCheckStatus GetCheckStatus(int group);
-    PreCheckStatus KdCheck(int group);
 
   private:
+    CapCheckStatus GetCheckStatus(int gno);
     int64_t time_start;
     int64_t time_stop;
     bool dcdc_status;
-    CheckParam check_param;
-//  mutex mtxGroups_;
+    CheckParam check_param[2];
 };
+
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象

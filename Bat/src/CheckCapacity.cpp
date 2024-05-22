@@ -19,32 +19,18 @@ CheckCapacity &CheckCapacity::GetInstance() {
   return mng;
 }
 
-int CheckCapacity::SetCheckParam(const CheckParam& param){
-  memcpy(&check_param, &param, sizeof(CheckParam));
-  return 0;
-}
+// json CheckCapacity::GetCheckParamJson(const int gno) {
+//   json js;
+//   js["group"] = gno;
+//   // js["i_discharge"] = groupParam_.r_cycle;
+//   // js["vol_discharge"] = groupParam_.r_time;
+//   // js["v_group_thr"] = ;
+//   // js["bat_v_thr"] = groupParam_.r_next_time;
+//   // js["bat_t_thr"] = groupParam_.r_next_time;
+//   // js["time_discharge"] = groupParam_.r_next_time;
 
-CheckParam CheckCapacity::GetCheckParam(const int gno){
-  if(gno == check_param.group){
-    return check_param;
-  }else{
-    CheckParam pm;
-    return pm;
-  }
-}
-
-json CheckCapacity::GetCheckParamJson(const int gno) {
-  json js;
-  js["group"] = gno;
-  // js["i_discharge"] = groupParam_.r_cycle;
-  // js["vol_discharge"] = groupParam_.r_time;
-  // js["v_group_thr"] = ;
-  // js["bat_v_thr"] = groupParam_.r_next_time;
-  // js["bat_t_thr"] = groupParam_.r_next_time;
-  // js["time_discharge"] = groupParam_.r_next_time;
-
-  return js;
-}
+//   return js;
+// }
 
 // json Group::GetData() {
 //   json js;
@@ -107,51 +93,51 @@ json CheckCapacity::GetCheckParamJson(const int gno) {
 //   return js;
 // }
 
-json CheckCapacity::GetDetailJson(int gno){
+// json CheckCapacity::GetDetailJson(int gno){
 
-  json js;
-  json jsData;
-  json jsCapDev;
-  json jsGroupInfo;
-
-
-  GroupManager& grp_mgr = GroupManager::GetInstance();
-  Transfer::DCDCManager &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-
-  jsGroupInfo["group"] = gno;
-  jsGroupInfo["start_time"] = "d";
-  jsGroupInfo["stop_time"] = "d";
-  auto group = grp_mgr.GetGroup(gno);
-  if (group) {
-    auto js = group->GetData();
-  //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
-  // tuple<int, float, float, int, int, int> GetGroupData();
-    jsGroupInfo["volume_total"] = "d";
-    jsGroupInfo["volume_dis"] = "d";
-    jsGroupInfo["v_group"] = "d";
-    jsGroupInfo["i_group"] = "d";
-    jsGroupInfo["v_bat_min"] = "d";
-    jsGroupInfo["t_bat_max"] = "d";
-    jsGroupInfo["v_generatrix"] = "d";
-    jsGroupInfo["soh"] = "d";
-  }
-
-  jsCapDev["status"] = "在线浮充";
-  jsCapDev["temperature"] = 1;
-  jsCapDev["k1_status"] = "断开";
-  jsCapDev["r_k1"] = "1";
-  jsCapDev["i_k1"] = "1";
-  jsCapDev["alarm_k1"] = "1";
-  jsCapDev["v_d1"] = "1";
-  jsCapDev["i_d1"] = "1";
-  jsCapDev["alarm_d1"] = "1";
+//   json js;
+//   json jsData;
+//   json jsCapDev;
+//   json jsGroupInfo;
 
 
-  jsData["group_info"] = jsGroupInfo;
-  jsData["cap_check_device"] = jsCapDev;
-  js["data"] = jsData;
-  return js;
-}
+//   GroupManager& grp_mgr = GroupManager::GetInstance();
+//   Transfer::DCDCManager &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+
+//   jsGroupInfo["group"] = gno;
+//   jsGroupInfo["start_time"] = "d";
+//   jsGroupInfo["stop_time"] = "d";
+//   auto group = grp_mgr.GetGroup(gno);
+//   if (group) {
+//     auto js = group->GetData();
+//   //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+//   // tuple<int, float, float, int, int, int> GetGroupData();
+//     jsGroupInfo["volume_total"] = "d";
+//     jsGroupInfo["volume_dis"] = "d";
+//     jsGroupInfo["v_group"] = "d";
+//     jsGroupInfo["i_group"] = "d";
+//     jsGroupInfo["v_bat_min"] = "d";
+//     jsGroupInfo["t_bat_max"] = "d";
+//     jsGroupInfo["v_generatrix"] = "d";
+//     jsGroupInfo["soh"] = "d";
+//   }
+
+//   jsCapDev["status"] = "在线浮充";
+//   jsCapDev["temperature"] = 1;
+//   jsCapDev["k1_status"] = "断开";
+//   jsCapDev["r_k1"] = "1";
+//   jsCapDev["i_k1"] = "1";
+//   jsCapDev["alarm_k1"] = "1";
+//   jsCapDev["v_d1"] = "1";
+//   jsCapDev["i_d1"] = "1";
+//   jsCapDev["alarm_d1"] = "1";
+
+
+//   jsData["group_info"] = jsGroupInfo;
+//   jsData["cap_check_device"] = jsCapDev;
+//   js["data"] = jsData;
+//   return js;
+// }
 
 int CheckCapacity::DevCheck(){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
@@ -160,28 +146,79 @@ int CheckCapacity::DevCheck(){
 }
 
 
-int CheckCapacity::PreCheck(std::shared_ptr<CheckParam> param){
-  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+int CheckCapacity::SetParam(const CheckParam& param){
+  if(0 == param.group){
+    memcpy(&(check_param[0]),&param,sizeof(CheckParam));
+    return 0;
+  }else if(1 == param.group){
+    memcpy(&(check_param[1]),&param,sizeof(CheckParam));
+    return 0;
+  }else{
+    return -1;
+  }
+}
+
+CheckParam CheckCapacity::GetParam(int gno){
+  if(0 == gno){
+    return check_param[0];
+  }else if(1 == gno){
+    return check_param[1];
+  }else{
+    CheckParam pm;
+    return pm;
+  }
+}
+
+int CheckCapacity::StartKdCheck(int gno){
   return 0;
 }
 
-// check_param
-// struct CheckParam{
-//   int group = 0;
-//   float i_discharge = 0.0;
-//   float vol_discharge = 0.0;
-//   float v_group_thr = 0.0;
-//   float v_bat_thr = 0.0;
-//   float t_bat_thr = 0.0;
-//   float time_discharge = 0.0;
-// };
-PreCheckStatus CheckCapacity::KdCheck(int group){
-  // check todo
-  //group xbus module work well,  answer ritght
-  //value threshold
-  //开关.
-  //dcdc_mgr是否有alarm
+PreCheckStatus CheckCapacity::GetKdChectInfo(int gno){
   return PreCheckStatus::PRE_SUCCESS;
+}
+
+// int CheckCapacity::PreCheck(int gno){
+//   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+//   return 0;
+// }
+
+int CheckCapacity::StartCheck(int gno){
+  return 0;
+}
+
+  //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
+  // tuple<int, float, float, int, int, int> GetGroupData();
+    // auto& configGroup = ConfigGroup::GetInstance();
+    // configGroup.AddGroup(groupId);
+    // configGroup.SetGroupInfo(groupId, info);
+
+
+CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
+  GroupManager& grp_mgr = GroupManager::GetInstance();
+  ConfigGroup& grp_cfg = ConfigGroup::GetInstance();
+
+  auto group = grp_mgr.GetGroup(gno);
+
+
+  CapCheckInfo info;
+  info.group = gno;
+
+  if((gno != check_param[0].group) && (gno != check_param[1].group) || nullptr == group){
+    return info;
+  }
+
+  GroupInfo ginfo = grp_cfg.GetGroupInfo(gno);
+
+  auto[batNum, gi, gv, status, remainVol, remainT] = group->GetGroupData();
+
+  info.v_group = gv;
+  info.i_group = gi;
+  info.volume = ginfo.std_vol;
+  info.time_start = time_start;
+  info.time_stop = time_stop;
+
+  //装置内温度? 环境温度?
+  //
 }
 
 

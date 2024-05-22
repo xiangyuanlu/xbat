@@ -66,6 +66,9 @@ class Group : public Transfer::Transaction {
   int GetBatsSize();
   int GetGroupIndex();
 
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度）
+  tuple<float, float, float, float, float> GetDataForCapCheck();
+
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
