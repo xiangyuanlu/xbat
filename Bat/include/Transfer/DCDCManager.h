@@ -7,7 +7,8 @@
 #include "concurrentqueue.h"
 #include <Transfer/Can.h>
 #include <GroupManager.h>
-
+#include <queue>
+#include <ConfigGpio.h>
 
 const int TIMEOUT_500 = 500;
 const int TIMEOUT_400 = 400;
@@ -34,6 +35,7 @@ public:
     CanDCDC &operator=(const CanDCDC &) = delete;
     uint8_t GetAddr(){return address;};
     uint16_t GetType(){return type;};
+    float GetTemp(){return temperature;};
 
 private:
     int baud;
@@ -45,6 +47,7 @@ private:
     char state;     //charge
     bool sw;        //switch
     moodycamel::ConcurrentQueue<int> alarms_;
+    float temperature;
 };
 
 class DCDCManager {
@@ -54,14 +57,23 @@ public:
     void StartDetect();
     void DischargeStart(float v, float i);
     void DischargeStop();
+    void SendLoop();
     void RecvLoop();
     void ProcessRsp();
+    //持续发送监测数据包
+    void WorkLoop();
 
-    void AddReq(shared_ptr<CanFrame> req);
+    std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
+    std::shared_ptr<CanFrame> QueryASync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
+
+    void SaveReq(shared_ptr<CanFrame> req);
     shared_ptr<CanFrame> GetReq(uint64_t pair_id);
     void RmReq(uint64_t pair_id);
     void AddDcdc(uint8_t add, uint16_t type);
     shared_ptr<CanDCDC> GetDcdc(uint8_t add, uint16_t type);
+
+    //获取装置最高温度
+    void GetMaxT();
 
 private:
     DCDCManager();
@@ -82,6 +94,11 @@ private:
     std::unordered_map<uint64_t, shared_ptr<CanFrame>> req_frames_;
     moodycamel::ConcurrentQueue<shared_ptr<CanFrame>> rsp_frm_que_;
     uint16_t dcdc_type[2] = {0x60, 0x64};
+
+    std::mutex mutex_low;
+    std::queue<std::weak_ptr<CanFrame>> prio_low;
+    std::mutex mutex_hig;
+    std::queue<std::weak_ptr<CanFrame>> prio_hig;
 };
 }
 }

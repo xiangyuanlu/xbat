@@ -169,6 +169,11 @@ CheckParam CheckCapacity::GetParam(int gno){
   }
 }
 
+void CheckCapacity::KdCheck(int gno){
+  //
+  // return 0;
+}
+
 int CheckCapacity::StartKdCheck(int gno){
   return 0;
 }
@@ -192,13 +197,34 @@ int CheckCapacity::StartCheck(int gno){
     // configGroup.AddGroup(groupId);
     // configGroup.SetGroupInfo(groupId, info);
 
+// struct CapCheckInfo{
+//   int group;
+//   float dcdc_temp;
+//   float k1_r;
+//   float k1_i;
+//   float d1_v;
+//   float d1_i;
+//   bool k1_status;
+//   bool k2_k3;
+//   CapCheckStatus status;
+//   bool k1_alarm;
+//   bool d1_alarm;
+//   float volume;
+//   float volume_dis;
+//   float v_group;
+//   float i_group;
+//   float v_generatrix;
+//   float bat_v_min;
+//   float bat_t_max;
+//   int64_t time_start;
+//   int64_t time_stop;
+//   int64_t i_load;
+// };
+
 
 CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   GroupManager& grp_mgr = GroupManager::GetInstance();
-  ConfigGroup& grp_cfg = ConfigGroup::GetInstance();
-
   auto group = grp_mgr.GetGroup(gno);
-
 
   CapCheckInfo info;
   info.group = gno;
@@ -207,19 +233,33 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
     return info;
   }
 
-  GroupInfo ginfo = grp_cfg.GetGroupInfo(gno);
-
-  auto[batNum, gi, gv, status, remainVol, remainT] = group->GetGroupData();
+  auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
 
   info.v_group = gv;
   info.i_group = gi;
-  info.volume = ginfo.std_vol;
+  info.volume = std_cap;
   info.time_start = time_start;
   info.time_stop = time_stop;
 
-  //装置内温度? 环境温度?
-  //
+  info.k1_status = ConfigGpio::GetInstance().IN("DO1_IN");
+    // info.k2_k3 = ConfigGpio::GetInstance().IN("DO2_IN");
+
 }
 
+
+  //装置内温度? 环境温度? //dcdc t_max 快速刷新
+  //k1_status DO1 0 闭合, DO1=1 断开.
+  //k2 k3继电器, DO2 =0 CHARGE, DO2=1 DISCHARGE
+  //K1告警,自检? K1断开, group_v !=  母线电压(dcdc采样电压)告警.|电压绝对值| > 0.05 0.05后期定夺,K1正常,否则故障.
+               // k1闭合,规则相反
+               //k1闭合,充电, K1断开,放电,
+  //放电负载电流.
+  //D1导通压将,K1断开,启动充电DC,dc输出电压为母线电压+0.4v, 设置DCDC输入电流上限为60A,用组电流校验60A,将组电流稳在60A,压将 = group_v - 母线.
+  //D1导通电流 = 充电模块的输出电流.
+  //D1告警, 导通压降 > 0.7v 正常 异常
+  //K2是否ok, K2两端的电压是否相等 v_group == 充电DC的输出电压.
+
+  //K1接触内阻, 模拟放电前测, (母线电压 - 电池电压)/  电池组电流
+  //初始值
 
 }  // namespace Xbat

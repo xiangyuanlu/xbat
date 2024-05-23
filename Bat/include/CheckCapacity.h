@@ -92,6 +92,7 @@ class CheckCapacity {
     int SetParam(const CheckParam& param);
     CheckParam GetParam(int gno);
       //async add cget check status, net thread ,ke chongru
+    void KdCheck(int gno);
     int StartKdCheck(int gno);
     PreCheckStatus GetKdChectInfo(int gno);
 
@@ -108,6 +109,7 @@ class CheckCapacity {
     int64_t time_stop;
     bool dcdc_status;
     CheckParam check_param[2];
+    CapCheckInfo check_info;
 };
 
 }  // namespace Xbat

@@ -21,11 +21,17 @@ DCDCManager::DCDCManager() {
     // thread detThread(&DCDCManager::StartDetect, this);
     // detThread.detach();
 
+    // thread sendThread(&DCDCManager::SendLoop, this);
+    // sendThread.detach();
+
     thread recvThread(&DCDCManager::RecvLoop, this);
     recvThread.detach();
 
     thread processThread(&DCDCManager::ProcessRsp, this);
     processThread.detach();
+
+    void WorkLoop();
+
 }
 
 DCDCManager::~DCDCManager() {
@@ -58,6 +64,50 @@ void DCDCManager::RmReq(uint64_t pair_id){
     std::unique_lock<mutex> lk(mtxReqs_);
     req_frames_.erase(pair_id);
 }
+
+
+void DCDCManager::SendLoop() {
+    while (true){
+        std::shared_ptr<CanFrame> req = nullptr;
+        {
+            std::lock_guard<std::mutex> lk(mutex_hig);
+            // SPDLOG_DEBUG("workloop hig.size:{0}", prio_hig.size());
+            if (!prio_hig.empty()) {
+                req = prio_hig.front().lock();
+                prio_hig.pop();
+            }
+      }
+
+      if (req == nullptr) {
+            std::lock_guard<std::mutex> lk(mutex_low);
+            if (!prio_low.empty()) {
+                auto req_w = prio_low.front();
+                if(! req_w.expired() ) {
+                    req = prio_low.front().lock();
+                }else{
+                    // SPDLOG_DEBUG("workloop get req exp");
+                }
+                prio_low.pop();
+            }
+      }
+
+      if(nullptr != req){
+        Util::CanFrameSocket sock_frm;
+        sock_frm.len = req->GetData(sock_frm.data);
+        sock_frm.can_id = req->GetCanId();
+        auto rt_write = socket_can_->Write(sock_frm);
+        SPDLOG_INFO("------> loop_01 send ret:{0}", rt_write);
+        SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
+            Util::UtilString::Uint32ToString(sock_frm.can_id),
+            Util::UtilString::Uint32ToString(req->GetSrcAddr()),
+            Util::UtilString::Uint32ToString(req->GetDstAddr()),
+            Util::UtilString::Uint64ToString(req->GetFrameId()));
+        req->Wait(TIMEOUT_50);
+      }
+    std::this_thread::sleep_for(20ms);
+  }
+}
+
 
 void DCDCManager::RecvLoop(){
     Util::CanFrameSocket sock_frm;
@@ -97,7 +147,7 @@ void DCDCManager::ProcessRsp(){
 }
 
 
-void DCDCManager::AddReq(shared_ptr<CanFrame> req){
+void DCDCManager::SaveReq(shared_ptr<CanFrame> req){
     std::unique_lock<mutex> lk(mtxReqs_);
     req_frames_[req->GetFrameId()] = req;
 }
@@ -113,6 +163,21 @@ void DCDCManager::AddDcdc(uint8_t add, uint16_t type){
     }
 }
 
+std::shared_ptr<CanFrame> DCDCManager::QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen){
+    std::shared_ptr<CanFrame> req = std::make_shared<CanFrame>(dc_type ,s_id, d_id, m_type, v_type,buf, blen);
+    std::lock_guard<std::mutex> lk(mutex_hig);
+    prio_hig.push(std::weak_ptr<CanFrame>(req));
+
+    SaveReq(req);
+}
+std::shared_ptr<CanFrame> DCDCManager::QueryASync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen){
+    std::shared_ptr<CanFrame> req = std::make_shared<CanFrame>(dc_type ,s_id, d_id, m_type, v_type,buf, blen);
+    std::lock_guard<std::mutex> lk(mutex_low);
+    prio_low.push(std::weak_ptr<CanFrame>(req));
+
+    SaveReq(req);
+}
+
 
 void DCDCManager::StartDetect(){
     // std::this_thread::sleep_for(10000ms);       //dcdc need 9s to address
@@ -124,12 +189,14 @@ void DCDCManager::StartDetect(){
                 uint8_t data[4];
                 memset(data, 0, 4);
                 // Util::CanFrame cf_to_write(0x0F, add, 0x01, 0x0056,data, 4);
+                // auto req_can_frm = QuerySync(dc_type ,0xF0, add, 0x01, 0x0056,data, 4);
+
                 auto req_can_frm = std::make_shared<CanFrame>(dc_type ,0xF0, add, 0x01, 0x0056,data, 4);
                 Util::CanFrameSocket sock_frm;
                 sock_frm.len = req_can_frm->GetData(sock_frm.data);
                 sock_frm.can_id = req_can_frm->GetCanId();
                 auto rt_write = socket_can_->Write(sock_frm);
-                AddReq(req_can_frm);
+                SaveReq(req_can_frm);
                 SPDLOG_INFO("------> send ret:{0}", rt_write);
                 SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
                     Util::UtilString::Uint32ToString(sock_frm.can_id),
