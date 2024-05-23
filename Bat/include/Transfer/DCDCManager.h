@@ -16,6 +16,7 @@ const int TIMEOUT_300 = 300;
 const int TIMEOUT_200 = 200;
 const int TIMEOUT_100 = 100;
 const int TIMEOUT_50 = 50;
+const int TIMEOUT_20 = 20;
 
 const uint16_t CHARGE_DCDC_TYPE = 0X64;
 const uint16_t DISCHARGE_DCDC_TYPE = 0X60;

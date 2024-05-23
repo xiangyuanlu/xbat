@@ -30,7 +30,7 @@ DCDCManager::DCDCManager() {
     thread processThread(&DCDCManager::ProcessRsp, this);
     processThread.detach();
 
-    void WorkLoop();
+    // void WorkLoop();
 
 }
 
@@ -96,15 +96,15 @@ void DCDCManager::SendLoop() {
         sock_frm.len = req->GetData(sock_frm.data);
         sock_frm.can_id = req->GetCanId();
         auto rt_write = socket_can_->Write(sock_frm);
-        SPDLOG_INFO("------> loop_02 send ret:{0}", rt_write);
+        SPDLOG_INFO("------> loop_03 send ret:{0}", rt_write);
         SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
             Util::UtilString::Uint32ToString(sock_frm.can_id),
             Util::UtilString::Uint32ToString(req->GetSrcAddr()),
             Util::UtilString::Uint32ToString(req->GetDstAddr()),
             Util::UtilString::Uint64ToString(req->GetFrameId()));
-            req->Wait(TIMEOUT_50);
+            req->Wait(TIMEOUT_20);
       }
-    std::this_thread::sleep_for(50ms);
+    std::this_thread::sleep_for(10ms);
   }
 }
 
