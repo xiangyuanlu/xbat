@@ -18,6 +18,7 @@ const int TIMEOUT_100 = 100;
 const int TIMEOUT_50 = 50;
 const int TIMEOUT_20 = 20;
 
+//当前是输入
 const uint16_t CHARGE_DCDC_TYPE = 0X64;
 const uint16_t DISCHARGE_DCDC_TYPE = 0X60;
 
@@ -37,6 +38,11 @@ public:
     uint8_t GetAddr(){return address;};
     uint16_t GetType(){return type;};
     float GetTemp(){return temperature;};
+    void SetTemp(float temp){temperature=temp;};
+    float GetVOut(){return v_out;};
+    bool GetOpen(){return is_open;};
+
+    bool SetOpen(bool open){is_open=open;};
 
 private:
     int baud;
@@ -49,6 +55,11 @@ private:
     bool sw;        //switch
     moodycamel::ConcurrentQueue<int> alarms_;
     float temperature;
+    bool is_open;
+    float v_out;
+    float v_in;
+    float i_out;
+    float i_in;
 };
 
 class DCDCManager {
@@ -64,8 +75,56 @@ public:
     //持续发送监测数据包
     void WorkLoop();
 
+//                    读      写
+//充电模块输入电压      05      X()
+//充电模块输出电压      01      0021
+//充电模块输入电流      00D0    x (放电时读AI)
+//充电模块输出电流      0002    0x0022
+//放电模块的寄存器一样
+//放电时,设输出电压(读电压+1),限输出电流(用户设的参数), 读AI电流,保证Ai1电流恒定为用户设的值(调输出电流) 精度 0.5%
+//
+
+    //业务代码
+    void QueryBusVolDischarge(bool isSync = true);
+    //充电模块输入电压
+
+    //放电模块输出电压
+    std::shared_ptr<CanFrame> QueryVoltageOutDischarge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetVoltageOutDischarge(float v, bool isSync = true);
+    //放电模块输入电压
+    std::shared_ptr<CanFrame> QueryVoltageInDischarge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetVoltageInDischarge(float v, bool isSync = true);
+    //放电模块输出电流
+    std::shared_ptr<CanFrame> QueryCurrentOutDischarge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetCurrentOutDischarge(float v, bool isSync = true);
+    //放电模块输入电流
+    std::shared_ptr<CanFrame> QueryCurrentInDischarge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetCurrentInDischarge(float v, bool isSync = true);
+    //00004
+
+    //充电模块输出电压
+    std::shared_ptr<CanFrame> QueryVoltageOutCharge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetVoltageOutCharge(float v, bool isSync = true);
+    //充电模块输入电压
+    std::shared_ptr<CanFrame> QueryVoltageInCharge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetVoltageInCharge(float v, bool isSync = true);
+    //充电模块输出电流
+    std::shared_ptr<CanFrame> QueryCurrentOutCharge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetCurrentOutDisCharge(float v, bool isSync = true);
+    //充电模块输入电流
+    std::shared_ptr<CanFrame> QueryCurrentInCharge(bool isSync = true);
+    std::shared_ptr<CanFrame> SetCurrentInCharge(float v, bool isSync = true);
+
+    std::shared_ptr<CanFrame> QueryDischargeTemperature(bool isSync = true);
+    std::shared_ptr<CanFrame> QueryChargeTemperature(bool isSync = true);
+
+    std::shared_ptr<CanFrame> CloseChargeDCDC(bool isSync = true);
+    std::shared_ptr<CanFrame> CloseDischargeDCDC(bool isSync = true);
+    std::shared_ptr<CanFrame> OpenChargeDCDC(bool isSync = true);
+    std::shared_ptr<CanFrame> OpenDischargeDCDC(bool isSync = true);
+
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
-    std::shared_ptr<CanFrame> QueryASync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
+    std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
 
     void SaveReq(shared_ptr<CanFrame> req);
     shared_ptr<CanFrame> GetReq(uint64_t pair_id);

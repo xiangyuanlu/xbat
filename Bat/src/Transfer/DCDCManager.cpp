@@ -156,10 +156,12 @@ void DCDCManager::AddDcdc(uint8_t add, uint16_t type){
     std::shared_ptr<CanDCDC> dc = std::make_shared<CanDCDC>(add, type);
     if(CHARGE_DCDC_TYPE == type){
         std::lock_guard<std::mutex> lk(mtx_chs_);
+        SPDLOG_ERROR("charge dcdc, add:{0} type:{1}", add, type);
         charge_dcdcs_[add] = dc;
-    }else if(CHARGE_DCDC_TYPE == type){
+    }else if(DISCHARGE_DCDC_TYPE == type){
         std::lock_guard<std::mutex> lk(mtx_dischs_);
-        discharge_dcdcs_[add] = dc;       
+        SPDLOG_ERROR("discharge dcdc, add:{0} type:{1}", add, type);
+        discharge_dcdcs_[add] = dc;
     }
 }
 
@@ -171,7 +173,7 @@ std::shared_ptr<CanFrame> DCDCManager::QuerySync(uint16_t dc_type, uint8_t s_id,
     return req;
 
 }
-std::shared_ptr<CanFrame> DCDCManager::QueryASync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen){
+std::shared_ptr<CanFrame> DCDCManager::QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen){
     std::shared_ptr<CanFrame> req = std::make_shared<CanFrame>(dc_type ,s_id, d_id, m_type, v_type,buf, blen);
     SaveReq(req);
     std::lock_guard<std::mutex> lk(mutex_low);
@@ -208,6 +210,7 @@ void DCDCManager::StartDetect(){
                 if(nullptr != rsp){
                     AddDcdc(add, dc_type);
                     SPDLOG_INFO("dcdc detect success, addr:{0} type:{1}", add, dc_type);
+
                 }else{
                     SPDLOG_ERROR("dcdc detect failed, add:{0} type:{1}", add, dc_type);
                 }
@@ -216,6 +219,97 @@ void DCDCManager::StartDetect(){
     }
 }
 
+
+void DCDCManager::QueryBusVolDischarge(bool isSync){
+    //find
+    {
+        //获取升压模块输出电压
+        std::lock_guard<std::mutex> lk(mtx_dischs_);
+        for(auto &item : discharge_dcdcs_){
+            uint8_t data[4] ={0,0,0,0};
+            if(true == isSync){
+                QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
+            }else{
+                QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
+            }
+        }
+
+    }
+
+}
+
+//todo
+std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
+    // if(true == isSync){
+    //     QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
+    // }else{
+    //     QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
+    // }
+}
+
+std::shared_ptr<CanFrame> DCDCManager::QueryVoltageOutDischarge(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == discharge_dcdcs_.size()){
+        return req;
+    }
+
+    uint8_t data[4] ={0,0,0,0};
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    auto iter = discharge_dcdcs_.begin();
+    if(true == isSync){
+        req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x01, 0x0001,data, 4);
+    }else{
+        req =QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x01, 0x0001,data, 4);
+    }
+    return req;
+}
+
+//0X0004
+std::shared_ptr<CanFrame> DCDCManager::QueryDischargeTemperature(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    return req;
+}
+std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    return req;
+}
+
+std::shared_ptr<CanFrame> DCDCManager::CloseChargeDCDC(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+    uint8_t data[4] ={0,1,0,0};
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    for(auto &item : charge_dcdcs_){
+        SPDLOG_INFO("------> close dcdc add:{0}", item.first);
+        req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030,data, 4);
+    }
+    return req;
+}
+std::shared_ptr<CanFrame> DCDCManager::CloseDischargeDCDC(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    return req;
+}
+
+
+std::shared_ptr<CanFrame> DCDCManager::OpenChargeDCDC(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+    uint8_t data[4] ={0,0,0,0};
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    for(auto &item : charge_dcdcs_){
+        req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030, data, 4);
+    }
+    return req;
+}
+
+std::shared_ptr<CanFrame> DCDCManager::OpenDischargeDCDC(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    return req;
+}
 
 int DCDCManager::CanDetect() {
     SPDLOG_INFO("------ start detect");

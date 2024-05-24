@@ -169,9 +169,20 @@ CheckParam CheckCapacity::GetParam(int gno){
   }
 }
 
+//check fun, used in different thread
 void CheckCapacity::KdCheck(int gno){
-  //
-  // return 0;
+  //i检查xbus通信是否正常,todo
+  //K1闭合
+  ConfigGpio::GetInstance().OUT("DO1_IN", 0);
+  check_info.k1_status = 1;
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+
+  //母线电压(dcdc采样电压)告警
+
+
+    // K1告警,自检? K1断开, group_v !=  母线电压(dcdc采样电压)告警.|电压绝对值| > 0.05 0.05后期定夺,K1正常,否则故障.
+    //            k1闭合,规则相反
+    //            k1闭合,充电, K1断开,放电,
 }
 
 int CheckCapacity::StartKdCheck(int gno){
@@ -191,57 +202,43 @@ int CheckCapacity::StartCheck(int gno){
   return 0;
 }
 
+int CheckCapacity::StopCheck(int gno){
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  dcdc_mgr.CloseChargeDCDC();
+  dcdc_mgr.CloseDischargeDCDC();
+  return 0;
+}
+
   //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
   // tuple<int, float, float, int, int, int> GetGroupData();
     // auto& configGroup = ConfigGroup::GetInstance();
     // configGroup.AddGroup(groupId);
     // configGroup.SetGroupInfo(groupId, info);
 
-// struct CapCheckInfo{
-//   int group;
-//   float dcdc_temp;
-//   float k1_r;
-//   float k1_i;
-//   float d1_v;
-//   float d1_i;
-//   bool k1_status;
-//   bool k2_k3;
-//   CapCheckStatus status;
-//   bool k1_alarm;
-//   bool d1_alarm;
-//   float volume;
-//   float volume_dis;
-//   float v_group;
-//   float i_group;
-//   float v_generatrix;
-//   float bat_v_min;
-//   float bat_t_max;
-//   int64_t time_start;
-//   int64_t time_stop;
-//   int64_t i_load;
-// };
-
-
 CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
-  GroupManager& grp_mgr = GroupManager::GetInstance();
-  auto group = grp_mgr.GetGroup(gno);
+  return check_info;
 
-  CapCheckInfo info;
-  info.group = gno;
+  // GroupManager& grp_mgr = GroupManager::GetInstance();
+  // auto group = grp_mgr.GetGroup(gno);
 
-  if((gno != check_param[0].group) && (gno != check_param[1].group) || nullptr == group){
-    return info;
-  }
+  // CapCheckInfo info;
+  // info.group = gno;
 
-  auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+  // if((gno != check_param[0].group) && (gno != check_param[1].group) || nullptr == group){
+  //   return info;
+  // }
 
-  info.v_group = gv;
-  info.i_group = gi;
-  info.volume = std_cap;
-  info.time_start = time_start;
-  info.time_stop = time_stop;
+  // auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
 
-  info.k1_status = ConfigGpio::GetInstance().IN("DO1_IN");
+  // info.v_group = gv;
+  // info.i_group = gi;
+  // info.volume = std_cap;
+  // info.time_start = time_start;
+  // info.time_stop = time_stop;
+
+  // info.k1_status = ConfigGpio::GetInstance().IN("DO1_IN");
+  // info.k2_k3_status = ConfigGpio::GetInstance().IN("DO2_IN");
+
     // info.k2_k3 = ConfigGpio::GetInstance().IN("DO2_IN");
 
 }

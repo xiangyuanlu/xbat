@@ -35,6 +35,7 @@ struct CapCheckInfo{
   float d1_v;
   float d1_i;
   bool k1_status;
+  bool k2_k3_status;
   CapCheckStatus status;
   bool k1_alarm;
   bool d1_alarm;
@@ -98,6 +99,7 @@ class CheckCapacity {
 
     // int PreCheck(int gno); net thread
     int StartCheck(int gno);
+    //stop check cap
     int StopCheck(int gno);
 
     CapCheckInfo GetCheckInfo(int gno);
