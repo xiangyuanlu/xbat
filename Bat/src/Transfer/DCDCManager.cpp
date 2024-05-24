@@ -104,7 +104,7 @@ void DCDCManager::SendLoop() {
             Util::UtilString::Uint64ToString(req->GetFrameId()));
             req->Wait(TIMEOUT_20);
       }
-    std::this_thread::sleep_for(10ms);
+    std::this_thread::sleep_for(5ms);
   }
 }
 
@@ -300,8 +300,11 @@ std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
             req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
-            auto rsp = req->Wait(TIMEOUT_20);
+            SPDLOG_INFO("-----------------before wait");
+            auto rsp = req->Wait(TIMEOUT_100);
             float t = FLOAT_MAX;
+            SPDLOG_INFO("-----------------+++++ after wait");
+
             if(nullptr != rsp){
                 t = rsp->GetFloat4();
                 item.second->SetTemp(t);

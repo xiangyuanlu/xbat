@@ -87,7 +87,13 @@ namespace Transfer {
 
     float CanFrame::GetFloat4(){
         float f = 0.0f;
-        memcpy(&f, data+4, 4);
+        uint8_t buf[4] = {0,0,0,0};
+        buf[0] = data[7];
+        buf[1] = data[6];
+        buf[2] = data[5];
+        buf[3] = data[4];
+
+        memcpy(&f, buf, 4);
         return f;
     }
 
