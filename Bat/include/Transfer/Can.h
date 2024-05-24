@@ -48,6 +48,7 @@ namespace Transfer {
         std::shared_ptr<CanFrame> Wait(int to);
         std::string Dump();
         std::string DumpId();
+        float GetFloat4();
         bool IsPtp(){return ptp;};
 
         void Ack(std::shared_ptr<CanFrame> rp);

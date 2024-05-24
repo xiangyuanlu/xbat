@@ -25,6 +25,10 @@ const uint16_t DISCHARGE_DCDC_TYPE = 0X60;
 const uint8_t CHARGE_DCDC_COUNT = 2;
 const uint8_t DISCHARGE_DCDC_COUNT = 6;
 
+const float FLOAT_MAX = 99999.0f;
+//DCDC VALUE_TYPE
+const uint16_t VT_TEMPERATURE = 0X04;
+
 using namespace std;
 
 namespace Xbat {

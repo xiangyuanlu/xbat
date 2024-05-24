@@ -177,6 +177,11 @@ void CheckCapacity::KdCheck(int gno){
   check_info.k1_status = 1;
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
 
+  //充电\放电模块全关闭.
+  dcdc_mgr.CloseChargeDCDC();
+  dcdc_mgr.CloseDischargeDCDC();
+  dcdc_mgr.QueryDischargeTemperature();
+
   //母线电压(dcdc采样电压)告警
 
 
@@ -199,6 +204,9 @@ PreCheckStatus CheckCapacity::GetKdChectInfo(int gno){
 // }
 
 int CheckCapacity::StartCheck(int gno){
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  dcdc_mgr.OpenChargeDCDC();
+  dcdc_mgr.OpenDischargeDCDC();
   return 0;
 }
 
@@ -206,6 +214,7 @@ int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
+  dcdc_mgr.QueryChargeTemperature();
   return 0;
 }
 

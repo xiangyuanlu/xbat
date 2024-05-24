@@ -85,6 +85,12 @@ namespace Transfer {
         return id;
     }
 
+    float CanFrame::GetFloat4(){
+        float f = 0.0f;
+        memcpy(&f, data+4, 4);
+        return f;
+    }
+
     //src dst msg_type value_type
     uint64_t CanFrame::GetFrameId(){
         if(true == is_req){

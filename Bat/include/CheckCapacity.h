@@ -112,6 +112,8 @@ class CheckCapacity {
     bool dcdc_status;
     CheckParam check_param[2];
     CapCheckInfo check_info;
+    //当前核容分组
+    int32_t group;
 };
 
 }  // namespace Xbat

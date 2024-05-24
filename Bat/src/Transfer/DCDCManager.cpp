@@ -264,13 +264,53 @@ std::shared_ptr<CanFrame> DCDCManager::QueryVoltageOutDischarge(bool isSync){
     return req;
 }
 
+                // auto rsp = req_can_frm->Wait(TIMEOUT_50);
+                // if(nullptr != rsp){
+                //     AddDcdc(add, dc_type);
+                //     SPDLOG_INFO("dcdc detect success, addr:{0} type:{1}", add, dc_type);
+
+                // }else{
+                //     SPDLOG_ERROR("dcdc detect failed, add:{0} type:{1}", add, dc_type);
+                // }
 //0X0004
 std::shared_ptr<CanFrame> DCDCManager::QueryDischargeTemperature(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    for(auto &item : discharge_dcdcs_){
+        uint8_t data[4] ={0,0,0,0};
+        if(true == isSync){
+            req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0004,data, 4);
+            auto rsp = req->Wait(TIMEOUT_20);
+            float t = FLOAT_MAX;
+            if(nullptr != rsp){
+                t = rsp->GetFloat4();
+                item.second->SetTemp(t);
+                SPDLOG_INFO("get tempetuare, addr:{0} type:{1}", item.first, t);
+            }
+        }else{
+            req = QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0004,data, 4);
+        }
+    }
     return req;
 }
 std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    for(auto &item : charge_dcdcs_){
+        uint8_t data[4] ={0,0,0,0};
+        if(true == isSync){
+            req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
+            auto rsp = req->Wait(TIMEOUT_20);
+            float t = FLOAT_MAX;
+            if(nullptr != rsp){
+                t = rsp->GetFloat4();
+                item.second->SetTemp(t);
+                SPDLOG_INFO("get tempetuare, addr:{0} type:{1}", item.first, t);
+            }
+        }else{
+            req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
+        }
+    }
     return req;
 }
 
