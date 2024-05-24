@@ -214,7 +214,7 @@ int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
-  dcdc_mgr.QueryChargeTemperature();
+  dcdc_mgr.QueryVoltageInCharge();
   return 0;
 }
 

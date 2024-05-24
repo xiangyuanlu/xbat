@@ -28,6 +28,8 @@ const uint8_t DISCHARGE_DCDC_COUNT = 6;
 const float FLOAT_MAX = 99999.0f;
 //DCDC VALUE_TYPE
 const uint16_t VT_TEMPERATURE = 0X04;
+const uint16_t VT_AC_V = 0X05;
+
 
 using namespace std;
 
@@ -44,6 +46,9 @@ public:
     float GetTemp(){return temperature;};
     void SetTemp(float temp){temperature=temp;};
     float GetVOut(){return v_out;};
+    void SetVOut(float v){ v_out = v;};
+    float GetVIn(){return v_in;};
+    void SetVIn(float v){ v_in = v;};  
     bool GetOpen(){return is_open;};
 
     bool SetOpen(bool open){is_open=open;};
@@ -130,6 +135,7 @@ public:
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
     std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
 
+    float GetAiCurrent();
     void SaveReq(shared_ptr<CanFrame> req);
     shared_ptr<CanFrame> GetReq(uint64_t pair_id);
     void RmReq(uint64_t pair_id);
