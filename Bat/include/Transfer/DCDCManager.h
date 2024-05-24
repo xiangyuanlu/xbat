@@ -9,6 +9,7 @@
 #include <GroupManager.h>
 #include <queue>
 #include <ConfigGpio.h>
+#include <cmath>
 
 const int TIMEOUT_500 = 500;
 const int TIMEOUT_400 = 400;
@@ -144,6 +145,7 @@ public:
 
     //获取装置最高温度
     void GetMaxT();
+    float GetVoltageInCharge();
 
 private:
     DCDCManager();

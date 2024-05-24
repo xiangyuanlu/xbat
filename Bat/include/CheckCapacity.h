@@ -30,24 +30,26 @@ const string PreCheckName[7] = {"成功","检测中","在线充电","核容自�
 struct CapCheckInfo{
   int group;
   float dcdc_temp;
-  float k1_r;
-  float k1_i;
-  float d1_v;
-  float d1_i;
-  bool k1_status;
-  bool k2_k3_status;
+  float r_k1;
+  float i_k1;
+  float v_d1;
+  float i_d1;
+  string k1_status;
+  string k2_k3_status;
   CapCheckStatus status;
-  bool k1_alarm;
-  bool d1_alarm;
+  string check_status;
+  string alarm_k1;
+  string alarm_d1;
   float volume;
   float volume_dis;
   float v_group;
   float i_group;
-  float v_generatrix;
-  float bat_v_min;
-  float bat_t_max;
+  float v_bus;
+  float v_bat_min;
+  float t_bat_max;
   int64_t time_start;
   int64_t time_stop;
+  float temp_inner;
 };
 
 struct KdCheckInfo{

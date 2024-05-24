@@ -267,6 +267,7 @@ std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
     return req;
 }
 
+
 std::shared_ptr<CanFrame> DCDCManager::QueryVoltageOutDischarge(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
     if( 0 == discharge_dcdcs_.size()){
@@ -373,6 +374,17 @@ std::shared_ptr<CanFrame> DCDCManager::OpenDischargeDCDC(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
     return req;
 }
+
+float DCDCManager::GetVoltageInCharge(){
+    if( 0 == charge_dcdcs_.size()){
+        return FLOAT_MAX;
+    }
+
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    auto iter = charge_dcdcs_.begin();
+    return iter->second->GetVIn();
+}
+
 
 int DCDCManager::CanDetect() {
     SPDLOG_INFO("------ start detect");

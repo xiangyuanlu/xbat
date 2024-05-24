@@ -181,6 +181,7 @@ void CheckCapacity::KdCheck(int gno){
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
   dcdc_mgr.QueryDischargeTemperature();
+  dcdc_mgr.QueryVoltageInCharge();
 
   //母线电压(dcdc采样电压)告警
 
@@ -214,7 +215,6 @@ int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
-  dcdc_mgr.QueryVoltageInCharge();
   return 0;
 }
 
@@ -225,6 +225,24 @@ int CheckCapacity::StopCheck(int gno){
     // configGroup.SetGroupInfo(groupId, info);
 
 CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
+  //先更新,再输出.
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  GroupManager& grp_mgr = GroupManager::GetInstance();
+  auto group = grp_mgr.GetGroup(gno);
+  float v_bus = dcdc_mgr.GetVoltageInCharge();
+  float v_g = FLOAT_MAX;
+
+  if (nullptr != group ){
+      auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+      check_info.v_group = gv;
+      v_g = gv;
+      check_info.i_group = gi;
+      check_info.volume = std_cap;
+  }
+
+  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) > 0.005f){
+    check_info.alarm_k1 = "告警";
+  }
   return check_info;
 
   // GroupManager& grp_mgr = GroupManager::GetInstance();
