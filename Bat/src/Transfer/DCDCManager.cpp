@@ -491,7 +491,54 @@ float DCDCManager::GetTempMax(){
 
 }
 
+void DCDCManager::MeasureK1K2(int gno){
+    k1_alarm = "";
+    time_t tm_start = std::time(nullptr);
+
+    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1断开
+    auto req = CloseChargeDCDC();
+    if(nullptr == req){
+        k1_alarm = "告警";
+        SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
+        return;
+    }
+    auto rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        k1_alarm = "告警";
+        return;
+    }
+    rsp = nullptr;
+    //no discharge dcdc now
+    // req = CloseDischargeDCDC();
+    // if(nullptr == req){
+    //     k1_alarm = "告警";
+    //     SPDLOG_ERROR("CloseDischargeDCDC return nullptr!!!");
+    //     return;
+    // }
+    // rsp = req->Wait(TIMEOUT_50);  //D1异常
+    // if(nullptr == rsp){
+    //     k1_alarm = "告警";
+    //     return;
+    // }
+    // rsp = nullptr;
+
+    req = QueryVoltageInCharge();
+    if(nullptr == req){
+        SPDLOG_ERROR("QueryVoltageInCharge return nullptr!!!");
+        k1_alarm = "告警";
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        k1_alarm = "告警";
+        return;
+    }
+    k1_alarm = "正常";
+    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
+}
+
 void DCDCManager::MeasureD1(int gno){
+    d1_alarm = "";
     time_t tm_start = std::time(nullptr);
 
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
@@ -590,6 +637,42 @@ void DCDCManager::MeasureD1(int gno){
     }
     SPDLOG_INFO("++++++ after CloseChargeDCDC d1_alarm:{}", d1_alarm);
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
+    d1_alarm = "正常";
+}
+
+string DCDCManager::GetAlarmD1(int gno){
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        // d1_alarm = "告警";
+        return d1_alarm;
+    }
+    auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+    float v_bus = GetVoltageInCharge();
+    if(!d1_alarm.empty()){
+        if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.9f){
+            d1_alarm = "正常";
+        }
+            d1_alarm = "告警";
+    }
+    return d1_alarm;
+}
+string DCDCManager::GetAlarmK1(int gno){
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        // k1_alarm = "告警";
+        return k1_alarm;
+    }
+    auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+    float v_bus = GetVoltageInCharge();
+    if(!k1_alarm.empty()){
+        if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.005f){
+            k1_alarm = "正常";
+        }
+            k1_alarm = "告警";
+    }
+    return k1_alarm;
 }
 
 int DCDCManager::CanDetect() {

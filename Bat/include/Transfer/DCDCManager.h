@@ -153,8 +153,10 @@ public:
     float GetTempMax();
     float GetVoltageInCharge();
     float GetCurrentAi(){return current_ai;};
-    void MeasureD1(int gno);                        //
-    string GetAlarmD1(){return d1_alarm;};
+    void MeasureK1K2(int gno);
+    void MeasureD1(int gno);
+    string GetAlarmD1(int gno);
+    string GetAlarmK1(int gno);
 
 private:
     DCDCManager();
