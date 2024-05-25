@@ -32,7 +32,10 @@ const float FLOAT_MIN = 99999.0f;
 
 //DCDC VALUE_TYPE
 const uint16_t VT_TEMPERATURE = 0X04;
-const uint16_t VT_AC_V = 0X05;
+// const uint16_t VT_AC_V = 0X05;
+const uint16_t V_IN_GET = 0X05;
+const uint16_t V_OUT_SET = 0X21;
+const uint16_t I_OUT_SET = 0X22;
 
 
 using namespace std;
@@ -123,7 +126,7 @@ public:
     std::shared_ptr<CanFrame> SetVoltageInCharge(float v, bool isSync = true);
     //充电模块输出电流
     std::shared_ptr<CanFrame> QueryCurrentOutCharge(bool isSync = true);
-    std::shared_ptr<CanFrame> SetCurrentOutDisCharge(float v, bool isSync = true);
+    std::shared_ptr<CanFrame> SetCurrentOutCharge(float v, bool isSync = true);
     //充电模块输入电流
     std::shared_ptr<CanFrame> QueryCurrentInCharge(bool isSync = true);
     std::shared_ptr<CanFrame> SetCurrentInCharge(float v, bool isSync = true);
@@ -145,10 +148,13 @@ public:
     void AddDcdc(uint8_t add, uint16_t type);
     shared_ptr<CanDCDC> GetDcdc(uint8_t add, uint16_t type);
 
-    float GetAiCurrent(int gno);
+    float MeasureCurrentAi(int gno);
     //获取装置最高温度
     float GetTempMax();
     float GetVoltageInCharge();
+    float GetCurrentAi(){return current_ai;};
+    void MeasureD1();                        //
+    string GetD1Alarm(){return d1_alarm;};
 
 private:
     DCDCManager();
@@ -174,6 +180,9 @@ private:
     std::queue<std::weak_ptr<CanFrame>> prio_low;
     std::mutex mutex_hig;
     std::queue<std::weak_ptr<CanFrame>> prio_hig;
+
+    float current_ai;
+    string d1_alarm = "";
 };
 }
 }

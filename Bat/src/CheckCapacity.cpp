@@ -172,8 +172,7 @@ CheckParam CheckCapacity::GetParam(int gno){
 //check fun, used in different thread
 void CheckCapacity::KdCheck(int gno){
   //i检查xbus通信是否正常,todo
-  //K1闭合
-  ConfigGpio::GetInstance().OUT("DO1_IN", 0);
+  ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
   check_info.k1_status = 1;
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
 
@@ -183,6 +182,10 @@ void CheckCapacity::KdCheck(int gno){
   dcdc_mgr.QueryDischargeTemperature();
   dcdc_mgr.QueryDischargeTemperature();
   dcdc_mgr.QueryVoltageInCharge();
+  dcdc_mgr.MeasureCurrentAi(gno);
+
+  //检查导通压降
+
 
   //母线电压(dcdc采样电压)告警
 
@@ -217,7 +220,9 @@ int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
-  dcdc_mgr.GetAiCurrent(gno);
+  // dcdc_mgr.MeasureCurrentAi(gno);
+  dcdc_mgr.MeasureD1();
+  dcdc_mgr.OpenChargeDCDC();
   return 0;
 }
 
@@ -248,7 +253,19 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
 
   if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) > 0.005f){
     check_info.alarm_k1 = "告警";
+  }else{
+    check_info.alarm_k1 = "正常";
   }
+
+  check_info.r_k1 = fabs((v_bus - v_g) / dcdc_mgr.GetCurrentAi());
+  check_info.v_d1 = v_g - v_bus;
+  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) > 0.9f){
+      check_info.alarm_d1 = "告警";
+  }else{
+      check_info.alarm_d1 = "正常";
+  }
+
+
   return check_info;
 
   // GroupManager& grp_mgr = GroupManager::GetInstance();

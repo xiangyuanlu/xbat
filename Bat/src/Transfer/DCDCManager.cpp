@@ -133,7 +133,7 @@ void DCDCManager::ProcessRsp(){
             //broadcast
             if(false == frm->IsPtp())
             {
-                SPDLOG_INFO("<bbbb read broadcast:{0}",frm->DumpId());
+                SPDLOG_INFO("<<<<<:{0}",frm->DumpId());
             }else{
                 uint64_t pair_id = frm->GetPairFrameId();
                 SPDLOG_INFO("<------03 read:{0}",frm->DumpId());
@@ -183,7 +183,7 @@ std::shared_ptr<CanFrame> DCDCManager::QueryAsync(uint16_t dc_type, uint8_t s_id
     return req;
 }
 
-float DCDCManager::GetAiCurrent(int gno){
+float DCDCManager::MeasureCurrentAi(int gno){
     float f = FLOAT_MAX;
     float in_total = 0;
 
@@ -205,7 +205,12 @@ float DCDCManager::GetAiCurrent(int gno){
 
     in_total = in_total / times;
     float v_in = (in_total * 1.8 /4096) / 0.178;
-
+    if(v_in < 0.5){
+        v_in = 0.5;
+    }
+    if(v_in > 4.5){
+        v_in = 4.5;
+    }
     // GroupManager& grp_mgr = GroupManager::GetInstance();
     // auto group = GroupManager::GetInstance().GetGroup(gno);
     // if(nullptr == group){
@@ -215,7 +220,7 @@ float DCDCManager::GetAiCurrent(int gno){
     float range = 200;
     f = (v_in - 2.5) *(range / 2);
     SPDLOG_INFO("--------in_total:{0} f:{1}", in_total, f);
-
+    current_ai = f;
     return f;
 }
 
@@ -282,16 +287,16 @@ std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
     for(auto &item : charge_dcdcs_){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
-            req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_AC_V,data, 4);
+            req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, V_IN_GET,data, 4);
             auto rsp = req->Wait(TIMEOUT_50);
             float t = FLOAT_MAX;
 
             if(nullptr != rsp){
                 t = rsp->GetFloat4();
                 item.second->SetVIn(t);
-                SPDLOG_INFO("get charge in voltage, addr:{0} type:{1}", item.first, t);
+                SPDLOG_INFO("get charge in voltage, addr:{0} value:{1}", item.first, t);
             }else{
-                SPDLOG_INFO("get charge in voltage failed! addr:{0} type:{1}", item.first, t);
+                SPDLOG_INFO("get charge in voltage failed! addr:{0} value:{1}", item.first, t);
             }
         }else{
             req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
@@ -371,6 +376,50 @@ std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
     return req;
 }
 
+//设置充电模块输出电压
+std::shared_ptr<CanFrame> DCDCManager::SetVoltageOutCharge(float v, bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+
+    uint8_t data[4] ={0,0,0,0};
+    memcpy(&data, &v, 4);
+    uint8_t tmp = data[0];
+    data[0] = data[3];
+    data[3] = tmp;
+    tmp = data[1];
+    data[1] = data[2];
+    data[2] = tmp;
+
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    auto iter = charge_dcdcs_.begin();
+    req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x03, V_OUT_SET,data, 4);
+    return req;
+}
+
+//设置充电模块输出电流
+std::shared_ptr<CanFrame> DCDCManager::SetCurrentOutCharge(float v, bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+
+    uint8_t data[4] ={0,0,0,0};
+    memcpy(&data, &v, 4);
+    uint8_t tmp = data[0];
+    data[0] = data[3];
+    data[3] = tmp;
+    tmp = data[1];
+    data[1] = data[2];
+    data[2] = tmp;
+
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    auto iter = charge_dcdcs_.begin();
+    req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x03, I_OUT_SET,data, 4);
+    return req;
+}
+
 std::shared_ptr<CanFrame> DCDCManager::CloseChargeDCDC(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
     if( 0 == charge_dcdcs_.size()){
@@ -440,6 +489,47 @@ float DCDCManager::GetTempMax(){
     }
     return t;
 
+}
+
+void DCDCManager::MeasureD1(){
+    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);             //准备充电
+    //query voltage in charge just for test only
+    auto req1 = QueryVoltageInCharge();
+    if(nullptr == req1){
+        SPDLOG_ERROR("QueryVoltageInCharge return nullptr!!!");
+        return;
+    }
+    auto rsp1 = req1->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp1){
+        return;
+    }
+    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
+
+    auto req = SetVoltageOutCharge(GetVoltageInCharge() +1);
+    if(nullptr == req){
+        SPDLOG_ERROR("SetVoltageOutCharge return nullptr!!!");
+        return;
+    }
+    auto rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        d1_alarm = "告警";
+        return;
+    }
+    SPDLOG_INFO("++++++++++++++++ after SetVoltageOutCharge");
+
+    rsp = nullptr;
+    req = SetCurrentOutCharge(60);
+    if(nullptr == req){
+        SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        d1_alarm = "告警";
+        return;
+    }
+    SPDLOG_INFO("++++++++++++++++ after SetCurrentOutCharge");
 }
 
 int DCDCManager::CanDetect() {
