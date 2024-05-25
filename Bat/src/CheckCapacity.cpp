@@ -221,8 +221,8 @@ int CheckCapacity::StopCheck(int gno){
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
   // dcdc_mgr.MeasureCurrentAi(gno);
-  dcdc_mgr.MeasureD1();
-  dcdc_mgr.OpenChargeDCDC();
+  dcdc_mgr.MeasureD1(gno);
+  // dcdc_mgr.OpenChargeDCDC();
   return 0;
 }
 
@@ -251,20 +251,16 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
       check_info.volume = std_cap;
   }
 
-  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) > 0.005f){
-    check_info.alarm_k1 = "告警";
-  }else{
+  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.005f){
     check_info.alarm_k1 = "正常";
   }
 
   check_info.r_k1 = fabs((v_bus - v_g) / dcdc_mgr.GetCurrentAi());
   check_info.v_d1 = v_g - v_bus;
-  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) > 0.9f){
-      check_info.alarm_d1 = "告警";
-  }else{
+  check_info.alarm_d1 = dcdc_mgr.GetAlarmD1();
+  if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.9f){
       check_info.alarm_d1 = "正常";
   }
-
 
   return check_info;
 

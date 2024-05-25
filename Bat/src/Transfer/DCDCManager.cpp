@@ -491,9 +491,11 @@ float DCDCManager::GetTempMax(){
 
 }
 
-void DCDCManager::MeasureD1(){
+void DCDCManager::MeasureD1(int gno){
+    time_t tm_start = std::time(nullptr);
+
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
-    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);             //准备充电
+    // Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);             //准备充电
     //query voltage in charge just for test only
     auto req1 = QueryVoltageInCharge();
     if(nullptr == req1){
@@ -508,6 +510,7 @@ void DCDCManager::MeasureD1(){
 
     auto req = SetVoltageOutCharge(GetVoltageInCharge() +1);
     if(nullptr == req){
+        d1_alarm = "告警";
         SPDLOG_ERROR("SetVoltageOutCharge return nullptr!!!");
         return;
     }
@@ -521,6 +524,7 @@ void DCDCManager::MeasureD1(){
     rsp = nullptr;
     req = SetCurrentOutCharge(60);
     if(nullptr == req){
+        d1_alarm = "告警";
         SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
         return;
     }
@@ -529,7 +533,63 @@ void DCDCManager::MeasureD1(){
         d1_alarm = "告警";
         return;
     }
+    rsp = nullptr;
     SPDLOG_INFO("++++++++++++++++ after SetCurrentOutCharge");
+    req = OpenChargeDCDC();
+    if(nullptr == req){
+        d1_alarm = "告警";
+        SPDLOG_ERROR("OpenChargeDCDC return nullptr!!!");
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        d1_alarm = "告警";
+        return;
+    }
+
+    while(true){
+        float current_ai = MeasureCurrentAi(gno);
+        float current_diff = current_ai - 60;
+        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
+        //+- 0.5的误差
+        if(fabs(current_diff) > 0.5){
+            float nxt_current = current_ai - current_diff;
+            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
+            req = SetCurrentOutCharge(nxt_current);
+            if(nullptr == req){
+                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                return;
+            }
+            rsp = req->Wait(TIMEOUT_50);  //D1异常
+            if(nullptr == rsp){
+                return;
+            }
+            rsp = nullptr;
+            std::this_thread::sleep_for(50ms);
+            time_t tm_end = std::time(nullptr);
+            if(tm_end - tm_start > 10){
+                d1_alarm = "告警";
+                SPDLOG_ERROR("time out occour!!!");
+                break;
+            }
+        }else{
+            d1_alarm = "正常";
+            break;
+        }
+    }
+    req = CloseChargeDCDC();
+    if(nullptr == req){
+        d1_alarm = "告警";
+        SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        d1_alarm = "告警";
+        return;
+    }
+    SPDLOG_INFO("++++++ after CloseChargeDCDC d1_alarm:{}", d1_alarm);
+    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
 }
 
 int DCDCManager::CanDetect() {
