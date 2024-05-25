@@ -3,6 +3,8 @@
 #include <thread>
 #include "spdlog/fmt/bin_to_hex.h"
 #include "UtilString.h"
+#include <Exec.h>
+
 namespace Xbat {
 namespace Transfer {
 
@@ -181,8 +183,39 @@ std::shared_ptr<CanFrame> DCDCManager::QueryAsync(uint16_t dc_type, uint8_t s_id
     return req;
 }
 
-float DCDCManager::GetAiCurrent(){
+float DCDCManager::GetAiCurrent(int gno){
     float f = FLOAT_MAX;
+    float in_total = 0;
+
+    char buffer[16];
+    int times = 0;
+
+    for (int i = 0; i < 5; i++){
+        memset(buffer, 0, 16);
+        FILE *pipe = popen("cat /sys/bus/iio/devices/iio:device0/in_voltage0_raw", "r");
+        if(nullptr != pipe){
+            if(NULL != fgets(buffer, 16, pipe)){
+                in_total += std::atof(buffer);
+                times +=1;
+            }
+            pclose(pipe);
+        }
+        std::this_thread::sleep_for(50ms);       //dcdc need 9s to address
+    }
+
+    in_total = in_total / times;
+    float v_in = (in_total * 1.8 /4096) / 0.178;
+
+    // GroupManager& grp_mgr = GroupManager::GetInstance();
+    // auto group = GroupManager::GetInstance().GetGroup(gno);
+    // if(nullptr == group){
+    //     return f;
+    // }
+    // float range = group->GetGroupInfo().cur_range;
+    float range = 200;
+    f = (v_in - 2.5) *(range / 2);
+    SPDLOG_INFO("--------in_total:{0} f:{1}", in_total, f);
+
     return f;
 }
 
@@ -301,8 +334,8 @@ std::shared_ptr<CanFrame> DCDCManager::QueryDischargeTemperature(bool isSync){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
             req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
-            auto rsp = req->Wait(TIMEOUT_20);
-            float t = FLOAT_MAX;
+            auto rsp = req->Wait(TIMEOUT_50);
+            float t = FLOAT_MIN;
             if(nullptr != rsp){
                 t = rsp->GetFloat4();
                 item.second->SetTemp(t);
@@ -322,7 +355,7 @@ std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
         if(true == isSync){
             req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
             auto rsp = req->Wait(TIMEOUT_50);
-            float t = FLOAT_MAX;
+            float t = FLOAT_MIN;
 
             if(nullptr != rsp){
                 t = rsp->GetFloat4();
@@ -385,6 +418,29 @@ float DCDCManager::GetVoltageInCharge(){
     return iter->second->GetVIn();
 }
 
+float DCDCManager::GetTempMax(){
+    float t = FLOAT_MIN;
+    {
+        std::lock_guard<std::mutex> lk(mtx_chs_);
+        for(auto &item : charge_dcdcs_){
+            float t_tmp = item.second->GetTemp();
+            if(t < t_tmp){
+                t =t_tmp;
+            }
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lk(mtx_dischs_);
+        for(auto &item : discharge_dcdcs_){
+            float t_tmp = item.second->GetTemp();
+            if(t < t_tmp){
+                t =t_tmp;
+            }
+        }
+    }
+    return t;
+
+}
 
 int DCDCManager::CanDetect() {
     SPDLOG_INFO("------ start detect");

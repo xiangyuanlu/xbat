@@ -181,6 +181,7 @@ void CheckCapacity::KdCheck(int gno){
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
   dcdc_mgr.QueryDischargeTemperature();
+  dcdc_mgr.QueryDischargeTemperature();
   dcdc_mgr.QueryVoltageInCharge();
 
   //母线电压(dcdc采样电压)告警
@@ -192,6 +193,7 @@ void CheckCapacity::KdCheck(int gno){
 }
 
 int CheckCapacity::StartKdCheck(int gno){
+  KdCheck(gno);
   return 0;
 }
 
@@ -215,6 +217,7 @@ int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   dcdc_mgr.CloseChargeDCDC();
   dcdc_mgr.CloseDischargeDCDC();
+  dcdc_mgr.GetAiCurrent(gno);
   return 0;
 }
 
@@ -230,6 +233,9 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   GroupManager& grp_mgr = GroupManager::GetInstance();
   auto group = grp_mgr.GetGroup(gno);
   float v_bus = dcdc_mgr.GetVoltageInCharge();
+  check_info.v_bus = v_bus;
+  check_info.temp_inner = dcdc_mgr.GetTempMax();
+
   float v_g = FLOAT_MAX;
 
   if (nullptr != group ){

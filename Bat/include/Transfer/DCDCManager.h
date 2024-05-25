@@ -6,10 +6,11 @@
 #include <mutex>
 #include "concurrentqueue.h"
 #include <Transfer/Can.h>
-#include <GroupManager.h>
 #include <queue>
 #include <ConfigGpio.h>
 #include <cmath>
+#include <GroupManager.h>
+
 
 const int TIMEOUT_500 = 500;
 const int TIMEOUT_400 = 400;
@@ -27,6 +28,8 @@ const uint8_t CHARGE_DCDC_COUNT = 2;
 const uint8_t DISCHARGE_DCDC_COUNT = 6;
 
 const float FLOAT_MAX = 99999.0f;
+const float FLOAT_MIN = 99999.0f;
+
 //DCDC VALUE_TYPE
 const uint16_t VT_TEMPERATURE = 0X04;
 const uint16_t VT_AC_V = 0X05;
@@ -136,15 +139,15 @@ public:
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
     std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
 
-    float GetAiCurrent();
     void SaveReq(shared_ptr<CanFrame> req);
     shared_ptr<CanFrame> GetReq(uint64_t pair_id);
     void RmReq(uint64_t pair_id);
     void AddDcdc(uint8_t add, uint16_t type);
     shared_ptr<CanDCDC> GetDcdc(uint8_t add, uint16_t type);
 
+    float GetAiCurrent(int gno);
     //获取装置最高温度
-    void GetMaxT();
+    float GetTempMax();
     float GetVoltageInCharge();
 
 private:
