@@ -156,7 +156,9 @@ public:
     float GetCurrentAi(){return current_ai;};
     void MeasureK1K2(int gno);
     void MeasureD1(int gno);
-    void MeasureFrontDischarge(int gno);
+    void DischargeFront(int gno);
+    void DischargeFormal(int gno);
+
     string GetAlarmD1(int gno);
     string GetAlarmK1(int gno);
     string GetAlarmFrontDischarge(int gno);

@@ -688,8 +688,7 @@ void DCDCManager::MeasureD1(int gno){
     d1_alarm = "正常";
 }
 
-
-void DCDCManager::MeasureFrontDischarge(int gno){
+void DCDCManager::DischargeFront(int gno){
     alarm_front_dis = "";
     time_t tm_start = std::time(nullptr);
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
@@ -771,6 +770,70 @@ void DCDCManager::MeasureFrontDischarge(int gno){
     }
 }
 
+void DCDCManager::DischargeFormal(int gno){
+    time_t tm_start = std::time(nullptr);
+    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 2);
+    //升压1v
+    auto req = SetVoltageOutDischarge(GetVoltageInCharge() +1);
+    if(nullptr == req){
+        alarm_front_dis = "预放电检查失败";
+        SPDLOG_ERROR("SetVoltageOutDischarge return nullptr!!!");
+        return;
+    }
+    auto rsp = req->Wait(TIMEOUT_50);
+    if(nullptr == rsp){
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    //设置蓄电池输入电流为60A,60可通过web配置
+    req = SetCurrentInDischarge(60);
+    if(nullptr == req){
+        SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+
+    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
+    //将电压恒定在60A
+    while(true){
+        float current_ai = MeasureCurrentAi(gno);
+        float current_diff = current_ai - 60;
+        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
+        //+- 0.5的误差
+        if(fabs(current_diff) > 0.5){
+            float nxt_current = current_ai - current_diff;
+            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
+            req = SetCurrentInDischarge(nxt_current);
+            if(nullptr == req){
+                alarm_front_dis = "预放电检查失败";
+                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                return;
+            }
+            rsp = req->Wait(TIMEOUT_50);  //D1异常
+            if(nullptr == rsp){
+                alarm_front_dis = "预放电检查失败";
+                return;
+            }
+            rsp = nullptr;
+            std::this_thread::sleep_for(50ms);
+            time_t tm_end = std::time(nullptr);
+            if(tm_end - tm_start > 10){
+                alarm_front_dis = "预放电检查失败";
+                SPDLOG_ERROR("time out occour!!!");
+                break;
+            }
+        }else{
+            break;
+        }
+    }
+
+}
 
 string DCDCManager::GetAlarmD1(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
