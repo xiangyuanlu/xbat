@@ -376,6 +376,54 @@ std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
     return req;
 }
 
+
+std::shared_ptr<CanFrame> DCDCManager::SetVoltageOutDischarge(float v, bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+
+    uint8_t data[4] ={0,0,0,0};
+    memcpy(&data, &v, 4);
+    uint8_t tmp = data[0];
+    data[0] = data[3];
+    data[3] = tmp;
+    tmp = data[1];
+    data[1] = data[2];
+    data[2] = tmp;
+
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    for(auto &item : discharge_dcdcs_){
+        req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, V_OUT_SET,data, 4);
+    }
+    //返回最后一个放电模块的请求即可.
+    return req;
+}
+
+//设置放电模块交流输入上限,多个放电模块,均分电流
+std::shared_ptr<CanFrame> DCDCManager::SetCurrentInDischarge(float v_target, bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == charge_dcdcs_.size()){
+        return req;
+    }
+    float v = v_target / discharge_dcdcs_.size();
+
+    uint8_t data[4] ={0,0,0,0};
+    memcpy(&data, &v_target, 4);
+    uint8_t tmp = data[0];
+    data[0] = data[3];
+    data[3] = tmp;
+    tmp = data[1];
+    data[1] = data[2];
+    data[2] = tmp;
+
+    std::lock_guard<std::mutex> lk(mtx_chs_);
+    for(auto &item : discharge_dcdcs_){
+        req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, I_IN_SET,data, 4);
+    }
+    return req;
+}
+
 //设置充电模块输出电压
 std::shared_ptr<CanFrame> DCDCManager::SetVoltageOutCharge(float v, bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
@@ -640,6 +688,90 @@ void DCDCManager::MeasureD1(int gno){
     d1_alarm = "正常";
 }
 
+
+void DCDCManager::MeasureFrontDischarge(int gno){
+    alarm_front_dis = "";
+    time_t tm_start = std::time(nullptr);
+    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 1);             //K1断开
+    //dcdc已在MeasureK1K2 关
+    //先手动获取母线电压,后续用DO()函数不间断获取母线电压
+    auto req1 = QueryVoltageInCharge();
+    if(nullptr == req1){
+        SPDLOG_ERROR("QueryVoltageInCharge return nullptr!!!");
+        return;
+    }
+    auto rsp1 = req1->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp1){
+        return;
+    }
+    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
+    //放电输出v_bus+1
+    auto req = SetVoltageOutDischarge(GetVoltageInCharge() +1);
+    if(nullptr == req){
+        alarm_front_dis = "预放电检查失败";
+        SPDLOG_ERROR("SetVoltageOutDischarge return nullptr!!!");
+        return;
+    }
+    auto rsp = req->Wait(TIMEOUT_50);
+    if(nullptr == rsp){
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    //设置蓄电池输入电流为60A,60可通过web配置
+    req = SetCurrentInDischarge(60);
+    if(nullptr == req){
+        SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+
+    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
+    //将电压恒定在60A
+    while(true){
+        float current_ai = MeasureCurrentAi(gno);
+        float current_diff = current_ai - 60;
+        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
+        //+- 0.5的误差
+        if(fabs(current_diff) > 0.5){
+            float nxt_current = current_ai - current_diff;
+            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
+            req = SetCurrentInDischarge(nxt_current);
+            if(nullptr == req){
+                alarm_front_dis = "预放电检查失败";
+                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                return;
+            }
+            rsp = req->Wait(TIMEOUT_50);  //D1异常
+            if(nullptr == rsp){
+                alarm_front_dis = "预放电检查失败";
+                return;
+            }
+            rsp = nullptr;
+            std::this_thread::sleep_for(50ms);
+            time_t tm_end = std::time(nullptr);
+            if(tm_end - tm_start > 10){
+                alarm_front_dis = "预放电检查失败";
+                SPDLOG_ERROR("time out occour!!!");
+                break;
+            }
+        }else{
+            break;
+        }
+    }
+    //预放电失败,恢复现场
+    if(!alarm_front_dis.empty()){
+        Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);
+        Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);
+    }
+}
+
+
 string DCDCManager::GetAlarmD1(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = GroupManager::GetInstance().GetGroup(gno);
@@ -657,6 +789,7 @@ string DCDCManager::GetAlarmD1(int gno){
     }
     return d1_alarm;
 }
+
 string DCDCManager::GetAlarmK1(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = GroupManager::GetInstance().GetGroup(gno);
@@ -673,6 +806,10 @@ string DCDCManager::GetAlarmK1(int gno){
             k1_alarm = "告警";
     }
     return k1_alarm;
+}
+
+string DCDCManager::GetAlarmFrontDischarge(int gno){
+    return alarm_front_dis;
 }
 
 int DCDCManager::CanDetect() {

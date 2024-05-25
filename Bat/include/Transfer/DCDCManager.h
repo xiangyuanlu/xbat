@@ -36,6 +36,7 @@ const uint16_t VT_TEMPERATURE = 0X04;
 const uint16_t V_IN_GET = 0X05;
 const uint16_t V_OUT_SET = 0X21;
 const uint16_t I_OUT_SET = 0X22;
+const uint16_t I_IN_SET = 0X1A;
 
 
 using namespace std;
@@ -98,7 +99,7 @@ public:
 //充电模块输出电流      0002    0x0022
 //放电模块的寄存器一样
 //放电时,设输出电压(读电压+1),限输出电流(用户设的参数), 读AI电流,保证Ai1电流恒定为用户设的值(调输出电流) 精度 0.5%
-//
+//交流 = 输入
 
     //业务代码
     void QueryBusVolDischarge(bool isSync = true);
@@ -155,8 +156,10 @@ public:
     float GetCurrentAi(){return current_ai;};
     void MeasureK1K2(int gno);
     void MeasureD1(int gno);
+    void MeasureFrontDischarge(int gno);
     string GetAlarmD1(int gno);
     string GetAlarmK1(int gno);
+    string GetAlarmFrontDischarge(int gno);
 
 private:
     DCDCManager();
@@ -186,6 +189,7 @@ private:
     float current_ai;
     string d1_alarm = "";
     string k1_alarm = "";
+    string alarm_front_dis = "";
 };
 }
 }
