@@ -14,6 +14,8 @@
 #include <linux/can/raw.h>
 /* CAN DLC to real data length conversion helpers */
 
+
+
 static const unsigned char dlc2len[] = {0, 1, 2, 3, 4, 5, 6, 7,
 					8, 12, 16, 20, 24, 32, 48, 64};
 
@@ -145,8 +147,7 @@ namespace Util {
         std::array<char, 256> rh;
         rh.fill(0);
         std::memcpy(rh.data(), &frame, 8 + frame.len);
-        SPDLOG_INFO("------> send frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
-
+        SPDLOG_TRACE("------> send frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
         /* send frame */
         if (::write(m_socket, &frame, int(m_socket_mode)) != int(m_socket_mode)) {
             perror("write");
@@ -170,12 +171,18 @@ namespace Util {
         can_frm.can_id = frame.can_id;
         can_frm.len = frame.len;
         memcpy(can_frm.data, frame.data, frame.len);
-        std::array<char, 256> rh;
 
-        rh.fill(0);
-        std::memcpy(rh.data(), &frame, frame.len + 8);
-        SPDLOG_ERROR("<------ read frame:{0:n}",
-        spdlog::to_hex(std::begin(rh), std::begin(rh) + frame.len + 8));
+        uint32_t cid = frame.can_id;
+        // uint8_t sid = (cid & SRC_ADD_MASK) >> 3;
+        uint8_t did = (cid & DST_ADD_MASK) >> 11;
+        if(0xFF != did){
+            std::array<char, 256> rh;
+            rh.fill(0);
+            std::memcpy(rh.data(), &frame, frame.len + 8);
+            SPDLOG_TRACE("<------ read frame:{0:n}",
+            spdlog::to_hex(std::begin(rh), std::begin(rh) + frame.len + 8));
+        }
+
         return STATUS_OK;
     }
     SocketCanStatus SocketCan::Close()

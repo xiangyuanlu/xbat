@@ -290,7 +290,7 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   float v_g = FLOAT_MAX;
 
   if (nullptr != group ){
-      auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+      auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
       check_info.v_group = gv;
       v_g = gv;
       check_info.i_load = gi;
@@ -320,23 +320,32 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
 }
 
 void CheckCapacity::RefreshCheckData(){
-    GroupManager& grp_mgr = GroupManager::GetInstance();
-    // auto group = GroupManager::GetInstance().GetGroup(gno);
-    // if(nullptr == group){
-    //     // d1_alarm = "告警";
-    //     return d1_alarm;
-    // }
+  GroupManager& grp_mgr = GroupManager::GetInstance();
+
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   while(true){
     CapCheckStatus status = CheckCapacity::GetCheckStatus(group_no);
     switch(status){
-      case CapCheckStatus::DISCHARGE:
+      case CapCheckStatus::CAP_DISCHARGE:
       {
         auto group = GroupManager::GetInstance().GetGroup(group_no);
         if(nullptr == group){
           SPDLOG_ERROR("group get nullptr!!!");
           break;
         }
+        //判断异常,异常跳转到等待补充CHARGE_WAIT
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+        if((v_level - v_min > 0.5) ||
+            (t_max - t_level > 5) ||
+            (dcdc_mgr.GetTempMax() > 85)
+          ){
+            check_status[group_no] = CapCheckStatus::CHARGE_WAIT;
+          }
+          SPDLOG_INFO("stats change from cap_discharge to charge_wait");
       }
+      break;
+      case CapCheckStatus::CHARGE_WAIT:
+        std::this_thread::sleep_for(200ms);
       break;
       default:
       break;

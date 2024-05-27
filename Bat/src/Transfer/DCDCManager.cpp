@@ -98,7 +98,6 @@ void DCDCManager::SendLoop() {
         sock_frm.len = req->GetData(sock_frm.data);
         sock_frm.can_id = req->GetCanId();
         auto rt_write = socket_can_->Write(sock_frm);
-        SPDLOG_INFO("------> loop_03 send ret:{0}", rt_write);
         SPDLOG_INFO("------> send can_id:{0} src:{1} dst:{2} frm_id:{3}",
             Util::UtilString::Uint32ToString(sock_frm.can_id),
             Util::UtilString::Uint32ToString(req->GetSrcAddr()),
@@ -123,6 +122,8 @@ void DCDCManager::RecvLoop(){
             auto rsp_can_frm = std::make_shared<CanFrame>(sock_frm.can_id, sock_frm.data, sock_frm.len);
             rsp_frm_que_.enqueue(rsp_can_frm);
             memset(&sock_frm, 0, sizeof(Util::CanFrameSocket));
+        }else{
+            std::this_thread::sleep_for(5ms);       //dcdc need 9s to address
         }
     }
 }
@@ -136,13 +137,14 @@ void DCDCManager::ProcessRsp(){
             //broadcast
             if(false == frm->IsPtp())
             {
-                SPDLOG_INFO("<<<<<:{0}",frm->DumpId());
+                // SPDLOG_INFO("<<<<<:{0}",frm->DumpId());
+                //broadcast is pkg between dcdcs, throw them
             }else{
                 uint64_t pair_id = frm->GetPairFrameId();
-                SPDLOG_INFO("<------03 read:{0}",frm->DumpId());
+                SPDLOG_INFO("<------ read:{0}",frm->DumpId());
                 auto pair_req = GetReq(pair_id);
                 if (nullptr != pair_req){
-                    SPDLOG_INFO("<+++++  find pair request");
+                    // SPDLOG_INFO("<+++++  find pair request");
                     pair_req->Ack(frm);
                     RmReq(pair_id);
                 }
@@ -222,7 +224,7 @@ float DCDCManager::MeasureCurrentAi(int gno){
     // float range = group->GetGroupInfo().cur_range;
     float range = 200;
     f = (v_in - 2.5) *(range / 2);
-    SPDLOG_INFO("--------in_total:{0} f:{1}", in_total, f);
+    SPDLOG_INFO("------ MeasureCurrentAi current_ai:{0}", f);
     current_ai = f;
     return f;
 }
@@ -254,8 +256,7 @@ void DCDCManager::StartDetect(){
                 auto rsp = req_can_frm->Wait(TIMEOUT_50);
                 if(nullptr != rsp){
                     AddDcdc(add, dc_type);
-                    SPDLOG_INFO("dcdc detect success, addr:{0} type:{1}", add, dc_type);
-
+                    SPDLOG_INFO("dcdc detect success, addr:{0} type:{1} level:{2}", add, dc_type, spdlog::get_level());
                 }else{
                     SPDLOG_ERROR("dcdc detect failed, add:{0} type:{1}", add, dc_type);
                 }
@@ -287,6 +288,7 @@ void DCDCManager::QueryBusVolDischarge(bool isSync){
 std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
     std::lock_guard<std::mutex> lk(mtx_chs_);
+    SPDLOG_INFO("------ QueryVoltageInCharge");
     for(auto &item : charge_dcdcs_){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
@@ -297,9 +299,9 @@ std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
             if(nullptr != rsp){
                 t = rsp->GetFloat4();
                 item.second->SetVIn(t);
-                SPDLOG_INFO("get charge in voltage, addr:{0} value:{1}", item.first, t);
+                SPDLOG_DEBUG("get charge in voltage, addr:{0} value:{1}", item.first, t);
             }else{
-                SPDLOG_INFO("get charge in voltage failed! addr:{0} value:{1}", item.first, t);
+                SPDLOG_DEBUG("get charge in voltage failed! addr:{0} value:{1}", item.first, t);
             }
         }else{
             req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
@@ -399,6 +401,7 @@ std::shared_ptr<CanFrame> DCDCManager::SetVoltageOutDischarge(float v, bool isSy
     for(auto &item : discharge_dcdcs_){
         req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, V_OUT_SET,data, 4);
     }
+    SPDLOG_INFO("------ SetVoltageOutDischarge v:{0}", v);
     //返回最后一个放电模块的请求即可.
     return req;
 }
@@ -423,6 +426,7 @@ std::shared_ptr<CanFrame> DCDCManager::SetCurrentInDischarge(float v_target, boo
     std::lock_guard<std::mutex> lk(mtx_chs_);
     for(auto &item : discharge_dcdcs_){
         req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, I_IN_SET,data, 4);
+        SPDLOG_INFO("------ SetCurrentInDischarge addr:{0}  v:{1}", item.first, v_target);
     }
     return req;
 }
@@ -446,6 +450,8 @@ std::shared_ptr<CanFrame> DCDCManager::SetVoltageOutCharge(float v, bool isSync)
     std::lock_guard<std::mutex> lk(mtx_chs_);
     auto iter = charge_dcdcs_.begin();
     req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x03, V_OUT_SET,data, 4);
+    SPDLOG_INFO("------ SetVoltageOutCharge value:{0}", v);
+
     return req;
 }
 
@@ -468,6 +474,7 @@ std::shared_ptr<CanFrame> DCDCManager::SetCurrentOutCharge(float v, bool isSync)
     std::lock_guard<std::mutex> lk(mtx_chs_);
     auto iter = charge_dcdcs_.begin();
     req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(iter->first), 0x03, I_OUT_SET,data, 4);
+    SPDLOG_INFO("------ SetCurrentOutCharge value:{0}", v);
     return req;
 }
 
@@ -479,16 +486,25 @@ std::shared_ptr<CanFrame> DCDCManager::CloseChargeDCDC(bool isSync){
     uint8_t data[4] ={0,1,0,0};
     std::lock_guard<std::mutex> lk(mtx_chs_);
     for(auto &item : charge_dcdcs_){
-        SPDLOG_INFO("------> close dcdc add:{0}", item.first);
         req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030,data, 4);
+        SPDLOG_INFO("------ close charge dcdc add:{0}", item.first);
     }
     return req;
 }
+
 std::shared_ptr<CanFrame> DCDCManager::CloseDischargeDCDC(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == discharge_dcdcs_.size()){
+        return req;
+    }
+    uint8_t data[4] ={0,1,0,0};
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    for(auto &item : discharge_dcdcs_){
+        req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030,data, 4);
+        SPDLOG_INFO("------ close discharge dcdc add:{0}", item.first);
+    }
     return req;
 }
-
 
 std::shared_ptr<CanFrame> DCDCManager::OpenChargeDCDC(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
@@ -499,12 +515,22 @@ std::shared_ptr<CanFrame> DCDCManager::OpenChargeDCDC(bool isSync){
     std::lock_guard<std::mutex> lk(mtx_chs_);
     for(auto &item : charge_dcdcs_){
         req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030, data, 4);
+        SPDLOG_INFO("------ OpenChargeDCDC addr:{0}", item.first);
     }
     return req;
 }
 
 std::shared_ptr<CanFrame> DCDCManager::OpenDischargeDCDC(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
+    if( 0 == discharge_dcdcs_.size()){
+        return req;
+    }
+    uint8_t data[4] ={0,0,0,0};
+    std::lock_guard<std::mutex> lk(mtx_dischs_);
+    for(auto &item : discharge_dcdcs_){
+        req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x03, 0x0030, data, 4);
+        SPDLOG_INFO("------ OpenDischargeDCDC addr:{0}", item.first);
+    }
     return req;
 }
 
@@ -546,6 +572,7 @@ void DCDCManager::MeasureK1K2(int gno){
     ResetCheckInfo(gno);
     k1_alarm = "";
     time_t tm_start = std::time(nullptr);
+    SPDLOG_INFO("-------------------------------- start MeasureK1K2");
 
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1断开
     auto req = CloseChargeDCDC();
@@ -586,16 +613,13 @@ void DCDCManager::MeasureK1K2(int gno){
         return;
     }
     k1_alarm = "正常";
-    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
 
     while(true){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - 60;
-        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
-            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
             req = SetCurrentOutCharge(nxt_current);
             if(nullptr == req){
                 SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
@@ -620,7 +644,12 @@ void DCDCManager::MeasureK1K2(int gno){
     }
 }
 
+    // SPDLOG_INFO("------ SetCurrentOutCharge value:{0}", v);
+
+
 void DCDCManager::MeasureD1(int gno){
+    SPDLOG_INFO("-------------------------------- start MeasureD1");
+
     d1_alarm = "";
     time_t tm_start = std::time(nullptr);
 
@@ -636,7 +665,6 @@ void DCDCManager::MeasureD1(int gno){
     if(nullptr == rsp1){
         return;
     }
-    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
 
     auto req = SetVoltageOutCharge(GetVoltageInCharge() +1);
     if(nullptr == req){
@@ -649,7 +677,6 @@ void DCDCManager::MeasureD1(int gno){
         d1_alarm = "告警";
         return;
     }
-    SPDLOG_INFO("++++++++++++++++ after SetVoltageOutCharge");
 
     rsp = nullptr;
     req = SetCurrentOutCharge(60);
@@ -664,7 +691,7 @@ void DCDCManager::MeasureD1(int gno){
         return;
     }
     rsp = nullptr;
-    SPDLOG_INFO("++++++++++++++++ after SetCurrentOutCharge");
+
     req = OpenChargeDCDC();
     if(nullptr == req){
         d1_alarm = "告警";
@@ -724,6 +751,8 @@ void DCDCManager::MeasureD1(int gno){
 }
 
 void DCDCManager::DischargeFront(int gno){
+    SPDLOG_INFO("-------------------------------- start DischargeFront");
+
     alarm_front_dis = "";
     time_t tm_start = std::time(nullptr);
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
@@ -739,7 +768,6 @@ void DCDCManager::DischargeFront(int gno){
     if(nullptr == rsp1){
         return;
     }
-    SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
     //放电输出v_bus+1
     auto req = SetVoltageOutDischarge(GetVoltageInCharge() +1);
     if(nullptr == req){
@@ -765,20 +793,17 @@ void DCDCManager::DischargeFront(int gno){
         return;
     }
 
-    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
     //将电压恒定在60A
     while(true){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - 60;
-        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
-            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
             req = SetCurrentInDischarge(nxt_current);
             if(nullptr == req){
                 alarm_front_dis = "预放电检查失败";
-                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                SPDLOG_ERROR("SetCurrentOutCharge req nullptr!!!");
                 return;
             }
             rsp = req->Wait(TIMEOUT_50);  //D1异常
@@ -806,6 +831,7 @@ void DCDCManager::DischargeFront(int gno){
 }
 
 void DCDCManager::DischargeFormal(int gno){
+    SPDLOG_INFO("-------------------------------- start DischargeFormal");
     time_t tm_start = std::time(nullptr);
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);
     Config::ConfigGpio::GetInstance().OUT("DO2_IN", 2);
@@ -834,20 +860,17 @@ void DCDCManager::DischargeFormal(int gno){
         return;
     }
 
-    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
     //将电压恒定在60A
     while(true){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - 60;
-        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
-            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
             req = SetCurrentInDischarge(nxt_current);
             if(nullptr == req){
                 alarm_front_dis = "预放电检查失败";
-                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                SPDLOG_ERROR("SetCurrentOutCharge req nullptr!!!");
                 return;
             }
             rsp = req->Wait(TIMEOUT_50);  //D1异常
@@ -895,7 +918,6 @@ void DCDCManager::DischargeStop(){
         alarm_front_dis = "预放电检查失败";
         return;
     }
-    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
     //将电压恒定在60A
 }
 
@@ -906,7 +928,7 @@ string DCDCManager::GetAlarmD1(int gno){
         // d1_alarm = "告警";
         return d1_alarm;
     }
-    auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
     float v_bus = GetVoltageInCharge();
     if(!d1_alarm.empty()){
         if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.9f){
@@ -924,7 +946,7 @@ string DCDCManager::GetAlarmK1(int gno){
         // k1_alarm = "告警";
         return k1_alarm;
     }
-    auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
     float v_bus = GetVoltageInCharge();
     if(!k1_alarm.empty()){
         if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.005f){
@@ -940,10 +962,10 @@ string DCDCManager::GetAlarmFrontDischarge(int gno){
 }
 
 int DCDCManager::CanDetect() {
-    SPDLOG_INFO("---------------- start detect");
+    SPDLOG_INFO("-------------------------------- start detect");
     auto can_open  = socket_can_->Open("can0");
     if(Util::STATUS_OK == can_open){
-            SPDLOG_INFO("can0 open success");
+        SPDLOG_INFO("can0 open success");
     }else{
         SPDLOG_ERROR("can0 open failed, return error code:{0}", can_open);
         return (int)can_open;
@@ -962,7 +984,7 @@ void DCDCManager::CycleRefresh(){
     QueryChargeTemperature(false);
     QueryDischargeTemperature(false);
     MeasureCurrentAi(group_no);
-    QueryVoltageInCharge();
+    QueryVoltageInCharge(false);
 }
 
 // target_stable_i

@@ -5,6 +5,9 @@
 #include <memory>
 
 namespace Xbat {
+#define SRC_ADD_MASK  0x000007F8
+#define DST_ADD_MASK  0x0007F800
+#define DST_SRC_ADD_MASK 0x0007FFF8
 namespace Util {
 
     const uint8_t FRAM_DATA_SIZE = 64;

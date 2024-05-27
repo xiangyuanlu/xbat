@@ -16,8 +16,8 @@
 
 namespace Xbat {
 namespace Transfer {
-#define SRC_ADD_MASK 0x000007F8
-#define DST_ADD_MASK 0x0007F800
+// #define SRC_ADD_MASK 0x000007F8
+// #define DST_ADD_MASK 0x0007F800
 #define PTP_MASK     0x00080000
 
 
@@ -74,13 +74,13 @@ namespace Transfer {
     std::string CanFrame::DumpId(){
         std::string id = "can_id:";
         id.append(Util::UtilString::Uint32ToString(can_id));
-        id.append("  src_id:");
+        id.append("  src:");
         id.append(Util::UtilString::Uint32ToString(src_id));
-        id.append("  dst_id:");
+        id.append("  dst:");
         id.append(Util::UtilString::Uint32ToString(dst_id));
-        id.append("  frm_id:");
+        id.append("  frm:");
         id.append(Util::UtilString::Uint64ToString(GetFrameId()));
-        id.append("  pair_id:");
+        id.append("  pair:");
         id.append(Util::UtilString::Uint64ToString(GetPairFrameId()));
         return id;
     }
