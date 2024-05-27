@@ -30,7 +30,6 @@ const string CapCheckFailedName[7] = {"在线浮充","在线放电","在线充�
 
 struct CapCheckInfo{
   int group;
-  float dcdc_temp;
   float r_k1;
   float i_k1;
   float v_d1;
@@ -44,13 +43,14 @@ struct CapCheckInfo{
   float volume;
   float volume_dis;
   float v_group;
-  float i_group;
+  float i_group;    //AI
   float v_bus;
   float v_bat_min;
   float t_bat_max;
   int64_t time_start;
   int64_t time_stop;
   float temp_inner;
+  float i_load; //group 的i电流
 };
 
 struct KdCheckInfo{

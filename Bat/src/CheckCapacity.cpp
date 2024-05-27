@@ -192,7 +192,8 @@ void CheckCapacity::KdCheck(int gno){
   // dcdc_mgr.QueryDischargeTemperature();
   // dcdc_mgr.QueryVoltageInCharge();
   // dcdc_mgr.MeasureCurrentAi(gno);
-
+  time_start = std::time(nullptr);
+  dcdc_mgr.SetGroupNo(gno);
   dcdc_mgr.MeasureK1K2(gno);
   dcdc_mgr.MeasureD1(gno);
   dcdc_mgr.DischargeFront(gno);
@@ -244,8 +245,36 @@ int CheckCapacity::StopCheck(int gno){
     // configGroup.AddGroup(groupId);
     // configGroup.SetGroupInfo(groupId, info);
 
+
+
+// struct CapCheckInfo{
+//   int group;
+//   float dcdc_temp;
+//   float r_k1;
+//   float i_k1;
+//   float v_d1;
+//   float i_d1;
+//   string k1_status;
+//   string k2_k3_status;
+//   CapCheckStatus status;
+//   string check_status;
+//   string alarm_k1;
+//   string alarm_d1;
+//   float volume;
+//   float volume_dis;
+//   float v_group;
+//   float i_group;
+//   float v_bus;
+//   float v_bat_min;
+//   float t_bat_max;
+//   int64_t time_start;
+//   int64_t time_stop;
+//   float temp_inner;
+// };
+
 CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   //先更新,再输出.
+  check_info.group = gno;
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   GroupManager& grp_mgr = GroupManager::GetInstance();
   auto group = grp_mgr.GetGroup(gno);
@@ -259,9 +288,12 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
       auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
       check_info.v_group = gv;
       v_g = gv;
-      check_info.i_group = gi;
+      check_info.i_load = gi;
       check_info.volume = std_cap;
+      check_info.v_bat_min = v_min;
+      check_info.t_bat_max = t_max;
   }
+  check_info.i_group = dcdc_mgr.GetCurrentAi();
   //only for test  // v_g = v_bus;
   check_info.alarm_k1 = dcdc_mgr.GetAlarmK1(gno);
   // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.005f){
@@ -269,12 +301,16 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   // }
 
   check_info.r_k1 = fabs((v_bus - v_g) / dcdc_mgr.GetCurrentAi());
+  check_info.i_k1 = dcdc_mgr.GetCurrentAi();
+
   check_info.v_d1 = v_g - v_bus;
+  check_info.i_d1 = 60 - dcdc_mgr.GetCurrentAi();
   check_info.alarm_d1 = dcdc_mgr.GetAlarmD1(gno);
   // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.9f){
   //     check_info.alarm_d1 = "正常";
   // }
-
+  check_info.time_start = time_start;
+  check_info.time_stop = time_stop;
   return check_info;
 }
 

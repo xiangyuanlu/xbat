@@ -867,7 +867,6 @@ void DCDCManager::DischargeFormal(int gno){
             break;
         }
     }
-
 }
 
 string DCDCManager::GetAlarmD1(int gno){
@@ -927,6 +926,18 @@ int DCDCManager::CanDetect() {
 void DCDCManager::ResetCheckInfo(int gno){
     d1_alarm = "";
     k1_alarm = "";
+}
+
+void DCDCManager::CycleRefresh(){
+    QueryChargeTemperature(false);
+    QueryDischargeTemperature(false);
+    MeasureCurrentAi(group_no);
+    QueryVoltageInCharge();
+}
+
+// target_stable_i
+void DCDCManager::StableI(){
+//
 }
 
 
