@@ -355,6 +355,10 @@ void CheckCapacity::RefreshCheckData(){
   }
 }
 
+  void CheckCapacity::SetDebugParam(const DebugParam &param){
+    Transfer::DCDCManager::GetInstance().SetDebugParam(param);
+  }
+
 
   //装置内温度? 环境温度? //dcdc t_max 快速刷新
   //k1_status DO1 0 闭合, DO1=1 断开.

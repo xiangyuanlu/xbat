@@ -616,7 +616,7 @@ void DCDCManager::MeasureK1K2(int gno){
 
     while(true){
         float current_ai = MeasureCurrentAi(gno);
-        float current_diff = current_ai - 60;
+        float current_diff = current_ai - debug_param.i_target;
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
@@ -666,7 +666,7 @@ void DCDCManager::MeasureD1(int gno){
         return;
     }
 
-    auto req = SetVoltageOutCharge(GetVoltageInCharge() +1);
+    auto req = SetVoltageOutCharge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
         d1_alarm = "告警";
         SPDLOG_ERROR("SetVoltageOutCharge return nullptr!!!");
@@ -679,7 +679,7 @@ void DCDCManager::MeasureD1(int gno){
     }
 
     rsp = nullptr;
-    req = SetCurrentOutCharge(60);
+    req = SetCurrentOutCharge(debug_param.i_target);
     if(nullptr == req){
         d1_alarm = "告警";
         SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
@@ -706,7 +706,7 @@ void DCDCManager::MeasureD1(int gno){
 
     while(true){
         float current_ai = MeasureCurrentAi(gno);
-        float current_diff = current_ai - 60;
+        float current_diff = current_ai - debug_param.i_target ;
         SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
@@ -769,7 +769,7 @@ void DCDCManager::DischargeFront(int gno){
         return;
     }
     //放电输出v_bus+1
-    auto req = SetVoltageOutDischarge(GetVoltageInCharge() +1);
+    auto req = SetVoltageOutDischarge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
         alarm_front_dis = "预放电检查失败";
         SPDLOG_ERROR("SetVoltageOutDischarge return nullptr!!!");
@@ -781,7 +781,7 @@ void DCDCManager::DischargeFront(int gno){
         return;
     }
     //设置蓄电池输入电流为60A,60可通过web配置
-    req = SetCurrentInDischarge(60);
+    req = SetCurrentInDischarge( debug_param.i_target);
     if(nullptr == req){
         SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
         alarm_front_dis = "预放电检查失败";
@@ -796,7 +796,7 @@ void DCDCManager::DischargeFront(int gno){
     //将电压恒定在60A
     while(true){
         float current_ai = MeasureCurrentAi(gno);
-        float current_diff = current_ai - 60;
+        float current_diff = current_ai - debug_param.i_target;
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
@@ -836,7 +836,7 @@ void DCDCManager::DischargeFormal(int gno){
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);
     Config::ConfigGpio::GetInstance().OUT("DO2_IN", 2);
     //升压1v
-    auto req = SetVoltageOutDischarge(GetVoltageInCharge() +1);
+    auto req = SetVoltageOutDischarge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
         alarm_front_dis = "预放电检查失败";
         SPDLOG_ERROR("SetVoltageOutDischarge return nullptr!!!");
@@ -848,7 +848,7 @@ void DCDCManager::DischargeFormal(int gno){
         return;
     }
     //设置蓄电池输入电流为60A,60可通过web配置
-    req = SetCurrentInDischarge(60);
+    req = SetCurrentInDischarge(debug_param.i_target);
     if(nullptr == req){
         SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
         alarm_front_dis = "预放电检查失败";
@@ -863,7 +863,7 @@ void DCDCManager::DischargeFormal(int gno){
     //将电压恒定在60A
     while(true){
         float current_ai = MeasureCurrentAi(gno);
-        float current_diff = current_ai - 60;
+        float current_diff = current_ai - debug_param.i_target;
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
@@ -907,7 +907,7 @@ void DCDCManager::DischargeStop(){
         return;
     }
     //设置蓄电池输入电流为60A,60可通过web配置
-    req = SetCurrentInDischarge(60);
+    req = SetCurrentInDischarge(debug_param.i_target);
     if(nullptr == req){
         SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
         alarm_front_dis = "预放电检查失败";
@@ -985,6 +985,11 @@ void DCDCManager::CycleRefresh(){
     QueryDischargeTemperature(false);
     MeasureCurrentAi(group_no);
     QueryVoltageInCharge(false);
+}
+
+void DCDCManager::SetDebugParam( const DebugParam &param){
+    memcpy(&debug_param, &param, sizeof(DebugParam));
+    SPDLOG_INFO("set debug param i_target:{0}  v_step:{1}", param.i_target,param.v_step);
 }
 
 // target_stable_i

@@ -40,8 +40,14 @@ const uint16_t I_IN_SET = 0X1A;
 
 
 using namespace std;
-
 namespace Xbat {
+
+struct DebugParam{
+  float i_target = 60.0;
+  float v_step = 1.0;
+
+};
+
 namespace Transfer {
 
 class CanDCDC{
@@ -78,6 +84,7 @@ private:
     float i_out;
     float i_in;
 };
+
 
 class DCDCManager {
 public:
@@ -171,6 +178,8 @@ public:
     void SetTargetStableI(float t){target_stable_i = t;};
     void SetGroupNo(float gno){group_no = gno;};
     int GetGroupNo(){return group_no;};
+
+    void SetDebugParam( const DebugParam &param);
 private:
     int group_no;
     float target_stable_i;
@@ -204,6 +213,7 @@ private:
     string alarm_front_dis = "";
     bool req_error_happen = false;
     bool rsp_error_happen = false;
+    DebugParam debug_param;
 };
 }
 }

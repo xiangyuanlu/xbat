@@ -5,6 +5,7 @@
 
 #include <cinatra/nlohmann_json.hpp>
 #include <memory>
+#include <Transfer/DCDCManager.h>
 
 using json = nlohmann::json;
 using namespace std;
@@ -110,7 +111,7 @@ class CheckCapacity {
     int DevCheck();
 
     void RefreshCheckData();
-
+    void SetDebugParam(const DebugParam &param);
   private:
     CapCheckStatus GetCheckStatus(int gno);
     int64_t time_start;
