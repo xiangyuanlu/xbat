@@ -181,34 +181,44 @@ CapCheckStatus CheckCapacity::GetCheckStatus(int gno){
 }
 
 //check fun, used in different thread
-void CheckCapacity::KdCheck(int gno){
+void CheckCapacity::KdCheck(){
   //i检查xbus通信是否正常,todo
   check_info.k1_status = "";
-  check_status[gno] = CAP_PRE_CHECK;
-  ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-  // dcdc_mgr.CloseChargeDCDC();
-  // dcdc_mgr.CloseDischargeDCDC();
-  // dcdc_mgr.QueryDischargeTemperature();
-  // dcdc_mgr.QueryVoltageInCharge();
-  // dcdc_mgr.MeasureCurrentAi(gno);
+  int gno = dcdc_mgr.GetGroupNo();
+  check_status[gno] = CAP_PRE_CHECK;
+
   time_start = std::time(nullptr);
   dcdc_mgr.SetGroupNo(gno);
   dcdc_mgr.MeasureK1K2(gno);
   dcdc_mgr.MeasureD1(gno);
   dcdc_mgr.DischargeFront(gno);
-  //检查导通压降
-
-  //母线电压(dcdc采样电压)告警
-
-
-    // K1告警,自检? K1断开, group_v !=  母线电压(dcdc采样电压)告警.|电压绝对值| > 0.05 0.05后期定夺,K1正常,否则故障.
-    //            k1闭合,规则相反
-    //            k1闭合,充电, K1断开,放电,
 }
 
+void CheckCapacity::CapCheck(){
+
+  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  int gno = dcdc_mgr.GetGroupNo();
+  check_status[gno] = CAP_DISCHARGE;
+
+  time_start = std::time(nullptr);
+  dcdc_mgr.SetGroupNo(gno);
+  dcdc_mgr.MeasureK1K2(gno);
+  dcdc_mgr.MeasureD1(gno);
+  dcdc_mgr.DischargeFront(gno);
+  dcdc_mgr.DischargeFormal(gno);  //正式放电
+}
+
+void CheckCapacity::CheckStop(){
+
+}
+
+// thread detThread(&DCDCManager::StartDetect, this);
+// detThread.detach();
 int CheckCapacity::StartKdCheck(int gno){
-  KdCheck(gno);
+  Transfer::DCDCManager::GetInstance().SetGroupNo(gno);
+  thread td(&CheckCapacity::KdCheck, this);
+  td.detach();
   return 0;
 }
 
@@ -216,15 +226,10 @@ PreCheckStatus CheckCapacity::GetKdChectInfo(int gno){
   return PreCheckStatus::PRE_SUCCESS;
 }
 
-// int CheckCapacity::PreCheck(int gno){
-//   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-//   return 0;
-// }
-
 int CheckCapacity::StartCheck(int gno){
-  auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-  dcdc_mgr.OpenChargeDCDC();
-  dcdc_mgr.OpenDischargeDCDC();
+  Transfer::DCDCManager::GetInstance().SetGroupNo(gno);
+  thread td(&CheckCapacity::CapCheck, this);
+  td.detach();
   return 0;
 }
 
@@ -332,7 +337,6 @@ void CheckCapacity::RefreshCheckData(){
           break;
         }
       }
-
       break;
       default:
       break;

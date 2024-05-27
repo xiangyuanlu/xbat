@@ -170,6 +170,7 @@ public:
     void StableI();
     void SetTargetStableI(float t){target_stable_i = t;};
     void SetGroupNo(float gno){group_no = gno;};
+    int GetGroupNo(){return group_no;};
 private:
     int group_no;
     float target_stable_i;

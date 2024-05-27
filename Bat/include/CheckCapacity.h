@@ -96,8 +96,9 @@ class CheckCapacity {
     int SetParam(const CheckParam& param);
     CheckParam GetParam(int gno);
       //async add cget check status, net thread ,ke chongru
-    void KdCheck(int gno);
-    void CapCheck(int gno);
+    void KdCheck();
+    void CapCheck();
+    void CheckStop();
 
     //对外提供kd测试开始的接口,开启新线程
     int StartKdCheck(int gno);

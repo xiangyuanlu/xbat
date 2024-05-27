@@ -869,6 +869,36 @@ void DCDCManager::DischargeFormal(int gno){
     }
 }
 
+void DCDCManager::DischargeStop(){
+    //升压1v
+    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);
+
+    auto req = CloseDischargeDCDC();
+    if(nullptr == req){
+        SPDLOG_ERROR("CloseDischargeDCDC request nullptr!!!");
+        return;
+    }
+    auto rsp = req->Wait(TIMEOUT_50);
+    if(nullptr == rsp){
+        SPDLOG_ERROR("CloseDischargeDCDC response nullptr!!!");
+        return;
+    }
+    //设置蓄电池输入电流为60A,60可通过web配置
+    req = SetCurrentInDischarge(60);
+    if(nullptr == req){
+        SPDLOG_ERROR("SetCurrentInDischarge return nullptr!!!");
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    rsp = req->Wait(TIMEOUT_50);  //D1异常
+    if(nullptr == rsp){
+        alarm_front_dis = "预放电检查失败";
+        return;
+    }
+    SPDLOG_INFO("++++++++++++++++ after SetCurrentInDischarge");
+    //将电压恒定在60A
+}
+
 string DCDCManager::GetAlarmD1(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = GroupManager::GetInstance().GetGroup(gno);
@@ -910,7 +940,7 @@ string DCDCManager::GetAlarmFrontDischarge(int gno){
 }
 
 int DCDCManager::CanDetect() {
-    SPDLOG_INFO("------ start detect");
+    SPDLOG_INFO("---------------- start detect");
     auto can_open  = socket_can_->Open("can0");
     if(Util::STATUS_OK == can_open){
             SPDLOG_INFO("can0 open success");
