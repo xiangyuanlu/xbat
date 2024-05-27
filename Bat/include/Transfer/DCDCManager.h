@@ -162,7 +162,9 @@ public:
     string GetAlarmD1(int gno);
     string GetAlarmK1(int gno);
     string GetAlarmFrontDischarge(int gno);
-
+    bool GetReqError(int gno){return req_error_happen;};
+    bool GetRspError(int gno){return rsp_error_happen;};
+    void ResetCheckInfo(int gno);
 private:
     DCDCManager();
 
@@ -192,6 +194,8 @@ private:
     string d1_alarm = "";
     string k1_alarm = "";
     string alarm_front_dis = "";
+    bool req_error_happen = false;
+    bool rsp_error_happen = false;
 };
 }
 }

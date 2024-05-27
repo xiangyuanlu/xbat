@@ -104,7 +104,10 @@ void DCDCManager::SendLoop() {
             Util::UtilString::Uint32ToString(req->GetSrcAddr()),
             Util::UtilString::Uint32ToString(req->GetDstAddr()),
             Util::UtilString::Uint64ToString(req->GetFrameId()));
-            req->Wait(TIMEOUT_20);
+            auto rsp = req->Wait(TIMEOUT_20);
+            if(nullptr != rsp){
+                rsp_error_happen = true;
+            }
       }
     std::this_thread::sleep_for(5ms);
   }
@@ -540,6 +543,7 @@ float DCDCManager::GetTempMax(){
 }
 
 void DCDCManager::MeasureK1K2(int gno){
+    ResetCheckInfo(gno);
     k1_alarm = "";
     time_t tm_start = std::time(nullptr);
 
@@ -583,6 +587,37 @@ void DCDCManager::MeasureK1K2(int gno){
     }
     k1_alarm = "正常";
     SPDLOG_INFO("++++++++++++++++ after QueryVoltageInCharge:{0}",GetVoltageInCharge());
+
+    while(true){
+        float current_ai = MeasureCurrentAi(gno);
+        float current_diff = current_ai - 60;
+        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
+        //+- 0.5的误差
+        if(fabs(current_diff) > 0.5){
+            float nxt_current = current_ai - current_diff;
+            SPDLOG_INFO("++++++ nxt_current:{0}", nxt_current);
+            req = SetCurrentOutCharge(nxt_current);
+            if(nullptr == req){
+                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+                return;
+            }
+            rsp = req->Wait(TIMEOUT_50);  //D1异常
+            if(nullptr == rsp){
+                return;
+            }
+            rsp = nullptr;
+            std::this_thread::sleep_for(50ms);
+            time_t tm_end = std::time(nullptr);
+            if(tm_end - tm_start > 10){
+                k1_alarm = "告警";
+                SPDLOG_ERROR("time out occour!!!");
+                break;
+            }
+        }else{
+            k1_alarm = "正常";
+            break;
+        }
+    }
 }
 
 void DCDCManager::MeasureD1(int gno){
@@ -888,6 +923,12 @@ int DCDCManager::CanDetect() {
     thread detThread(&DCDCManager::StartDetect, this);
     detThread.detach();
 }
+
+void DCDCManager::ResetCheckInfo(int gno){
+    d1_alarm = "";
+    k1_alarm = "";
+}
+
 
 }
 }

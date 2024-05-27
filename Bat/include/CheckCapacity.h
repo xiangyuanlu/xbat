@@ -10,8 +10,6 @@ using json = nlohmann::json;
 using namespace std;
 
 namespace Xbat {
-
-
 struct CheckParam{
   int group = 0;
   float i_discharge = 0.0;
@@ -22,10 +20,13 @@ struct CheckParam{
   float time_discharge = 0.0;
 };
 
-enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
-const string CapCheckName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
+const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 enum PreCheckStatus { PRE_SUCCESS };
-const string PreCheckName[7] = {"成功","检测中","在线充电","核容自检","核容放电","补充等待","核容充电"};
+const string PreCheckStatusName[7] = {"成功","检测中","在线充电","核容自检","核容放电","补充等待","核容充电"};
+
+enum CapCheckFailed { NO_FAILED,BAT_V_AB, BAT_T_AV };
+const string CapCheckFailedName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
 struct CapCheckInfo{
   int group;
@@ -96,16 +97,18 @@ class CheckCapacity {
     CheckParam GetParam(int gno);
       //async add cget check status, net thread ,ke chongru
     void KdCheck(int gno);
-    int StartKdCheck(int gno);
-    PreCheckStatus GetKdChectInfo(int gno);
+    void CapCheck(int gno);
 
-    // int PreCheck(int gno); net thread
+    //对外提供kd测试开始的接口,开启新线程
+    int StartKdCheck(int gno);
     int StartCheck(int gno);
-    //stop check cap
     int StopCheck(int gno);
+    PreCheckStatus GetKdChectInfo(int gno);
 
     CapCheckInfo GetCheckInfo(int gno);
     int DevCheck();
+
+    void RefreshCheckData();
 
   private:
     CapCheckStatus GetCheckStatus(int gno);
@@ -113,9 +116,11 @@ class CheckCapacity {
     int64_t time_stop;
     bool dcdc_status;
     CheckParam check_param[2];
+    CapCheckStatus check_status[2];
     CapCheckInfo check_info;
     //当前核容分组
-    int32_t group;
+    int32_t group_no;
+    CapCheckFailed cap_check_failed;
 };
 
 }  // namespace Xbat

@@ -169,23 +169,34 @@ CheckParam CheckCapacity::GetParam(int gno){
   }
 }
 
+CapCheckStatus CheckCapacity::GetCheckStatus(int gno){
+  if(0 == gno){
+    return check_status[0];
+  }else if(1 == gno){
+    return check_status[1];
+  }else{
+    CapCheckStatus pm;
+    return pm;
+  }
+}
+
 //check fun, used in different thread
 void CheckCapacity::KdCheck(int gno){
   //i检查xbus通信是否正常,todo
+  check_info.k1_status = "";
+  check_status[gno] = CAP_PRE_CHECK;
   ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
-  check_info.k1_status = 1;
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  // dcdc_mgr.CloseChargeDCDC();
+  // dcdc_mgr.CloseDischargeDCDC();
+  // dcdc_mgr.QueryDischargeTemperature();
+  // dcdc_mgr.QueryVoltageInCharge();
+  // dcdc_mgr.MeasureCurrentAi(gno);
 
-  //充电\放电模块全关闭.
-  dcdc_mgr.CloseChargeDCDC();
-  dcdc_mgr.CloseDischargeDCDC();
-  dcdc_mgr.QueryDischargeTemperature();
-  dcdc_mgr.QueryDischargeTemperature();
-  dcdc_mgr.QueryVoltageInCharge();
-  dcdc_mgr.MeasureCurrentAi(gno);
-
+  dcdc_mgr.MeasureK1K2(gno);
+  dcdc_mgr.MeasureD1(gno);
+  dcdc_mgr.DischargeFront(gno);
   //检查导通压降
-
 
   //母线电压(dcdc采样电压)告警
 
@@ -265,30 +276,34 @@ CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   // }
 
   return check_info;
+}
 
-  // GroupManager& grp_mgr = GroupManager::GetInstance();
-  // auto group = grp_mgr.GetGroup(gno);
+void CheckCapacity::RefreshCheckData(){
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    // auto group = GroupManager::GetInstance().GetGroup(gno);
+    // if(nullptr == group){
+    //     // d1_alarm = "告警";
+    //     return d1_alarm;
+    // }
+  while(true){
+    CapCheckStatus status = CheckCapacity::GetCheckStatus(group_no);
+    switch(status){
+      case CapCheckStatus::DISCHARGE:
+      {
+        auto group = GroupManager::GetInstance().GetGroup(group_no);
+        if(nullptr == group){
+          SPDLOG_ERROR("group get nullptr!!!");
+          break;
+        }
+      }
 
-  // CapCheckInfo info;
-  // info.group = gno;
+      break;
+      default:
+      break;
+    }
 
-  // if((gno != check_param[0].group) && (gno != check_param[1].group) || nullptr == group){
-  //   return info;
-  // }
-
-  // auto[std_cap, gi, gv, v_min, t_max] = group->GetDataForCapCheck();
-
-  // info.v_group = gv;
-  // info.i_group = gi;
-  // info.volume = std_cap;
-  // info.time_start = time_start;
-  // info.time_stop = time_stop;
-
-  // info.k1_status = ConfigGpio::GetInstance().IN("DO1_IN");
-  // info.k2_k3_status = ConfigGpio::GetInstance().IN("DO2_IN");
-
-    // info.k2_k3 = ConfigGpio::GetInstance().IN("DO2_IN");
-
+    std::this_thread::sleep_for(50ms);
+  }
 }
 
 
