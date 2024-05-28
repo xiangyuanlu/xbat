@@ -48,7 +48,36 @@ struct DebugParam{
 
 };
 
+
 namespace Transfer {
+
+enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
+const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+
+struct CapCheckInfo{
+  int group;
+  float r_k1;
+  float i_k1;
+  float v_d1;
+  float i_d1;
+  string k1_status;
+  string k2_k3_status;
+  CapCheckStatus status;
+  string check_status;
+  string alarm_k1;
+  string alarm_d1;
+  float volume;
+  float volume_dis;
+  float v_group;
+  float i_group;    //AI
+  float v_bus;
+  float v_bat_min;
+  float t_bat_max;
+  int64_t time_start;
+  int64_t time_stop;
+  float temp_inner;
+  float i_load; //group 的i电流
+};
 
 class CanDCDC{
 public:
@@ -163,6 +192,8 @@ public:
     float GetTempMax();
     float GetVoltageInCharge();
     float GetCurrentAi(){return current_ai;};
+
+    bool FirstCheck(int gno);
     void MeasureK1K2(int gno);
     void MeasureD1(int gno);
     void DischargeFront(int gno);
@@ -183,6 +214,8 @@ public:
     int GetGroupNo(){return group_no;};
 
     void SetDebugParam( const DebugParam &param);
+    CapCheckInfo GetCheckInfo(int gno);
+
 private:
     int group_no;
     float target_stable_i;
@@ -217,6 +250,8 @@ private:
     bool req_error_happen = false;
     bool rsp_error_happen = false;
     DebugParam debug_param;
+    CapCheckInfo cap_check_info;
+
 };
 }
 }

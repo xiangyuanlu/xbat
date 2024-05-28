@@ -4,6 +4,7 @@
 #include "spdlog/fmt/bin_to_hex.h"
 #include "UtilString.h"
 #include <Exec.h>
+#include <G3000Manager.h>
 
 namespace Xbat {
 namespace Transfer {
@@ -596,22 +597,41 @@ float DCDCManager::GetTempMax(){
 
 }
 
+bool DCDCManager::FirstCheck(int gno){
+  auto& gMng = G3000Manager::GetInstance();
+  auto [t1, t2, rs] = gMng.GetEnvData();
+
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = grp_mgr.GetGroup(gno);
+
+    if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+        if(gi > 5){
+            return false;
+        }
+        Xbat::Config::GroupInfo g_info = group->GetGroupInfo();
+
+    }else{
+        return false;
+    }
+    return true;
+}
+
+
 void DCDCManager::MeasureK1K2(int gno){
-    ResetCheckInfo(gno);
-    k1_alarm = "";
     time_t tm_start = std::time(nullptr);
     SPDLOG_INFO("-------------------------------- start MeasureK1K2");
 
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1断开
     auto req = CloseChargeDCDC();
     if(nullptr == req){
-        k1_alarm = "告警";
+        cap_check_info.alarm_k1 = "告警";
         SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
         return;
     }
     auto rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        k1_alarm = "告警";
+        cap_check_info.alarm_k1 = "告警";
         return;
     }
     rsp = nullptr;
@@ -632,54 +652,47 @@ void DCDCManager::MeasureK1K2(int gno){
     req = QueryVoltageInCharge();
     if(nullptr == req){
         SPDLOG_ERROR("QueryVoltageInCharge return nullptr!!!");
-        k1_alarm = "告警";
+        cap_check_info.alarm_k1 = "告警";
         return;
     }
+    cap_check_info.v_bus = GetVoltageInCharge();
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        k1_alarm = "告警";
+        cap_check_info.alarm_k1 = "告警";
         return;
     }
-    k1_alarm = "正常";
     float current_ai = MeasureCurrentAi(gno);
+    cap_check_info.i_k1 = current_ai;
+    cap_check_info.i_group = current_ai;
 
-    // 浮充没有60A
-    // while(true){
-    //     float current_ai = MeasureCurrentAi(gno);
-    //     float current_diff = current_ai - debug_param.i_target;
-    //     //+- 0.5的误差
-    //     if(fabs(current_diff) > 0.5){
-    //         float nxt_current = current_ai - current_diff;
-    //         req = SetCurrentOutCharge(nxt_current);
-    //         if(nullptr == req){
-    //             SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
-    //             return;
-    //         }
-    //         rsp = req->Wait(TIMEOUT_50);  //D1异常
-    //         if(nullptr == rsp){
-    //             return;
-    //         }
-    //         rsp = nullptr;
-    //         std::this_thread::sleep_for(1000ms);
-    //         time_t tm_end = std::time(nullptr);
-    //         if(tm_end - tm_start > 1){
-    //             k1_alarm = "告警";
-    //             SPDLOG_ERROR("time out occour!!!");
-    //             break;
-    //         }
-    //     }else{
-    //         k1_alarm = "正常";
-    //         break;
-    //     }
-    // }
+  GroupManager& grp_mgr = GroupManager::GetInstance();
+  auto group = grp_mgr.GetGroup(gno);
+
+  if (nullptr != group ){
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+    cap_check_info.r_k1 = fabs((cap_check_info.v_bus - cap_check_info.v_group) / current_ai);
+    if(fabs(cap_check_info.v_bus - cap_check_info.v_group) > 0.05f){
+        cap_check_info.alarm_k1 = "告警";
+    }
+  }else{
+    cap_check_info.alarm_k1 = "告警";
+  }
+    cap_check_info.alarm_k1 = "正常";
+
 }
-
     // SPDLOG_INFO("------ SetCurrentOutCharge value:{0}", v);
 
+  // cap_check_info.v_d1 = v_g - v_bus;
+  // cap_check_info.i_d1 = 60 - dcdc_mgr.GetCurrentAi();
+  // cap_check_info.alarm_d1 = dcdc_mgr.GetAlarmD1(gno);
+  // // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.9f){
+  // //     cap_check_info.alarm_d1 = "正常";
+  // // }
 
 void DCDCManager::MeasureD1(int gno){
     SPDLOG_INFO("-------------------------------- start MeasureD1");
-
+    //更新分组信息
+    GetCheckInfo(gno);
     d1_alarm = "";
     time_t tm_start = std::time(nullptr);
 
@@ -695,48 +708,53 @@ void DCDCManager::MeasureD1(int gno){
     if(nullptr == rsp1){
         return;
     }
-
+   cap_check_info.v_d1 = cap_check_info.v_group - GetVoltageInCharge();
+   if(fabs(cap_check_info.v_d1) > 0.9f){
+        cap_check_info.alarm_d1 = "告警";
+   }
     auto req = SetVoltageOutCharge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         SPDLOG_ERROR("SetVoltageOutCharge return nullptr!!!");
         return;
     }
     auto rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         return;
     }
 
     rsp = nullptr;
     req = SetCurrentOutCharge(debug_param.i_target);
     if(nullptr == req){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         return;
     }
     rsp = nullptr;
 
     req = OpenChargeDCDC();
     if(nullptr == req){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         SPDLOG_ERROR("OpenChargeDCDC return nullptr!!!");
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         return;
     }
 
     while(true){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - debug_param.i_target ;
+        cap_check_info.i_d1 = -current_diff;
+
         SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
@@ -755,29 +773,29 @@ void DCDCManager::MeasureD1(int gno){
             std::this_thread::sleep_for(50ms);
             time_t tm_end = std::time(nullptr);
             if(tm_end - tm_start > 10){
-                d1_alarm = "告警";
+                cap_check_info.alarm_d1 = "告警";
                 SPDLOG_ERROR("time out occour!!!");
                 break;
             }
         }else{
-            d1_alarm = "正常";
+            cap_check_info.alarm_d1 = "正常";
             break;
         }
     }
     req = CloseChargeDCDC();
     if(nullptr == req){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        d1_alarm = "告警";
+        cap_check_info.alarm_d1 = "告警";
         return;
     }
     SPDLOG_INFO("++++++ after CloseChargeDCDC d1_alarm:{}", d1_alarm);
     Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
-    d1_alarm = "正常";
+    cap_check_info.alarm_d1 = "正常";
 }
 
 void DCDCManager::DischargeFront(int gno){
@@ -1029,6 +1047,26 @@ void DCDCManager::SetDebugParam( const DebugParam &param){
     memcpy(&debug_param, &param, sizeof(DebugParam));
     SPDLOG_INFO("set debug param i_target:{0}  v_step:{1}", param.i_target,param.v_step);
 }
+
+CapCheckInfo DCDCManager::GetCheckInfo(int gno){
+    cap_check_info.group = gno;
+
+    cap_check_info.v_bus = GetVoltageInCharge();
+    cap_check_info.temp_inner = GetTempMax();
+
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = grp_mgr.GetGroup(gno);
+    if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+        cap_check_info.v_group = gv;
+        cap_check_info.i_load = gi;
+        cap_check_info.volume = std_cap;
+        cap_check_info.v_bat_min = v_min;
+        cap_check_info.t_bat_max = t_max;
+    }
+    return cap_check_info;
+}
+
 
 // target_stable_i
 void DCDCManager::StableI(){

@@ -21,38 +21,38 @@ struct CheckParam{
   float time_discharge = 0.0;
 };
 
-enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
-const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+// enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
+// const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 enum PreCheckStatus { PRE_SUCCESS };
 const string PreCheckStatusName[7] = {"成功","检测中","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
 enum CapCheckFailed { NO_FAILED,BAT_V_AB, BAT_T_AV };
 const string CapCheckFailedName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
-struct CapCheckInfo{
-  int group;
-  float r_k1;
-  float i_k1;
-  float v_d1;
-  float i_d1;
-  string k1_status;
-  string k2_k3_status;
-  CapCheckStatus status;
-  string check_status;
-  string alarm_k1;
-  string alarm_d1;
-  float volume;
-  float volume_dis;
-  float v_group;
-  float i_group;    //AI
-  float v_bus;
-  float v_bat_min;
-  float t_bat_max;
-  int64_t time_start;
-  int64_t time_stop;
-  float temp_inner;
-  float i_load; //group 的i电流
-};
+// struct CapCheckInfo{
+//   int group;
+//   float r_k1;
+//   float i_k1;
+//   float v_d1;
+//   float i_d1;
+//   string k1_status;
+//   string k2_k3_status;
+//   CapCheckStatus status;
+//   string check_status;
+//   string alarm_k1;
+//   string alarm_d1;
+//   float volume;
+//   float volume_dis;
+//   float v_group;
+//   float i_group;    //AI
+//   float v_bus;
+//   float v_bat_min;
+//   float t_bat_max;
+//   int64_t time_start;
+//   int64_t time_stop;
+//   float temp_inner;
+//   float i_load; //group 的i电流
+// };
 
 struct KdCheckInfo{
   int group = 0;
@@ -97,6 +97,7 @@ class CheckCapacity {
     int SetParam(const CheckParam& param);
     CheckParam GetParam(int gno);
       //async add cget check status, net thread ,ke chongru
+    bool PreCheck(int gno);
     void KdCheck();
     void CapCheck();
     void CheckStop();
@@ -107,19 +108,19 @@ class CheckCapacity {
     int StopCheck(int gno);
     PreCheckStatus GetKdChectInfo(int gno);
 
-    CapCheckInfo GetCheckInfo(int gno);
+    Transfer::CapCheckInfo GetCheckInfo(int gno);
     int DevCheck();
 
     void RefreshCheckData();
     void SetDebugParam(const DebugParam &param);
   private:
-    CapCheckStatus GetCheckStatus(int gno);
+    Transfer::CapCheckStatus GetCheckStatus(int gno);
     int64_t time_start;
     int64_t time_stop;
     bool dcdc_status;
     CheckParam check_param[2];
-    CapCheckStatus check_status[2];
-    CapCheckInfo check_info;
+    Transfer::CapCheckStatus check_status[2];
+    // CapCheckInfo check_info;
     //当前核容分组
     int32_t group_no;
     CapCheckFailed cap_check_failed;

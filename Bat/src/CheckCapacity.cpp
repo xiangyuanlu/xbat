@@ -1,6 +1,5 @@
 #include <CheckCapacity.h>
 #include <spdlog/spdlog.h>
-#include <Transfer/DCDCManager.h>
 
 #include <iostream>
 #include <thread>
@@ -169,21 +168,25 @@ CheckParam CheckCapacity::GetParam(int gno){
   }
 }
 
-CapCheckStatus CheckCapacity::GetCheckStatus(int gno){
+Transfer::CapCheckStatus CheckCapacity::GetCheckStatus(int gno){
   if(0 == gno){
     return check_status[0];
   }else if(1 == gno){
     return check_status[1];
   }else{
-    CapCheckStatus pm;
+    Transfer::CapCheckStatus pm;
     return pm;
   }
 }
 
+bool CheckCapacity::PreCheck(int gno){
+  return Transfer::DCDCManager::GetInstance().FirstCheck(gno);
+}
+
+//measure k1更新k1, d1更新d1
 //check fun, used in different thread
 void CheckCapacity::KdCheck(){
   //i检查xbus通信是否正常,todo
-  check_info.k1_status = "";
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   int gno = dcdc_mgr.GetGroupNo();
   check_status[gno] = CAP_PRE_CHECK;
@@ -250,73 +253,48 @@ int CheckCapacity::StopCheck(int gno){
     // configGroup.AddGroup(groupId);
     // configGroup.SetGroupInfo(groupId, info);
 
-
-
-// struct CapCheckInfo{
-//   int group;
-//   float dcdc_temp;
-//   float r_k1;
-//   float i_k1;
-//   float v_d1;
-//   float i_d1;
-//   string k1_status;
-//   string k2_k3_status;
-//   CapCheckStatus status;
-//   string check_status;
-//   string alarm_k1;
-//   string alarm_d1;
-//   float volume;
-//   float volume_dis;
-//   float v_group;
-//   float i_group;
-//   float v_bus;
-//   float v_bat_min;
-//   float t_bat_max;
-//   int64_t time_start;
-//   int64_t time_stop;
-//   float temp_inner;
-// };
-
-CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
-  //先更新,再输出.
-  check_info.group = gno;
+Transfer::CapCheckInfo CheckCapacity::GetCheckInfo(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-  GroupManager& grp_mgr = GroupManager::GetInstance();
-  auto group = grp_mgr.GetGroup(gno);
-  float v_bus = dcdc_mgr.GetVoltageInCharge();
-  check_info.v_bus = v_bus;
-  check_info.temp_inner = dcdc_mgr.GetTempMax();
+  return dcdc_mgr.GetCheckInfo(gno);
+  //先更新,再输出.
+  // check_info.group = gno;
+  // auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+  // GroupManager& grp_mgr = GroupManager::GetInstance();
+  // auto group = grp_mgr.GetGroup(gno);
+  // float v_bus = dcdc_mgr.GetVoltageInCharge();
+  // check_info.v_bus = v_bus;
+  // check_info.temp_inner = dcdc_mgr.GetTempMax();
 
-  float v_g = FLOAT_MAX;
+  // float v_g = FLOAT_MAX;
 
-  if (nullptr != group ){
-      auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
-      check_info.v_group = gv;
-      v_g = gv;
-      check_info.i_load = gi;
-      check_info.volume = std_cap;
-      check_info.v_bat_min = v_min;
-      check_info.t_bat_max = t_max;
-  }
-  check_info.i_group = dcdc_mgr.GetCurrentAi();
-  //only for test  // v_g = v_bus;
-  check_info.alarm_k1 = dcdc_mgr.GetAlarmK1(gno);
-  // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.005f){
-  //   check_info.alarm_k1 = "正常";
+  // if (nullptr != group ){
+  //     auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+  //     check_info.v_group = gv;
+  //     v_g = gv;
+  //     check_info.i_load = gi;
+  //     check_info.volume = std_cap;
+  //     check_info.v_bat_min = v_min;
+  //     check_info.t_bat_max = t_max;
   // }
+  // check_info.i_group = dcdc_mgr.GetCurrentAi();
+  // //only for test  // v_g = v_bus;
+  // check_info.alarm_k1 = dcdc_mgr.GetAlarmK1(gno);
+  // // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.005f){
+  // //   check_info.alarm_k1 = "正常";
+  // // }
 
-  check_info.r_k1 = fabs((v_bus - v_g) / dcdc_mgr.GetCurrentAi());
-  check_info.i_k1 = dcdc_mgr.GetCurrentAi();
+  // check_info.r_k1 = fabs((v_bus - v_g) / dcdc_mgr.GetCurrentAi());
+  // check_info.i_k1 = dcdc_mgr.GetCurrentAi();
 
-  check_info.v_d1 = v_g - v_bus;
-  check_info.i_d1 = 60 - dcdc_mgr.GetCurrentAi();
-  check_info.alarm_d1 = dcdc_mgr.GetAlarmD1(gno);
-  // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.9f){
-  //     check_info.alarm_d1 = "正常";
-  // }
-  check_info.time_start = time_start;
-  check_info.time_stop = time_stop;
-  return check_info;
+  // check_info.v_d1 = v_g - v_bus;
+  // check_info.i_d1 = 60 - dcdc_mgr.GetCurrentAi();
+  // check_info.alarm_d1 = dcdc_mgr.GetAlarmD1(gno);
+  // // if(FLOAT_MAX != v_bus && FLOAT_MAX != v_g && fabs(v_bus - v_g) < 0.9f){
+  // //     check_info.alarm_d1 = "正常";
+  // // }
+  // check_info.time_start = time_start;
+  // check_info.time_stop = time_stop;
+  // return check_info;
 }
 
 void CheckCapacity::RefreshCheckData(){
@@ -324,9 +302,9 @@ void CheckCapacity::RefreshCheckData(){
 
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
   while(true){
-    CapCheckStatus status = CheckCapacity::GetCheckStatus(group_no);
+    Transfer::CapCheckStatus status = CheckCapacity::GetCheckStatus(group_no);
     switch(status){
-      case CapCheckStatus::CAP_DISCHARGE:
+      case Transfer::CapCheckStatus::CAP_DISCHARGE:
       {
         auto group = GroupManager::GetInstance().GetGroup(group_no);
         if(nullptr == group){
@@ -339,12 +317,12 @@ void CheckCapacity::RefreshCheckData(){
             (t_max - t_level > 5) ||
             (dcdc_mgr.GetTempMax() > 85)
           ){
-            check_status[group_no] = CapCheckStatus::CHARGE_WAIT;
+            check_status[group_no] = Transfer::CapCheckStatus::CHARGE_WAIT;
           }
           SPDLOG_INFO("stats change from cap_discharge to charge_wait");
       }
       break;
-      case CapCheckStatus::CHARGE_WAIT:
+      case Transfer::CapCheckStatus::CHARGE_WAIT:
         std::this_thread::sleep_for(200ms);
       break;
       default:
