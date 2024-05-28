@@ -57,3 +57,18 @@ dir = "out"
 name = "Alarm_173"
 num = 173
 dir = "out"
+
+[[gpios]]
+name = "DO1_OUT"
+num = 139
+dir = "out"
+
+[[gpios]]
+name = "DO2_OUT"
+num = 140
+dir = "out"
+
+[[gpios]]
+name = "DO_LE"
+num = 202
+dir = "out"
