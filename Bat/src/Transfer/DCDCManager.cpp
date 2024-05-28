@@ -597,16 +597,21 @@ float DCDCManager::GetTempMax(){
 
 }
 
+void DCDCManager::ClearDcdc(int gno){
+
+}
+
 bool DCDCManager::FirstCheck(int gno){
   auto& gMng = G3000Manager::GetInstance();
   auto [t1, t2, rs] = gMng.GetEnvData();
 
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = grp_mgr.GetGroup(gno);
+    float current_ai = MeasureCurrentAi(gno);
 
     if (nullptr != group ){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
-        if(gi > 5){
+        if(current_ai > 5 || t_max > ((t2+t1) / 2 + 5) || gv < 43.2){
             return false;
         }
         Xbat::Config::GroupInfo g_info = group->GetGroupInfo();

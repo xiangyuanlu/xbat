@@ -1818,7 +1818,7 @@ void Group::UpdateRemainVolume() {
   }
 }
 
-  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度）
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值）
 tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
   float v_min = 9999;
   float t_max = -9999;
@@ -1830,6 +1830,10 @@ tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck
   for (auto& bat : batterys_) {
     if (bat) {
       auto[v, t, r, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] = bat->GetMeasureData();
+//      <float, float, float, float>
+      //todo
+      //电压均衡度,内阻基准之,内阻变化率.内阻均衡度,后续判断.
+      // auto [vEquilibrium_, fRBase_, rRate_, rEquilibrium_] =  bat->GetCalcData();
       if(v_min > v){
         v_min = v;
       }

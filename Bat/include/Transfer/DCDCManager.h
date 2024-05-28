@@ -193,6 +193,7 @@ public:
     float GetVoltageInCharge();
     float GetCurrentAi(){return current_ai;};
 
+    void ClearDcdc(int gno);
     bool FirstCheck(int gno);
     void MeasureK1K2(int gno);
     void MeasureD1(int gno);

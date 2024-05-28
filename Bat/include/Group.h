@@ -66,7 +66,7 @@ class Group : public Transfer::Transaction {
   int GetBatsSize();
   int GetGroupIndex();
 
-  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压,平均温度）
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压,平均温度,内阻变化率最大值）
   tuple<float, float, float, float, float, float, float> GetDataForCapCheck();
   Xbat::Config::GroupInfo GetGroupInfo(){return groupInfo_;};
 
