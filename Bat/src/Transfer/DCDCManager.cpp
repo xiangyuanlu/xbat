@@ -142,7 +142,7 @@ void DCDCManager::ProcessRsp(){
                 //broadcast is pkg between dcdcs, throw them
             }else{
                 uint64_t pair_id = frm->GetPairFrameId();
-                SPDLOG_INFO("<------ read:{0}",frm->DumpId());
+                // SPDLOG_INFO("<------ read:{0}",frm->DumpId());
                 auto pair_req = GetReq(pair_id);
                 if (nullptr != pair_req){
                     // SPDLOG_INFO("<+++++  find pair request");
@@ -266,46 +266,27 @@ void DCDCManager::StartDetect(){
     }
 }
 
-
-void DCDCManager::QueryBusVolDischarge(bool isSync){
-    //find
-    {
-        //获取升压模块输出电压
-        std::lock_guard<std::mutex> lk(mtx_dischs_);
-        for(auto &item : discharge_dcdcs_){
-            uint8_t data[4] ={0,0,0,0};
-            if(true == isSync){
-                QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
-            }else{
-                QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, 0x0056,data, 4);
-            }
-        }
-
-    }
-
-}
-
 //todo
 std::shared_ptr<CanFrame> DCDCManager::QueryVoltageInCharge(bool isSync){
     std::shared_ptr<CanFrame> req = nullptr;
     std::lock_guard<std::mutex> lk(mtx_chs_);
-    SPDLOG_INFO("------ QueryVoltageInCharge");
     for(auto &item : charge_dcdcs_){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
             req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, V_IN_GET,data, 4);
-            auto rsp = req->Wait(TIMEOUT_50);
-            float t = FLOAT_MAX;
-
-            if(nullptr != rsp){
-                t = rsp->GetFloat4();
-                item.second->SetVIn(t);
-                SPDLOG_DEBUG("get charge in voltage, addr:{0} value:{1}", item.first, t);
-            }else{
-                SPDLOG_DEBUG("get charge in voltage failed! addr:{0} value:{1}", item.first, t);
-            }
         }else{
-            req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
+            req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, V_IN_GET,data, 4);
+        }
+        auto rsp = req->Wait(TIMEOUT_100);
+        float t = FLOAT_MAX;
+
+        if(nullptr != rsp){
+            t = rsp->GetFloat4();
+            SPDLOG_INFO("------ QueryVoltageInCharge value:{0}",t);
+            item.second->SetVIn(t);
+            SPDLOG_DEBUG("get charge in voltage, addr:{0} value:{1}", item.first, t);
+        }else{
+            SPDLOG_DEBUG("get charge in voltage failed! addr:{0} value:{1}", item.first, t);
         }
     }
     return req;
@@ -345,15 +326,17 @@ std::shared_ptr<CanFrame> DCDCManager::QueryDischargeTemperature(bool isSync){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
             req = QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
-            auto rsp = req->Wait(TIMEOUT_50);
-            float t = FLOAT_MIN;
-            if(nullptr != rsp){
-                t = rsp->GetFloat4();
-                item.second->SetTemp(t);
-                SPDLOG_INFO("get tempetuare, addr:{0} type:{1}", item.first, t);
-            }
         }else{
             req = QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
+        }
+        auto rsp = req->Wait(TIMEOUT_50);
+        float t = FLOAT_MIN;
+        if(nullptr != rsp){
+            t = rsp->GetFloat4();
+            item.second->SetTemp(t);
+            SPDLOG_INFO("get discharg temp, addr:{0} value:{1}", item.first, t);
+        }else{
+            SPDLOG_INFO("get discharge temp, addr:{0} failed", item.first);
         }
     }
     return req;
@@ -365,18 +348,18 @@ std::shared_ptr<CanFrame> DCDCManager::QueryChargeTemperature(bool isSync){
         uint8_t data[4] ={0,0,0,0};
         if(true == isSync){
             req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
-            auto rsp = req->Wait(TIMEOUT_50);
-            float t = FLOAT_MIN;
-
-            if(nullptr != rsp){
-                t = rsp->GetFloat4();
-                item.second->SetTemp(t);
-                SPDLOG_INFO("get tempetuare, addr:{0} type:{1}", item.first, t);
-            }else{
-                SPDLOG_INFO("get tempetuare failed! addr:{0} type:{1}", item.first, t);
-            }
         }else{
             req = QueryAsync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x01, VT_TEMPERATURE,data, 4);
+        }
+        auto rsp = req->Wait(TIMEOUT_50);
+        float t = FLOAT_MIN;
+
+        if(nullptr != rsp){
+            t = rsp->GetFloat4();
+            item.second->SetTemp(t);
+            SPDLOG_INFO("get charge temp, addr:{0} value:{1}", item.first, t);
+        }else{
+            SPDLOG_INFO("get charge temp failed! addr:{0}", item.first);
         }
     }
     return req;
@@ -1061,7 +1044,7 @@ void DCDCManager::CycleRefresh(){
         QueryDischargeTemperature(false);
         MeasureCurrentAi(group_no);
         QueryVoltageInCharge(false);
-        std::this_thread::sleep_for(1000ms);
+        std::this_thread::sleep_for(10000ms);
     }
 }
 
