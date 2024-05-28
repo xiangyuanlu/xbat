@@ -33,8 +33,8 @@ DCDCManager::DCDCManager() {
     thread processThread(&DCDCManager::ProcessRsp, this);
     processThread.detach();
 
-    // void WorkLoop();
-
+    thread refreshThread(&DCDCManager::CycleRefresh, this);
+    refreshThread.detach();
 }
 
 DCDCManager::~DCDCManager() {
@@ -602,6 +602,7 @@ void DCDCManager::ClearDcdc(int gno){
 }
 
 bool DCDCManager::FirstCheck(int gno){
+    SPDLOG_INFO("-------------------------------- start first check group:{0}", gno);
   auto& gMng = G3000Manager::GetInstance();
   auto [t1, t2, rs] = gMng.GetEnvData();
 
@@ -611,7 +612,8 @@ bool DCDCManager::FirstCheck(int gno){
 
     if (nullptr != group ){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
-        if(current_ai > 5 || t_max > ((t2+t1) / 2 + 5) || gv < 43.2){
+        if (fabs( current_ai) > 5 || t_max > ((t2+t1) / 2 + 5) || gv < 43.2){
+            SPDLOG_INFO("first check failed gi:{0} t_max:{1} t1:{2} t2:{3} gv:{4}", current_ai, t_max, t1,t2, gv);
             return false;
         }
         Xbat::Config::GroupInfo g_info = group->GetGroupInfo();
@@ -625,9 +627,11 @@ bool DCDCManager::FirstCheck(int gno){
 
 void DCDCManager::MeasureK1K2(int gno){
     time_t tm_start = std::time(nullptr);
-    SPDLOG_INFO("-------------------------------- start MeasureK1K2");
-
-    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1断开
+    cap_check_info.time_start = tm_start;
+    SPDLOG_INFO("-------------------------------- start MeasureK1K2 gno");
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     auto req = CloseChargeDCDC();
     if(nullptr == req){
         cap_check_info.alarm_k1 = "告警";
@@ -694,14 +698,17 @@ void DCDCManager::MeasureK1K2(int gno){
   // //     cap_check_info.alarm_d1 = "正常";
   // // }
 
+
 void DCDCManager::MeasureD1(int gno){
     SPDLOG_INFO("-------------------------------- start MeasureD1");
     //更新分组信息
     GetCheckInfo(gno);
     d1_alarm = "";
     time_t tm_start = std::time(nullptr);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
-    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
     // Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);             //准备充电
     //query voltage in charge just for test only
     auto req1 = QueryVoltageInCharge();
@@ -799,7 +806,9 @@ void DCDCManager::MeasureD1(int gno){
         return;
     }
     SPDLOG_INFO("++++++ after CloseChargeDCDC d1_alarm:{}", d1_alarm);
-    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);             //K1闭合
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);             //K1闭合
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     cap_check_info.alarm_d1 = "正常";
 }
 
@@ -808,8 +817,11 @@ void DCDCManager::DischargeFront(int gno){
 
     alarm_front_dis = "";
     time_t tm_start = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);             //K1断开
-    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 1);             //K1断开
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
     //dcdc已在MeasureK1K2 关
     //先手动获取母线电压,后续用DO()函数不间断获取母线电压
     auto req1 = QueryVoltageInCharge();
@@ -878,16 +890,21 @@ void DCDCManager::DischargeFront(int gno){
     }
     //预放电失败,恢复现场
     if(!alarm_front_dis.empty()){
-        Config::ConfigGpio::GetInstance().OUT("DO1_IN", 0);
-        Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);
+        Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+        Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+        Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
+        Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     }
 }
 
 void DCDCManager::DischargeFormal(int gno){
     SPDLOG_INFO("-------------------------------- start DischargeFormal");
     time_t tm_start = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO1_IN", 1);
-    Config::ConfigGpio::GetInstance().OUT("DO2_IN", 2);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);
+    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 2);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
     //升压1v
     auto req = SetVoltageOutDischarge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
@@ -1072,6 +1089,13 @@ CapCheckInfo DCDCManager::GetCheckInfo(int gno){
     return cap_check_info;
 }
 
+
+bool DCDCManager::HasDcdcDev(){
+    if(0 == charge_dcdcs_.size() && 0 == discharge_dcdcs_.size()) {
+        return false;
+    }
+    return true;
+};
 
 // target_stable_i
 void DCDCManager::StableI(){

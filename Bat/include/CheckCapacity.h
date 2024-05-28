@@ -113,6 +113,10 @@ class CheckCapacity {
 
     void RefreshCheckData();
     void SetDebugParam(const DebugParam &param);
+    bool HasCapCheckDevice();
+    int GetCapCheckGno();
+    float GetIAi();
+
   private:
     Transfer::CapCheckStatus GetCheckStatus(int gno);
     int64_t time_start;

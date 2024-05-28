@@ -216,7 +216,7 @@ public:
 
     void SetDebugParam( const DebugParam &param);
     CapCheckInfo GetCheckInfo(int gno);
-
+    bool HasDcdcDev();
 private:
     int group_no;
     float target_stable_i;

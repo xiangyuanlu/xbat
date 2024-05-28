@@ -337,6 +337,17 @@ void CheckCapacity::RefreshCheckData(){
     Transfer::DCDCManager::GetInstance().SetDebugParam(param);
   }
 
+  bool CheckCapacity::HasCapCheckDevice(){
+    return Transfer::DCDCManager::GetInstance().HasDcdcDev();
+  }
+
+  int CheckCapacity::GetCapCheckGno(){
+      return Transfer::DCDCManager::GetInstance().GetGroupNo();
+  }
+
+    float CheckCapacity::GetIAi(){
+        return Transfer::DCDCManager::GetInstance().GetCurrentAi();
+    }
 
   //装置内温度? 环境温度? //dcdc t_max 快速刷新
   //k1_status DO1 0 闭合, DO1=1 断开.
