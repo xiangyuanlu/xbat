@@ -256,7 +256,7 @@ void DCDCManager::StartDetect(){
                 auto rsp = req_can_frm->Wait(TIMEOUT_50);
                 if(nullptr != rsp){
                     AddDcdc(add, dc_type);
-                    SPDLOG_INFO("dcdc detect success, addr:{0} type:{1} level:{2}", add, dc_type, spdlog::get_level());
+                    SPDLOG_INFO("dcdc detect success, addr:{0} type:{1}", add, dc_type);
                 }else{
                     SPDLOG_ERROR("dcdc detect failed, add:{0} type:{1}", add, dc_type);
                 }
@@ -534,6 +534,34 @@ std::shared_ptr<CanFrame> DCDCManager::OpenDischargeDCDC(bool isSync){
     return req;
 }
 
+std::shared_ptr<CanFrame> DCDCManager::QueryAlarmDCDC(bool isSync){
+    std::shared_ptr<CanFrame> req = nullptr;
+
+    uint8_t data[4] ={0,0,0,0};
+    {
+        std::lock_guard<std::mutex> lk(mtx_dischs_);
+        for(auto &item : discharge_dcdcs_){
+            SPDLOG_INFO("------ QueryAlarm discharge addr:{0}", item.first);
+            req = QueryAsync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x02, 0x0040, data, 4);
+            auto rsp = req->Wait(TIMEOUT_50);
+            if(nullptr != rsp){
+                    // t = rsp->GetFloat4();
+                    // item.second->SetTemp(t);
+                    // SPDLOG_INFO("get tempetuare, addr:{0} type:{1}", item.first, t);
+            }
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lk(mtx_chs_);
+        for(auto &item : charge_dcdcs_){
+            req = QuerySync(CHARGE_DCDC_TYPE ,0xF0,(uint8_t)(item.first), 0x02, 0x0040, data, 4);
+            SPDLOG_INFO("------ QueryAlarm charge addr:{0}", item.first);
+        }
+    }
+    return req;
+}
+
+
 float DCDCManager::GetVoltageInCharge(){
     if( 0 == charge_dcdcs_.size()){
         return FLOAT_MAX;
@@ -613,35 +641,37 @@ void DCDCManager::MeasureK1K2(int gno){
         return;
     }
     k1_alarm = "正常";
+    float current_ai = MeasureCurrentAi(gno);
 
-    while(true){
-        float current_ai = MeasureCurrentAi(gno);
-        float current_diff = current_ai - debug_param.i_target;
-        //+- 0.5的误差
-        if(fabs(current_diff) > 0.5){
-            float nxt_current = current_ai - current_diff;
-            req = SetCurrentOutCharge(nxt_current);
-            if(nullptr == req){
-                SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
-                return;
-            }
-            rsp = req->Wait(TIMEOUT_50);  //D1异常
-            if(nullptr == rsp){
-                return;
-            }
-            rsp = nullptr;
-            std::this_thread::sleep_for(50ms);
-            time_t tm_end = std::time(nullptr);
-            if(tm_end - tm_start > 10){
-                k1_alarm = "告警";
-                SPDLOG_ERROR("time out occour!!!");
-                break;
-            }
-        }else{
-            k1_alarm = "正常";
-            break;
-        }
-    }
+    // 浮充没有60A
+    // while(true){
+    //     float current_ai = MeasureCurrentAi(gno);
+    //     float current_diff = current_ai - debug_param.i_target;
+    //     //+- 0.5的误差
+    //     if(fabs(current_diff) > 0.5){
+    //         float nxt_current = current_ai - current_diff;
+    //         req = SetCurrentOutCharge(nxt_current);
+    //         if(nullptr == req){
+    //             SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
+    //             return;
+    //         }
+    //         rsp = req->Wait(TIMEOUT_50);  //D1异常
+    //         if(nullptr == rsp){
+    //             return;
+    //         }
+    //         rsp = nullptr;
+    //         std::this_thread::sleep_for(1000ms);
+    //         time_t tm_end = std::time(nullptr);
+    //         if(tm_end - tm_start > 1){
+    //             k1_alarm = "告警";
+    //             SPDLOG_ERROR("time out occour!!!");
+    //             break;
+    //         }
+    //     }else{
+    //         k1_alarm = "正常";
+    //         break;
+    //     }
+    // }
 }
 
     // SPDLOG_INFO("------ SetCurrentOutCharge value:{0}", v);
@@ -892,6 +922,10 @@ void DCDCManager::DischargeFormal(int gno){
     }
 }
 
+void DCDCManager::MeasureDcdcAlarm(int gno){
+
+}
+
 void DCDCManager::DischargeStop(){
     //升压1v
     Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);
@@ -981,10 +1015,14 @@ void DCDCManager::ResetCheckInfo(int gno){
 }
 
 void DCDCManager::CycleRefresh(){
-    QueryChargeTemperature(false);
-    QueryDischargeTemperature(false);
-    MeasureCurrentAi(group_no);
-    QueryVoltageInCharge(false);
+    while(true)
+    {
+        QueryChargeTemperature(false);
+        QueryDischargeTemperature(false);
+        MeasureCurrentAi(group_no);
+        QueryVoltageInCharge(false);
+        std::this_thread::sleep_for(1000ms);
+    }
 }
 
 void DCDCManager::SetDebugParam( const DebugParam &param){

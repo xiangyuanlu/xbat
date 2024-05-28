@@ -147,6 +147,8 @@ public:
     std::shared_ptr<CanFrame> OpenChargeDCDC(bool isSync = true);
     std::shared_ptr<CanFrame> OpenDischargeDCDC(bool isSync = true);
 
+    std::shared_ptr<CanFrame> QueryAlarmDCDC(bool isSync = true);
+
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
     std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
 
@@ -165,6 +167,7 @@ public:
     void MeasureD1(int gno);
     void DischargeFront(int gno);
     void DischargeFormal(int gno);
+    void MeasureDcdcAlarm(int gno);
 
     string GetAlarmD1(int gno);
     string GetAlarmK1(int gno);
