@@ -28,7 +28,7 @@ const uint8_t CHARGE_DCDC_COUNT = 2;
 const uint8_t DISCHARGE_DCDC_COUNT = 6;
 
 const float FLOAT_MAX = 99999.0f;
-const float FLOAT_MIN = 99999.0f;
+const float FLOAT_MIN = -99999.0f;
 
 //DCDC VALUE_TYPE
 const uint16_t VT_TEMPERATURE = 0X04;
@@ -37,6 +37,7 @@ const uint16_t V_IN_GET = 0X05;
 const uint16_t V_OUT_SET = 0X21;
 const uint16_t I_OUT_SET = 0X22;
 const uint16_t I_IN_SET = 0X1A;
+const uint16_t I_OUT_GET = 0X02;
 
 
 using namespace std;
@@ -48,11 +49,23 @@ struct DebugParam{
 
 };
 
+struct CheckParam{
+  int group = 0;
+  float i_discharge = 0.0;
+  float vol_discharge = 0.0;
+  float v_group_thr = 0.0;
+  float v_bat_thr = 0.0;
+  float t_bat_thr = 0.0;
+  float time_discharge = 0.0;
+};
 
 namespace Transfer {
 
 enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
+
+enum CapCheckFailedState { V_BAT_DROP, T_BAT_JUMP, T_DC_JUMP, CAN_ERROR, XBUS_ERROR };
+const string CapCheckFailedName[7] = {"电池电压跌落","电池温度冲高","DC模块温度冲高","CAN通信异常","XBUS通信异常"};
 
 struct CapCheckInfo{
   int group;
@@ -62,8 +75,8 @@ struct CapCheckInfo{
   float i_d1;
   string k1_status;
   string k2_k3_status;
-  CapCheckStatus status;
-  string check_status;
+  string status;
+  CapCheckStatus check_status;
   string alarm_k1;
   string alarm_d1;
   float volume;
@@ -95,7 +108,8 @@ public:
     bool GetOpen(){return is_open;};
 
     bool SetOpen(bool open){is_open=open;};
-
+    void SetIOut(float v){ i_out = v;};
+    float GetIOut(){return i_out;};
 private:
     int baud;
     int threshold_v;    //
@@ -192,6 +206,7 @@ public:
     float GetTempMax();
     float GetVoltageInCharge();
     float GetCurrentAi(){return current_ai;};
+    float GetIDischarge();
 
     void ClearDcdc(int gno);
     bool FirstCheck(int gno);
@@ -209,6 +224,7 @@ public:
     void ResetCheckInfo(int gno);
 
     void CycleRefresh();
+    void StatusCheck();      //异常检测cap_check_failed
     void StableI();
     void SetTargetStableI(float t){target_stable_i = t;};
     void SetGroupNo(float gno){group_no = gno;};
@@ -217,6 +233,9 @@ public:
     void SetDebugParam( const DebugParam &param);
     CapCheckInfo GetCheckInfo(int gno);
     bool HasDcdcDev();
+    int SetParam(const CheckParam& param);
+    CheckParam GetParam(int gno);
+
 private:
     int group_no;
     float target_stable_i;
@@ -252,7 +271,8 @@ private:
     bool rsp_error_happen = false;
     DebugParam debug_param;
     CapCheckInfo cap_check_info;
-
+    CapCheckFailedState cap_check_failed;
+    CheckParam check_param[2];
 };
 }
 }

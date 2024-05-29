@@ -146,26 +146,14 @@ int CheckCapacity::DevCheck(){
 
 
 int CheckCapacity::SetParam(const CheckParam& param){
-  if(0 == param.group){
-    memcpy(&(check_param[0]),&param,sizeof(CheckParam));
-    return 0;
-  }else if(1 == param.group){
-    memcpy(&(check_param[1]),&param,sizeof(CheckParam));
-    return 0;
-  }else{
-    return -1;
-  }
+    auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+    return dcdc_mgr.SetParam(param);
 }
 
+
 CheckParam CheckCapacity::GetParam(int gno){
-  if(0 == gno){
-    return check_param[0];
-  }else if(1 == gno){
-    return check_param[1];
-  }else{
-    CheckParam pm;
-    return pm;
-  }
+    auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
+    return dcdc_mgr.GetParam(gno);
 }
 
 Transfer::CapCheckStatus CheckCapacity::GetCheckStatus(int gno){

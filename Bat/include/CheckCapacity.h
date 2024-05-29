@@ -11,15 +11,6 @@ using json = nlohmann::json;
 using namespace std;
 
 namespace Xbat {
-struct CheckParam{
-  int group = 0;
-  float i_discharge = 0.0;
-  float vol_discharge = 0.0;
-  float v_group_thr = 0.0;
-  float v_bat_thr = 0.0;
-  float t_bat_thr = 0.0;
-  float time_discharge = 0.0;
-};
 
 // enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 // const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
