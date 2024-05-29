@@ -34,6 +34,7 @@ const float FLOAT_MIN = -99999.0f;
 const uint16_t VT_TEMPERATURE = 0X04;
 // const uint16_t VT_AC_V = 0X05;
 const uint16_t V_IN_GET = 0X05;
+const uint16_t V_OUT_GET = 0X01;
 const uint16_t V_OUT_SET = 0X21;
 const uint16_t I_OUT_SET = 0X22;
 const uint16_t I_IN_SET = 0X1A;
@@ -64,8 +65,8 @@ namespace Transfer {
 enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
-enum CapCheckFailedState { V_BAT_DROP, T_BAT_JUMP, T_DC_JUMP, CAN_ERROR, XBUS_ERROR };
-const string CapCheckFailedName[7] = {"电池电压跌落","电池温度冲高","DC模块温度冲高","CAN通信异常","XBUS通信异常"};
+enum CapCheckFailedState {NO_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS, XBUS_ERROR };
+const string CapCheckFailedName[8] = {"成功","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","XBUS通信异常"};
 
 struct CapCheckInfo{
   int group;
@@ -90,6 +91,8 @@ struct CapCheckInfo{
   int64_t time_stop;
   float temp_inner;
   float i_load; //group 的i电流
+  CapCheckFailedState check_failed;
+  string check_failed_str;  //异常终止原因
 };
 
 class CanDCDC{
@@ -194,6 +197,11 @@ public:
 
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
     std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
+    //1 k1k2  电流 = 2 
+    //2 输入电压, = 47.8
+    //2 d1     电流 = 6
+    //3 front_discharge
+    void RoomSwitch(uint8_t v, bool isSync = true);
 
     void SaveReq(shared_ptr<CanFrame> req);
     shared_ptr<CanFrame> GetReq(uint64_t pair_id);
