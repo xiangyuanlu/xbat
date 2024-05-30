@@ -8,7 +8,7 @@ using namespace Xbat::Config;
 namespace Xbat {
 
 CheckCapacity::CheckCapacity() {
-
+  DevCheck();
 }
 
 CheckCapacity::~CheckCapacity() {}
@@ -181,6 +181,7 @@ void CheckCapacity::KdCheck(){
 
   time_start = std::time(nullptr);
   dcdc_mgr.SetGroupNo(gno);
+  dcdc_mgr.FirstCheck(gno);
   dcdc_mgr.MeasureK1K2(gno);
   dcdc_mgr.MeasureD1(gno);
   dcdc_mgr.DischargeFront(gno);
@@ -194,6 +195,7 @@ void CheckCapacity::CapCheck(){
 
   time_start = std::time(nullptr);
   dcdc_mgr.SetGroupNo(gno);
+  dcdc_mgr.FirstCheck(gno);
   dcdc_mgr.MeasureK1K2(gno);
   dcdc_mgr.MeasureD1(gno);
   dcdc_mgr.DischargeFront(gno);

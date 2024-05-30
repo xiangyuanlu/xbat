@@ -45,7 +45,7 @@ using namespace std;
 namespace Xbat {
 
 struct DebugParam{
-  float i_target = 60.0;
+  float i_target = 6.0;
   float v_step = 1.0;
 
 };
@@ -65,8 +65,8 @@ namespace Transfer {
 enum CapCheckStatus { FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 const string CapCheckStatusName[7] = {"在线浮充","在线放电","在线充电","核容自检","核容放电","补充等待","核容充电"};
 
-enum CapCheckFailedState {NO_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS, XBUS_ERROR };
-const string CapCheckFailedName[8] = {"-","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","XBUS通信异常"};
+enum CapCheckFailedState {NO_FAILED,SELF_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS, XBUS_ERROR };
+const string CapCheckFailedName[9] = {"-","自检失败","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","XBUS通信异常"};
 
 struct CapCheckInfo{
   int group;
