@@ -598,7 +598,7 @@ std::shared_ptr<CanFrame> DCDCManager::QueryAlarmDCDC(bool isSync){
 //only for test
 void DCDCManager::RoomSwitch(uint8_t v, bool issync){
     uint8_t data[4] ={0,0,0,0};
-    memcpy(&data, &v, 4);
+    memcpy(&data, &v, 1);
     uint8_t tmp = data[0];
     data[0] = data[3];
     data[3] = tmp;
@@ -607,6 +607,7 @@ void DCDCManager::RoomSwitch(uint8_t v, bool issync){
     data[2] = tmp;
 
     QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(0), 0x03, 0xAAAA,data, 4);
+    std::this_thread::sleep_for(1000ms);
 }
 
 
@@ -689,6 +690,7 @@ bool DCDCManager::FirstCheck(int gno){
 
 void DCDCManager::MeasureK1K2(int gno){
     RoomSwitch(1);
+    std::this_thread::sleep_for(1000ms);
     group_no = gno;
     cap_check_info.check_status = CAP_PRE_CHECK;
     cap_check_info.status = CapCheckStatusName[CAP_PRE_CHECK];
@@ -707,26 +709,26 @@ void DCDCManager::MeasureK1K2(int gno){
     cap_check_info.alarm_k1 = "正常";
     auto req = CloseChargeDCDC();
     if(nullptr == req){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
         return;
     }
     auto rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         return;
     }
     rsp = nullptr;
     //no discharge dcdc now
     req = CloseDischargeDCDC();
     if(nullptr == req){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         SPDLOG_ERROR("CloseDischargeDCDC return nullptr!!!");
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         return;
     }
     rsp = nullptr;
@@ -734,14 +736,14 @@ void DCDCManager::MeasureK1K2(int gno){
     req = QueryVoltageInCharge();
     if(nullptr == req){
         SPDLOG_ERROR("QueryVoltageInCharge return nullptr!!!");
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         return;
     }
     cap_check_info.v_bus = GetVoltageInCharge();
 
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
         return;
     }
     float current_ai = MeasureCurrentAi(gno);
@@ -755,10 +757,10 @@ void DCDCManager::MeasureK1K2(int gno){
     auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
     cap_check_info.r_k1 = fabs((cap_check_info.v_bus - cap_check_info.v_group) / current_ai);
     if(fabs(cap_check_info.v_bus - cap_check_info.v_group) > 1.0f){
-        cap_check_info.alarm_k1 = "告警";
+        cap_check_info.alarm_k1 = "异常";
     }
   }else{
-    cap_check_info.alarm_k1 = "告警";
+    cap_check_info.alarm_k1 = "异常";
   }
 }
     // SPDLOG_INFO("------ SetCurrentOutCharge value:{0}", v);
@@ -772,6 +774,9 @@ void DCDCManager::MeasureK1K2(int gno){
 
 
 void DCDCManager::MeasureD1(int gno){
+    
+    RoomSwitch(2);
+    std::this_thread::sleep_for(1000ms);
     auto ResetFun = [&](){
         CloseChargeDCDC();    //todo //DC检测失败,也要关
         Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
@@ -811,14 +816,14 @@ void DCDCManager::MeasureD1(int gno){
 
     auto req = SetVoltageOutCharge(GetVoltageInCharge() + debug_param.v_step);
     if(nullptr == req){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         SPDLOG_ERROR("SetVoltageOutCharge return nullptr!!!");
         ResetFun();
         return;
     }
     auto rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         ResetFun();
         return;
     }
@@ -826,14 +831,14 @@ void DCDCManager::MeasureD1(int gno){
     rsp = nullptr;
     req = SetCurrentOutCharge(debug_param.i_target);
     if(nullptr == req){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         SPDLOG_ERROR("SetCurrentOutCharge return nullptr!!!");
         ResetFun();
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         ResetFun();
         return;
     }
@@ -841,14 +846,14 @@ void DCDCManager::MeasureD1(int gno){
 
     req = OpenChargeDCDC();
     if(nullptr == req){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         SPDLOG_ERROR("OpenChargeDCDC return nullptr!!!");
         ResetFun();
         return;
     }
     rsp = req->Wait(TIMEOUT_50);  //D1异常
     if(nullptr == rsp){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         ResetFun();
         return;
     }
@@ -878,30 +883,30 @@ void DCDCManager::MeasureD1(int gno){
             std::this_thread::sleep_for(3000ms);
             time_t tm_end = std::time(nullptr);
             if(tm_end - tm_start > 10){
-                cap_check_info.alarm_d1 = "告警";
+                cap_check_info.alarm_d1 = "异常";
                 SPDLOG_ERROR("time out occour!!!");
                 ResetFun();
                 break;
             }
         }else{
-            cap_check_info.v_d1 = cap_check_info.v_group - GetVoltageInCharge();
             if(fabs(cap_check_info.v_d1) > 0.9f){
-                    cap_check_info.alarm_d1 = "告警";   //异常
+                    cap_check_info.alarm_d1 = "异常";   //异常
             }else{
                 cap_check_info.alarm_d1 = "正常";
             }
             break;
         }
+            cap_check_info.v_d1 = cap_check_info.v_group - GetVoltageInCharge();
     }
     if(nullptr == req){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         SPDLOG_ERROR("CloseChargeDCDC return nullptr!!!");
         ResetFun();
         return;
     }
     rsp = req->Wait(TIMEOUT_50);
     if(nullptr == rsp){
-        cap_check_info.alarm_d1 = "告警";
+        cap_check_info.alarm_d1 = "异常";
         ResetFun();
         return;
     }
@@ -909,6 +914,7 @@ void DCDCManager::MeasureD1(int gno){
 }
 
 void DCDCManager::DischargeFront(int gno){
+    RoomSwitch(3);
     auto ResetFun = [&](){
         Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
         std::this_thread::sleep_for(5ms);
@@ -1023,6 +1029,7 @@ void DCDCManager::DischargeFront(int gno){
 }
 
 void DCDCManager::DischargeFormal(int gno){
+    RoomSwitch(4);
     auto FailedFun = [&](){
         cap_check_info.check_status = CHARGE_WAIT;
         cap_check_info.status = CapCheckStatusName[CHARGE_WAIT];
@@ -1197,7 +1204,7 @@ void DCDCManager::CycleRefresh(){
         cap_check_info.temp_inner = GetTempMax();
         StatusCheck();
         QueryCurrentOutDischarge(false);
-        std::this_thread::sleep_for(10000ms);
+        std::this_thread::sleep_for(5000ms);
     }
 }
 

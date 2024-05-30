@@ -197,10 +197,10 @@ public:
 
     std::shared_ptr<CanFrame> QuerySync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
     std::shared_ptr<CanFrame> QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen);
-    //1 k1k2  电流 = 2 
-    //2 输入电压, = 47.8
-    //2 d1     电流 = 6
-    //3 front_discharge
+    //1 m_k1k2  电流 = 0  dc 输入电压为47.8  温度 36.8
+    //2 m_d1    电流  6   dc 输入电压为47.8  温度 36.8
+    //3 front   电流 = 6  dc 输入电压为47.8  温度 36.8
+    //3 dis     电流 = 6  dc 输入电压为47.8  温度 36.8
     void RoomSwitch(uint8_t v, bool isSync = true);
 
     void SaveReq(shared_ptr<CanFrame> req);
