@@ -138,7 +138,7 @@ public:
     int CanDetect();
     void StartDetect();
     void DischargeStart(float v, float i);
-    void DischargeStop();
+    void DischargeStop(int gno);
     void SendLoop();
     void RecvLoop();
     void ProcessRsp();

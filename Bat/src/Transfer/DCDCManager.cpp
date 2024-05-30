@@ -599,17 +599,17 @@ std::shared_ptr<CanFrame> DCDCManager::QueryAlarmDCDC(bool isSync){
 
 //only for test
 void DCDCManager::RoomSwitch(uint8_t v, bool issync){
-    uint8_t data[4] ={0,0,0,0};
-    memcpy(&data, &v, 1);
-    uint8_t tmp = data[0];
-    data[0] = data[3];
-    data[3] = tmp;
-    tmp = data[1];
-    data[1] = data[2];
-    data[2] = tmp;
-    QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(0), 0x03, 0xAAAA,data, 4);
+    // uint8_t data[4] ={0,0,0,0};
+    // memcpy(&data, &v, 1);
+    // uint8_t tmp = data[0];
+    // data[0] = data[3];
+    // data[3] = tmp;
+    // tmp = data[1];
+    // data[1] = data[2];
+    // data[2] = tmp;
+    // QuerySync(DISCHARGE_DCDC_TYPE ,0xF0,(uint8_t)(0), 0x03, 0xAAAA,data, 4);
 
-    std::this_thread::sleep_for(35000ms);
+    std::this_thread::sleep_for(5000ms);
 }
 
 
@@ -1149,9 +1149,12 @@ void DCDCManager::MeasureDcdcAlarm(int gno){
 
 }
 
-void DCDCManager::DischargeStop(){
+void DCDCManager::DischargeStop(int gno){
     //升压1v
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
     Config::ConfigGpio::GetInstance().OUT("DO2_IN", 0);
+    std::this_thread::sleep_for(5ms);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
     auto req = CloseDischargeDCDC();
     if(nullptr == req){
@@ -1234,7 +1237,7 @@ void DCDCManager::CycleRefresh(){
         cap_check_info.temp_inner = GetTempMax();
         StatusCheck();
         QueryCurrentOutDischarge(false);
-        std::this_thread::sleep_for(3000ms);
+        std::this_thread::sleep_for(1000ms);
     }
 }
 
@@ -1318,7 +1321,9 @@ void DCDCManager::StatusCheck(){
         }
             break;
         case CHARGE_WAIT:
-            DischargeStop();        //无外界输入,只能自停
+            DischargeStop(group_no);        //无外界输入,只能自停
+            cap_check_info.check_status = CHARGE_WAIT;
+            cap_check_info.status = CapCheckStatusName[CHARGE_WAIT];
         default:
             std::this_thread::sleep_for(50ms);
             break;
