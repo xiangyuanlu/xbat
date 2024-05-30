@@ -933,9 +933,21 @@ void handleGroupSummary(request& req, response& res) {
     json jsData;
     json listJson = json::array();
     GroupManager& groupMgr = GroupManager::GetInstance();
+
+    auto& mgr = CheckCapacity::GetInstance();
+    int gno = mgr.GetCapCheckGno();
+    float iai = mgr.GetIAi();
+
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
         if (group) {
+            if(mgr.HasCapCheckDevice()){
+                if(i == gno){
+                    group->SetGroupIAndSwitch(true, iai);
+                }else{
+                    group->SetGroupIAndSwitch(true, 1.0);   //1.0 is dummy
+                }
+            }
             auto js = group->GetData();
             listJson.push_back(js);
         }
@@ -1779,6 +1791,28 @@ void handleCapCheckStop(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleCapCheckKdTest(request& req, response& res) {
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    int32_t group = req.get_query_value<int32_t>("group");
+
+    json rJson;
+
+    auto& mgr = CheckCapacity::GetInstance();
+    // if(false == mgr.PreCheck(group)){
+    //     rJson["error_code"] = "99";
+    //     rJson["error_msg"] = "PreCheck failed!!!";
+    // }else{
+        mgr.StartKdCheck(group);
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    // }
+
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+
 void handleCapCheckStart(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
@@ -1788,7 +1822,31 @@ void handleCapCheckStart(request& req, response& res) {
     json rJson;
 
     auto& mgr = CheckCapacity::GetInstance();
-    mgr.StartCheck(group);
+
+    // if(false == mgr.PreCheck(group)){
+    //     rJson["error_code"] = "99";
+    //     rJson["error_msg"] = "PreCheck failed!!!";
+    // }else{
+        mgr.StartCheck(group);
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+    // }
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleCapCheckDebugParam(request& req, response& res) {
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    float i_target = req.get_query_value<float>("i_target");
+    float v_step = req.get_query_value<float>("v_step");
+    DebugParam pm;
+    pm.i_target = i_target;
+    pm.v_step = v_step;
+
+    json rJson;
+
+    CheckCapacity::GetInstance().SetDebugParam(pm);
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -1804,7 +1862,6 @@ void handleCapCheckStart(request& req, response& res) {
 //   float time = 0.0;
 void handleCapCheckParam(request& req, response& res) {
     json rJson;
-    GroupManager& group_mgr = GroupManager::GetInstance();
     CheckCapacity& cap_mgr = CheckCapacity::GetInstance();
 
     if (req.get_method() == "GET") {
@@ -1898,9 +1955,11 @@ void handleCapCheckDetail(request& req, response& res) {
         groupJson["t_bat_max"] = info.t_bat_max;
         groupJson["v_bus"] = info.v_bus;
         groupJson["soh"] = 98;
+        groupJson["error"] = info.check_failed_str;
 
+        // groupJson["soh"] = 98;
 
-        devJson["status"] = info.check_status;
+        devJson["status"] = info.status;
         devJson["temperature"] = info.temp_inner;
         devJson["k1_status"] = info.k1_status;
         devJson["r_k1"] = info.r_k1;
@@ -1949,15 +2008,15 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     //discharge
     server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
     server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
+//for cap_check test only
     server->set_http_handler<GET>("/api/v4/bat/group/cap_check/test", handleCheckCap,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/debug_param", handleCapCheckDebugParam,log_user{});
+
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_test", handleCapCheckKdTest,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
-    //cap_check
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_check", handleCapCheckParam,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/result", handleCapCheckDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/record", handleCapCheckParam,log_user{});
 }
 
 void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
