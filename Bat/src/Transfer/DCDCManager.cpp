@@ -210,6 +210,7 @@ float DCDCManager::MeasureCurrentAi(int gno){
     }
 
     in_total = in_total / times;
+    //采样值
     float v_in = (in_total * 1.8 /4096) / 0.178;
     if(v_in < 0.5){
         v_in = 0.5;
@@ -231,7 +232,7 @@ float DCDCManager::MeasureCurrentAi(int gno){
 }
 
 void DCDCManager::StartDetect(){
-    // std::this_thread::sleep_for(10000ms);       //dcdc need 9s to address
+    std::this_thread::sleep_for(10000ms);       //dcdc need 9s to address
 
     for (int i = 0; i <1; i++){
         for(int add = 0; add < 3; add++){ 
@@ -663,6 +664,7 @@ void DCDCManager::ClearDcdc(int gno){
 
 bool DCDCManager::FirstCheck(int gno){
     SPDLOG_INFO("-------------------------------- start first check group:{0}", gno);
+    RoomSwitch(0);
   auto& gMng = G3000Manager::GetInstance();
   auto [t1, t2, rs] = gMng.GetEnvData();
 
@@ -694,7 +696,8 @@ void DCDCManager::MeasureK1K2(int gno){
     group_no = gno;
     cap_check_info.check_status = CAP_PRE_CHECK;
     cap_check_info.status = CapCheckStatusName[CAP_PRE_CHECK];
-
+        cap_check_info.check_failed = NO_FAILED;
+        cap_check_info.check_failed_str = CapCheckFailedName[NO_FAILED];
     GetCheckInfo(gno);  //先更新
     time_t tm_start = std::time(nullptr);
     cap_check_info.time_start = tm_start;
@@ -862,8 +865,8 @@ void DCDCManager::MeasureD1(int gno){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - debug_param.i_target ;
         cap_check_info.i_d1 = -current_diff;
-
-        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}", current_ai, current_diff);
+        cap_check_info.v_d1 = cap_check_info.v_group - GetVoltageInCharge();
+        SPDLOG_INFO("++++++ current_ai:{0} current_diff:{1}  v_d:{2}", current_ai, current_diff, cap_check_info.v_d1);
         //+- 0.5的误差
         if(fabs(current_diff) > 0.5){
             float nxt_current = current_ai - current_diff;
@@ -896,7 +899,6 @@ void DCDCManager::MeasureD1(int gno){
             }
             break;
         }
-            cap_check_info.v_d1 = cap_check_info.v_group - GetVoltageInCharge();
     }
     if(nullptr == req){
         cap_check_info.alarm_d1 = "异常";
@@ -998,8 +1000,7 @@ void DCDCManager::DischargeFront(int gno){
         cap_check_info.check_failed_str = CapCheckFailedName[FRONT_DIS_FAILED];
         return;
     }
-
-    //将电压恒定在60A, 预放电要放足30s
+    //将电流恒定在60A, 预放电要放足30s
     while((tm_stop - tm_start) < 30){
         float current_ai = MeasureCurrentAi(gno);
         float current_diff = current_ai - debug_param.i_target;
@@ -1204,7 +1205,7 @@ void DCDCManager::CycleRefresh(){
         cap_check_info.temp_inner = GetTempMax();
         StatusCheck();
         QueryCurrentOutDischarge(false);
-        std::this_thread::sleep_for(5000ms);
+        std::this_thread::sleep_for(3000ms);
     }
 }
 
@@ -1231,6 +1232,7 @@ void DCDCManager::StatusCheck(){
                 (ig < pm.i_discharge)   //负载不满足核容要求
             ){
                 cap_check_info.check_status = Transfer::CapCheckStatus::CHARGE_WAIT;
+                cap_check_info.status = CapCheckStatusName[CHARGE_WAIT];
                 cap_check_info.check_failed = BAT_WEAK;
                 cap_check_info.check_failed_str = CapCheckFailedName[BAT_WEAK];
                 SPDLOG_INFO("stats change from discharge to charge_wait because Bat self");
@@ -1245,9 +1247,14 @@ void DCDCManager::StatusCheck(){
                 (GetVoltageInCharge() < pm.v_group_thr) //母线电压异常终止
             ){
                 cap_check_info.check_status = Transfer::CapCheckStatus::CHARGE_WAIT;
+                cap_check_info.status = CapCheckStatusName[CHARGE_WAIT];
                 cap_check_info.check_failed = V_THRES_TOUCH;
                 cap_check_info.check_failed_str = CapCheckFailedName[V_THRES_TOUCH];
                 SPDLOG_INFO("stats change from discharge to charge_wait because threshold ");
+                SPDLOG_INFO("v_group:{0} v_bus:{1} thrd:{2}  v_bat_min:{3} thrd:{4}  v_bat_max:{5} thrd:{6}",
+                vg, GetVoltageInCharge(), pm.v_group_thr, v_min,pm.v_bat_thr, t_max, pm.t_bat_thr);
+                SPDLOG_INFO("h_dis:{0} pm.time_discharge:{1} ",
+                h_dis, pm.time_discharge);
             }
 
             //连续10s,停止核容 //todo
@@ -1255,6 +1262,7 @@ void DCDCManager::StatusCheck(){
             if(current_ai < pm.i_discharge * 0.98 && tm_now - tm_last > 10) 
             {
                 cap_check_info.check_status = Transfer::CapCheckStatus::CHARGE_WAIT;
+                cap_check_info.status = CapCheckStatusName[CHARGE_WAIT];
                 cap_check_info.check_failed = CAP_I_WEAK;
                 cap_check_info.check_failed_str = CapCheckFailedName[CAP_I_WEAK];
                 SPDLOG_INFO("stats change from discharge to charge_wait because threshold ");
