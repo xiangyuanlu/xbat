@@ -228,7 +228,7 @@ int CheckCapacity::StartCheck(int gno){
 
 int CheckCapacity::StopCheck(int gno){
   auto &dcdc_mgr = Transfer::DCDCManager::GetInstance();
-  dcdc_mgr.MeasureK1K2(gno);
+  dcdc_mgr.DischargeStop(gno);
 
   // dcdc_mgr.CloseChargeDCDC();
   // dcdc_mgr.CloseDischargeDCDC();
