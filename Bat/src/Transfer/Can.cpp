@@ -21,6 +21,7 @@ namespace Transfer {
 #define PTP_MASK     0x00080000
 
 
+
     CanFrame::CanFrame(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t *buf, uint8_t blen){
         dcdc_type = dc_type;
         src_id = s_id;

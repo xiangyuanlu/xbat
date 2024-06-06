@@ -129,6 +129,7 @@ private:
     float v_in;
     float i_out;
     float i_in;
+    //need alarm
 };
 
 
@@ -284,3 +285,13 @@ private:
 };
 }
 }
+
+//模块划分
+//can 提供reques 接口 及收发包.返回response
+//request 和 response分开
+//请求业务由dc实现.
+//dcdcmanager 不再看到request,只是获取数据,提供获取数据试图,类似group的概念.
+//capmgr 负责核容逻辑管理
+//日志要很精准
+//类型定义单独抽取出来
+//抽取概念.
