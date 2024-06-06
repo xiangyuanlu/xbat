@@ -35,6 +35,7 @@
 #include "XbmUIV3.h"
 #include <RTestRecordManager.h>
 #include <DischargeManager.h>
+#include <CheckCapacity.h>
 
 CMRC_DECLARE(misc);
 using namespace std;
@@ -397,6 +398,7 @@ int main(int argc, char** argv) {
 
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
+    Xbat::CheckCapacity::GetInstance();
 
     if(0 == access("/proc/net/can",F_OK)){
         XbmUIV3 *ui = new XbmUIV3();

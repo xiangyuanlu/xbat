@@ -1948,7 +1948,7 @@ void handleCapCheckDetail(request& req, response& res) {
         groupJson["time_start"] = info.time_start;
         groupJson["time_stop"] = info.time_stop;
         groupJson["volume_total"] = info.volume;
-        groupJson["volume_dis"] = info.volume_dis;
+        groupJson["volume_dis"] = info.volume_dis / 3600;
         groupJson["v_group"] = info.v_group;
         groupJson["i_group"] = info.i_group;
         groupJson["v_bat_min"] = info.v_bat_min;
