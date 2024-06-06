@@ -624,6 +624,12 @@ int Group::GetBatsSize(){ return batterys_.size();}
 
 int Group::GetGroupIndex(){ return groupIndex_;}
 
+void Group::SetGroupIAndSwitch(bool sw, float iv){
+  groupFromAi_ = sw;
+  if(true == sw){
+    groupIValue_ = iv;}
+}
+
 float Group::GetStdV(){
         return groupInfo_.std_vol;
 }
@@ -1043,6 +1049,10 @@ int Group::MeasureAllR(int isAuto, string& errMsg, const bool web, const string 
 }
 
 void Group::CalGroupI() {
+  if(true == groupFromAi_)
+  {
+    return;
+  }
   float iMsValue = INIT_DATA_VALUE;
   auto& aMng = AlarmManager::GetInstance();
 
@@ -1822,6 +1832,7 @@ void Group::UpdateRemainVolume() {
 tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
   float v_min = 9999;
   float t_max = -9999;
+  float r_rate_max = -9999;
 
   float v_total = 0.0f;
   float t_total = 0.0f;
