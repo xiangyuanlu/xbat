@@ -620,6 +620,34 @@ int ConfigGroup::SetRSensorRValue(int groupId, int index, float value, bool r_in
   return 0;
 }
 
+
+int ConfigGroup::SetAiCaliParam(int groupId, float k, float b){
+
+  std::unique_lock<mutex> lk(mtxFile_);
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return -1;
+  }
+  toml::table info;
+  info.insert_or_assign("k", k);
+  info.insert_or_assign("b", b);
+  info.is_inline(true);
+
+  group->insert_or_assign("aiclai", info);
+  return 0;
+}
+
+tuple<float, float> ConfigGroup::GetAiCaliParam(int groupId){
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return {1.0f, 0.0f};
+  }
+  float k = (*group)["aiclai"]["k"].value_or(1.0f);
+  float b = (*group)["aiclai"]["b"].value_or(0.0f);
+  return {k, b};
+}
+
+
 int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
   std::unique_lock<mutex> lk(mtxFile_);
   auto group = GetGroupTable(groupId);

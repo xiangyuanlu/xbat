@@ -111,6 +111,9 @@ class ConfigGroup : public Config {
 
   int SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime);
 
+  int SetAiCaliParam(int groupId, float k, float b);
+  tuple<float, float> GetAiCaliParam(int groupId);
+
  private:
   ConfigGroup();
 
