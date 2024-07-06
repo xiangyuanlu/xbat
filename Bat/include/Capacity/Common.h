@@ -1,0 +1,162 @@
+#pragma once
+
+// #include "SocketCan.h"
+#include <condition_variable>
+#include <memory>
+#include <mutex>
+
+namespace Xbat {
+namespace Capacity {
+
+    const uint16_t DC_TYPE[2] = {0x60, 0x64};
+    const uint16_t DC_CHARGE_TYPE = 0X64;
+    const uint16_t DC_DISCHARGE_TYPE = 0X60;
+
+    enum CapCheckStates {IDLE, STOP, PRE_CHECK, K1K2, D1,  DISCHARGE, FULL_CHARGE,CHARGE, CAP_PRE_CHECK, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
+    const std::string CapCheckStatusName[16] = {"空闲", "核容停止", "预检测","KD测试", "KD测试","在线放电","在线浮充","在线充电", "核容自检","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
+
+    struct EnumClassHash{
+        template <typename T>
+        std::size_t operator()(T t)const{
+            return static_cast<std::size_t>(t);
+        }
+    };
+
+    enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS, XBUS_ERROR };
+    const std::string CapCheckFailedName[16] = {"-","dc回包错误","放电时间到","放电容量到","温度超标","自检失败","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","XBUS通信异常"};
+
+    enum DcOpError {OP_SUCCESS, OP_BUS_NULL, OP_RSP_NULL, OP_TIME_OUT, OP_DATA_ERROR };
+    const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR"};
+
+
+struct StateK1Info{
+
+};
+
+struct StateD1Info{
+
+};
+
+
+struct CapCheckBatInfo{
+    float v;
+    float t;
+    bool alarm_v;
+    bool alarm_r;
+    bool alarm_t;
+    bool alarm_volume;
+};
+struct CapCheckInfo{
+  int group;
+  float r_k1;
+  float i_k1;
+  float v_d1;
+  float i_d1;
+  std::string k1_status;
+  std::string k2_k3_status;
+  std::string status_str;
+  CapCheckStates check_status;
+  std::string alarm_k1;
+  std::string alarm_d1;
+  float volume;
+  float volume_dis;
+  float v_group;
+  float i_group;    //AI
+  float v_bus;
+  float v_bat_min;
+  float t_bat_max;
+  int64_t time_start;
+  int64_t time_stop;
+  float temp_inner;
+  float i_load; //group 的i电流
+  CapCheckFailed check_failed;
+  std::string check_failed_str;  //异常终止原因
+  int rc_act = 1;
+  int alarm_comm = 0;
+  int64_t tm_dis;
+  struct CapCheckBatInfo bat_info[24];
+};
+
+    // enum SocketCanStatus
+    // {
+    //     STATUS_OK = 1 << 0,
+    //     STATUS_SOCKET_CREATE_ERROR = 1 << 2,
+    //     STATUS_INTERFACE_NAME_TO_IDX_ERROR = 1 << 3,
+    //     STATUS_MTU_ERROR = 1 << 4, /// maximum transfer unit
+    //     STATUS_CANFD_NOT_SUPPORTED = 1 << 5, /// Flexible data-rate is not supported on this interface
+    //     STATUS_ENABLE_FD_SUPPORT_ERROR = 1 << 6, /// Error on enabling fexible-data-rate support
+    //     STATUS_WRITE_ERROR = 1 << 7,
+    //     STATUS_READ_ERROR = 1 << 8,
+    //     STATUS_BIND_ERROR = 1 << 9,
+    // };
+
+    const int TIMEOUT_500 = 500;
+    const int TIMEOUT_400 = 400;
+    const int TIMEOUT_300 = 300;
+    const int TIMEOUT_200 = 200;
+    // const int TIMEOUT_100 = 100;
+    const int TIMEOUT_100 = 350;
+    const int TIMEOUT_50 = 50;
+    const int TIMEOUT_20 = 20;
+
+    //当前是输入
+    const uint16_t CHARGE_DCDC_TYPE = 0X64;
+    const uint16_t DISCHARGE_DCDC_TYPE = 0X60;
+
+    const uint8_t CHARGE_DCDC_COUNT = 2;
+    const uint8_t DISCHARGE_DCDC_COUNT = 6;
+
+    const float FLOAT_MAX = 99999.0f;
+    const float FLOAT_MIN = -99999.0f;
+
+
+    const uint16_t VT_VERSION = 0x0056;
+    const uint16_t VT_SWITCH_IN = 0x0035;
+    const uint16_t VT_SWITCH_OUT = 0x0030;
+
+    //DCDC VALUE_TYPE
+    const uint16_t VT_TEMPERATURE = 0X04;
+    // const uint16_t VT_AC_V = 0X05;
+    const uint16_t V_IN_GET = 0X05;
+    const uint16_t V_OUT_GET = 0X01;
+    const uint16_t V_OUT_SET = 0X21;
+    const uint16_t I_OUT_SET = 0X22;
+    const uint16_t V_OUT_SET_DEFAULT = 0X24;
+    const uint16_t I_OUT_SET_DEFAULT = 0X19;
+    const uint16_t I_IN_SET_DEFAULT = 0X1A;
+    const uint16_t I_IN_SET = 0X1A;
+    const uint16_t I_OUT_GET = 0X02;
+    const uint16_t POWER_SET_DEFAULT = 0X18;
+    const uint16_t POWER_OFF_DEFAULT = 0X2E;
+
+    const uint8_t FRAM_DATA_SIZE = 64;
+
+
+    struct CheckParam{
+        int group = 0;
+        float i_discharge = 0.0;
+        float vol_discharge = 0.0;
+        float v_group_thr = 0.0;
+        float v_bat_thr = 0.0;
+        float t_bat_thr = 0.0;
+        float time_discharge = 0.0;
+    };
+
+    struct DebugParam{
+        float i_target = 6.0;
+        float v_step = 1.0;
+    };
+    //根据协议填写alarm
+
+class Tool{
+    public:
+        static float MeasureCurrentAi(int gno);
+};
+
+}
+}
+
+//问题逐个解决
+//所有的业务都要有接口.
+//业务流程要能描述完整,包括返回状态,失败原因,核容记录.
+//接口确定后.h和.cpp框架(函数不实现)

@@ -1,0 +1,30 @@
+#include "Capacity/State/StateChargeWait.h"
+
+namespace Xbat {
+namespace Capacity {
+
+
+CapCheckStates StateChargeWait::Do(){
+    return CapCheckStates::IDLE;
+}
+
+CapCheckStates StateChargeWait::Abort(){
+    return CapCheckStates::IDLE;
+}
+
+CapCheckStates StateChargeWait::GetState(){
+    return CapCheckStates::IDLE;
+}
+
+void StateChargeWait::SetCapCheck(std::shared_ptr<CapacityCheck> cc){
+    capcheck_ = cc;
+};
+
+void StateChargeWait::Clear(){
+}
+
+void StateChargeWait::Reset(){
+}
+
+}
+}
