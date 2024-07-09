@@ -42,6 +42,8 @@ MqttClient::MqttClient(string cid, string host, int port, string name)
     topSetMetricResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/SetValue/";
     topicGetTele_ = "mrpc/request/" + sn_ + "/bizmod.DownSide/GetResource/";
     topGetTeleResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/GetResource/";
+    topicCapacitySetMetric_ = "mrpc/request/" + sn_ + "/bizmod.DownSide/BatchUpdateSetpoints/";
+    topicCapacitySetMetricResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/BatchUpdateSetpoints/";
 
     xbat::RootAttributes ra;
     ra.set_device_id(cid.c_str());
@@ -310,7 +312,31 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         publish(NULL, topGetResource.c_str(), 0, NULL, 0);
         SPDLOG_INFO("onmessage topic:{0}", topGetResource);
         sendAllTele_ = true;
-    }
+    } else if (strncmp(msg->topic, topicCapacitySetMetric_.c_str(), topicCapacitySetMetric_.size()) == 0) {
+        SPDLOG_INFO(" ------ onmessage topic:{0}", msg->topic);
+        auto msgID = string(msg->topic + topicSetMetric_.size());
+
+        xbat::BatchUpdateSetpointsRequest points;
+        xbat::BatchUpdateSetpointsResponse ptsRsp;
+        points.ParseFromArray(msg->payload, msg->payloadlen);
+        int size = points.setpoints().size();
+        int rc = 0;
+        auto& mm = MetricManager::GetInstance();
+        for (int i = 0; i < size;i++){
+            xbat::Setpoint pt = points.setpoints()[i];
+            string rid = pt.name();
+            string sv = pt.value();
+            SPDLOG_INFO("onmessage cap set metric id:{0}  value:{1}", rid,sv);
+            rc = mm.SetMetric(rid, sv);
+            auto rst = ptsRsp.add_results();
+            rst->set_name(rid);
+            rst->set_value(sv);
+            rst->set_error(rc);
+        }
+        ptsRsp.SerializeToArray(buffer_, size);
+        publish(NULL, (topicCapacitySetMetricResp_ + msgID + "/OK").c_str(), 1, buffer_, 0);
+        SPDLOG_INFO("onmessage rc:{0} ", 1);
+    } 
 }
 
 int MqttClient::Start() {

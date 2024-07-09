@@ -14,8 +14,10 @@
 #include <google/protobuf/wire_format.h>
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
+extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_EventState_XLink_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Resource_XLink_2eproto;
+extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Setpoint_XLink_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_Valpkg_XLink_2eproto;
 extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto;
 namespace xbat {
@@ -59,7 +61,67 @@ class EventStateDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<EventState> _instance;
 } _EventState_default_instance_;
+class SetpointDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Setpoint> _instance;
+} _Setpoint_default_instance_;
+class BatchUpdateSetpointsRequestDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsRequest> _instance;
+} _BatchUpdateSetpointsRequest_default_instance_;
+class BatchUpdateSetpointsResponse_ResultDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsResponse_Result> _instance;
+} _BatchUpdateSetpointsResponse_Result_default_instance_;
+class BatchUpdateSetpointsResponseDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsResponse> _instance;
+} _BatchUpdateSetpointsResponse_default_instance_;
 }  // namespace xbat
+static void InitDefaultsscc_info_BatchUpdateSetpointsRequest_XLink_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::xbat::_BatchUpdateSetpointsRequest_default_instance_;
+    new (ptr) ::xbat::BatchUpdateSetpointsRequest();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::xbat::BatchUpdateSetpointsRequest::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_BatchUpdateSetpointsRequest_XLink_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_BatchUpdateSetpointsRequest_XLink_2eproto}, {
+      &scc_info_Setpoint_XLink_2eproto.base,}};
+
+static void InitDefaultsscc_info_BatchUpdateSetpointsResponse_XLink_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::xbat::_BatchUpdateSetpointsResponse_default_instance_;
+    new (ptr) ::xbat::BatchUpdateSetpointsResponse();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::xbat::BatchUpdateSetpointsResponse::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_BatchUpdateSetpointsResponse_XLink_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_BatchUpdateSetpointsResponse_XLink_2eproto}, {
+      &scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base,}};
+
+static void InitDefaultsscc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::xbat::_BatchUpdateSetpointsResponse_Result_default_instance_;
+    new (ptr) ::xbat::BatchUpdateSetpointsResponse_Result();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::xbat::BatchUpdateSetpointsResponse_Result::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto}, {}};
+
 static void InitDefaultsscc_info_Event_XLink_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -160,6 +222,20 @@ static void InitDefaultsscc_info_RootAttributes_XLink_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RootAttributes_XLink_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RootAttributes_XLink_2eproto}, {}};
 
+static void InitDefaultsscc_info_Setpoint_XLink_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::xbat::_Setpoint_default_instance_;
+    new (ptr) ::xbat::Setpoint();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::xbat::Setpoint::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Setpoint_XLink_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_Setpoint_XLink_2eproto}, {}};
+
 static void InitDefaultsscc_info_Valpkg_XLink_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -203,7 +279,7 @@ static void InitDefaultsscc_info_ValpkgBundle_XLink_2eproto() {
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_ValpkgBundle_XLink_2eproto}, {
       &scc_info_Valpkg_XLink_2eproto.base,}};
 
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_XLink_2eproto[10];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_XLink_2eproto[14];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_XLink_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_XLink_2eproto = nullptr;
 
@@ -301,6 +377,34 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_XLink_2eproto::offsets[] PROTO
   PROTOBUF_FIELD_OFFSET(::xbat::EventState, suggest_),
   PROTOBUF_FIELD_OFFSET(::xbat::EventState, trigger_),
   PROTOBUF_FIELD_OFFSET(::xbat::EventState, value_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, name_),
+  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, value_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, name_),
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, setpoints_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, name_),
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, error_),
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, value_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, results_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, -1, sizeof(::xbat::RootAttributes)},
@@ -313,6 +417,10 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 64, -1, sizeof(::xbat::ValpkgBundle)},
   { 70, -1, sizeof(::xbat::Event)},
   { 82, -1, sizeof(::xbat::EventState)},
+  { 93, -1, sizeof(::xbat::Setpoint)},
+  { 100, -1, sizeof(::xbat::BatchUpdateSetpointsRequest)},
+  { 107, -1, sizeof(::xbat::BatchUpdateSetpointsResponse_Result)},
+  { 115, -1, sizeof(::xbat::BatchUpdateSetpointsResponse)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -326,6 +434,10 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_ValpkgBundle_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Event_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_EventState_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Setpoint_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsRequest_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsResponse_Result_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsResponse_default_instance_),
 };
 
 const char descriptor_table_protodef_XLink_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
@@ -353,11 +465,21 @@ const char descriptor_table_protodef_XLink_2eproto[] PROTOBUF_SECTION_VARIABLE(p
   "AQ_Passthrough\030\346N \001(\014\"u\n\nEventState\022\016\n\006s"
   "tatus\030\001 \001(\005\022\021\n\ttimestamp\030\002 \001(\003\022\023\n\013descri"
   "ption\030\003 \001(\t\022\017\n\007suggest\030\006 \001(\t\022\017\n\007trigger\030"
-  "\004 \001(\t\022\r\n\005value\030\005 \001(\tb\006proto3"
+  "\004 \001(\t\022\r\n\005value\030\005 \001(\t\"\'\n\010Setpoint\022\014\n\004name"
+  "\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\"N\n\033BatchUpdateSetp"
+  "ointsRequest\022\014\n\004name\030\001 \001(\t\022!\n\tsetpoints\030"
+  "\002 \003(\0132\016.xbat.Setpoint\"\220\001\n\034BatchUpdateSet"
+  "pointsResponse\022:\n\007results\030\001 \003(\0132).xbat.B"
+  "atchUpdateSetpointsResponse.Result\0324\n\006Re"
+  "sult\022\014\n\004name\030\001 \001(\t\022\r\n\005error\030\002 \001(\005\022\r\n\005val"
+  "ue\030\003 \001(\tb\006proto3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_XLink_2eproto_deps[1] = {
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_XLink_2eproto_sccs[10] = {
+static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_XLink_2eproto_sccs[14] = {
+  &scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base,
+  &scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base,
+  &scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base,
   &scc_info_Event_XLink_2eproto.base,
   &scc_info_EventState_XLink_2eproto.base,
   &scc_info_GetResourceRequest_XLink_2eproto.base,
@@ -365,16 +487,17 @@ static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_XLi
   &scc_info_Resource_XLink_2eproto.base,
   &scc_info_ResourceBundle_XLink_2eproto.base,
   &scc_info_RootAttributes_XLink_2eproto.base,
+  &scc_info_Setpoint_XLink_2eproto.base,
   &scc_info_Valpkg_XLink_2eproto.base,
   &scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto.base,
   &scc_info_ValpkgBundle_XLink_2eproto.base,
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_XLink_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_XLink_2eproto = {
-  false, false, descriptor_table_protodef_XLink_2eproto, "XLink.proto", 988,
-  &descriptor_table_XLink_2eproto_once, descriptor_table_XLink_2eproto_sccs, descriptor_table_XLink_2eproto_deps, 10, 0,
+  false, false, descriptor_table_protodef_XLink_2eproto, "XLink.proto", 1256,
+  &descriptor_table_XLink_2eproto_once, descriptor_table_XLink_2eproto_sccs, descriptor_table_XLink_2eproto_deps, 14, 0,
   schemas, file_default_instances, TableStruct_XLink_2eproto::offsets,
-  file_level_metadata_XLink_2eproto, 10, file_level_enum_descriptors_XLink_2eproto, file_level_service_descriptors_XLink_2eproto,
+  file_level_metadata_XLink_2eproto, 14, file_level_enum_descriptors_XLink_2eproto, file_level_service_descriptors_XLink_2eproto,
 };
 
 // Force running AddDescriptors() at dynamic initialization time.
@@ -3297,6 +3420,971 @@ void EventState::InternalSwap(EventState* other) {
 }
 
 
+// ===================================================================
+
+void Setpoint::InitAsDefaultInstance() {
+}
+class Setpoint::_Internal {
+ public:
+};
+
+Setpoint::Setpoint(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:xbat.Setpoint)
+}
+Setpoint::Setpoint(const Setpoint& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_name().empty()) {
+    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
+      GetArena());
+  }
+  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_value().empty()) {
+    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
+      GetArena());
+  }
+  // @@protoc_insertion_point(copy_constructor:xbat.Setpoint)
+}
+
+void Setpoint::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_Setpoint_XLink_2eproto.base);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+Setpoint::~Setpoint() {
+  // @@protoc_insertion_point(destructor:xbat.Setpoint)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void Setpoint::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void Setpoint::ArenaDtor(void* object) {
+  Setpoint* _this = reinterpret_cast< Setpoint* >(object);
+  (void)_this;
+}
+void Setpoint::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void Setpoint::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const Setpoint& Setpoint::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_Setpoint_XLink_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void Setpoint::Clear() {
+// @@protoc_insertion_point(message_clear_start:xbat.Setpoint)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* Setpoint::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // string name = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_name();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Setpoint.name"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string value = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          auto str = _internal_mutable_value();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Setpoint.value"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* Setpoint::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:xbat.Setpoint)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "xbat.Setpoint.name");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_name(), target);
+  }
+
+  // string value = 2;
+  if (this->value().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "xbat.Setpoint.value");
+    target = stream->WriteStringMaybeAliased(
+        2, this->_internal_value(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:xbat.Setpoint)
+  return target;
+}
+
+size_t Setpoint::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:xbat.Setpoint)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_name());
+  }
+
+  // string value = 2;
+  if (this->value().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_value());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void Setpoint::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:xbat.Setpoint)
+  GOOGLE_DCHECK_NE(&from, this);
+  const Setpoint* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<Setpoint>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.Setpoint)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.Setpoint)
+    MergeFrom(*source);
+  }
+}
+
+void Setpoint::MergeFrom(const Setpoint& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:xbat.Setpoint)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from.name().size() > 0) {
+    _internal_set_name(from._internal_name());
+  }
+  if (from.value().size() > 0) {
+    _internal_set_value(from._internal_value());
+  }
+}
+
+void Setpoint::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:xbat.Setpoint)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void Setpoint::CopyFrom(const Setpoint& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:xbat.Setpoint)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool Setpoint::IsInitialized() const {
+  return true;
+}
+
+void Setpoint::InternalSwap(Setpoint* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata Setpoint::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
+// ===================================================================
+
+void BatchUpdateSetpointsRequest::InitAsDefaultInstance() {
+}
+class BatchUpdateSetpointsRequest::_Internal {
+ public:
+};
+
+BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
+  setpoints_(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsRequest)
+}
+BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(const BatchUpdateSetpointsRequest& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message(),
+      setpoints_(from.setpoints_) {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_name().empty()) {
+    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
+      GetArena());
+  }
+  // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsRequest)
+}
+
+void BatchUpdateSetpointsRequest::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+BatchUpdateSetpointsRequest::~BatchUpdateSetpointsRequest() {
+  // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsRequest)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void BatchUpdateSetpointsRequest::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void BatchUpdateSetpointsRequest::ArenaDtor(void* object) {
+  BatchUpdateSetpointsRequest* _this = reinterpret_cast< BatchUpdateSetpointsRequest* >(object);
+  (void)_this;
+}
+void BatchUpdateSetpointsRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void BatchUpdateSetpointsRequest::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const BatchUpdateSetpointsRequest& BatchUpdateSetpointsRequest::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void BatchUpdateSetpointsRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsRequest)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  setpoints_.Clear();
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* BatchUpdateSetpointsRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // string name = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_name();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsRequest.name"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // repeated .xbat.Setpoint setpoints = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          ptr -= 1;
+          do {
+            ptr += 1;
+            ptr = ctx->ParseMessage(_internal_add_setpoints(), ptr);
+            CHK_(ptr);
+            if (!ctx->DataAvailable(ptr)) break;
+          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<18>(ptr));
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsRequest::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsRequest)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "xbat.BatchUpdateSetpointsRequest.name");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_name(), target);
+  }
+
+  // repeated .xbat.Setpoint setpoints = 2;
+  for (unsigned int i = 0,
+      n = static_cast<unsigned int>(this->_internal_setpoints_size()); i < n; i++) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
+      InternalWriteMessage(2, this->_internal_setpoints(i), target, stream);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsRequest)
+  return target;
+}
+
+size_t BatchUpdateSetpointsRequest::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsRequest)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // repeated .xbat.Setpoint setpoints = 2;
+  total_size += 1UL * this->_internal_setpoints_size();
+  for (const auto& msg : this->setpoints_) {
+    total_size +=
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+  }
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_name());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void BatchUpdateSetpointsRequest::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsRequest)
+  GOOGLE_DCHECK_NE(&from, this);
+  const BatchUpdateSetpointsRequest* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsRequest>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsRequest)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsRequest)
+    MergeFrom(*source);
+  }
+}
+
+void BatchUpdateSetpointsRequest::MergeFrom(const BatchUpdateSetpointsRequest& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsRequest)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  setpoints_.MergeFrom(from.setpoints_);
+  if (from.name().size() > 0) {
+    _internal_set_name(from._internal_name());
+  }
+}
+
+void BatchUpdateSetpointsRequest::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void BatchUpdateSetpointsRequest::CopyFrom(const BatchUpdateSetpointsRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:xbat.BatchUpdateSetpointsRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool BatchUpdateSetpointsRequest::IsInitialized() const {
+  return true;
+}
+
+void BatchUpdateSetpointsRequest::InternalSwap(BatchUpdateSetpointsRequest* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  setpoints_.InternalSwap(&other->setpoints_);
+  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsRequest::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
+// ===================================================================
+
+void BatchUpdateSetpointsResponse_Result::InitAsDefaultInstance() {
+}
+class BatchUpdateSetpointsResponse_Result::_Internal {
+ public:
+};
+
+BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsResponse.Result)
+}
+BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(const BatchUpdateSetpointsResponse_Result& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_name().empty()) {
+    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
+      GetArena());
+  }
+  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_value().empty()) {
+    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
+      GetArena());
+  }
+  error_ = from.error_;
+  // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsResponse.Result)
+}
+
+void BatchUpdateSetpointsResponse_Result::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base);
+  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  error_ = 0;
+}
+
+BatchUpdateSetpointsResponse_Result::~BatchUpdateSetpointsResponse_Result() {
+  // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsResponse.Result)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void BatchUpdateSetpointsResponse_Result::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void BatchUpdateSetpointsResponse_Result::ArenaDtor(void* object) {
+  BatchUpdateSetpointsResponse_Result* _this = reinterpret_cast< BatchUpdateSetpointsResponse_Result* >(object);
+  (void)_this;
+}
+void BatchUpdateSetpointsResponse_Result::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void BatchUpdateSetpointsResponse_Result::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const BatchUpdateSetpointsResponse_Result& BatchUpdateSetpointsResponse_Result::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void BatchUpdateSetpointsResponse_Result::Clear() {
+// @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsResponse.Result)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  error_ = 0;
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* BatchUpdateSetpointsResponse_Result::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // string name = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_name();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsResponse.Result.name"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // int32 error = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
+          error_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // string value = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
+          auto str = _internal_mutable_value();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsResponse.Result.value"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsResponse_Result::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsResponse.Result)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "xbat.BatchUpdateSetpointsResponse.Result.name");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_name(), target);
+  }
+
+  // int32 error = 2;
+  if (this->error() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_error(), target);
+  }
+
+  // string value = 3;
+  if (this->value().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "xbat.BatchUpdateSetpointsResponse.Result.value");
+    target = stream->WriteStringMaybeAliased(
+        3, this->_internal_value(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsResponse.Result)
+  return target;
+}
+
+size_t BatchUpdateSetpointsResponse_Result::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsResponse.Result)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string name = 1;
+  if (this->name().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_name());
+  }
+
+  // string value = 3;
+  if (this->value().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_value());
+  }
+
+  // int32 error = 2;
+  if (this->error() != 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+        this->_internal_error());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void BatchUpdateSetpointsResponse_Result::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsResponse.Result)
+  GOOGLE_DCHECK_NE(&from, this);
+  const BatchUpdateSetpointsResponse_Result* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsResponse_Result>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsResponse.Result)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsResponse.Result)
+    MergeFrom(*source);
+  }
+}
+
+void BatchUpdateSetpointsResponse_Result::MergeFrom(const BatchUpdateSetpointsResponse_Result& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse.Result)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from.name().size() > 0) {
+    _internal_set_name(from._internal_name());
+  }
+  if (from.value().size() > 0) {
+    _internal_set_value(from._internal_value());
+  }
+  if (from.error() != 0) {
+    _internal_set_error(from._internal_error());
+  }
+}
+
+void BatchUpdateSetpointsResponse_Result::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsResponse.Result)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void BatchUpdateSetpointsResponse_Result::CopyFrom(const BatchUpdateSetpointsResponse_Result& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:xbat.BatchUpdateSetpointsResponse.Result)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool BatchUpdateSetpointsResponse_Result::IsInitialized() const {
+  return true;
+}
+
+void BatchUpdateSetpointsResponse_Result::InternalSwap(BatchUpdateSetpointsResponse_Result* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  swap(error_, other->error_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsResponse_Result::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
+// ===================================================================
+
+void BatchUpdateSetpointsResponse::InitAsDefaultInstance() {
+}
+class BatchUpdateSetpointsResponse::_Internal {
+ public:
+};
+
+BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
+  results_(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsResponse)
+}
+BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(const BatchUpdateSetpointsResponse& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message(),
+      results_(from.results_) {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsResponse)
+}
+
+void BatchUpdateSetpointsResponse::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base);
+}
+
+BatchUpdateSetpointsResponse::~BatchUpdateSetpointsResponse() {
+  // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsResponse)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void BatchUpdateSetpointsResponse::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+}
+
+void BatchUpdateSetpointsResponse::ArenaDtor(void* object) {
+  BatchUpdateSetpointsResponse* _this = reinterpret_cast< BatchUpdateSetpointsResponse* >(object);
+  (void)_this;
+}
+void BatchUpdateSetpointsResponse::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void BatchUpdateSetpointsResponse::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const BatchUpdateSetpointsResponse& BatchUpdateSetpointsResponse::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void BatchUpdateSetpointsResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsResponse)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  results_.Clear();
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* BatchUpdateSetpointsResponse::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          ptr -= 1;
+          do {
+            ptr += 1;
+            ptr = ctx->ParseMessage(_internal_add_results(), ptr);
+            CHK_(ptr);
+            if (!ctx->DataAvailable(ptr)) break;
+          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<10>(ptr));
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsResponse::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsResponse)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+  for (unsigned int i = 0,
+      n = static_cast<unsigned int>(this->_internal_results_size()); i < n; i++) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
+      InternalWriteMessage(1, this->_internal_results(i), target, stream);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsResponse)
+  return target;
+}
+
+size_t BatchUpdateSetpointsResponse::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsResponse)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+  total_size += 1UL * this->_internal_results_size();
+  for (const auto& msg : this->results_) {
+    total_size +=
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void BatchUpdateSetpointsResponse::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsResponse)
+  GOOGLE_DCHECK_NE(&from, this);
+  const BatchUpdateSetpointsResponse* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsResponse>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsResponse)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsResponse)
+    MergeFrom(*source);
+  }
+}
+
+void BatchUpdateSetpointsResponse::MergeFrom(const BatchUpdateSetpointsResponse& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  results_.MergeFrom(from.results_);
+}
+
+void BatchUpdateSetpointsResponse::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void BatchUpdateSetpointsResponse::CopyFrom(const BatchUpdateSetpointsResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:xbat.BatchUpdateSetpointsResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool BatchUpdateSetpointsResponse::IsInitialized() const {
+  return true;
+}
+
+void BatchUpdateSetpointsResponse::InternalSwap(BatchUpdateSetpointsResponse* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  results_.InternalSwap(&other->results_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsResponse::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace xbat
 PROTOBUF_NAMESPACE_OPEN
@@ -3329,6 +4417,18 @@ template<> PROTOBUF_NOINLINE ::xbat::Event* Arena::CreateMaybeMessage< ::xbat::E
 }
 template<> PROTOBUF_NOINLINE ::xbat::EventState* Arena::CreateMaybeMessage< ::xbat::EventState >(Arena* arena) {
   return Arena::CreateMessageInternal< ::xbat::EventState >(arena);
+}
+template<> PROTOBUF_NOINLINE ::xbat::Setpoint* Arena::CreateMaybeMessage< ::xbat::Setpoint >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::xbat::Setpoint >(arena);
+}
+template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsRequest* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsRequest >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsRequest >(arena);
+}
+template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsResponse_Result* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsResponse_Result >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsResponse_Result >(arena);
+}
+template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsResponse* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsResponse >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsResponse >(arena);
 }
 PROTOBUF_NAMESPACE_CLOSE
 

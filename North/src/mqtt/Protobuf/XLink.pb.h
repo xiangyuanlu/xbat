@@ -50,7 +50,7 @@ struct TableStruct_XLink_2eproto {
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::AuxiliaryParseTableField aux[]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
-  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[10]
+  static const ::PROTOBUF_NAMESPACE_ID::internal::ParseTable schema[14]
     PROTOBUF_SECTION_VARIABLE(protodesc_cold);
   static const ::PROTOBUF_NAMESPACE_ID::internal::FieldMetadata field_metadata[];
   static const ::PROTOBUF_NAMESPACE_ID::internal::SerializationTable serialization_table[];
@@ -58,6 +58,15 @@ struct TableStruct_XLink_2eproto {
 };
 extern const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_XLink_2eproto;
 namespace xbat {
+class BatchUpdateSetpointsRequest;
+class BatchUpdateSetpointsRequestDefaultTypeInternal;
+extern BatchUpdateSetpointsRequestDefaultTypeInternal _BatchUpdateSetpointsRequest_default_instance_;
+class BatchUpdateSetpointsResponse;
+class BatchUpdateSetpointsResponseDefaultTypeInternal;
+extern BatchUpdateSetpointsResponseDefaultTypeInternal _BatchUpdateSetpointsResponse_default_instance_;
+class BatchUpdateSetpointsResponse_Result;
+class BatchUpdateSetpointsResponse_ResultDefaultTypeInternal;
+extern BatchUpdateSetpointsResponse_ResultDefaultTypeInternal _BatchUpdateSetpointsResponse_Result_default_instance_;
 class Event;
 class EventDefaultTypeInternal;
 extern EventDefaultTypeInternal _Event_default_instance_;
@@ -79,6 +88,9 @@ extern ResourceBundleDefaultTypeInternal _ResourceBundle_default_instance_;
 class RootAttributes;
 class RootAttributesDefaultTypeInternal;
 extern RootAttributesDefaultTypeInternal _RootAttributes_default_instance_;
+class Setpoint;
+class SetpointDefaultTypeInternal;
+extern SetpointDefaultTypeInternal _Setpoint_default_instance_;
 class Valpkg;
 class ValpkgDefaultTypeInternal;
 extern ValpkgDefaultTypeInternal _Valpkg_default_instance_;
@@ -90,6 +102,9 @@ class Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal;
 extern Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal _Valpkg_LabelsEntry_DoNotUse_default_instance_;
 }  // namespace xbat
 PROTOBUF_NAMESPACE_OPEN
+template<> ::xbat::BatchUpdateSetpointsRequest* Arena::CreateMaybeMessage<::xbat::BatchUpdateSetpointsRequest>(Arena*);
+template<> ::xbat::BatchUpdateSetpointsResponse* Arena::CreateMaybeMessage<::xbat::BatchUpdateSetpointsResponse>(Arena*);
+template<> ::xbat::BatchUpdateSetpointsResponse_Result* Arena::CreateMaybeMessage<::xbat::BatchUpdateSetpointsResponse_Result>(Arena*);
 template<> ::xbat::Event* Arena::CreateMaybeMessage<::xbat::Event>(Arena*);
 template<> ::xbat::EventState* Arena::CreateMaybeMessage<::xbat::EventState>(Arena*);
 template<> ::xbat::GetResourceRequest* Arena::CreateMaybeMessage<::xbat::GetResourceRequest>(Arena*);
@@ -97,6 +112,7 @@ template<> ::xbat::RegisterResponse* Arena::CreateMaybeMessage<::xbat::RegisterR
 template<> ::xbat::Resource* Arena::CreateMaybeMessage<::xbat::Resource>(Arena*);
 template<> ::xbat::ResourceBundle* Arena::CreateMaybeMessage<::xbat::ResourceBundle>(Arena*);
 template<> ::xbat::RootAttributes* Arena::CreateMaybeMessage<::xbat::RootAttributes>(Arena*);
+template<> ::xbat::Setpoint* Arena::CreateMaybeMessage<::xbat::Setpoint>(Arena*);
 template<> ::xbat::Valpkg* Arena::CreateMaybeMessage<::xbat::Valpkg>(Arena*);
 template<> ::xbat::ValpkgBundle* Arena::CreateMaybeMessage<::xbat::ValpkgBundle>(Arena*);
 template<> ::xbat::Valpkg_LabelsEntry_DoNotUse* Arena::CreateMaybeMessage<::xbat::Valpkg_LabelsEntry_DoNotUse>(Arena*);
@@ -1892,6 +1908,653 @@ class EventState PROTOBUF_FINAL :
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr suggest_;
   ::PROTOBUF_NAMESPACE_ID::int64 timestamp_;
   ::PROTOBUF_NAMESPACE_ID::int32 status_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_XLink_2eproto;
+};
+// -------------------------------------------------------------------
+
+class Setpoint PROTOBUF_FINAL :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:xbat.Setpoint) */ {
+ public:
+  inline Setpoint() : Setpoint(nullptr) {}
+  virtual ~Setpoint();
+
+  Setpoint(const Setpoint& from);
+  Setpoint(Setpoint&& from) noexcept
+    : Setpoint() {
+    *this = ::std::move(from);
+  }
+
+  inline Setpoint& operator=(const Setpoint& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline Setpoint& operator=(Setpoint&& from) noexcept {
+    if (GetArena() == from.GetArena()) {
+      if (this != &from) InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return GetMetadataStatic().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return GetMetadataStatic().reflection;
+  }
+  static const Setpoint& default_instance();
+
+  static void InitAsDefaultInstance();  // FOR INTERNAL USE ONLY
+  static inline const Setpoint* internal_default_instance() {
+    return reinterpret_cast<const Setpoint*>(
+               &_Setpoint_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    10;
+
+  friend void swap(Setpoint& a, Setpoint& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(Setpoint* other) {
+    if (other == this) return;
+    if (GetArena() == other->GetArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(Setpoint* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline Setpoint* New() const final {
+    return CreateMaybeMessage<Setpoint>(nullptr);
+  }
+
+  Setpoint* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<Setpoint>(arena);
+  }
+  void CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void CopyFrom(const Setpoint& from);
+  void MergeFrom(const Setpoint& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  inline void SharedCtor();
+  inline void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(Setpoint* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "xbat.Setpoint";
+  }
+  protected:
+  explicit Setpoint(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+  private:
+  static ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadataStatic() {
+    ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&::descriptor_table_XLink_2eproto);
+    return ::descriptor_table_XLink_2eproto.file_level_metadata[kIndexInFileMessages];
+  }
+
+  public:
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kNameFieldNumber = 1,
+    kValueFieldNumber = 2,
+  };
+  // string name = 1;
+  void clear_name();
+  const std::string& name() const;
+  void set_name(const std::string& value);
+  void set_name(std::string&& value);
+  void set_name(const char* value);
+  void set_name(const char* value, size_t size);
+  std::string* mutable_name();
+  std::string* release_name();
+  void set_allocated_name(std::string* name);
+  private:
+  const std::string& _internal_name() const;
+  void _internal_set_name(const std::string& value);
+  std::string* _internal_mutable_name();
+  public:
+
+  // string value = 2;
+  void clear_value();
+  const std::string& value() const;
+  void set_value(const std::string& value);
+  void set_value(std::string&& value);
+  void set_value(const char* value);
+  void set_value(const char* value, size_t size);
+  std::string* mutable_value();
+  std::string* release_value();
+  void set_allocated_value(std::string* value);
+  private:
+  const std::string& _internal_value() const;
+  void _internal_set_value(const std::string& value);
+  std::string* _internal_mutable_value();
+  public:
+
+  // @@protoc_insertion_point(class_scope:xbat.Setpoint)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr name_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr value_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_XLink_2eproto;
+};
+// -------------------------------------------------------------------
+
+class BatchUpdateSetpointsRequest PROTOBUF_FINAL :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsRequest) */ {
+ public:
+  inline BatchUpdateSetpointsRequest() : BatchUpdateSetpointsRequest(nullptr) {}
+  virtual ~BatchUpdateSetpointsRequest();
+
+  BatchUpdateSetpointsRequest(const BatchUpdateSetpointsRequest& from);
+  BatchUpdateSetpointsRequest(BatchUpdateSetpointsRequest&& from) noexcept
+    : BatchUpdateSetpointsRequest() {
+    *this = ::std::move(from);
+  }
+
+  inline BatchUpdateSetpointsRequest& operator=(const BatchUpdateSetpointsRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline BatchUpdateSetpointsRequest& operator=(BatchUpdateSetpointsRequest&& from) noexcept {
+    if (GetArena() == from.GetArena()) {
+      if (this != &from) InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return GetMetadataStatic().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return GetMetadataStatic().reflection;
+  }
+  static const BatchUpdateSetpointsRequest& default_instance();
+
+  static void InitAsDefaultInstance();  // FOR INTERNAL USE ONLY
+  static inline const BatchUpdateSetpointsRequest* internal_default_instance() {
+    return reinterpret_cast<const BatchUpdateSetpointsRequest*>(
+               &_BatchUpdateSetpointsRequest_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    11;
+
+  friend void swap(BatchUpdateSetpointsRequest& a, BatchUpdateSetpointsRequest& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(BatchUpdateSetpointsRequest* other) {
+    if (other == this) return;
+    if (GetArena() == other->GetArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(BatchUpdateSetpointsRequest* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline BatchUpdateSetpointsRequest* New() const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsRequest>(nullptr);
+  }
+
+  BatchUpdateSetpointsRequest* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsRequest>(arena);
+  }
+  void CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void CopyFrom(const BatchUpdateSetpointsRequest& from);
+  void MergeFrom(const BatchUpdateSetpointsRequest& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  inline void SharedCtor();
+  inline void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(BatchUpdateSetpointsRequest* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "xbat.BatchUpdateSetpointsRequest";
+  }
+  protected:
+  explicit BatchUpdateSetpointsRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+  private:
+  static ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadataStatic() {
+    ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&::descriptor_table_XLink_2eproto);
+    return ::descriptor_table_XLink_2eproto.file_level_metadata[kIndexInFileMessages];
+  }
+
+  public:
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kSetpointsFieldNumber = 2,
+    kNameFieldNumber = 1,
+  };
+  // repeated .xbat.Setpoint setpoints = 2;
+  int setpoints_size() const;
+  private:
+  int _internal_setpoints_size() const;
+  public:
+  void clear_setpoints();
+  ::xbat::Setpoint* mutable_setpoints(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::Setpoint >*
+      mutable_setpoints();
+  private:
+  const ::xbat::Setpoint& _internal_setpoints(int index) const;
+  ::xbat::Setpoint* _internal_add_setpoints();
+  public:
+  const ::xbat::Setpoint& setpoints(int index) const;
+  ::xbat::Setpoint* add_setpoints();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::Setpoint >&
+      setpoints() const;
+
+  // string name = 1;
+  void clear_name();
+  const std::string& name() const;
+  void set_name(const std::string& value);
+  void set_name(std::string&& value);
+  void set_name(const char* value);
+  void set_name(const char* value, size_t size);
+  std::string* mutable_name();
+  std::string* release_name();
+  void set_allocated_name(std::string* name);
+  private:
+  const std::string& _internal_name() const;
+  void _internal_set_name(const std::string& value);
+  std::string* _internal_mutable_name();
+  public:
+
+  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsRequest)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::Setpoint > setpoints_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr name_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_XLink_2eproto;
+};
+// -------------------------------------------------------------------
+
+class BatchUpdateSetpointsResponse_Result PROTOBUF_FINAL :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse.Result) */ {
+ public:
+  inline BatchUpdateSetpointsResponse_Result() : BatchUpdateSetpointsResponse_Result(nullptr) {}
+  virtual ~BatchUpdateSetpointsResponse_Result();
+
+  BatchUpdateSetpointsResponse_Result(const BatchUpdateSetpointsResponse_Result& from);
+  BatchUpdateSetpointsResponse_Result(BatchUpdateSetpointsResponse_Result&& from) noexcept
+    : BatchUpdateSetpointsResponse_Result() {
+    *this = ::std::move(from);
+  }
+
+  inline BatchUpdateSetpointsResponse_Result& operator=(const BatchUpdateSetpointsResponse_Result& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline BatchUpdateSetpointsResponse_Result& operator=(BatchUpdateSetpointsResponse_Result&& from) noexcept {
+    if (GetArena() == from.GetArena()) {
+      if (this != &from) InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return GetMetadataStatic().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return GetMetadataStatic().reflection;
+  }
+  static const BatchUpdateSetpointsResponse_Result& default_instance();
+
+  static void InitAsDefaultInstance();  // FOR INTERNAL USE ONLY
+  static inline const BatchUpdateSetpointsResponse_Result* internal_default_instance() {
+    return reinterpret_cast<const BatchUpdateSetpointsResponse_Result*>(
+               &_BatchUpdateSetpointsResponse_Result_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    12;
+
+  friend void swap(BatchUpdateSetpointsResponse_Result& a, BatchUpdateSetpointsResponse_Result& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(BatchUpdateSetpointsResponse_Result* other) {
+    if (other == this) return;
+    if (GetArena() == other->GetArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(BatchUpdateSetpointsResponse_Result* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline BatchUpdateSetpointsResponse_Result* New() const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse_Result>(nullptr);
+  }
+
+  BatchUpdateSetpointsResponse_Result* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse_Result>(arena);
+  }
+  void CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void CopyFrom(const BatchUpdateSetpointsResponse_Result& from);
+  void MergeFrom(const BatchUpdateSetpointsResponse_Result& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  inline void SharedCtor();
+  inline void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(BatchUpdateSetpointsResponse_Result* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "xbat.BatchUpdateSetpointsResponse.Result";
+  }
+  protected:
+  explicit BatchUpdateSetpointsResponse_Result(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+  private:
+  static ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadataStatic() {
+    ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&::descriptor_table_XLink_2eproto);
+    return ::descriptor_table_XLink_2eproto.file_level_metadata[kIndexInFileMessages];
+  }
+
+  public:
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kNameFieldNumber = 1,
+    kValueFieldNumber = 3,
+    kErrorFieldNumber = 2,
+  };
+  // string name = 1;
+  void clear_name();
+  const std::string& name() const;
+  void set_name(const std::string& value);
+  void set_name(std::string&& value);
+  void set_name(const char* value);
+  void set_name(const char* value, size_t size);
+  std::string* mutable_name();
+  std::string* release_name();
+  void set_allocated_name(std::string* name);
+  private:
+  const std::string& _internal_name() const;
+  void _internal_set_name(const std::string& value);
+  std::string* _internal_mutable_name();
+  public:
+
+  // string value = 3;
+  void clear_value();
+  const std::string& value() const;
+  void set_value(const std::string& value);
+  void set_value(std::string&& value);
+  void set_value(const char* value);
+  void set_value(const char* value, size_t size);
+  std::string* mutable_value();
+  std::string* release_value();
+  void set_allocated_value(std::string* value);
+  private:
+  const std::string& _internal_value() const;
+  void _internal_set_value(const std::string& value);
+  std::string* _internal_mutable_value();
+  public:
+
+  // int32 error = 2;
+  void clear_error();
+  ::PROTOBUF_NAMESPACE_ID::int32 error() const;
+  void set_error(::PROTOBUF_NAMESPACE_ID::int32 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::int32 _internal_error() const;
+  void _internal_set_error(::PROTOBUF_NAMESPACE_ID::int32 value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse.Result)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr name_;
+  ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr value_;
+  ::PROTOBUF_NAMESPACE_ID::int32 error_;
+  mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  friend struct ::TableStruct_XLink_2eproto;
+};
+// -------------------------------------------------------------------
+
+class BatchUpdateSetpointsResponse PROTOBUF_FINAL :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse) */ {
+ public:
+  inline BatchUpdateSetpointsResponse() : BatchUpdateSetpointsResponse(nullptr) {}
+  virtual ~BatchUpdateSetpointsResponse();
+
+  BatchUpdateSetpointsResponse(const BatchUpdateSetpointsResponse& from);
+  BatchUpdateSetpointsResponse(BatchUpdateSetpointsResponse&& from) noexcept
+    : BatchUpdateSetpointsResponse() {
+    *this = ::std::move(from);
+  }
+
+  inline BatchUpdateSetpointsResponse& operator=(const BatchUpdateSetpointsResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline BatchUpdateSetpointsResponse& operator=(BatchUpdateSetpointsResponse&& from) noexcept {
+    if (GetArena() == from.GetArena()) {
+      if (this != &from) InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return GetMetadataStatic().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return GetMetadataStatic().reflection;
+  }
+  static const BatchUpdateSetpointsResponse& default_instance();
+
+  static void InitAsDefaultInstance();  // FOR INTERNAL USE ONLY
+  static inline const BatchUpdateSetpointsResponse* internal_default_instance() {
+    return reinterpret_cast<const BatchUpdateSetpointsResponse*>(
+               &_BatchUpdateSetpointsResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    13;
+
+  friend void swap(BatchUpdateSetpointsResponse& a, BatchUpdateSetpointsResponse& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(BatchUpdateSetpointsResponse* other) {
+    if (other == this) return;
+    if (GetArena() == other->GetArena()) {
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(BatchUpdateSetpointsResponse* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  inline BatchUpdateSetpointsResponse* New() const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse>(nullptr);
+  }
+
+  BatchUpdateSetpointsResponse* New(::PROTOBUF_NAMESPACE_ID::Arena* arena) const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse>(arena);
+  }
+  void CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) final;
+  void CopyFrom(const BatchUpdateSetpointsResponse& from);
+  void MergeFrom(const BatchUpdateSetpointsResponse& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  ::PROTOBUF_NAMESPACE_ID::uint8* _InternalSerialize(
+      ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _cached_size_.Get(); }
+
+  private:
+  inline void SharedCtor();
+  inline void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(BatchUpdateSetpointsResponse* other);
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "xbat.BatchUpdateSetpointsResponse";
+  }
+  protected:
+  explicit BatchUpdateSetpointsResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  private:
+  static void ArenaDtor(void* object);
+  inline void RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena* arena);
+  public:
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+  private:
+  static ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadataStatic() {
+    ::PROTOBUF_NAMESPACE_ID::internal::AssignDescriptors(&::descriptor_table_XLink_2eproto);
+    return ::descriptor_table_XLink_2eproto.file_level_metadata[kIndexInFileMessages];
+  }
+
+  public:
+
+  // nested types ----------------------------------------------------
+
+  typedef BatchUpdateSetpointsResponse_Result Result;
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kResultsFieldNumber = 1,
+  };
+  // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+  int results_size() const;
+  private:
+  int _internal_results_size() const;
+  public:
+  void clear_results();
+  ::xbat::BatchUpdateSetpointsResponse_Result* mutable_results(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >*
+      mutable_results();
+  private:
+  const ::xbat::BatchUpdateSetpointsResponse_Result& _internal_results(int index) const;
+  ::xbat::BatchUpdateSetpointsResponse_Result* _internal_add_results();
+  public:
+  const ::xbat::BatchUpdateSetpointsResponse_Result& results(int index) const;
+  ::xbat::BatchUpdateSetpointsResponse_Result* add_results();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >&
+      results() const;
+
+  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result > results_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
   friend struct ::TableStruct_XLink_2eproto;
 };
@@ -3710,9 +4373,441 @@ inline void EventState::set_allocated_value(std::string* value) {
   // @@protoc_insertion_point(field_set_allocated:xbat.EventState.value)
 }
 
+// -------------------------------------------------------------------
+
+// Setpoint
+
+// string name = 1;
+inline void Setpoint::clear_name() {
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline const std::string& Setpoint::name() const {
+  // @@protoc_insertion_point(field_get:xbat.Setpoint.name)
+  return _internal_name();
+}
+inline void Setpoint::set_name(const std::string& value) {
+  _internal_set_name(value);
+  // @@protoc_insertion_point(field_set:xbat.Setpoint.name)
+}
+inline std::string* Setpoint::mutable_name() {
+  // @@protoc_insertion_point(field_mutable:xbat.Setpoint.name)
+  return _internal_mutable_name();
+}
+inline const std::string& Setpoint::_internal_name() const {
+  return name_.Get();
+}
+inline void Setpoint::_internal_set_name(const std::string& value) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
+}
+inline void Setpoint::set_name(std::string&& value) {
+  
+  name_.Set(
+    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:xbat.Setpoint.name)
+}
+inline void Setpoint::set_name(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
+              GetArena());
+  // @@protoc_insertion_point(field_set_char:xbat.Setpoint.name)
+}
+inline void Setpoint::set_name(const char* value,
+    size_t size) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:xbat.Setpoint.name)
+}
+inline std::string* Setpoint::_internal_mutable_name() {
+  
+  return name_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline std::string* Setpoint::release_name() {
+  // @@protoc_insertion_point(field_release:xbat.Setpoint.name)
+  return name_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void Setpoint::set_allocated_name(std::string* name) {
+  if (name != nullptr) {
+    
+  } else {
+    
+  }
+  name_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), name,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:xbat.Setpoint.name)
+}
+
+// string value = 2;
+inline void Setpoint::clear_value() {
+  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline const std::string& Setpoint::value() const {
+  // @@protoc_insertion_point(field_get:xbat.Setpoint.value)
+  return _internal_value();
+}
+inline void Setpoint::set_value(const std::string& value) {
+  _internal_set_value(value);
+  // @@protoc_insertion_point(field_set:xbat.Setpoint.value)
+}
+inline std::string* Setpoint::mutable_value() {
+  // @@protoc_insertion_point(field_mutable:xbat.Setpoint.value)
+  return _internal_mutable_value();
+}
+inline const std::string& Setpoint::_internal_value() const {
+  return value_.Get();
+}
+inline void Setpoint::_internal_set_value(const std::string& value) {
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
+}
+inline void Setpoint::set_value(std::string&& value) {
+  
+  value_.Set(
+    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:xbat.Setpoint.value)
+}
+inline void Setpoint::set_value(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
+              GetArena());
+  // @@protoc_insertion_point(field_set_char:xbat.Setpoint.value)
+}
+inline void Setpoint::set_value(const char* value,
+    size_t size) {
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:xbat.Setpoint.value)
+}
+inline std::string* Setpoint::_internal_mutable_value() {
+  
+  return value_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline std::string* Setpoint::release_value() {
+  // @@protoc_insertion_point(field_release:xbat.Setpoint.value)
+  return value_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void Setpoint::set_allocated_value(std::string* value) {
+  if (value != nullptr) {
+    
+  } else {
+    
+  }
+  value_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:xbat.Setpoint.value)
+}
+
+// -------------------------------------------------------------------
+
+// BatchUpdateSetpointsRequest
+
+// string name = 1;
+inline void BatchUpdateSetpointsRequest::clear_name() {
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline const std::string& BatchUpdateSetpointsRequest::name() const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsRequest.name)
+  return _internal_name();
+}
+inline void BatchUpdateSetpointsRequest::set_name(const std::string& value) {
+  _internal_set_name(value);
+  // @@protoc_insertion_point(field_set:xbat.BatchUpdateSetpointsRequest.name)
+}
+inline std::string* BatchUpdateSetpointsRequest::mutable_name() {
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsRequest.name)
+  return _internal_mutable_name();
+}
+inline const std::string& BatchUpdateSetpointsRequest::_internal_name() const {
+  return name_.Get();
+}
+inline void BatchUpdateSetpointsRequest::_internal_set_name(const std::string& value) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
+}
+inline void BatchUpdateSetpointsRequest::set_name(std::string&& value) {
+  
+  name_.Set(
+    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:xbat.BatchUpdateSetpointsRequest.name)
+}
+inline void BatchUpdateSetpointsRequest::set_name(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
+              GetArena());
+  // @@protoc_insertion_point(field_set_char:xbat.BatchUpdateSetpointsRequest.name)
+}
+inline void BatchUpdateSetpointsRequest::set_name(const char* value,
+    size_t size) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:xbat.BatchUpdateSetpointsRequest.name)
+}
+inline std::string* BatchUpdateSetpointsRequest::_internal_mutable_name() {
+  
+  return name_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline std::string* BatchUpdateSetpointsRequest::release_name() {
+  // @@protoc_insertion_point(field_release:xbat.BatchUpdateSetpointsRequest.name)
+  return name_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void BatchUpdateSetpointsRequest::set_allocated_name(std::string* name) {
+  if (name != nullptr) {
+    
+  } else {
+    
+  }
+  name_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), name,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:xbat.BatchUpdateSetpointsRequest.name)
+}
+
+// repeated .xbat.Setpoint setpoints = 2;
+inline int BatchUpdateSetpointsRequest::_internal_setpoints_size() const {
+  return setpoints_.size();
+}
+inline int BatchUpdateSetpointsRequest::setpoints_size() const {
+  return _internal_setpoints_size();
+}
+inline void BatchUpdateSetpointsRequest::clear_setpoints() {
+  setpoints_.Clear();
+}
+inline ::xbat::Setpoint* BatchUpdateSetpointsRequest::mutable_setpoints(int index) {
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsRequest.setpoints)
+  return setpoints_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::Setpoint >*
+BatchUpdateSetpointsRequest::mutable_setpoints() {
+  // @@protoc_insertion_point(field_mutable_list:xbat.BatchUpdateSetpointsRequest.setpoints)
+  return &setpoints_;
+}
+inline const ::xbat::Setpoint& BatchUpdateSetpointsRequest::_internal_setpoints(int index) const {
+  return setpoints_.Get(index);
+}
+inline const ::xbat::Setpoint& BatchUpdateSetpointsRequest::setpoints(int index) const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsRequest.setpoints)
+  return _internal_setpoints(index);
+}
+inline ::xbat::Setpoint* BatchUpdateSetpointsRequest::_internal_add_setpoints() {
+  return setpoints_.Add();
+}
+inline ::xbat::Setpoint* BatchUpdateSetpointsRequest::add_setpoints() {
+  // @@protoc_insertion_point(field_add:xbat.BatchUpdateSetpointsRequest.setpoints)
+  return _internal_add_setpoints();
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::Setpoint >&
+BatchUpdateSetpointsRequest::setpoints() const {
+  // @@protoc_insertion_point(field_list:xbat.BatchUpdateSetpointsRequest.setpoints)
+  return setpoints_;
+}
+
+// -------------------------------------------------------------------
+
+// BatchUpdateSetpointsResponse_Result
+
+// string name = 1;
+inline void BatchUpdateSetpointsResponse_Result::clear_name() {
+  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline const std::string& BatchUpdateSetpointsResponse_Result::name() const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsResponse.Result.name)
+  return _internal_name();
+}
+inline void BatchUpdateSetpointsResponse_Result::set_name(const std::string& value) {
+  _internal_set_name(value);
+  // @@protoc_insertion_point(field_set:xbat.BatchUpdateSetpointsResponse.Result.name)
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::mutable_name() {
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsResponse.Result.name)
+  return _internal_mutable_name();
+}
+inline const std::string& BatchUpdateSetpointsResponse_Result::_internal_name() const {
+  return name_.Get();
+}
+inline void BatchUpdateSetpointsResponse_Result::_internal_set_name(const std::string& value) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
+}
+inline void BatchUpdateSetpointsResponse_Result::set_name(std::string&& value) {
+  
+  name_.Set(
+    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:xbat.BatchUpdateSetpointsResponse.Result.name)
+}
+inline void BatchUpdateSetpointsResponse_Result::set_name(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
+              GetArena());
+  // @@protoc_insertion_point(field_set_char:xbat.BatchUpdateSetpointsResponse.Result.name)
+}
+inline void BatchUpdateSetpointsResponse_Result::set_name(const char* value,
+    size_t size) {
+  
+  name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:xbat.BatchUpdateSetpointsResponse.Result.name)
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::_internal_mutable_name() {
+  
+  return name_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::release_name() {
+  // @@protoc_insertion_point(field_release:xbat.BatchUpdateSetpointsResponse.Result.name)
+  return name_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void BatchUpdateSetpointsResponse_Result::set_allocated_name(std::string* name) {
+  if (name != nullptr) {
+    
+  } else {
+    
+  }
+  name_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), name,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:xbat.BatchUpdateSetpointsResponse.Result.name)
+}
+
+// int32 error = 2;
+inline void BatchUpdateSetpointsResponse_Result::clear_error() {
+  error_ = 0;
+}
+inline ::PROTOBUF_NAMESPACE_ID::int32 BatchUpdateSetpointsResponse_Result::_internal_error() const {
+  return error_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::int32 BatchUpdateSetpointsResponse_Result::error() const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsResponse.Result.error)
+  return _internal_error();
+}
+inline void BatchUpdateSetpointsResponse_Result::_internal_set_error(::PROTOBUF_NAMESPACE_ID::int32 value) {
+  
+  error_ = value;
+}
+inline void BatchUpdateSetpointsResponse_Result::set_error(::PROTOBUF_NAMESPACE_ID::int32 value) {
+  _internal_set_error(value);
+  // @@protoc_insertion_point(field_set:xbat.BatchUpdateSetpointsResponse.Result.error)
+}
+
+// string value = 3;
+inline void BatchUpdateSetpointsResponse_Result::clear_value() {
+  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline const std::string& BatchUpdateSetpointsResponse_Result::value() const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsResponse.Result.value)
+  return _internal_value();
+}
+inline void BatchUpdateSetpointsResponse_Result::set_value(const std::string& value) {
+  _internal_set_value(value);
+  // @@protoc_insertion_point(field_set:xbat.BatchUpdateSetpointsResponse.Result.value)
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::mutable_value() {
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsResponse.Result.value)
+  return _internal_mutable_value();
+}
+inline const std::string& BatchUpdateSetpointsResponse_Result::_internal_value() const {
+  return value_.Get();
+}
+inline void BatchUpdateSetpointsResponse_Result::_internal_set_value(const std::string& value) {
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value, GetArena());
+}
+inline void BatchUpdateSetpointsResponse_Result::set_value(std::string&& value) {
+  
+  value_.Set(
+    &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::move(value), GetArena());
+  // @@protoc_insertion_point(field_set_rvalue:xbat.BatchUpdateSetpointsResponse.Result.value)
+}
+inline void BatchUpdateSetpointsResponse_Result::set_value(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(value),
+              GetArena());
+  // @@protoc_insertion_point(field_set_char:xbat.BatchUpdateSetpointsResponse.Result.value)
+}
+inline void BatchUpdateSetpointsResponse_Result::set_value(const char* value,
+    size_t size) {
+  
+  value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), ::std::string(
+      reinterpret_cast<const char*>(value), size), GetArena());
+  // @@protoc_insertion_point(field_set_pointer:xbat.BatchUpdateSetpointsResponse.Result.value)
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::_internal_mutable_value() {
+  
+  return value_.Mutable(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline std::string* BatchUpdateSetpointsResponse_Result::release_value() {
+  // @@protoc_insertion_point(field_release:xbat.BatchUpdateSetpointsResponse.Result.value)
+  return value_.Release(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+}
+inline void BatchUpdateSetpointsResponse_Result::set_allocated_value(std::string* value) {
+  if (value != nullptr) {
+    
+  } else {
+    
+  }
+  value_.SetAllocated(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), value,
+      GetArena());
+  // @@protoc_insertion_point(field_set_allocated:xbat.BatchUpdateSetpointsResponse.Result.value)
+}
+
+// -------------------------------------------------------------------
+
+// BatchUpdateSetpointsResponse
+
+// repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+inline int BatchUpdateSetpointsResponse::_internal_results_size() const {
+  return results_.size();
+}
+inline int BatchUpdateSetpointsResponse::results_size() const {
+  return _internal_results_size();
+}
+inline void BatchUpdateSetpointsResponse::clear_results() {
+  results_.Clear();
+}
+inline ::xbat::BatchUpdateSetpointsResponse_Result* BatchUpdateSetpointsResponse::mutable_results(int index) {
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsResponse.results)
+  return results_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >*
+BatchUpdateSetpointsResponse::mutable_results() {
+  // @@protoc_insertion_point(field_mutable_list:xbat.BatchUpdateSetpointsResponse.results)
+  return &results_;
+}
+inline const ::xbat::BatchUpdateSetpointsResponse_Result& BatchUpdateSetpointsResponse::_internal_results(int index) const {
+  return results_.Get(index);
+}
+inline const ::xbat::BatchUpdateSetpointsResponse_Result& BatchUpdateSetpointsResponse::results(int index) const {
+  // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsResponse.results)
+  return _internal_results(index);
+}
+inline ::xbat::BatchUpdateSetpointsResponse_Result* BatchUpdateSetpointsResponse::_internal_add_results() {
+  return results_.Add();
+}
+inline ::xbat::BatchUpdateSetpointsResponse_Result* BatchUpdateSetpointsResponse::add_results() {
+  // @@protoc_insertion_point(field_add:xbat.BatchUpdateSetpointsResponse.results)
+  return _internal_add_results();
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >&
+BatchUpdateSetpointsResponse::results() const {
+  // @@protoc_insertion_point(field_list:xbat.BatchUpdateSetpointsResponse.results)
+  return results_;
+}
+
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------

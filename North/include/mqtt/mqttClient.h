@@ -59,6 +59,8 @@ private:
     std::string topicGetTele_;
     std::string topGetTeleResp_;
     std::string topSetMetricResp_;
+    std::string topicCapacitySetMetric_;
+    std::string topicCapacitySetMetricResp_;
 
     int midSetMetric_;
 
