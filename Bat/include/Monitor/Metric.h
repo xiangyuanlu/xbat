@@ -8,6 +8,8 @@ class Metric {
 
 private:
     std::string id_;
+    std::string strVal;
+
     char valType_; //0:int 1:float 2:string
     union val {
         int intVal;
@@ -21,11 +23,14 @@ public:
     Metric(float val, int state);
     Metric(int val, int state);
     Metric(int state);
+    Metric(std::string val, int state);
 
 public:
     std::string ValueTxt();
     int ValueInt();
     float ValueFloat();
+    std::string ValueStr();
+
     int State();
     uint Time();
     std::string ID();

@@ -7,6 +7,7 @@
 
 #include "MetricQueue.h"
 #include "Telemetry.h"
+#include "Capacity/CapacityCheck.h"
 
 namespace Xbat {
 
@@ -15,6 +16,7 @@ class MetricManager {
   friend class Group;
   friend class Battery;
   friend class G3000Manager;
+  friend class Capacity::CapacityCheck;
 
  private:
   MetricManager();

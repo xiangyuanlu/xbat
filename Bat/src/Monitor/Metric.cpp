@@ -6,6 +6,13 @@
 using namespace std;
 namespace Xbat {
 
+
+Metric::Metric(std::string val, int state){
+    valType_ = 2;
+    strVal = val;
+    time_ = std::time(nullptr);
+}
+
 Metric::Metric(float val, int state) : state_(state) {
     valType_ = 1;
     val_.floatVal = val;
@@ -27,7 +34,7 @@ string Metric::ValueTxt() {
         ss << fixed << setprecision(3) << val_.floatVal;
         return ss.str();
     } else if (valType_ == 2) {
-        return "";
+        return strVal;
     }
     return to_string(val_.intVal);
 }
@@ -38,6 +45,10 @@ float Metric::ValueFloat() {
 
 int Metric::ValueInt() {
     return val_.intVal;
+}
+
+string Metric::ValueStr() {
+    return strVal;
 }
 
 int Metric::State() { return state_; }

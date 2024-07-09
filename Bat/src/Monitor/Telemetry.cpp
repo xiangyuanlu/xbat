@@ -74,15 +74,21 @@ std::shared_ptr<Metric> Telemetry::GetterMetric(int pushTime) {
         prevMetric = m;
         return m;
       }
-    } else {
+    } else if(0 == m->valType_) {
       if ((std::abs(m->time_ - prevMetric->time_) > pushTime) ||
           std::abs(m->val_.intVal - prevMetric->val_.intVal) > 0) {
         prevMetric = m;
         return m;
       }
+    }else if(2 == m->valType_){
+      if ((std::abs(m->time_ - prevMetric->time_) > pushTime) ||
+      (m->strVal != prevMetric->strVal))
+        prevMetric = m;
+        return m;
+      }
     }
-  }
-  return nullptr;
+
+    return nullptr;
 }
 
 string Telemetry::Attribute() {
