@@ -19,7 +19,7 @@
 #include <ConfigLanguage.h>
 #include <DischargeManager.h>
 #include <RTestRecordManager.h>
-#include <CheckCapacity.h>
+#include "Capacity/CapacityCheck.h"
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
@@ -934,20 +934,20 @@ void handleGroupSummary(request& req, response& res) {
     json listJson = json::array();
     GroupManager& groupMgr = GroupManager::GetInstance();
 
-    auto& mgr = CheckCapacity::GetInstance();
-    int gno = mgr.GetCapCheckGno();
-    float iai = mgr.GetIAi();
+    // auto& mgr = CheckCapacity::GetInstance();
+    // int gno = mgr.GetCapCheckGno();
+    // float iai = mgr.GetIAi();
 
     for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
         auto group = groupMgr.GetGroup(i);
         if (group) {
-            if(mgr.HasCapCheckDevice()){
-                if(i == gno){
-                    group->SetGroupIAndSwitch(true, iai);
-                }else{
-                    group->SetGroupIAndSwitch(true, 1.0);   //1.0 is dummy
-                }
-            }
+            // if(mgr.HasCapCheckDevice()){
+            //     if(i == gno){
+            //         group->SetGroupIAndSwitch(true, iai);
+            //     }else{
+            //         group->SetGroupIAndSwitch(true, 1.0);   //1.0 is dummy
+            //     }
+            // }
             auto js = group->GetData();
             listJson.push_back(js);
         }
@@ -1769,27 +1769,12 @@ void handleCheckCap(request& req, response& res) {
 
     json rJson;
 
-    auto& mgr = CheckCapacity::GetInstance();
-    mgr.DevCheck();
+    auto& mgr = Capacity::CapacityCheck::GetInstance();
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleCapCheckStop(request& req, response& res) {
-    auto lgv = req.get_header_value("Accept-language");
-    std::string lg = {lgv.begin(), lgv.end()};
-
-    int32_t group = req.get_query_value<int32_t>("group");
-
-    json rJson;
-
-    auto& mgr = CheckCapacity::GetInstance();
-    mgr.StopCheck(group);
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
-    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-}
 
 void handleCapCheckKdTest(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
@@ -1799,12 +1784,13 @@ void handleCapCheckKdTest(request& req, response& res) {
 
     json rJson;
 
-    auto& mgr = CheckCapacity::GetInstance();
+    auto& mgr = Capacity::CapacityCheck::GetInstance();
+    mgr.KdCheck(group);
     // if(false == mgr.PreCheck(group)){
     //     rJson["error_code"] = "99";
     //     rJson["error_msg"] = "PreCheck failed!!!";
     // }else{
-        mgr.StartKdCheck(group);
+        // mgr.StartKdCheck(group);
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
     // }
@@ -1821,16 +1807,30 @@ void handleCapCheckStart(request& req, response& res) {
 
     json rJson;
 
-    auto& mgr = CheckCapacity::GetInstance();
-
+    auto& mgr = Capacity::CapacityCheck::GetInstance();
+    mgr.CapCheck(group);
     // if(false == mgr.PreCheck(group)){
     //     rJson["error_code"] = "99";
     //     rJson["error_msg"] = "PreCheck failed!!!";
     // }else{
-        mgr.StartCheck(group);
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
     // }
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleCapCheckStop(request& req, response& res) {
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    int32_t group = req.get_query_value<int32_t>("group");
+
+    json rJson;
+
+    auto& mgr = Capacity::CapacityCheck::GetInstance();
+    mgr.StopCheck(group);
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -1840,13 +1840,13 @@ void handleCapCheckDebugParam(request& req, response& res) {
 
     float i_target = req.get_query_value<float>("i_target");
     float v_step = req.get_query_value<float>("v_step");
-    DebugParam pm;
+    Capacity::DebugParam pm;
     pm.i_target = i_target;
     pm.v_step = v_step;
 
     json rJson;
 
-    CheckCapacity::GetInstance().SetDebugParam(pm);
+    // Capacity::CapacityCheck::GetInstance().SetDebugParam(pm);
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -1862,14 +1862,14 @@ void handleCapCheckDebugParam(request& req, response& res) {
 //   float time = 0.0;
 void handleCapCheckParam(request& req, response& res) {
     json rJson;
-    CheckCapacity& cap_mgr = CheckCapacity::GetInstance();
+    Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
 
     if (req.get_method() == "GET") {
         int32_t groupid = -2;
         if (!req.get_query_value("group").empty()) {
             groupid = req.get_query_value<int32_t>("group");
         }
-        CheckParam param = cap_mgr.GetParam(groupid);
+        Capacity::CheckParam param = cap_mgr.GetParam(groupid);
         rJson["group"] = param.group ;
         rJson["i_discharge"] = param.i_discharge;
         rJson["vol_discharge"] = param.vol_discharge;
@@ -1890,7 +1890,7 @@ void handleCapCheckParam(request& req, response& res) {
         float t_bat_thr = js["t_bat_thr"].get<float>();
         float time_dis = js["time_discharge"].get<float>();
 
-        CheckParam param = {gid, i_dis, vol_dis, v_grp_thr, v_bat_thr, t_bat_thr, time_dis};
+        Capacity::CheckParam param = {gid, i_dis, vol_dis, v_grp_thr, v_bat_thr, t_bat_thr, time_dis};
         cap_mgr.SetParam(param);
 
         auto lgv = req.get_header_value("Accept-language");
@@ -1931,9 +1931,10 @@ void handleCapCheckParam(request& req, response& res) {
 // };
 
 void handleCapCheckDetail(request& req, response& res) {
+    SPDLOG_TRACE("----------------------------jump int get 0");
     json rJson;
     GroupManager& group_mgr = GroupManager::GetInstance();
-    CheckCapacity& cap_mgr = CheckCapacity::GetInstance();
+    Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
 
     if (req.get_method() == "GET") {
         int32_t groupid = -2;
@@ -1944,7 +1945,9 @@ void handleCapCheckDetail(request& req, response& res) {
         json devJson;
         json dataJson;
 
-        CapCheckInfo info = cap_mgr.GetCheckInfo(groupid);
+        Capacity::CapCheckInfo info = cap_mgr.GetCheckInfo(groupid);
+
+        // Capacity::CapCheckInfo info;
         groupJson["time_start"] = info.time_start;
         groupJson["time_stop"] = info.time_stop;
         groupJson["volume_total"] = info.volume;
@@ -1959,7 +1962,7 @@ void handleCapCheckDetail(request& req, response& res) {
 
         // groupJson["soh"] = 98;
 
-        devJson["status"] = info.status;
+        devJson["status"] = info.status_str;
         devJson["temperature"] = info.temp_inner;
         devJson["k1_status"] = info.k1_status;
         devJson["r_k1"] = info.r_k1;
@@ -1974,12 +1977,86 @@ void handleCapCheckDetail(request& req, response& res) {
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
     }
+    SPDLOG_TRACE("++++++++++++++++ end");
 
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+
+
+void handleCapCheckCali(request& req, response& res) {
+    json rJson;
+    GroupManager& groupMgr = GroupManager::GetInstance();
+    if (req.get_method() == "GET") {
+        // int32_t groupid = -2;
+        // if (!req.get_query_value("group").empty()) {
+        //     groupid = req.get_query_value<int32_t>("group");
+        // }
+        // //0: 0点校准 1 恢复出厂  2 二次校准
+        // int32_t type = 0;
+        // type = req.get_query_value("type");
+
+        // json jsList = json::array();
+        // for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
+        //     auto group = groupMgr.GetGroup(i);
+        //     if (group &&(-2 == groupid || groupid == group->GetGroupIndex())) {
+        //         jsList.push_back(group->GetParam());
+        //     }
+        // }
+    } else {
+        auto body = req.body();
+        string bodyStr = string(body.begin(), body.end());
+        json js = json::parse(bodyStr.c_str());
+        int32_t gid = js["group"].get<int32_t>();
+        int32_t type = js["cali_type"].get<int32_t>();
+        int32_t index = js["sensor_index"].get<int32_t>();
+        float value = 0;
+        float value_new = 0;
+
+        if (js.find("value") != js.end()) {
+            value = js["value"].get<float>();
+        }
+        // int32_t gid = req.get_query_value<int32_t>("group");
+        // //0: 0点校准 1 恢复出厂  2 二次校准
+        // int32_t type = req.get_query_value<int32_t>("cali_type");
+        // float value = req.get_query_value<float>("value");
+        auto group = groupMgr.GetGroup(gid);
+        if(nullptr != group){
+            value_new = group->CaliAi(type, value);
+        }else{
+            rJson["error_code"] = "-99";
+            rJson["error_msg"] = "Failed to get group";
+            rJson["data"] = js;
+        }
+        js["value"] = value_new;
+        rJson["data"] = js;
+    }
+
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+
+
+    // if (addr == 0 && sensor_type == 0) {//校准全部内阻模块
+    //     jsData["cali"] = caliNum;
+    //     jsData["n_cali"] = unCaliNum;
+    // } else {
+    //     jsData["value"] = Util::UtilString::FloatToString(rtValue, bit);
+    // }
+
+    // if (sensor_type == 0 && cmd_type == 1) {//内阻校准，将校准后的值写入文件
+    //     auto gPtr = GroupManager::GetInstance().GetGroup(group);
+    //     if (gPtr) {
+    //         gPtr->SaveAllBatRValue();
+    //     }
+    // }
+    // rJson["data"] = jsData;
+    // rJson["error_code"] = "00";
+    // rJson["error_msg"] = "Succeed";
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     if(nullptr == server){
@@ -2017,6 +2094,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali,log_user{});
 }
 
 void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){

@@ -10,6 +10,8 @@
 #include <GroupManager.h>
 #include <NorthManager.h>
 #include <OpLog/OpLog.h>
+#include <Capacity/Common.h>
+
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -333,13 +335,15 @@ void handleTest(request& req, response& res) {
     int32_t addr = js["sensor_index"].get<int32_t>();
     int32_t cmd_type = js["cmd_type"].get<int32_t>();
 
-    auto xbus = XbusManager::GetInstance().GetXbus(port);
-    if (xbus == nullptr) {
-        rJson["error_code"] = "99";
-        rJson["error_msg"] = "Failed";
-        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    shared_ptr<Xbus> xbus = nullptr;
+    if (port < 10){     //测试ai,port要用10以上
+        xbus = XbusManager::GetInstance().GetXbus(port);
+        if (xbus == nullptr) {
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Failed";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        }
     }
-
     json jsData;
     int rc = -1;
     float value = 0;
@@ -368,11 +372,21 @@ void handleTest(request& req, response& res) {
             value = sensor->GetValueI();
             bit = 1;
         }
-    } else {
+    } else if(2 == sensor_type){
         auto sensor = xbus->GetSensor(addr+0x9000);
         if (sensor) {
             rc = sensor->MeasureGV(true);
             value = sensor->GetValueGV();
+            bit = 1;
+        }
+    }else if(3 == sensor_type){
+        if(1== addr){
+            rc = 0;
+            value = Capacity::Tool::MeasureCurrentAi(group);
+            bit = 1;
+        }else if(2== addr){
+            rc = 0;
+            value = Capacity::Tool::MeasureCurrentAi(group);
             bit = 1;
         }
     }
