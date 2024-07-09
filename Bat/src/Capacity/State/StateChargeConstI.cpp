@@ -41,6 +41,8 @@ CapCheckStates StateChargeConstI::Do(){
         }
         float v_bus = dcm.GetChargeVolIn();
         CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+        CapacityCheck::GetInstance().Invalidate(0);
+
         SPDLOG_TRACE("+++ after query charge in vol as v_bus:{0}", v_bus);
 DebugStep();
         //充电模块输出电压
@@ -126,6 +128,7 @@ DebugStep();
         }
         v_bus = dcm.GetChargeVolIn();
         CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+        CapacityCheck::GetInstance().Invalidate(0);
         SPDLOG_TRACE("+++ after query charge in vol as v_bus:{0}", v_bus);
 DebugStep();
 
@@ -204,6 +207,7 @@ void StateChargeConstI::ActionAfterFailure(){
     auto &dcm = DcManager::GetInstance();
     dcm.CloseChargeIn();
     dcm.CloseChargeOut();
+    CapacityCheck::GetInstance().Invalidate(0);
 }
 
 

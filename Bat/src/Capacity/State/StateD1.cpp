@@ -36,6 +36,7 @@ CapCheckStates StateD1::Do(){
     }
     float temp = dcm.GetMaxTemp();
     CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+    CapacityCheck::GetInstance().Invalidate(0);
 
     //20A恒流输出
     SPDLOG_INFO("+++ set charge out i:{0}", 20);
@@ -68,6 +69,7 @@ CapCheckStates StateD1::Do(){
     float v_bus = dcm.GetChargeVolIn();
     SPDLOG_INFO("+++ after query charge vol in as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+    CapacityCheck::GetInstance().Invalidate(0);
 
     ret = dcm.QueryVoltageOutCharge();
     if(false == ret){
@@ -131,6 +133,8 @@ CapCheckStates StateD1::Do(){
             return CapCheckStates::IDLE;
         }
         CapacityCheck::GetInstance().GetCheckInfo().i_d1 = i_dst;
+        CapacityCheck::GetInstance().Invalidate(0);
+
         std::this_thread::sleep_for(100ms);
 
         ret = dcm.QueryVoltageInCharge();
@@ -151,6 +155,7 @@ CapCheckStates StateD1::Do(){
 
         v_charge_out = dcm.GetChargeVolOut();
         CapacityCheck::GetInstance().GetCheckInfo().v_d1 = fabs(v_charge_out - v_bus);
+        CapacityCheck::GetInstance().Invalidate(0);
     }
 
     if(fabs(v_charge_out - v_bus) > 0.9){
@@ -159,6 +164,7 @@ CapCheckStates StateD1::Do(){
         return CapCheckStates::IDLE;
     }else{
         CapacityCheck::GetInstance().GetCheckInfo().alarm_d1 = "正常";
+        CapacityCheck::GetInstance().Invalidate(0);
     }
 
     SPDLOG_INFO("+++ close charge in & out");
@@ -184,6 +190,7 @@ void StateD1::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     DcManager::GetInstance().CloseChargeIn();
     DcManager::GetInstance().CloseChargeOut();
+    CapacityCheck::GetInstance().Invalidate(0);
 
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
     std::this_thread::sleep_for(5ms);
@@ -195,6 +202,8 @@ void StateD1::ActionAfterFailure(){
 
 
 CapCheckStates StateD1::Abort(){
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    CapacityCheck::GetInstance().Invalidate(0);
     return CapCheckStates::IDLE;
 }
 

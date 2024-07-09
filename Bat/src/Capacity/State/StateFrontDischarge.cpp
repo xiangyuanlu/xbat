@@ -34,6 +34,7 @@ CapCheckStates StateFrontDischarge::Do(){
     }
     float temp = dcm.GetMaxTemp();
     CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+    CapacityCheck::GetInstance().Invalidate(0);
     //放电模块默认开关机及默认电压限制设置已在探测阶段完成.此处不需要再设置
     //30A恒流输出
      SPDLOG_INFO("+++ set discharge out default i:{0}", 30);
@@ -65,7 +66,7 @@ CapCheckStates StateFrontDischarge::Do(){
     float v_bus = dcm.GetDischargeVolOut();
     SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
-
+    CapacityCheck::GetInstance().Invalidate(0);
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
@@ -129,6 +130,7 @@ CapCheckStates StateFrontDischarge::Do(){
     v_bus = dcm.GetDischargeVolOut();
     SPDLOG_INFO("query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+    CapacityCheck::GetInstance().Invalidate(0);
 
     ret = dcm.QueryVoltageInDischarge();
     if(false == ret){
@@ -182,10 +184,11 @@ CapCheckStates StateFrontDischarge::Do(){
         temp = dcm.GetMaxTemp();
         SPDLOG_INFO("after query temp:{0}", temp);
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+        CapacityCheck::GetInstance().Invalidate(0);
         if(temp > 85){
-            ActionAfterFailure();
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 12 rsp null");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::TEMP_OVERFLOW;
+            ActionAfterFailure();
             return CapCheckStates::IDLE;
         }
         std::this_thread::sleep_for(1000ms);
@@ -214,6 +217,8 @@ void StateFrontDischarge::ActionAfterFailure(){
     auto &dcm = DcManager::GetInstance();
     dcm.CloseDischargeIn();
     dcm.CloseDischargeOut();
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    CapacityCheck::GetInstance().Invalidate(0);
 }
 
 CapCheckStates StateFrontDischarge::Abort(){

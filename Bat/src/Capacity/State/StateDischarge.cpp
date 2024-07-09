@@ -27,6 +27,8 @@ CapCheckStates StateDischarge::Do(){
     float v_bus = dcm.GetDischargeVolOut();
     SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+    CapacityCheck::GetInstance().Invalidate(0);
+
 DebugStep();
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
@@ -74,8 +76,8 @@ DebugStep();
             ret = dcm.SetDischargeCurrentOut(i_next);
             if(false == ret){
                 SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to dile");
-                ActionAfterFailure();
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                ActionAfterFailure();
                 return CapCheckStates::IDLE;
             }
             std::this_thread::sleep_for(2000ms);
@@ -88,6 +90,7 @@ DebugStep();
         time_t tm_now = std::time(NULL);
         tm_discharge = tm_now - tm_start;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
+        CapacityCheck::GetInstance().Invalidate(0);
         // SPDLOG_INFO("discharge_check tm_start:{0}  tm_now:{1}  tm_discharge:{2}", tm_start,tm_now, tm_discharge);
 
         if(tm_discharge > c_param.time_discharge * 3600){
@@ -101,6 +104,7 @@ DebugStep();
         float c_dis = (tm_now - tm_last) * current_ai;
         float all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis)/3600.0f;
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
+        CapacityCheck::GetInstance().Invalidate(0);
         if(all_dis > c_param.vol_discharge){
             SPDLOG_INFO("discharge volume has been passed dis:{0} plan:{1}", all_dis, c_param.vol_discharge);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_THRES_TOUCH;
@@ -190,6 +194,7 @@ DebugStep();
         float temp = dcm.GetMaxTemp();
         auto [t1_v, t2_v, relay_sts] = g3000_mgr.GetEnvData();
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+        CapacityCheck::GetInstance().Invalidate(0);
         if(temp > 85 || t1_v > 45 || t2_v > 45){
             SPDLOG_INFO("temp over flow dc_tmp:{0}  t1:{1}  t2:{2}", temp, t1_v, t2_v);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::TEMP_OVERFLOW;
@@ -209,6 +214,7 @@ DebugStep();
         float v_bus = dcm.GetDischargeVolOut();
         SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
         CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+        CapacityCheck::GetInstance().Invalidate(0);
         if(v_bus < 43.2){
             SPDLOG_INFO("v_bus too low v_bus:{0}", v_bus);
             ActionAfterFailure();
@@ -241,6 +247,8 @@ void StateDischarge::ActionAfterFailure(){
     auto &dcm = DcManager::GetInstance();
     dcm.CloseDischargeIn();
     dcm.CloseDischargeOut();
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    CapacityCheck::GetInstance().Invalidate(0);
 }
 
 CapCheckStates StateDischarge::Abort(){

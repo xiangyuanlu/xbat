@@ -18,11 +18,14 @@ CapCheckStates StateK::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().time_start = tm_start;
     CapacityCheck::GetInstance().GetCheckInfo().volume_dis = 0;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "-";
+    CapacityCheck::GetInstance().Invalidate(0);
 
     auto [t1,t2,xx] = G3000Manager::GetInstance().GetEnvData();
     float t_env_level = (t1+t2)/2;
     if(t_env_level < 5 || t_env_level > 45){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 00 env_temp illegal t1:{0} t2:{1}", t1, t2);
+        CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -34,10 +37,13 @@ CapCheckStates StateK::Do(){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
             CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 01 group_v < 43.2");
             return CapCheckStates::IDLE;
         }
         if(t_max > t_env_level + 5){
+            CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 010 bat temp illegal t_max:{0} t_env:{1}", t_max, t_env_level);
             return CapCheckStates::IDLE;
         }
@@ -48,6 +54,7 @@ CapCheckStates StateK::Do(){
         SPDLOG_TRACE("----pro check group_i:{0} i_3:{1}", gi, i_3);
         if(i_1 < 0 || i_1 == 0){
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 011 i1 <= 0 group_i:{0} i_3:{1}", gi, i_3);
+            CapacityCheck::GetInstance().Invalidate(0);
             return CapCheckStates::IDLE;
         }
 
@@ -56,6 +63,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 02 group:{0} get null", gno);
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     dcm.SwitchRoom(1);
@@ -84,6 +92,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 03 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     float temp = dcm.GetMaxTemp();
@@ -96,6 +105,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 04 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     //采集母线电压
@@ -108,6 +118,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 05 v_bus out of range [43.2, 58.5]");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -118,6 +129,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 06 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -129,6 +141,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 07 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(100ms);
@@ -145,6 +158,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 08 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(100ms);
@@ -157,6 +171,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 08 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(100ms);
@@ -170,6 +185,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 10 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -179,6 +195,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 11 rsp null");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -195,6 +212,7 @@ CapCheckStates StateK::Do(){
             CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 12 rsp null");
+            CapacityCheck::GetInstance().Invalidate(0);
             return CapCheckStates::IDLE;
         }
         float i_dc_out = dcm.GetChargeCurrentOut();
@@ -209,6 +227,7 @@ CapCheckStates StateK::Do(){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
             CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 13 rsp null");
             return CapCheckStates::IDLE;
         }
@@ -220,6 +239,7 @@ CapCheckStates StateK::Do(){
             CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
             SPDLOG_ERROR("------------------> K1K2 -> IDLE 14 rsp null");
+            CapacityCheck::GetInstance().Invalidate(0);
             return CapCheckStates::IDLE;
         }
 
@@ -236,6 +256,7 @@ CapCheckStates StateK::Do(){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
                 CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
                 CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+                CapacityCheck::GetInstance().Invalidate(0);
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE 15 rsp null");
                 return CapCheckStates::IDLE;
             }
@@ -250,9 +271,11 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
         SPDLOG_ERROR("------------------> K1K2 -> IDLE 16 v_bus:{0} - v_charge_out:{1} > 0.1");
+        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }else{
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "正常";
+        CapacityCheck::GetInstance().Invalidate(0);
     }
     SPDLOG_ERROR("------------------------> state switch to D1");
 
@@ -261,6 +284,9 @@ CapCheckStates StateK::Do(){
 
 CapCheckStates StateK::Abort(){
     abort_ = true;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    SPDLOG_ERROR("------------------> K1K2 -> IDLE because abort");
+    CapacityCheck::GetInstance().Invalidate(0);
     return CapCheckStates::IDLE;
 }
 
@@ -282,96 +308,3 @@ void StateK::Reset(){
 
 }
 }
-
-
-// void DCDCManager::MeasureK1K2(int gno){
-//     SPDLOG_ERROR("-------------------------------- start MeasureK1K2 gno:{0}" ,gno);
-//     RoomSwitch(1);
-//     SPDLOG_INFO("--------------after switch room");
-//     //todo
-//     auto ResetFun = [&](){
-//         cap_check_info.check_failed = SELF_FAILED;
-//         cap_check_info.check_failed_str = CapCheckFailedName[SELF_FAILED];
-//         cap_check_info.alarm_k1 = "异常";
-//     };
-
-//     std::this_thread::sleep_for(1000ms);
-//     group_no = gno;
-//     cap_check_info.check_status = CAP_PRE_CHECK;
-//     cap_check_info.status = CapCheckStatusName[CAP_PRE_CHECK];
-//     cap_check_info.check_failed = NO_FAILED;
-//     cap_check_info.check_failed_str = CapCheckFailedName[NO_FAILED];
-//     GetCheckInfo(gno);  //先更新
-//     time_t tm_start = std::time(nullptr);
-//     cap_check_info.time_start = tm_start;
-//     Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-//     std::this_thread::sleep_for(5ms);
-//     Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);    //k1 闭合
-//     SPDLOG_INFO("+++ set DO1_OUT to 0");
-//     cap_check_info.k1_status = "闭合";
-//     std::this_thread::sleep_for(5ms);
-//     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-
-//     cap_check_info.alarm_k1 = "正常";
-//     auto req = CloseChargeDCDC();
-//     if(nullptr == req){
-//         ResetFun();
-//         SPDLOG_ERROR("alarm_k1 CloseChargeDCDC req nullptr!!!");
-//         return;
-//     }
-//     auto rsp = req->Wait(TIMEOUT_100);  //D1异常
-//     if(nullptr == rsp){
-//         ResetFun();
-//         SPDLOG_ERROR("alarm_k1 CloseChargeDCDC return nullptr!!!");
-//         return;
-//     }
-//     rsp = nullptr;
-//     //no discharge dcdc now
-//     req = CloseDischargeDCDC();
-//     if(nullptr == req){
-//         ResetFun();
-//         SPDLOG_ERROR("alarm_k1 CloseDischargeDCDC req nullptr!!!");
-//         return;
-//     }
-//     rsp = req->Wait(TIMEOUT_100);  //D1异常
-//     if(nullptr == rsp){
-//         ResetFun();
-//         SPDLOG_ERROR("alarm_k1 QueryVoltageInCharge return nullptr!!!");
-//         return;
-//     }
-//     rsp = nullptr;
-
-//     req = QueryVoltageInCharge();
-//     if(nullptr == req){
-//         SPDLOG_ERROR("alarm_k1 QueryVoltageInCharge req nullptr!!!");
-//         ResetFun();
-//         return;
-//     }
-//     cap_check_info.v_bus = GetVoltageInCharge();
-
-//     rsp = req->Wait(TIMEOUT_100);  //D1异常
-//     if(nullptr == rsp){
-//         SPDLOG_ERROR("alarm_k1 QueryVoltageInCharge return nullptr!!!");
-//         ResetFun();
-//         return;
-//     }
-//     float current_ai = Tool::MeasureCurrentAi(gno);
-//     cap_check_info.i_k1 = current_ai;
-//     cap_check_info.i_group = current_ai;
-
-//   GroupManager& grp_mgr = GroupManager::GetInstance();
-//   auto group = grp_mgr.GetGroup(gno);
-
-//   if (nullptr != group ){
-//     auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
-//     SPDLOG_ERROR("++++++++++++ std_cap:{0}  i_g:{1}  v_g:{2}  cap_info_v:{3}", std_cap, gi, gv, cap_check_info.v_group);
-//     cap_check_info.r_k1 = fabs((cap_check_info.v_bus - cap_check_info.v_group ) / current_ai);
-//     if(fabs(cap_check_info.v_bus - cap_check_info.v_group) > 1.0f){
-//         SPDLOG_ERROR("alarm_k1 error v_bus:{0}, v_group:{1}", cap_check_info.v_bus, cap_check_info.v_group);
-//         ResetFun();
-//     }
-//   }else{
-//     SPDLOG_ERROR("alarm_k1 error group null");
-//     ResetFun();
-//   }
-// }
