@@ -13,6 +13,7 @@ namespace Transfer {
     class CanFrame
     {
     private:
+    
         uint8_t dst_id = 0;
         uint8_t src_id = 0;
         uint8_t err_type = 0;
