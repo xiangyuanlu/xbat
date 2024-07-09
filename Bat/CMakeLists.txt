@@ -6,6 +6,7 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(fmt)
 include(spdlog)
 include(concurrentqueue)
+include(asio)
 
 
 target_include_directories(${TARGET_NAME} PUBLIC
@@ -15,7 +16,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
 
 target_compile_features(${TARGET_NAME} PRIVATE cxx_std_17)
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
-target_link_libraries(${TARGET_NAME} PUBLIC config util spdlog pthread fmt concurrentqueue)
+target_link_libraries(${TARGET_NAME} PUBLIC config util spdlog pthread fmt concurrentqueue asio)
 target_sources(
         ${TARGET_NAME}
         PRIVATE
@@ -60,5 +61,7 @@ target_sources(
         "src/Capacity/State/StateChargeSmall.cpp"
         "src/Capacity/State/StateChargeConstI.cpp"
         "src/Capacity/State/StateChargeConstV.cpp"
+        "src/UsbKey/ECCVerify.cpp"
+
 
 )
