@@ -15,6 +15,9 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <RTestRecordManager.h>
+#include "Capacity/DcManager.h"
+#include "Capacity/CapacityCheck.h"
+
 
 using namespace Xbat::Config;
 using namespace Xbat::Util;
@@ -624,14 +627,49 @@ int Group::GetBatsSize(){ return batterys_.size();}
 
 int Group::GetGroupIndex(){ return groupIndex_;}
 
-void Group::SetGroupIAndSwitch(bool sw, float iv){
-  groupFromAi_ = sw;
-  if(true == sw){
-    groupIValue_ = iv;}
-}
-
 float Group::GetStdV(){
         return groupInfo_.std_vol;
+}
+
+  // int iNum = config.GetGroupISensorNum(groupIndex_);
+  // for (int i = 0; i < iNum; i++) {
+  //   auto data = config.GetGroupISensor(groupIndex_, i);
+  //   int port = std::get<0>(data);
+  //   int addr = std::get<1>(data) + 0x8000;
+  //   if (port < 0 || port > XBAT_MAX_XBUS_NUM) {
+  //     continue;
+  //   }
+  //   weak_ptr<Sensor> s;
+  //   iSensors_.push_back({port, addr, s});
+  // }
+
+
+float Group::CaliAi(int type, float value){
+    auto& config = ConfigGroup::GetInstance();
+    float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+    switch(type){
+      case 0:
+        config.SetAiCaliParam(groupIndex_,1,value - current_ai);
+      break;
+      case 1:
+        config.SetAiCaliParam(groupIndex_,1,0);
+      break;
+      case 2:
+        {
+          auto[kk, bb] = config.GetAiCaliParam(groupIndex_);
+          float k =( value - bb) / current_ai;
+          config.SetAiCaliParam(groupIndex_,k,bb);
+        }
+      break;
+      default:
+        break;
+    }
+    current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+    return current_ai;
+}
+
+tuple<float, float> Group::GetAiCaliParam(){
+  return ConfigGroup::GetInstance().GetAiCaliParam(groupIndex_);
 }
 
 void Group::Start() {
@@ -1049,10 +1087,6 @@ int Group::MeasureAllR(int isAuto, string& errMsg, const bool web, const string 
 }
 
 void Group::CalGroupI() {
-  if(true == groupFromAi_)
-  {
-    return;
-  }
   float iMsValue = INIT_DATA_VALUE;
   auto& aMng = AlarmManager::GetInstance();
 
@@ -1070,6 +1104,7 @@ void Group::CalGroupI() {
     if (sensor) {
       float v = sensor->GetValueI();
       int mt = sensor->GetLastMsTime();
+
       if (mt < 0 || (mt < collectTime_ && collectTime_ - mt > 10)) {
         return;  //存在模块未采集，不计算电流
       }
@@ -1094,7 +1129,16 @@ void Group::CalGroupI() {
       }
     }
   }
-  groupIValue_ = iMsValue;
+  auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
+
+  if((c1 + c2 > 0)&&( 0 == groupIndex_ || 1 == groupIndex_ )){
+    groupIValue_ = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+    groupILoad_ = iMsValue;
+    // SPDLOG_DEBUG("---aaa--- i_group  group:{0}  i_ai:{1}  i_sensor:{2}",groupIndex_, groupIValue_, iMsValue);
+  }else{
+    groupIValue_ = iMsValue;
+  }
+
 }
 
 void Group::CalGroupV() {
@@ -1255,32 +1299,32 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
   cycle = groupParam_.c_cycle;
-  // if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
-  //   cycle = groupParam_.c_cycle;
-  //   chargeStatus_ = GROUP_CHARGE;
-  // } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
-  //            groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
-  //   cycle = groupParam_.fc_cycle;
-  //   chargeStatus_ = GROUP_FULLCHARGE;
-  // } else {  // discharge
-  //   chargeStatus_ = GROUP_DISCHARGE;
-  //   cycle = groupParam_.dc_cycle;
-  // }
-
+  if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
+    cycle = groupParam_.c_cycle;
+    chargeStatus_ = GROUP_CHARGE;
+  } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
+             groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+    cycle = groupParam_.fc_cycle;
+    chargeStatus_ = GROUP_FULLCHARGE;
+  } else {  // discharge
+    chargeStatus_ = GROUP_DISCHARGE;
+    cycle = groupParam_.dc_cycle;
+  }
+        // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
   auto curTime = UtilTime::GetSystemTimeCount();
 
   //test charge discharge switch
-  static int last_time = 0;
-  if(curTime != last_time && curTime %3600 == 0){
-    if(GROUP_FULLCHARGE == chargeStatus_){
-      chargeStatus_ = GROUP_DISCHARGE;
-      SPDLOG_DEBUG("--- charge -> discharge");
-      }else{
-        chargeStatus_ = GROUP_FULLCHARGE;
-        SPDLOG_DEBUG("--- discharge -> charge");
-      }
-      last_time = curTime;
-  }
+  // static int last_time = 0;
+  // if(curTime != last_time && curTime %3600 == 0){
+  //   if(GROUP_FULLCHARGE == chargeStatus_){
+  //     chargeStatus_ = GROUP_DISCHARGE;
+  //     SPDLOG_DEBUG("--- charge -> discharge");
+  //     }else{
+  //       chargeStatus_ = GROUP_FULLCHARGE;
+  //       SPDLOG_DEBUG("--- discharge -> charge");
+  //     }
+  //     last_time = curTime;
+  // }
 
   if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
     CalAverage(true);
@@ -1829,7 +1873,7 @@ void Group::UpdateRemainVolume() {
 }
 
   //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值）
-tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
+tuple<float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
   float v_min = 9999;
   float t_max = -9999;
   float r_rate_max = -9999;
@@ -1844,7 +1888,7 @@ tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck
 //      <float, float, float, float>
       //todo
       //电压均衡度,内阻基准之,内阻变化率.内阻均衡度,后续判断.
-      // auto [vEquilibrium_, fRBase_, rRate_, rEquilibrium_] =  bat->GetCalcData();
+      auto [vEquilibrium_, fRBase_, rRate_, rEquilibrium_] =  bat->GetCalcData();
       if(v_min > v){
         v_min = v;
       }
@@ -1854,10 +1898,14 @@ tuple<float, float, float, float, float, float, float> Group::GetDataForCapCheck
       v_total += v;
       t_total += t;
       count +=1;
+      if(r_rate_max < rRate_){
+        r_rate_max = rRate_;
+      }
     }
   }
+  // SPDLOG_TRACE("get cap check data:{0}", groupVValue_ );
 
-  return {groupInfo_.std_cap, groupIValue_, groupVValue_, v_min, t_max, v_total/count, t_total/count};
+  return {groupInfo_.std_cap, groupIValue_, groupVValue_, v_min, t_max, v_total/count, t_total/count, r_rate_max};
 
 }
 

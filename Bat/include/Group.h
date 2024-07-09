@@ -6,10 +6,11 @@
 
 #include <list>
 #include <tuple>
+#include <Capacity/Common.h>
 
 namespace Xbat {
 
-enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE };
+// enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 
 class Group : public Transfer::Transaction {
  public:
@@ -67,13 +68,17 @@ class Group : public Transfer::Transaction {
   int GetGroupIndex();
 
   //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压,平均温度,内阻变化率最大值）
-  tuple<float, float, float, float, float, float, float> GetDataForCapCheck();
+  tuple<float, float, float, float, float, float, float,float> GetDataForCapCheck();
   Xbat::Config::GroupInfo GetGroupInfo(){return groupInfo_;};
   void SetGroupIAndSwitch(bool sw, float iv);
+
+  float CaliAi(int type, float value);    //对AI电流进行校准,返回校准后的测量值.
+  tuple<float, float> GetAiCaliParam();
+  float GetGroupILoad(){return groupILoad_;};
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
-                    function<shared_ptr<Metric>()> getter);
+                  function<shared_ptr<Metric>()> getter);
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
                     function<shared_ptr<Metric>()> getter, function<int(string)> setter);
   void CalGroupI();
@@ -101,7 +106,7 @@ class Group : public Transfer::Transaction {
   uint32_t dischargeTime_;    //已放电时间
 
   float groupIValue_;          //组电流
-  bool groupFromAi_ = false;
+  float groupILoad_;          //负载电流
   float groupVValue_;          //组电压
   ChargeStatus chargeStatus_;  // 0充电 1放电 2浮充
   ChargeStatus chargeStatusLast_;  // 记录状态变化前一次的状态
