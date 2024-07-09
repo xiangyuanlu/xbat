@@ -112,7 +112,7 @@ void CapacityCheck::InitTelemetry() {
     AddTelemetry(pid_g3000, "2_7_0", "核容装置UkeyID", "string", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(sn, 1);
     });
-    AddTelemetry(pid, "3_8_0", "组1放电电流设置", "string", "",
+    AddTelemetry(pid_g3000, "3_8_0", "设置sign校验值", "string", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(sign, 1); },
                  [&](string args) -> int {
                      sign = args;
@@ -212,7 +212,7 @@ void CapacityCheck::InitTelemetry() {
                       check_param_[i].t_bat_thr = atof(args.c_str());
                      return 0;
     });
-    AddTelemetry(pid, "3_1008_0", "组1核容测试开关", "int", "",
+    AddTelemetry(pid, "3_1009_0", "组1核容测试开关", "int", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
@@ -223,7 +223,7 @@ void CapacityCheck::InitTelemetry() {
                    }
                   return 0;
     });
-    AddTelemetry(pid, "3_1009_0", "组1K/D测试开关", "int", "",
+    AddTelemetry(pid, "3_1010_0", "组1K/D测试开关", "int", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
