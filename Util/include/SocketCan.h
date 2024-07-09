@@ -5,6 +5,7 @@
 #include <memory>
 
 namespace Xbat {
+#define PTP_MASK     0x00080000
 #define SRC_ADD_MASK  0x000007F8
 #define DST_ADD_MASK  0x0007F800
 #define DST_SRC_ADD_MASK 0x0007FFF8

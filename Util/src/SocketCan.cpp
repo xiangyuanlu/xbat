@@ -144,10 +144,12 @@ namespace Util {
             /* ensure discrete CAN FD length values 0..8, 12, 16, 20, 24, 32, 64 */
             frame.len = can_dlc2len(can_len2dlc(frame.len));
         }
-        std::array<char, 256> rh;
-        rh.fill(0);
-        std::memcpy(rh.data(), &frame, 8 + frame.len);
-        SPDLOG_TRACE("------> send frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
+        if(86 != frame.data[3]){
+            std::array<char, 256> rh;
+            rh.fill(0);
+            std::memcpy(rh.data(), &frame, 8 + frame.len);
+                SPDLOG_TRACE("------> send frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + 8 + frame.len));
+        }
         /* send frame */
         if (::write(m_socket, &frame, int(m_socket_mode)) != int(m_socket_mode)) {
             perror("write");
@@ -175,12 +177,11 @@ namespace Util {
         uint32_t cid = frame.can_id;
         // uint8_t sid = (cid & SRC_ADD_MASK) >> 3;
         uint8_t did = (cid & DST_ADD_MASK) >> 11;
-        if(0xFF != did){
+        if(0xFF != did && 86 != frame.data[3]){
             std::array<char, 256> rh;
             rh.fill(0);
             std::memcpy(rh.data(), &frame, frame.len + 8);
-            SPDLOG_TRACE("<------ read frame:{0:n}",
-            spdlog::to_hex(std::begin(rh), std::begin(rh) + frame.len + 8));
+            SPDLOG_TRACE("<------ read frame:{0:n}", spdlog::to_hex(std::begin(rh), std::begin(rh) + frame.len + 8));
         }
 
         return STATUS_OK;
