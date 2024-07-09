@@ -38,6 +38,8 @@ class CapacityCheck{
 //for CapCheckInfo only
     CapCheckInfo& GetCheckInfo(int gno = -1);
     int GetGroupNo(){return group_no_;}
+    int Invalidate(int mod);
+
   private:
   //store State, key is CapCheckStates
     unordered_map<CapCheckStates, shared_ptr<StateBiz>,EnumClassHash > states_;
@@ -54,7 +56,7 @@ class CapacityCheck{
     int32_t group_no_;
     string sn;
     string sign;
-
+    int valuePushMax_;
 //mqttt north
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,

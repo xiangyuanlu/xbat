@@ -6,6 +6,7 @@
 #include <mutex>
 
 namespace Xbat {
+enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 namespace Capacity {
 
     const uint16_t DC_TYPE[2] = {0x60, 0x64};
@@ -75,6 +76,7 @@ struct CapCheckInfo{
   int alarm_comm = 0;
   int64_t tm_dis;
   struct CapCheckBatInfo bat_info[24];
+  ChargeStatus charge_status;
 };
 
     // enum SocketCanStatus
