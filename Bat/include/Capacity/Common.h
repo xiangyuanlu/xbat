@@ -12,10 +12,9 @@ namespace Capacity {
     const uint16_t DC_TYPE[2] = {0x60, 0x64};
     const uint16_t DC_CHARGE_TYPE = 0X64;
     const uint16_t DC_DISCHARGE_TYPE = 0X60;
-
-    enum CapCheckStates {IDLE, STOP, PRE_CHECK, K1K2, D1,  DISCHARGE, FULL_CHARGE,CHARGE, CAP_PRE_CHECK, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
-    const std::string CapCheckStatusName[16] = {"空闲", "核容停止", "预检测","KD测试", "KD测试","在线放电","在线浮充","在线充电", "核容自检","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
-
+    //核容需要,阶段分得更细
+    enum CapCheckStates {IDLE, STOP, K1K2, D1, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
+    const std::string CapCheckStatusName[16] = {"空闲", "核容停止","KD测试", "KD测试","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
     struct EnumClassHash{
         template <typename T>
         std::size_t operator()(T t)const{

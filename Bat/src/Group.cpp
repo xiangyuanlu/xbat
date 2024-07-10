@@ -30,6 +30,7 @@ namespace Xbat {
 Group::Group(int index) : groupIndex_(index) {
   groupIValue_ = INIT_DATA_VALUE;
   groupVValue_ = INIT_DATA_VALUE;
+  groupVValueLast_ = INIT_DATA_VALUE;
 
   remainVolume_ = INIT_DATA_VALUE;
   remainTime_ = INIT_DATA_VALUE;
@@ -1299,20 +1300,47 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
   cycle = groupParam_.c_cycle;
-  if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
-    cycle = groupParam_.c_cycle;
-    chargeStatus_ = GROUP_CHARGE;
-  } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
-             groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
-    cycle = groupParam_.fc_cycle;
-    chargeStatus_ = GROUP_FULLCHARGE;
-  } else {  // discharge
-    chargeStatus_ = GROUP_DISCHARGE;
-    cycle = groupParam_.dc_cycle;
+
+  if(collectRStatus_ != 0){
+    if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
+      cycle = groupParam_.c_cycle;
+      chargeStatus_ = GROUP_CHARGE;
+    } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
+              groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+      cycle = groupParam_.fc_cycle;
+      chargeStatus_ = GROUP_FULLCHARGE;
+    } else {  // discharge
+      chargeStatus_ = GROUP_DISCHARGE;
+      cycle = groupParam_.dc_cycle;
+    }
+    
+    float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+    float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
+    float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
+    int b_size = batterys_.size();
+    if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
+      float v_level = groupVValue_ / b_size;
+      float v_level_last = groupVValueLast_ / b_size;
+      if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
+            chargeStatus_ = ChargeStatus::GROUP_OFFLINE;
+      }
+    }
+  }else{
+        chargeStatus_ = ChargeStatus::GROUP_R_TEST;
   }
+  if(chargeStatus_ != ChargeStatus::GROUP_OFFLINE){
+    groupVValueLast_ = groupVValue_;
+  }
+
+  //判断是否离线    groupVValue_  groupIValue_
         // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
   auto curTime = UtilTime::GetSystemTimeCount();
-
+  // auto &cc = CapacityCheck::GetInstance().GetCheckInfo()
+  auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
+  //如果有核容,要以核容为准.
+  if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
+    chargeStatus_ = cap_charge_status;
+  }
   //test charge discharge switch
   // static int last_time = 0;
   // if(curTime != last_time && curTime %3600 == 0){

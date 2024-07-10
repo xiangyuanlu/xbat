@@ -108,6 +108,7 @@ class Group : public Transfer::Transaction {
   float groupIValue_;          //组电流
   float groupILoad_;          //负载电流
   float groupVValue_;          //组电压
+  float groupVValueLast_;          //组电压
   ChargeStatus chargeStatus_;  // 0充电 1放电 2浮充
   ChargeStatus chargeStatusLast_;  // 记录状态变化前一次的状态
 
