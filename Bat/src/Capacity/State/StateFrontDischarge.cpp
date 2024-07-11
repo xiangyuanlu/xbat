@@ -22,11 +22,11 @@ CapCheckStates StateFrontDischarge::Do(){
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
     //close
-    SPDLOG_INFO("+++ discharge in & out");
-    bool ret_2 = dcm.CloseDischargeIn();
-    bool ret_4 = dcm.CloseDischargeOut();
+    // SPDLOG_INFO("+++ discharge in & out");
+    // bool ret_2 = dcm.CloseDischargeIn();
+    // bool ret_4 = dcm.CloseDischargeOut();
     bool ret_5 = dcm.QueryTemp();
-    if(false == ret_2 || false == ret_4 || false == ret_5){
+    if(false == ret_5){
     // if(false == ret_5){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 01 rsp null");
         ActionAfterFailure();
@@ -34,25 +34,19 @@ CapCheckStates StateFrontDischarge::Do(){
     }
     float temp = dcm.GetMaxTemp();
     CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;
     CapacityCheck::GetInstance().Invalidate(0);
     //放电模块默认开关机及默认电压限制设置已在探测阶段完成.此处不需要再设置
-    //30A恒流输出
-     SPDLOG_INFO("+++ set discharge out default i:{0}", 30);
-    bool ret = dcm.SetDischargeCurrentOutDefault(30);
-    if(false == ret){
-        ActionAfterFailure();
-        SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 02 rsp null");
-        return CapCheckStates::IDLE;
-    }
+
     //20A恒流输出
     SPDLOG_INFO("+++ set discharge out i:{0}", 30);
-    ret = dcm.SetDischargeCurrentOut(30);
+    bool ret = dcm.SetDischargeCurrentOut(30);
     if(false == ret){
         ActionAfterFailure();
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 03 rsp null");
         return CapCheckStates::IDLE;
     }
-    std::this_thread::sleep_for(100ms);
+    std::this_thread::sleep_for(1000ms);
 
 
     SPDLOG_INFO("+++ query discharge vol out");
@@ -67,6 +61,7 @@ CapCheckStates StateFrontDischarge::Do(){
     SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     CapacityCheck::GetInstance().Invalidate(0);
+    std::this_thread::sleep_for(100ms);
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
@@ -75,21 +70,12 @@ CapCheckStates StateFrontDischarge::Do(){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 05 rsp null");
         return CapCheckStates::IDLE;
     }
-    std::this_thread::sleep_for(100ms);
+    std::this_thread::sleep_for(1000ms);
 
     // //???采集电池组电流
     // float current_ai = Tool::MeasureCurrentAi(gno);
     // CapacityCheck::GetInstance().GetCheckInfo().i_k1 = dcm.GetChargeVolIn();
     // CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
-
-    SPDLOG_INFO("+++ set discharge out default vol:{0}", v_bus + 1);
-    ret = dcm.SetDischargeVolOutDefault(v_bus + 1);
-    if(false == ret){
-        ActionAfterFailure();
-        SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 06 rsp null");
-        return CapCheckStates::IDLE;
-    }
-    std::this_thread::sleep_for(100ms);
 
     SPDLOG_INFO("+++ open discharge in & out");
     if(false == dcm.OpenDischargeIn() || false == dcm.OpenDischargeOut()){
@@ -108,7 +94,7 @@ CapCheckStates StateFrontDischarge::Do(){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE 03 rsp null");
         return CapCheckStates::IDLE;
     }
-    std::this_thread::sleep_for(100ms);
+    std::this_thread::sleep_for(1000ms);
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
@@ -131,6 +117,7 @@ CapCheckStates StateFrontDischarge::Do(){
     SPDLOG_INFO("query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     CapacityCheck::GetInstance().Invalidate(0);
+    std::this_thread::sleep_for(100ms);
 
     ret = dcm.QueryVoltageInDischarge();
     if(false == ret){
@@ -141,15 +128,16 @@ CapCheckStates StateFrontDischarge::Do(){
     //采集母线电压
     float v_dc_in = dcm.GetDischargeVolIn();
     SPDLOG_INFO("query discharge vol in v_bat:{0}", v_dc_in);
+    std::this_thread::sleep_for(1000ms);
 
-    float current_ai = Tool::MeasureCurrentAi(gno);
 
     time_t tm_start = time(NULL);
     time_t tm_emd = tm_start;
+    float current_ai = 0;
     //30
     while (tm_emd - tm_start < 60){
         tm_emd = std::time(nullptr);
-        current_ai = Tool::MeasureCurrentAi(gno);   //负
+        float current_ai = Tool::MeasureCurrentAi(gno);   //负
         SPDLOG_INFO("query current_ai:{0}", current_ai);
 
         if(current_ai > -29){

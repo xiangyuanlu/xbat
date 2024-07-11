@@ -426,7 +426,7 @@ CapCheckInfo& CapacityCheck::GetCheckInfo(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = grp_mgr.GetGroup(gno);
     if (nullptr != group ){
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
         check_info_[gno].v_group = gv;
         check_info_[gno].i_load = group->GetGroupILoad();
         check_info_[gno].volume = std_cap;

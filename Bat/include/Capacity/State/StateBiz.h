@@ -8,6 +8,8 @@
 #include <thread>
 #include <spdlog/spdlog.h>
 #include "Capacity/DcManager.h"
+#include "AlarmManager.h"
+
 // #include "Capacity/CapacityCheck.h"
 
 // #include "CapacityCheck.h"

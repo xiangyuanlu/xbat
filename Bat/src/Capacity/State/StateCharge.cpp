@@ -12,8 +12,47 @@ CapCheckStates StateCharge::Do(){
     int gno = CapacityCheck::GetInstance().GetGroupNo();
     auto& dcm = DcManager::GetInstance();
     GroupManager& grp_mgr = GroupManager::GetInstance();
+    G3000Manager& g3000_mgr = G3000Manager::GetInstance();
+    SPDLOG_INFO("---------------- step in charge_wait ----------------");
 
-    bool ret = dcm.QueryVoltageInCharge();
+    SPDLOG_INFO("+++ close discharge out");
+    bool ret = dcm.CloseDischargeOut();
+    if(false == ret){
+        ActionAfterFailure();
+        SPDLOG_ERROR("charge close DischargeOut return false");
+        return CapCheckStates::IDLE;
+    }
+
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    std::this_thread::sleep_for(5ms);
+    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
+    SPDLOG_INFO("+++ set DO2_OUT to 0");
+    std::this_thread::sleep_for(100ms);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        SPDLOG_ERROR("group is nullptr");
+        ActionAfterFailure();
+        return CapCheckStates::IDLE;      
+    }
+    float v_bat_min = 9999;
+    //等待温度
+    while(true) {
+        auto [t1_v, t2_v, relay_sts] = g3000_mgr.GetEnvData();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min] = group->GetDataForCapCheck();
+        float t_env = (t1_v + t2_v) / 2;
+        v_bat_min = v_min;
+        if(t_max > t_env + 1 ){
+            SPDLOG_INFO("charge wait because temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
+            std::this_thread::sleep_for(1000ms);
+            continue;
+        }else{
+            break;
+        }
+    }
+
+    ret = dcm.QueryVoltageInCharge();
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
         ActionAfterFailure();
@@ -22,35 +61,26 @@ CapCheckStates StateCharge::Do(){
     }
     float v_bus = dcm.GetChargeVolIn();
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
+    //todo invalidate
     SPDLOG_TRACE("+++ after query charge in vol as v_bus:{0}", v_bus);
+    std::this_thread::sleep_for(100ms);
 
-    //充电模块输出电压
+
     ret = dcm.QueryVoltageOutCharge();
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
         ActionAfterFailure();
-        SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 02");
+        SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 01");
         return CapCheckStates::IDLE;
     }
-
     float v_charge_out = dcm.GetChargeVolOut();
-    SPDLOG_TRACE("+++ after query charge out vol:{0}", v_charge_out);
+    //todo invalidate
+    SPDLOG_TRACE("+++ after query charge out vol as v_bus:{0}", v_charge_out);
 
-    if(v_charge_out > 56.8){
-        SPDLOG_INFO("------------------------>  state switch to CHARGE_CONST_V");
-        return CapCheckStates::CHARGE_CONST_V;
-    }
+    std::this_thread::sleep_for(100ms);
 
-    auto group = grp_mgr.GetGroup(gno);
-    if(nullptr == group){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-        ActionAfterFailure();
-        SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 04");
-        return CapCheckStates::IDLE;
-    }
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
     //涓流充电
-    if(v_min < 1.85 || (v_min > 6 && v_min < 11.1)){
+    if(v_bat_min < 1.85 || (v_bat_min > 6 && v_bat_min < 11.1)){
         return CapCheckStates::CHARGE_SMALL;
         SPDLOG_INFO("------------------------>  state switch to CHARGE_SMALL");
     }else {
@@ -84,16 +114,16 @@ void StateCharge::Reset(){
 }
 
 void StateCharge::ActionAfterFailure(){
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
-    SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-    auto &dcm = DcManager::GetInstance();
-    dcm.CloseDischargeIn();
-    dcm.CloseDischargeOut();
+    // CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    // Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    // std::this_thread::sleep_for(5ms);
+    // Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+    // SPDLOG_INFO("+++ set DO1_OUT to 0");
+    // std::this_thread::sleep_for(5ms);
+    // Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+    // auto &dcm = DcManager::GetInstance();
+    // dcm.CloseDischargeIn();
+    // dcm.CloseDischargeOut();
 }
 
 

@@ -22,6 +22,7 @@ public:
     std::tuple<uint8_t, uint8_t, uint8_t, uint8_t>  GetKState();
     void Clear() override;
     void Reset() override;
+    CapCheckStates PreCheck();
 
 private:
     CapCheckStates state_;      //对外的接口是BizState,要获取实际的具体状态,还需要GetStat()

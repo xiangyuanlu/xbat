@@ -26,153 +26,173 @@ namespace Capacity {
 
 CapCheckStates StateChargeConstI::Do(){
     int gno = CapacityCheck::GetInstance().GetGroupNo();
+
     auto& dcm = DcManager::GetInstance();
     auto& g_cfgm = Config::ConfigGroup::GetInstance();
     GroupManager& grp_mgr = GroupManager::GetInstance();
 
     auto g_info = g_cfgm.GetGroupInfo(gno);
     float std_info_cap = g_info.std_cap;
-        bool ret = dcm.QueryVoltageInCharge();
-        if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 01");
-            return CapCheckStates::IDLE;
-        }
-        float v_bus = dcm.GetChargeVolIn();
-        CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
-        CapacityCheck::GetInstance().Invalidate(0);
+//todo 异常,停在该阶段
 
-        SPDLOG_TRACE("+++ after query charge in vol as v_bus:{0}", v_bus);
-DebugStep();
-        //充电模块输出电压
-        ret = dcm.QueryVoltageOutCharge();
-        if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 02");
-            return CapCheckStates::IDLE;
-        }
-        float v_charge_out = dcm.GetChargeVolOut();
-        SPDLOG_TRACE("+++ after query charge out vol as v_bus:{0}", v_charge_out);
+    auto group = grp_mgr.GetGroup(gno);
+    if(nullptr == group){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        ActionAfterFailure();
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 04");
+        return CapCheckStates::IDLE;
+    }
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+    //涓流充电
+    float i_out_target = 0.2 * std_cap;
 
 
-        auto group = grp_mgr.GetGroup(gno);
-        if(nullptr == group){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 03");
-            return CapCheckStates::IDLE;
-        }
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
-        //涓流充电
-        float i_out_target = 0.2 * std_cap;
-DebugStep();
+    SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
+    bool ret = dcm.SetChargeCurrentOut(i_out_target);
+    if(false == ret){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+        ActionAfterFailure();
+        return CapCheckStates::IDLE;
+    }
+    std::this_thread::sleep_for(1000ms);
 
-        SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
-        ret = dcm.SetChargeCurrentOut(i_out_target);
-        if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 04");
-            ActionAfterFailure();
-            return CapCheckStates::IDLE;
-        }
-DebugStep();
+    SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
+    ret = dcm.SetChargeVolOut(56);
+    if(false == ret){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+        ActionAfterFailure();
+        return CapCheckStates::IDLE;
+    }
+    std::this_thread::sleep_for(1000ms);
 
-        SPDLOG_TRACE("+++ set charge out target vol:{0}", 54);
-        ret = dcm.SetChargeVolOut(54);
-        if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 05");
-            ActionAfterFailure();
-            return CapCheckStates::IDLE;
-        }
-DebugStep();
+    SPDLOG_TRACE("+++ open charge in");
+    dcm.OpenChargeIn();
 
-        dcm.OpenChargeIn();
-        dcm.OpenChargeOut();
+    SPDLOG_TRACE("+++ open charge out");
+    dcm.OpenChargeOut();
 
-    std::this_thread::sleep_for(20000ms);
+    SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
+    ret = dcm.SetChargeCurrentOut(i_out_target);
+    if(false == ret){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+        ActionAfterFailure();
+        return CapCheckStates::IDLE;
+    }
+    std::this_thread::sleep_for(2000ms);
+
+    SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
+    ret = dcm.SetChargeVolOut(56);
+    if(false == ret){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+        ActionAfterFailure();
+        return CapCheckStates::IDLE;
+    }
+    std::this_thread::sleep_for(10000ms);
+
 
     while(true){
-DebugStep();
 
-        float dc_temp = 100.0f;
-        bool ret = dcm.QueryTemp();
-        if(false == ret){
-            SPDLOG_INFO("+++ query temp no rsp");
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I-> IDLE 06");
-            return CapCheckStates::IDLE;
-        }
-        dc_temp = dcm.GetMaxTemp();
-        SPDLOG_INFO("+++ after query temp:{}", dc_temp);
-
-        if(dc_temp > 85){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+ 
+    //单体电池的最大温度是否超标
+        if(t_max > 85){
             dcm.CloseChargeOut();
             std::this_thread::sleep_for(1000ms);
             continue;
         }else{
             dcm.OpenChargeOut();
         }
-        std::this_thread::sleep_for(3000ms);
-DebugStep();
-
-        ret = dcm.QueryVoltageInCharge();
-        if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 07");
-            return CapCheckStates::IDLE;
-        }
-        v_bus = dcm.GetChargeVolIn();
-        CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
-        CapacityCheck::GetInstance().Invalidate(0);
-        SPDLOG_TRACE("+++ after query charge in vol as v_bus:{0}", v_bus);
-DebugStep();
 
         ret = dcm.QueryChargeCurrentOut();
         if(false == ret){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 08");
             ActionAfterFailure();
+            SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 01");
             return CapCheckStates::IDLE;
         }
-
         float i_charge_out = dcm.GetChargeCurrentOut();
-        SPDLOG_TRACE("+++ after query charge out i:{0}", i_charge_out);
+        i_out_target = 0.2 * std_cap;
+        float i_diff = i_out_target - i_charge_out;
+        if(fabs(i_diff) > 2){
+            SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
+            bool ret = dcm.SetChargeCurrentOut(i_out_target);
+            if(false == ret){
+                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+                ActionAfterFailure();
+                return CapCheckStates::IDLE;
+            }
+            std::this_thread::sleep_for(2000ms);
 
-        if(i_charge_out > 0.2 * std_cap * 1.2){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 09");
-            ActionAfterFailure();
-            return CapCheckStates::IDLE;
+            SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
+            ret = dcm.SetChargeVolOut(56);
+            if(false == ret){
+                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+                ActionAfterFailure();
+                return CapCheckStates::IDLE;
+            }
+            std::this_thread::sleep_for(10000ms);
         }
 
-        float current_ai = Tool::MeasureCurrentAi(gno);
-DebugStep();
 
-        ret = dcm.QueryVoltageOutCharge();
+        ret = dcm.QueryVoltageOutDischarge();
         if(false == ret){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+            SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 05");
             ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_CONST_I -> IDLE 10");
             return CapCheckStates::IDLE;
         }
-        v_charge_out = dcm.GetChargeVolOut();
-        SPDLOG_TRACE("+++ after query charge out vol as v_bus:{0}", v_charge_out);
+        float v_charge_out = dcm.GetChargeVolOut();
+        SPDLOG_TRACE("+++ after query charge out vol v:{0}", v_charge_out);
 
-        if(v_charge_out >= 54 && current_ai < 0.02 * std_cap){
-            SPDLOG_INFO("------------------------>  state switch to IDLE 11 v_charge_out:{0} ai:{1}", v_charge_out, current_ai);
+
+        ret = dcm.QueryTemp();
+        if(false == ret){
+            SPDLOG_INFO("+++ query temp no rsp");
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
             ActionAfterFailure();
+            SPDLOG_INFO("------------> CAP_CHARGE_SMALL-> IDLE 00");
             return CapCheckStates::IDLE;
+        }
+        float dc_temp = dcm.GetMaxTemp();
+        SPDLOG_INFO("+++ after query temp:{}", dc_temp);
+
+        float current_ai = Tool::MeasureCurrentAi(gno);
+
+        if(v_charge_out >= 56 && 0.02 * std_cap >  current_ai){
+            auto &dcm = DcManager::GetInstance();
+            dcm.CloseChargeOut();
+            std::this_thread::sleep_for(100ms);
+            dcm.CloseChargeIn();
+            std::this_thread::sleep_for(100ms);
+            while(true){
+
+                ret = dcm.QueryVoltageOutDischarge();
+                if(false == ret){
+                    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                    SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 05");
+                    ActionAfterFailure();
+                    return CapCheckStates::IDLE;
+                }
+                v_charge_out = dcm.GetChargeVolOut();
+                SPDLOG_TRACE("+++ after query charge out vol v:{0}", v_charge_out);
+                if(54 >= v_charge_out){
+                    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+                    std::this_thread::sleep_for(5ms);
+                    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+                    SPDLOG_INFO("+++ set DO1_OUT to 0");
+                    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+                    std::this_thread::sleep_for(100ms);
+                    return CapCheckStates::IDLE;
+                }
+            }
         }
     }
-
-    SPDLOG_INFO("------------------------>  state switch to IDLE 12");
-    ActionAfterFailure();
-    return CapCheckStates::IDLE;
 }
 
 CapCheckStates StateChargeConstI::Abort(){
@@ -197,16 +217,15 @@ void StateChargeConstI::Reset(){
 }
 
 void StateChargeConstI::ActionAfterFailure(){
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
-    SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     auto &dcm = DcManager::GetInstance();
-    dcm.CloseChargeIn();
     dcm.CloseChargeOut();
+    std::this_thread::sleep_for(100ms);
+    dcm.CloseChargeIn();
+    std::this_thread::sleep_for(100ms);
+
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+
+
     CapacityCheck::GetInstance().Invalidate(0);
 }
 

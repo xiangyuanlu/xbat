@@ -22,8 +22,8 @@ namespace Capacity {
         }
     };
 
-    enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS, XBUS_ERROR };
-    const std::string CapCheckFailedName[16] = {"-","dc回包错误","放电时间到","放电容量到","温度超标","自检失败","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","XBUS通信异常"};
+    enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS,LOAD_ILL ,XBUS_ERROR, BAT_V_ILL, BAT_T_ILL };
+    const std::string CapCheckFailedName[16] = {"-","dc回包错误","放电时间到","放电容量到","DC模块温度异常","自检失败","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","XBUS通信异常", "单体电池电压异常", "单体电池温度异常"};
 
     enum DcOpError {OP_SUCCESS, OP_BUS_NULL, OP_RSP_NULL, OP_TIME_OUT, OP_DATA_ERROR };
     const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR"};
