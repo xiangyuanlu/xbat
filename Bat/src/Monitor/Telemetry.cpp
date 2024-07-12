@@ -68,7 +68,7 @@ std::shared_ptr<Metric> Telemetry::GetterMetric(int pushTime) {
     prevMetric = m;
     return m;
   } else {
-    if (m->valType_) {
+    if (1 == m->valType_) {
       if ((std::abs(m->time_ - prevMetric->time_) > pushTime) ||
           std::fabs(m->val_.floatVal - prevMetric->val_.floatVal) > 0.00001) {
         prevMetric = m;
