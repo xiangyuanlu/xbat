@@ -1,4 +1,5 @@
 #include <mqtt/mqttClient.h>
+#include <UsbKey/ECCVerify.h>
 #include "Protobuf/XLink.pb.h"
 #include <spdlog/spdlog.h>
 #include <UtilString.h>
@@ -319,6 +320,12 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         xbat::BatchUpdateSetpointsRequest points;
         xbat::BatchUpdateSetpointsResponse ptsRsp;
         points.ParseFromArray(msg->payload, msg->payloadlen);
+
+        //todo
+        auto& ecc = ECCVerify::GetInstance();
+        bool isSucc = ecc.isVerifySucc(points);
+        //
+
         int size = points.setpoints().size();
         int rc = 0;
         auto& mm = MetricManager::GetInstance();

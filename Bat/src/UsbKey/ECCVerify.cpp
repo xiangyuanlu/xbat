@@ -1,83 +1,79 @@
 #include <UsbKey/ECCVerify.h>
 #include <ctime>
-#include <strstream>
+#include <sstream>
 #include <iostream>
-#include <vector>
-#include <stdexcept>
 #include <cinatra/nlohmann_json.hpp>
 #include <spdlog/spdlog.h>
-// #include <variant>
-
-using namespace nlohmann;
+#include "Capacity/CapacityCheck.h"
 
 namespace Xbat {
 
-std::string ECCVerify::mapToString(const std::map< std::string, std::string >& mp)
+ECCVerify &ECCVerify::GetInstance() {
+    static ECCVerify msg;
+    return msg;
+}
+
+std::string ECCVerify::vecToString(const std::vector<float>& vec)
 {
     std::stringstream ss;
-    bool first = true;
-    for(auto& pair : mp)
+    for(auto i = 0; i < vec.size(); ++i)
     {
-        if(!first)
+        ss << vec[i];
+        if(i < vec.size() - 1)
         {
             ss << ",";
         }
-        ss << pair.first << ":" << pair.second;
-        first = false;
     }
     return ss.str();
 }
 
-bool ECCVerify::isVerifySucc() {
+bool ECCVerify::isVerifySucc(xbat::BatchUpdateSetpointsRequest& pointsReq)
+{
+    SPDLOG_INFO(" #############  开始 ECC 鉴权 ############# ");
     std::unique_lock<std::mutex> lk(mtxVerify);
 
     nlohmann::json jsObj = nlohmann::json::object();
 
-    mqu = MetricManager::GetInstance().AddMetricQueue();
-    auto teles = mqu->GetTelemetry();
-    auto metrics = mqu->GetMetrics();
-    for (auto i = 0; i < metrics.size(); i++) {
-        if(metrics[i]->ID() == "0_17_3_8_0")    //sign校验值
+    auto nameSize = pointsReq.name().size();    //device id
+    for (int i = 0; i < pointsReq.setpoints().size(); i++)
+    {
+        xbat::Setpoint pt = pointsReq.setpoints()[i];
+        std::string resId = pt.name();   //resource_id
+        auto resIdSize = pt.name().size();
+        std::string standard_id = resId.substr(nameSize + 1, resIdSize - 1);
+        if(standard_id == signa)
         {
-            jsObj["pbSignature"] = metrics[i]->ValueTxt();
-            break;
+            SPDLOG_INFO(" pbSignature = {} ", pt.value());
+            jsObj["pbSignature"] = pt.value();
+        }
+        if( standard_id == curDischarge || standard_id == timeDischarge || standard_id == volDischarge 
+            || standard_id == volGroupThr || standard_id == volBatThr || standard_id == temBatThr )
+        {
+            myVec.emplace_back( std::stof(pt.value()) );
         }
     }
-    for (auto te : teles) {
-        if(te->PID() == "0_18" || te->PID() == "0_19")  //核容
-        {
-            for(auto me : metrics)
-            {
-                if(me->ID() == te->ID())
-                {
-                    mymap.insert( make_pair(me->ID(), me->ValueTxt()) );
-                }
-            }
-        }
-    }
-
-    jsObj["pbData"] = mapToString(mymap);
-    spdlog::info("post payload, jsObj={}", jsObj.dump());
+    std::sort(myVec.begin(), myVec.end());
+    jsObj["pbData"] = vecToString(myVec);
+    SPDLOG_INFO("post payload, jsObj={}", jsObj.dump());
 
     std::string eccVerifyUrl = "http://127.0.0.1:1300/api/GetECCVerify";    //ECC公钥验签
     auto client = cinatra::client_factory::instance().new_client();
-    response_data resp = client->post(eccVerifyUrl, jsObj.dump());
+    cinatra::response_data resp = client->post(eccVerifyUrl, jsObj.dump());
+    client->close();
     nlohmann::json jsonResp = nlohmann::json::parse(resp.resp_body);
     if(jsonResp.contains("code"))
     {
         nlohmann::json code = jsonResp["code"];
         if(code == 0)
         {
-            spdlog::info(" ECC鉴权成功 ");
-            return true;  //成功/失败,要上报结果,不区分topic
+            SPDLOG_INFO(" ECC鉴权成功 ");
+            return true;
         }
         else{
-            spdlog::info(" ECC鉴权失败 ");
+            SPDLOG_ERROR(" ECC鉴权失败, code:{} ", code);
             return false;
         }
     }
-    // client->close();
-
     return false;
 }
 

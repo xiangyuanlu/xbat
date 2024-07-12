@@ -113,6 +113,26 @@ namespace cinatra {
             return result;
         }
 
+        void close(bool close_ssl = true) {
+            boost::system::error_code ec;
+            if (close_ssl) {
+#ifdef CINATRA_ENABLE_SSL
+                if (ssl_stream_) {
+                    ssl_stream_->shutdown(ec);
+                    ssl_stream_ = nullptr;
+                }
+#endif
+            }
+
+            if (!has_connected_)
+                return;
+
+            has_connected_ = false;
+            timer_.cancel(ec);
+            socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
+            socket_.close(ec);
+        }
+
         template<typename _Callback>
         auto async_get(std::string uri, _Callback&& cb) {
             return async_request(http_method::GET, std::move(uri), std::forward<_Callback>(cb), req_content_type::json, timeout_seconds_);
@@ -855,25 +875,25 @@ namespace cinatra {
             }
         }
 
-        void close(bool close_ssl = true) {
-            boost::system::error_code ec;
-            if (close_ssl) {
-#ifdef CINATRA_ENABLE_SSL
-                if (ssl_stream_) {
-                    ssl_stream_->shutdown(ec);
-                    ssl_stream_ = nullptr;
-                }
-#endif
-            }
+//         void close(bool close_ssl = true) {
+//             boost::system::error_code ec;
+//             if (close_ssl) {
+// #ifdef CINATRA_ENABLE_SSL
+//                 if (ssl_stream_) {
+//                     ssl_stream_->shutdown(ec);
+//                     ssl_stream_ = nullptr;
+//                 }
+// #endif
+//             }
 
-            if (!has_connected_)
-                return;
+//             if (!has_connected_)
+//                 return;
 
-            has_connected_ = false;
-            timer_.cancel(ec);
-            socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
-            socket_.close(ec);
-        }
+//             has_connected_ = false;
+//             timer_.cancel(ec);
+//             socket_.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
+//             socket_.close(ec);
+//         }
 
         void reset_timer() {
             if (timeout_seconds_ == 0 || promise_) {
