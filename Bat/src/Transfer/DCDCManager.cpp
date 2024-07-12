@@ -683,7 +683,7 @@ bool DCDCManager::FirstCheck(int gno){
     float current_ai = MeasureCurrentAi(gno);
 
     if (nullptr != group ){
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level,r_max] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level,r_max, t_min] = group->GetDataForCapCheck();
         if (fabs( current_ai) > 5 || t_max > ((t2+t1) / 2 + 5) || gv < 43.2){
             SPDLOG_INFO("first check failed gi:{0} t_max:{1} t1:{2} t2:{3} gv:{4}", current_ai, t_max, t1,t2, gv);
             cap_check_info.check_failed = SELF_FAILED;
@@ -781,7 +781,7 @@ void DCDCManager::MeasureK1K2(int gno){
   auto group = grp_mgr.GetGroup(gno);
 
   if (nullptr != group ){
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
     SPDLOG_ERROR("++++++++++++ std_cap:{0}  i_g:{1}  v_g:{2}  cap_info_v:{3}", std_cap, gi, gv, cap_check_info.v_group);
     cap_check_info.r_k1 = fabs((cap_check_info.v_bus - cap_check_info.v_group ) / current_ai);
     if(fabs(cap_check_info.v_bus - cap_check_info.v_group) > 1.0f){
@@ -1181,7 +1181,7 @@ string DCDCManager::GetAlarmD1(int gno){
         // d1_alarm = "告警";
         return d1_alarm;
     }
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
     float v_bus = GetVoltageInCharge();
     if(!d1_alarm.empty()){
         if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.9f){
@@ -1199,7 +1199,7 @@ string DCDCManager::GetAlarmK1(int gno){
         // k1_alarm = "告警";
         return k1_alarm;
     }
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
     float v_bus = GetVoltageInCharge();
     if(!k1_alarm.empty()){
         if( FLOAT_MAX != v_bus && fabs(v_bus - gv) < 0.005f){
@@ -1269,7 +1269,7 @@ void DCDCManager::StatusCheck(){
             }
 
             //设备运行异常停止
-            auto[cap_std, ig, vg, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+            auto[cap_std, ig, vg, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
             if((v_level - v_min > 0.5) ||
                 (t_max - t_level > 5) ||
                 (GetTempMax() > 85)  ||
@@ -1378,7 +1378,7 @@ CapCheckInfo DCDCManager::GetCheckInfo(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = grp_mgr.GetGroup(gno);
     if (nullptr != group ){
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
         cap_check_info.v_group = gv;
         cap_check_info.i_load = gi;
         cap_check_info.volume = std_cap;

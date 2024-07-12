@@ -302,7 +302,7 @@ void CheckCapacity::RefreshCheckData(){
           break;
         }
         //判断异常,异常跳转到等待补充CHARGE_WAIT
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, t_min] = group->GetDataForCapCheck();
         if((v_level - v_min > 0.5) ||
             (t_max - t_level > 5) ||
             (dcdc_mgr.GetTempMax() > 85)
