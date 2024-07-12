@@ -22,6 +22,7 @@ public:
     std::tuple<uint8_t, uint8_t, uint8_t, uint8_t>  GetKState();
     void Clear() override;
     void Reset() override;
+    CapCheckStates AbortAction() override;
     CapCheckStates PreCheck();
 
 private:

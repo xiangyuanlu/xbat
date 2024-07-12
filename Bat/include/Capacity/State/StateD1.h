@@ -16,6 +16,7 @@ public:
     void Clear() override;
     void Reset() override;
     void ActionAfterFailure();
+    CapCheckStates AbortAction() override;
 
 private:
     CapCheckStates state_;      //对外的接口是BizState,要获取实际的具体状态,还需要GetStat()

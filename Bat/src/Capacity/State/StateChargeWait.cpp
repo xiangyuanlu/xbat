@@ -26,5 +26,9 @@ void StateChargeWait::Clear(){
 void StateChargeWait::Reset(){
 }
 
+CapCheckStates StateChargeWait::AbortAction(){
+    return CapCheckStates::IDLE;
+}
+
 }
 }

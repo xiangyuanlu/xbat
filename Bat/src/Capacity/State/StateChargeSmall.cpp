@@ -190,6 +190,9 @@ void StateChargeSmall::ActionAfterFailure(){
     dcm.CloseChargeOut();
 }
 
+CapCheckStates StateChargeSmall::AbortAction(){
+    return CapCheckStates::IDLE;
+}
 
 }
 }

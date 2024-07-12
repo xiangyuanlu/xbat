@@ -46,7 +46,7 @@ class CapacityCheck{
     std::mutex mtx_state_;
     //设置当前状态,具体的业务,比如dcMgr的调用,由State完成.
     shared_ptr<StateBiz> state_cur_;
-    CapCheckStates state_dest_idx_; //目标状态,KD测试时,目标状态是D1,核容时,目标是恒流冲
+    CapCheckStates state_dest_idx_ = CapCheckStates::IDLE; //目标状态,KD测试时,目标状态是D1,核容时,目标是恒流冲
     bool state_set_ = false;          //用户通过web操作设置了核容状态
     int64_t tm_start_;
     int64_t tm_stop_;

@@ -143,6 +143,8 @@ void StateChargeConstV::ActionAfterFailure(){
     dcm.CloseChargeOut();
 }
 
-
+CapCheckStates StateChargeConstV::AbortAction(){
+    return CapCheckStates::IDLE;
+}
 }
 }

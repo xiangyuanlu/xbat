@@ -13,6 +13,7 @@ public:
     CapCheckStates Abort() override;
     CapCheckStates GetState() override;
     void SetCapCheck(std::shared_ptr<CapacityCheck> cc) override;
+    CapCheckStates AbortAction() override;
 
     void Clear() override;
     void Reset() override;

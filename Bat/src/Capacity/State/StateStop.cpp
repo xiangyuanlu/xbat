@@ -23,5 +23,9 @@ void StateStop::Clear(){
 void StateStop::Reset(){
 }
 
+CapCheckStates StateStop::AbortAction(){
+    return CapCheckStates::IDLE;
+}
+
 }
 }

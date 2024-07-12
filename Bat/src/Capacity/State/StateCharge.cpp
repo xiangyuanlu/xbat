@@ -13,7 +13,7 @@ CapCheckStates StateCharge::Do(){
     auto& dcm = DcManager::GetInstance();
     GroupManager& grp_mgr = GroupManager::GetInstance();
     G3000Manager& g3000_mgr = G3000Manager::GetInstance();
-    SPDLOG_INFO("---------------- step in charge_wait ----------------");
+    SPDLOG_INFO("--------------------------------start charge wait---");
 
     SPDLOG_INFO("+++ close discharge out");
     bool ret = dcm.CloseDischargeOut();
@@ -126,6 +126,9 @@ void StateCharge::ActionAfterFailure(){
     // dcm.CloseDischargeOut();
 }
 
+CapCheckStates StateCharge::AbortAction(){
+    return CapCheckStates::IDLE;
+}
 
 }
 }

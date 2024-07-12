@@ -229,6 +229,9 @@ void StateChargeConstI::ActionAfterFailure(){
     CapacityCheck::GetInstance().Invalidate(0);
 }
 
+CapCheckStates StateChargeConstI::AbortAction(){
+    return CapCheckStates::IDLE;
+}
 
 }
 }

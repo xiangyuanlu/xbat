@@ -18,6 +18,7 @@ static const string PARAM_GROUP_NAME = "1_0_1";
 
 CapacityCheck::CapacityCheck(){
   auto idle = std::make_shared<StateIdle>();
+  states_[CapCheckStates::STOP] = idle;
   states_[CapCheckStates::IDLE] = idle;
   auto kk = std::make_shared<StateK>();
   states_[CapCheckStates::K1K2] = kk;
@@ -167,73 +168,73 @@ void CapacityCheck::InitTelemetry() {
       return make_shared<Metric>(0, 1);
     });
 
-    AddTelemetry(pid, "3_1001_0", "组1放电电流设置", "float", "A ",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].i_discharge, 1); },
-                 [&](string args) -> int {
-                     check_param_[i].i_discharge = atof(args.c_str());
-                     return 0;
-    });
-    AddTelemetry(pid, "3_1002_0", "组1放电时长设置", "float", "h",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].time_discharge, 1); },
-                 [&](string args) -> int {
-                     check_param_[i].time_discharge = atof(args.c_str());
-                     return 0;
-    });
-    AddTelemetry(pid, "3_1003_0", "组1放电容量设置", "float", "h",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].vol_discharge, 1); },
-                 [&](string args) -> int {
-                     check_param_[i].vol_discharge = atof(args.c_str());
-                     return 0;
-    });
-    AddTelemetry(pid, "3_1004_0", "组1蓄电池放电终止个数", "int", "",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-                 [&](string args) -> int {
-                     int n  = atoi(args.c_str());
-                     return 0;
-    });
+    // AddTelemetry(pid, "3_1001_0", "组1放电电流设置", "float", "A ",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].i_discharge, 1); },
+    //              [&](string args) -> int {
+    //                  check_param_[i].i_discharge = atof(args.c_str());
+    //                  return 0;
+    // });
+    // AddTelemetry(pid, "3_1002_0", "组1放电时长设置", "float", "h",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+    //              [&](string args) -> int {
+    //                  check_param_[i].time_discharge = atof(args.c_str());
+    //                  return 0;
+    // });
+    // AddTelemetry(pid, "3_1003_0", "组1放电容量设置", "float", "h",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].vol_discharge, 1); },
+    //              [&](string args) -> int {
+    //                  check_param_[i].vol_discharge = atof(args.c_str());
+    //                  return 0;
+    // });
+    // AddTelemetry(pid, "3_1004_0", "组1蓄电池放电终止个数", "int", "",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+    //              [&](string args) -> int {
+    //                  int n  = atoi(args.c_str());
+    //                  return 0;
+    // });
 
-    AddTelemetry(pid, "3_1005_0", "组1蓄电池组放电终止电压", "float", "",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_group_thr, 1); },
-                 [&](string args) -> int {
-                      check_param_[i].v_group_thr = atof(args.c_str());
-                     return 0;
-    });
+    // AddTelemetry(pid, "3_1005_0", "组1蓄电池组放电终止电压", "float", "",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_group_thr, 1); },
+    //              [&](string args) -> int {
+    //                   check_param_[i].v_group_thr = atof(args.c_str());
+    //                  return 0;
+    // });
 
 
-    AddTelemetry(pid, "3_1006_0", "组1蓄电池组单体终止电压", "float", "",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_bat_thr, 1); },
-                 [&](string args) -> int {
-                      check_param_[i].v_bat_thr = atof(args.c_str());
-                     return 0;
-    });
-    AddTelemetry(pid, "3_1007_0", "组1蓄电池组单体终止温度", "float", "℃",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].t_bat_thr, 1); },
-                 [&](string args) -> int {
-                      check_param_[i].t_bat_thr = atof(args.c_str());
-                     return 0;
-    });
-    AddTelemetry(pid, "3_1009_0", "组1核容测试开关", "int", "",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-                 [&](string args) -> int {
-                   int sw = atoi(args.c_str());
-                   if(1 == sw){
-                     CapCheck(1);
-                   }else if(0 == sw){
-                     StopCheck(1);
-                   }
-                  return 0;
-    });
-    AddTelemetry(pid, "3_1010_0", "组1K/D测试开关", "int", "",
-                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-                 [&](string args) -> int {
-                   int sw = atoi(args.c_str());
-                   if(1 == sw){
-                     KdCheck(1);
-                   }else if(0 == sw){
-                     StopCheck(1);
-                   }
-                  return 0;
-    });
+    // AddTelemetry(pid, "3_1006_0", "组1蓄电池组单体终止电压", "float", "",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_bat_thr, 1); },
+    //              [&](string args) -> int {
+    //                   check_param_[i].v_bat_thr = atof(args.c_str());
+    //                  return 0;
+    // });
+    // AddTelemetry(pid, "3_1007_0", "组1蓄电池组单体终止温度", "float", "℃",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].t_bat_thr, 1); },
+    //              [&](string args) -> int {
+    //                   check_param_[i].t_bat_thr = atof(args.c_str());
+    //                  return 0;
+    // });
+    // AddTelemetry(pid, "3_1009_0", "组1核容测试开关", "int", "",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+    //              [&](string args) -> int {
+    //                int sw = atoi(args.c_str());
+    //                if(1 == sw){
+    //                  CapCheck(1);
+    //                }else if(0 == sw){
+    //                  StopCheck(1);
+    //                }
+    //               return 0;
+    // });
+    // AddTelemetry(pid, "3_1010_0", "组1K/D测试开关", "int", "",
+    //              [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+    //              [&](string args) -> int {
+    //                int sw = atoi(args.c_str());
+    //                if(1 == sw){
+    //                  KdCheck(1);
+    //                }else if(0 == sw){
+    //                  StopCheck(1);
+    //                }
+    //               return 0;
+    // });
     //1-24节
     for (int j =1;j <25; j++){
       auto b_id = fmt::format("{:0>{}}", j, 2);
@@ -284,16 +285,19 @@ void CapacityCheck::InitTelemetry() {
 
 
   int CapacityCheck::Invalidate(int mod) {
+    return 0;
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
     if (mod == 0) {
-      m = tele.second->GetterMetric(valuePushMax_);
+      SPDLOG_ERROR("before get id:{0}  push:{1}", tele.first, valuePushMax_);
+      m = tele.second->GetterMetric(0);
+      SPDLOG_ERROR("after id:{0}", tele.first);
     } else {
       m = tele.second->GetterMetric();
     }
     if (m != nullptr) {
-      SPDLOG_ERROR("++++++cap_check publish id:{0}", m->ID());
-      MetricManager::GetInstance().AddMetric(m);
+      // SPDLOG_ERROR("++++++cap_check publish id:{0}", m->ID());
+      // MetricManager::GetInstance().AddMetric(m);
     }
   }
   return 0;
@@ -370,26 +374,84 @@ void CapacityCheck::StopCheck(int gno){
   }
 }
 
+// void CapacityCheck::workLoop(){
+//   while ((true)){
+//     if(nullptr != state_cur_){
+//       SPDLOG_ERROR("state ids :{0}", state_cur_->GetState());
+
+//       auto idx_nxt = state_cur_->Do();
+//       SPDLOG_ERROR("state next ids :{0} dst:{1}", idx_nxt, state_dest_idx_);
+//       {
+//         std::lock_guard<std::mutex> lk(mtx_state_);
+//         if(false == state_set_){  //依据状态机自动跳转状态
+//           if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
+//             idx_nxt = CapCheckStates::IDLE;
+//           }
+//           state_cur_ = states_[idx_nxt];
+//           SPDLOG_ERROR("after  cur state idx :{0}  state:{1}",idx_nxt, state_cur_->GetState());
+//         }else{                    //用户web页面触发状态更新
+//           state_set_ = false;
+//         }
+//       }
+//     }else{
+//         std::this_thread::sleep_for(1000ms);
+//     }
+//   }
+// }
+
+
 void CapacityCheck::workLoop(){
+  CapCheckStates idx_nxt = CapCheckStates::IDLE;
   while ((true)){
     if(nullptr != state_cur_){
-      auto idx_nxt = state_cur_->Do();
-      {
-        std::lock_guard<std::mutex> lk(mtx_state_);
-        if(false == state_set_){  //依据状态机自动跳转状态
-          if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
-            idx_nxt = CapCheckStates::IDLE;
-          }
+      // SPDLOG_ERROR("state ids :{0}", state_cur_->GetState());
+      idx_nxt = state_cur_->Do();
+      if(true ==  state_set_){
+        state_set_ = false;
+        std::lock_guard<std::mutex> lk(mtx_state_);{
           state_cur_ = states_[idx_nxt];
-        }else{                    //用户web页面触发状态更新
-          state_set_ = false;
         }
+        // SPDLOG_ERROR("state true after do cur_stat:{0} nxt:{1}  dst:{2}", state_cur_->GetState(), idx_nxt, state_dest_idx_);
+      }else{
+          std::lock_guard<std::mutex> lk(mtx_state_);{
+            if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
+              idx_nxt = CapCheckStates::IDLE;
+            }
+            if(false == state_set_){
+              state_cur_ = states_[idx_nxt];
+            }
+          }
+          // SPDLOG_ERROR("state false  cur state idx :{0}  state:{1}",idx_nxt, state_cur_->GetState());
       }
     }else{
         std::this_thread::sleep_for(1000ms);
     }
   }
 }
+
+// void CapacityCheck::workLoop(){
+//   CapCheckStates idx_nxt  = CapCheckStates::IDLE;
+//   while ((true)){
+//     if(nullptr != state_cur_){
+//       SPDLOG_ERROR("state ids :{0}", state_cur_->GetState());
+//       if(true == state_set_){
+//         state_set_ = false;
+//         idx_nxt = state_cur_->Do();
+//       }else{
+//           idx_nxt = state_cur_->Do();
+//           if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
+//             idx_nxt = CapCheckStates::IDLE;
+//           }
+//           state_cur_ = states_[idx_nxt];
+//           SPDLOG_ERROR("after  cur state idx :{0}  state:{1}",idx_nxt, state_cur_->GetState());
+//       }
+//       SPDLOG_ERROR("state next ids :{0} dst:{1}  set:{2}", idx_nxt, state_dest_idx_, state_set_);
+//     }else{
+//       std::this_thread::sleep_for(1000ms);
+//       continue;
+//     }
+//   }
+// }
 
 // struct CapCheckInfo{
 //   int group;

@@ -13,8 +13,8 @@ namespace Capacity {
     const uint16_t DC_CHARGE_TYPE = 0X64;
     const uint16_t DC_DISCHARGE_TYPE = 0X60;
     //核容需要,阶段分得更细
-    enum CapCheckStates {IDLE, STOP, K1K2, D1, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
-    const std::string CapCheckStatusName[16] = {"空闲", "核容停止","KD测试", "KD测试","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
+    enum CapCheckStates {STOP,IDLE, K1K2, D1, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
+    const std::string CapCheckStatusName[16] = {"核容停止","空闲", "KD测试", "KD测试","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
     struct EnumClassHash{
         template <typename T>
         std::size_t operator()(T t)const{
@@ -22,8 +22,9 @@ namespace Capacity {
         }
     };
 
-    enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS,LOAD_ILL ,XBUS_ERROR, BAT_V_ILL, BAT_T_ILL };
-    const std::string CapCheckFailedName[16] = {"-","dc回包错误","放电时间到","放电容量到","DC模块温度异常","自检失败","预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","XBUS通信异常", "单体电池电压异常", "单体电池温度异常"};
+    enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,USER_STOP,EMERGENT_STOP,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS,LOAD_ILL ,XBUS_ERROR, BAT_V_ILL, BAT_T_ILL };
+    const std::string CapCheckFailedName[26] = {"-","dc回包错误","放电时间到","放电容量到","DC模块温度异常","自检失败","用户停止","紧急停止",
+        "预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","XBUS通信异常", "单体电池电压异常", "单体电池温度异常"};
 
     enum DcOpError {OP_SUCCESS, OP_BUS_NULL, OP_RSP_NULL, OP_TIME_OUT, OP_DATA_ERROR };
     const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR"};

@@ -7,6 +7,8 @@ namespace Capacity {
 
 
 CapCheckStates StateDischarge::Do(){
+    SPDLOG_INFO("--------------------------------start Discharge---");
+
     time_t tm_start = time(NULL);
     time_t tm_i_last = time(NULL);
     time_t tm_last = time(NULL);
@@ -25,65 +27,98 @@ CapCheckStates StateDischarge::Do(){
     SPDLOG_INFO("discharge_begin tm_start:{0}  tm_discharge:{1}", tm_start, tm_discharge);
 
     float v_bus = dcm.GetDischargeVolOut();
-    SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
+    SPDLOG_INFO("after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     //开始计算放电时间
     CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);;
-    CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_DISCHARGE;
+    CapacityCheck::GetInstance().Invalidate(0);
     std::this_thread::sleep_for(100ms);
-DebugStep();
+    
+    DebugStep();
     SPDLOG_INFO("+++ set discharge out i:{0}", i_next);
     bool ret = dcm.SetDischargeCurrentOut(i_next);
     if(false == ret){
-        SPDLOG_INFO("set discharge out return false jump to dile");
+        SPDLOG_ERROR("------------------> Discharge -> charge set charge out i rsp null");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CAP_CHARGE;
     }
+
     std::this_thread::sleep_for(1000ms);
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
     if(false == ret){
+        SPDLOG_INFO("set discharge out vol return false jump to charge wait");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CAP_CHARGE;
     }
-    std::this_thread::sleep_for(20000ms);
+    // std::this_thread::sleep_for(20000ms);
+    for (int i = 0; i < 5; i++){
+        bool ret_5 = dcm.QueryTemp();
+        if(false == ret_5){
+            SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
+            ActionAfterFailure();
+            return CapCheckStates::IDLE;
+        }
+        float temp = dcm.GetMaxTemp();
+        CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+        CapacityCheck::GetInstance().Invalidate(0);
+        SPDLOG_TRACE("after query dc temp max:{0}", temp);
+        std::this_thread::sleep_for(4000ms);
+        if(true == abort_){
+            return AbortAction();
+        }
+    }
 
-    tm_start = time(NULL);
-    time_t tm_end = tm_start;
+
+//30s横刘
+    time_t tm_i_b = time(NULL);
+    time_t tm_i_e = time(NULL);
+    //用于判断市电掉电的时间
+    time_t tm_i_drop_b = time(NULL);
+    time_t tm_i_drop_e = time(NULL);
     while (true){
         //after set 100
         if(true == abort_){
             SPDLOG_INFO("abort receive");
-            ActionAfterFailure(); 
-            return CapCheckStates::IDLE;
+            return AbortAction(); 
         }
 DebugStep();
-        tm_end = time(NULL);
         float current_ai = Tool::MeasureCurrentAi(gno);
         float last_ai = current_ai;
+        auto group = grp_mgr.GetGroup(gno);
+        if(nullptr == group){
+            SPDLOG_ERROR("------------------> Discharge -> charge wait because no group");
+            ActionAfterFailure();
+            return CapCheckStates::CAP_CHARGE;                 
+        }
+        float i_3 = group->GetGroupILoad();
+        float i_3_last = i_3;
+        tm_i_drop_b = time(NULL);
+
+
         //电流不足
         if( current_ai > -i_dis +1){
-            if(tm_end - tm_start > 30){
+            if(tm_i_e - tm_i_b > 30){
                 SPDLOG_INFO("current_ai > -i_dis +1 more than 30 seconds");
                 ActionAfterFailure();
-                return CapCheckStates::IDLE;                
+                return CapCheckStates::CAP_CHARGE;                
             }
             i_next = i_next + 1;
             SPDLOG_INFO("+++ set discharge out because i_dest:{0} i_nxt:{1} current_ai:{3}",i_dis, i_next, current_ai);
             ret = dcm.SetDischargeCurrentOut(i_next);
             if(false == ret){
-                SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to dile");
+                SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to charge wait");
                 ActionAfterFailure();
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-                return CapCheckStates::IDLE;
+                return CapCheckStates::CAP_CHARGE;
             }
             std::this_thread::sleep_for(2000ms);
         }else if( current_ai < -i_dis -1) {
-            if(tm_end - tm_start > 30){
+            if(tm_i_e - tm_i_b > 30){
                 SPDLOG_INFO("current_ai > -i_dis +1 more than 30 seconds");
                 ActionAfterFailure();
-                return CapCheckStates::IDLE;                
+                return CapCheckStates::CAP_CHARGE;                
             }
             i_next = i_next - 1;
             SPDLOG_INFO("+++ set discharge out because i_dest:{0} i_nxt:{1} current_ai:{3}",i_dis, i_next, current_ai);
@@ -92,10 +127,11 @@ DebugStep();
                 SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to dile");
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
                 ActionAfterFailure();
-                return CapCheckStates::IDLE;
+                return CapCheckStates::CAP_CHARGE;
             }
             std::this_thread::sleep_for(2000ms);
         }else{
+            tm_i_e = tm_i_b;
             std::this_thread::sleep_for(1000ms);           
         }
 
@@ -127,16 +163,7 @@ DebugStep();
             return CapCheckStates::CAP_CHARGE;
         }
         tm_last = tm_now;
-        // if(fabs (current_ai ) < i_dis * 0.9){
-        //     if((tm_now - tm_i_last) > 60){
-        //         SPDLOG_INFO("i too low i:{0}  i_dis:{1}", current_ai, i_dis);
-        //         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::CAP_I_WEAK;
-        //         ActionAfterFailure();
-        //         return CapCheckStates::IDLE;
-        //     }
-        // }else{
-        //     tm_i_last = tm_now;
-        // }
+
         bool ret_5 = dcm.QueryTemp();
         if(false == ret_5){
             SPDLOG_INFO("+++ query temp return false, jump to idle");
@@ -148,10 +175,6 @@ DebugStep();
         CapacityCheck::GetInstance().Invalidate(0);
 
 
-        auto group = grp_mgr.GetGroup(gno);
-        float i_3 = 0;
-        float i_3_last =i_3;
-        if (nullptr != group ){
             auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
             //电池电压异常跌落
             if(v_level - v_min > 0.5){
@@ -193,11 +216,12 @@ DebugStep();
             float i_2 = dcm.GetDischargeCurrentOut();
             i_3 = group->GetGroupILoad();
             current_ai = Tool::MeasureCurrentAi(gno);
-            SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3}", i_2, i_3,current_ai, i_dis);
+            tm_i_drop_e = time(NULL);
+            SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3} ", i_2, i_3,current_ai, i_dis);
 
         //市电掉电, 3A/s
-        if(1 >= fabs(i_2 - i_3) && (current_ai - last_ai >= 3)){
-            SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}", i_2, i_3, current_ai, last_ai);
+        if(1 >= fabs(i_2 - i_3) && (((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
+            SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
             CapacityCheck::GetInstance().Invalidate(0);
             dcm.CloseDischargeOut();
@@ -213,7 +237,7 @@ DebugStep();
             //退回在线放电
         }
         //负载异常 3A/s
-        if(i_3 - i_3_last > 3){ 
+        if(((i_3 - i_3_last)/(tm_i_drop_e - tm_i_drop_b)) > 3){ 
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::LOAD_ILL;
             CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}", i_2, i_3, current_ai, last_ai);
@@ -238,7 +262,7 @@ DebugStep();
         }
 
 
-        time_t tm_now = std::time(NULL);
+        tm_now = std::time(NULL);
         if(fabs (current_ai ) < i_dis * 0.9){
             if((tm_now - tm_i_last) > 60){
                 SPDLOG_INFO("i too low i:{0}  i_dis:{1}", current_ai, i_dis);
@@ -255,23 +279,18 @@ DebugStep();
                 ActionAfterFailure();
                 return CapCheckStates::CAP_CHARGE;
             }
+            if(v_min > 6 && v_min < c_param.v_bat_thr){
+                SPDLOG_INFO("bat v_min too small v_min:{0}", v_min);
+                ActionAfterFailure();
+                return CapCheckStates::CAP_CHARGE;
+            }
             //todo 
             if(t_max > 85 || t_max > c_param.t_bat_thr){
                 SPDLOG_INFO("bat temp too high v_level:{0}  v_min:{1}", v_level, v_min);
                 ActionAfterFailure();
                 return CapCheckStates::IDLE;
             }
-            // if(r_max > c_param.t_bat_thr){
-            //     SPDLOG_INFO("bat temp too high v_level:{0}  v_min:{1}", v_level, v_min);
-            //     ActionAfterFailure();
-            //     return CapCheckStates::IDLE;
-            // }
 
-        }else{
-            SPDLOG_INFO("group is null ptr no:{0}", gno);
-            ActionAfterFailure();
-            return CapCheckStates::IDLE;
-        }
 DebugStep();
 
 
@@ -320,9 +339,6 @@ DebugStep();
 
 DebugStep();
 
-
-
-
     }
     SPDLOG_INFO("------------> state switch to CAP_CHARGE");
     ActionAfterFailure();
@@ -370,6 +386,15 @@ void StateDischarge::Clear(){
 
 void StateDischarge::Reset(){
 }
+
+CapCheckStates StateDischarge::AbortAction(){
+    abort_ = false;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
+    CapacityCheck::GetInstance().Invalidate(0);
+    return CapCheckStates::CAP_CHARGE;
+}
+
 
 }
 }
