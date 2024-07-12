@@ -303,11 +303,11 @@ shared_ptr<Request> Xbus::getReq(int addr) {
 
 shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   auto req = make_shared<Request>(addr, cmd);
-  if (spdlog::default_logger()->level() <= spdlog::level::trace) {
-    SPDLOG_TRACE("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
-  }else if(spdlog::default_logger()->level() == spdlog::level::debug) {
-    SPDLOG_DEBUG("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
-  }
+  // if (spdlog::default_logger()->level() <= spdlog::level::trace) {
+  //   SPDLOG_TRACE("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
+  // }else if(spdlog::default_logger()->level() == spdlog::level::debug) {
+  //   SPDLOG_DEBUG("XBUS{0} Send data:{1} cmd:{2}", portIndex_ + 1, req->Dump().c_str(), cmd);
+  // }
 
   serialPort_->Write(req->frm_, req->frmLen_);
   setReq(addr, req);
@@ -426,34 +426,34 @@ void Xbus::recvLoop() {
   int length = 0;
 
   auto f_trace_pkg = [&](){
-    std::array<char, 256> rh;
-    rh.fill(0);
-    std::memcpy(rh.data(), frm, frmLen);
-    if(spdlog::default_logger()->level() <= spdlog::level::trace){
-        SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
-                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
-    }else if (spdlog::default_logger()->level() == spdlog::level::debug){
-        SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
-                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
-    }
+    // std::array<char, 256> rh;
+    // rh.fill(0);
+    // std::memcpy(rh.data(), frm, frmLen);
+    // if(spdlog::default_logger()->level() <= spdlog::level::trace){
+    //     SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+    //                 spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+    // }else if (spdlog::default_logger()->level() == spdlog::level::debug){
+    //     SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+    //                 spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+    // }
   };
 
   auto f_trace_buffer = [&](){
-    if(length > 0){
-      std::array<char, 256> rh;
-      rh.fill(0);
-      std::memcpy(rh.data(), buffer, length);
+    // if(length > 0){
+    //   std::array<char, 256> rh;
+    //   rh.fill(0);
+    //   std::memcpy(rh.data(), buffer, length);
 
-      std::array<char, 256> rhf;
-      rhf.fill(0);
-      std::memcpy(rhf.data(), frm, frmLen);
-      if(spdlog::default_logger()->level() <= spdlog::level::trace){
-          SPDLOG_TRACE("XBUS{0} port rec bufer length:{1}  bufer:{2:n}", portIndex_ + 1,length,
-                      spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
-          SPDLOG_TRACE("XBUS{0} port rec frame frmLen:{1}  frmme:{2:n}", portIndex_ + 1,frmLen,
-                      spdlog::to_hex(std::begin(rhf), std::begin(rhf) + frmLen));
-      }
-    }
+    //   std::array<char, 256> rhf;
+    //   rhf.fill(0);
+    //   std::memcpy(rhf.data(), frm, frmLen);
+    //   if(spdlog::default_logger()->level() <= spdlog::level::trace){
+    //       SPDLOG_TRACE("XBUS{0} port rec bufer length:{1}  bufer:{2:n}", portIndex_ + 1,length,
+    //                   spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+    //       SPDLOG_TRACE("XBUS{0} port rec frame frmLen:{1}  frmme:{2:n}", portIndex_ + 1,frmLen,
+    //                   spdlog::to_hex(std::begin(rhf), std::begin(rhf) + frmLen));
+    //   }
+    // }
   };
 
   while (true) {
@@ -520,7 +520,7 @@ void Xbus::recvLoop() {
         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
           f_trace_pkg();
-          SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
+          // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
           unsigned char ch = frm[1];
           if (ch == 0xFE) {

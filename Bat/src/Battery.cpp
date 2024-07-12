@@ -132,8 +132,8 @@ int Battery::Invalidate(int mod) {
     vEquilibrium_ = INIT_DATA_VALUE;
     tRate_ = INIT_DATA_VALUE;
   }
-  SPDLOG_DEBUG("bat group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5}, rbase:{6}, rinit:{7}",
-          group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_, fRBase_,fRInit_);
+  // SPDLOG_DEBUG("bat group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5}, rbase:{6}, rinit:{7}",
+  //         group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_, fRBase_,fRInit_);
   //采集结果返回，所有的北向标量测点都会更新
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;

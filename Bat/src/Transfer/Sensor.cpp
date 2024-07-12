@@ -103,7 +103,7 @@ int Sensor::Measure(int cmd, int time, int& value, bool isAsync) {
       } else {
         value = resp->GetUint16(0);
       }
-      SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} value:{3}", port_, addr_, cmd, value);
+      // SPDLOG_INFO("Measure port:{0} addr:{1} cmd:{2} value:{3}", port_, addr_, cmd, value);
     } else {
       SPDLOG_ERROR("Measure port:{0} addr:{1} cmd:{2} resp is null", port_, addr_, cmd);
       value = ERROR_DATA_VALUE;
@@ -773,7 +773,7 @@ int Sensor::DO() {
   int cnt = 0;
   auto protocol = GetXbus()->GetProtocol();
   if (lastMeasureTime_ < cTime || lastMeasureTime_ > UtilTime::GetSystemTimeCount()) {
-    SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
+    // SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
     if (addr_ >= 0x9000) {
         int cmd = 0x16;
         int gvValue;
