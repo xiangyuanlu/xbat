@@ -18,7 +18,6 @@
 #include "Capacity/DcManager.h"
 #include "Capacity/CapacityCheck.h"
 
-
 using namespace Xbat::Config;
 using namespace Xbat::Util;
 using namespace Xbat::Transfer;
@@ -1644,6 +1643,7 @@ void Group::AverageCalLoop() {
     CalGroupV();
     CalAverage(false);
     CheckAlarmByThreshold();
+    CollectLimit();
     Invalidate(0);
     //        long te = UtilTime::GetMillisecond();
     //        cout<<"ustime:"<<te - ts<<endl;
@@ -1900,10 +1900,11 @@ void Group::UpdateRemainVolume() {
   }
 }
 
-  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值）
-tuple<float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
+void Group::CollectLimit(){
   float v_min = 9999;
   float t_max = -9999;
+  float v_max = -9999;
+  float t_min = 9999;
   float r_rate_max = -9999;
 
   float v_total = 0.0f;
@@ -1920,8 +1921,14 @@ tuple<float, float, float, float, float, float, float, float> Group::GetDataForC
       if(v_min > v){
         v_min = v;
       }
+      if(v_max < v){
+        v_max = v;
+      }
       if(t_max < t){
         t_max = t;
+      }
+      if(t_min > t){
+        t_min = t;
       }
       v_total += v;
       t_total += t;
@@ -1931,10 +1938,18 @@ tuple<float, float, float, float, float, float, float, float> Group::GetDataForC
       }
     }
   }
-  // SPDLOG_TRACE("get cap check data:{0}", groupVValue_ );
+  groupLimit_.v_min = v_min;
+  groupLimit_.v_max = v_max;
+  groupLimit_.t_min = t_min;
+  groupLimit_.t_max = t_max;
+  groupLimit_.t_level = t_total / count;
+  groupLimit_.v_level = v_total / count;
+  groupLimit_.r_rate_max = r_rate_max;
+}
 
-  return {groupInfo_.std_cap, groupIValue_, groupVValue_, v_min, t_max, v_total/count, t_total/count, r_rate_max};
-
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值）
+tuple<float, float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
+  return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min};
 }
 
 }  // namespace Xbat

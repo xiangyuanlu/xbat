@@ -10,6 +10,17 @@
 
 namespace Xbat {
 
+class GroupLimit{
+public:
+  float v_min;
+  float v_max;
+  float v_level;
+  float t_min;
+  float t_max;
+  float t_level;
+  float r_rate_max;
+};
+
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 
 class Group : public Transfer::Transaction {
@@ -68,8 +79,11 @@ class Group : public Transfer::Transaction {
   int GetGroupIndex();
 
   //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压,平均温度,内阻变化率最大值）
-  tuple<float, float, float, float, float, float, float,float> GetDataForCapCheck();
+  tuple<float, float, float, float, float, float, float,float, float> GetDataForCapCheck();
   Xbat::Config::GroupInfo GetGroupInfo(){return groupInfo_;};
+  Xbat::Config::GroupParam GetGroupParam(){return groupParam_;};
+  void CollectLimit();
+
   void SetGroupIAndSwitch(bool sw, float iv);
 
   float CaliAi(int type, float value);    //对AI电流进行校准,返回校准后的测量值.
@@ -108,9 +122,11 @@ class Group : public Transfer::Transaction {
   float groupIValue_;          //组电流
   float groupILoad_;          //负载电流
   float groupVValue_;          //组电压
-  float groupVValueLast_;          //组电压
+  float groupVValueLast_;      //组电压上次值,借助来判断是否突降.
   ChargeStatus chargeStatus_;  // 0充电 1放电 2浮充
   ChargeStatus chargeStatusLast_;  // 记录状态变化前一次的状态
+
+  GroupLimit groupLimit_;
 
   std::list<tuple<int, int, weak_ptr<Sensor>>> iSensors_;  //电流模块
   std::list<tuple<int, int, weak_ptr<Sensor>>> vSensors_;  //电压模块
