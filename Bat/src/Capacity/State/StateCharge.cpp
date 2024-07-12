@@ -98,7 +98,7 @@ CapCheckStates StateCharge::Abort(){
 }
 
 CapCheckStates StateCharge::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CAP_CHARGE;
 }
 
 void StateCharge::SetCapCheck(std::shared_ptr<CapacityCheck> cc){

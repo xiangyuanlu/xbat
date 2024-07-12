@@ -20,8 +20,8 @@ CapCheckStates StateChargeSmall::Do(){
     if(nullptr == group){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
         ActionAfterFailure();
-        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 04");
-        return CapCheckStates::IDLE;
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL because group is null");
+        return CapCheckStates::CHARGE_SMALL;
     }
     auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
     //涓流充电
@@ -32,9 +32,9 @@ CapCheckStates StateChargeSmall::Do(){
     bool ret = dcm.SetChargeCurrentOut(i_out_target);
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CHARGE_SMALL;
     }
     std::this_thread::sleep_for(1000ms);
 
@@ -42,9 +42,9 @@ CapCheckStates StateChargeSmall::Do(){
     ret = dcm.SetChargeVolOut(56);
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL set charge v out rsp null");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CHARGE_SMALL;
     }
     std::this_thread::sleep_for(1000ms);
 
@@ -58,9 +58,9 @@ CapCheckStates StateChargeSmall::Do(){
     ret = dcm.SetChargeCurrentOut(i_out_target);
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CHARGE_SMALL;
     }
     std::this_thread::sleep_for(2000ms);
 
@@ -68,9 +68,9 @@ CapCheckStates StateChargeSmall::Do(){
     ret = dcm.SetChargeVolOut(56);
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+        SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL set charge v out rsp null");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;
+        return CapCheckStates::CHARGE_SMALL;
     }
     std::this_thread::sleep_for(10000ms);
 
@@ -79,7 +79,7 @@ CapCheckStates StateChargeSmall::Do(){
 
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
         if((v_min >= 1.9  && 6 >=v_min) || v_min >= 11.4){
-            SPDLOG_INFO("+++ query temp no rsp");
+            SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I v_min >=11.4 || v_min > 1.9");
             return CapCheckStates::CHARGE_CONST_I;
         }
 
@@ -96,8 +96,8 @@ CapCheckStates StateChargeSmall::Do(){
         if(false == ret){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
             ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 01");
-            return CapCheckStates::IDLE;
+            SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL query charge i out rsp null");
+            return CapCheckStates::CHARGE_SMALL;
         }
         float i_charge_out = dcm.GetChargeCurrentOut();
         i_out_target = 0.01 * std_cap;
@@ -107,9 +107,9 @@ CapCheckStates StateChargeSmall::Do(){
             bool ret = dcm.SetChargeCurrentOut(i_out_target);
             if(false == ret){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 05");
+                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
                 ActionAfterFailure();
-                return CapCheckStates::IDLE;
+                return CapCheckStates::CHARGE_SMALL;
             }
             std::this_thread::sleep_for(2000ms);
 
@@ -117,9 +117,9 @@ CapCheckStates StateChargeSmall::Do(){
             ret = dcm.SetChargeVolOut(56);
             if(false == ret){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> IDLE 06");
+                SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge v out rsp null");
                 ActionAfterFailure();
-                return CapCheckStates::IDLE;
+                return CapCheckStates::CHARGE_SMALL;
             }
             std::this_thread::sleep_for(10000ms);
         }
@@ -128,9 +128,9 @@ CapCheckStates StateChargeSmall::Do(){
         ret = dcm.QueryVoltageOutDischarge();
         if(false == ret){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
-            SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 05");
+            SPDLOG_INFO("------------> CAP_CHARGE -> CHARGE_SMALL query discharge v out rsp null");
             ActionAfterFailure();
-            return CapCheckStates::IDLE;
+            return CapCheckStates::CHARGE_SMALL;
         }
         float v_charge_out = dcm.GetChargeVolOut();
         SPDLOG_TRACE("+++ after query charge out vol v:{0}", v_charge_out);
@@ -141,8 +141,8 @@ CapCheckStates StateChargeSmall::Do(){
             SPDLOG_INFO("+++ query temp no rsp");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
             ActionAfterFailure();
-            SPDLOG_INFO("------------> CAP_CHARGE_SMALL-> IDLE 00");
-            return CapCheckStates::IDLE;
+            SPDLOG_INFO("------------> CAP_CHARGE_SMALL-> CHARGE_SMALL query temp rsp null");
+            return CapCheckStates::CHARGE_SMALL;
         }
         float dc_temp = dcm.GetMaxTemp();
         SPDLOG_INFO("+++ after query temp:{}", dc_temp);
@@ -151,7 +151,7 @@ CapCheckStates StateChargeSmall::Do(){
 
     }
 
-    SPDLOG_INFO("------------------------>  state switch to IDLE");
+    SPDLOG_INFO("------------------------>  state switch to CHARGE_CONST_I");
     ActionAfterFailure();
     return CapCheckStates::CHARGE_CONST_I;
 }
@@ -162,7 +162,7 @@ CapCheckStates StateChargeSmall::Abort(){
 }
 
 CapCheckStates StateChargeSmall::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CHARGE_SMALL;
 }
 
 void StateChargeSmall::SetCapCheck(std::shared_ptr<CapacityCheck> cc){
@@ -178,16 +178,16 @@ void StateChargeSmall::Reset(){
 }
 
 void StateChargeSmall::ActionAfterFailure(){
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
-    SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-    auto &dcm = DcManager::GetInstance();
-    dcm.CloseChargeIn();
-    dcm.CloseChargeOut();
+    // CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    // Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    // std::this_thread::sleep_for(5ms);
+    // Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+    // SPDLOG_INFO("+++ set DO1_OUT to 0");
+    // std::this_thread::sleep_for(5ms);
+    // Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+    // auto &dcm = DcManager::GetInstance();
+    // dcm.CloseChargeIn();
+    // dcm.CloseChargeOut();
 }
 
 CapCheckStates StateChargeSmall::AbortAction(){

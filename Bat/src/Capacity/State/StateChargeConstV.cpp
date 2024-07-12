@@ -115,7 +115,7 @@ CapCheckStates StateChargeConstV::Abort(){
 }
 
 CapCheckStates StateChargeConstV::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CHARGE_CONST_V;
 }
 
 void StateChargeConstV::SetCapCheck(std::shared_ptr<CapacityCheck> cc){
@@ -146,5 +146,6 @@ void StateChargeConstV::ActionAfterFailure(){
 CapCheckStates StateChargeConstV::AbortAction(){
     return CapCheckStates::IDLE;
 }
+
 }
 }

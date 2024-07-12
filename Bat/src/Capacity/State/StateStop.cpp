@@ -12,7 +12,7 @@ CapCheckStates StateStop::Abort(){
 }
 
 CapCheckStates StateStop::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::STOP;
 }
 void StateStop::SetCapCheck(std::shared_ptr<CapacityCheck> cc){
     capcheck_ = cc;

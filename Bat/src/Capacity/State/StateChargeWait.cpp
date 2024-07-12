@@ -13,7 +13,7 @@ CapCheckStates StateChargeWait::Abort(){
 }
 
 CapCheckStates StateChargeWait::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CHARGE_WAIT;
 }
 
 void StateChargeWait::SetCapCheck(std::shared_ptr<CapacityCheck> cc){

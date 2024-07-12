@@ -53,7 +53,7 @@ CapCheckStates StateDischarge::Do(){
         return CapCheckStates::CAP_CHARGE;
     }
     // std::this_thread::sleep_for(20000ms);
-    for (int i = 0; i < 5; i++){
+    for (int i = 0; i < 5; i++){ 
         bool ret_5 = dcm.QueryTemp();
         if(false == ret_5){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
@@ -374,7 +374,7 @@ CapCheckStates StateDischarge::Abort(){
 }
 
 CapCheckStates StateDischarge::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CAP_CHARGE;
 }
 
 void StateDischarge::SetCapCheck(std::shared_ptr<CapacityCheck> cc){

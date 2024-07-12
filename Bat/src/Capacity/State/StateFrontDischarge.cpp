@@ -268,7 +268,7 @@ CapCheckStates StateFrontDischarge::Abort(){
 }
 
 CapCheckStates StateFrontDischarge::GetState(){
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CAP_PRE_DISCHARGE;
 }
 
 void StateFrontDischarge::SetCapCheck(std::shared_ptr<CapacityCheck> cc){
