@@ -925,15 +925,12 @@ void CapacityCheck::InitTelemetry() {
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
     if (mod == 0) {
-      SPDLOG_ERROR("before get id:{0}  push:{1}", tele.first, valuePushMax_);
       m = tele.second->GetterMetric(0);
-      SPDLOG_ERROR("after id:{0}", tele.first);
     } else {
       m = tele.second->GetterMetric();
     }
     if (m != nullptr) {
-      // SPDLOG_ERROR("++++++cap_check publish id:{0}", m->ID());
-      // MetricManager::GetInstance().AddMetric(m);
+      MetricManager::GetInstance().AddMetric(m);
     }
   }
   return 0;

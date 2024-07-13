@@ -1,6 +1,7 @@
 #include "Capacity/State/StateK.h"
 #include "Capacity/CapacityCheck.h"
 #include "G3000Manager.h"
+#include <math.h>
 
 namespace Xbat {
 namespace Capacity {
@@ -123,10 +124,10 @@ CapCheckStates StateK::PreCheck(){
 
 
 CapCheckStates StateK::Do(){
-    SPDLOG_INFO("--------------------------------start K Check---");
     if( CapCheckStates::IDLE == PreCheck()){
         return CapCheckStates::IDLE;
     }
+    SPDLOG_INFO("--------------------------------start K Check---");
     auto &dcm = DcManager::GetInstance();
     dcm.SwitchRoom(0);
     SPDLOG_TRACE("root switch to 0");

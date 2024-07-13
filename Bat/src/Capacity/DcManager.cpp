@@ -1,5 +1,6 @@
 #include "Capacity/DcManager.h"
 #include <spdlog/spdlog.h>
+#include <math.h>
 
 const float I_FACTOR_D = 58.0f;
 
@@ -807,6 +808,7 @@ float DcManager::GetMaxTemp(){
             }
         }
     }
+    ret = roundf(ret*100) / 100;
     return ret;
 }
 
