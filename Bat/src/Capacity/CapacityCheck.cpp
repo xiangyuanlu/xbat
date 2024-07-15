@@ -2,7 +2,7 @@
 #include "Capacity/DcManager.h"
 #include "fmt/format.h"
 #include <ConfigGlobal.h>
-
+#include <math.h>
 using namespace std;
 
 namespace Xbat {
@@ -41,6 +41,7 @@ CapacityCheck::CapacityCheck(){
   DcManager& dc_mgr = DcManager::GetInstance();
   valuePushMax_ = Config::ConfigGlobal::GetInstance().GetValuePushMax();
   InitTelemetry();
+  InitParam();
 }
 
 CapacityCheck::~CapacityCheck(){
@@ -1568,18 +1569,47 @@ void CapacityCheck::DevDetect(){
   // kk->SetCapCheck(ccptr);
 }
 
+// int CapacityCheck::SetParam(const CheckParam& param){
+//   if(0 == param.group){
+//       group_no_ = 0;
+//       memcpy(&(check_param_[0]),&param,sizeof(CheckParam));
+//       return 0;
+//   }else if(1 == param.group){
+//       group_no_ = 1;
+//       memcpy(&(check_param_[1]),&param,sizeof(CheckParam));
+//       return 0;
+//   }else{
+//       return -1;
+//   }
+// }
+
 int CapacityCheck::SetParam(const CheckParam& param){
-  if(0 == param.group){
-      group_no_ = 0;
-      memcpy(&(check_param_[0]),&param,sizeof(CheckParam));
-      return 0;
-  }else if(1 == param.group){
-      group_no_ = 1;
-      memcpy(&(check_param_[1]),&param,sizeof(CheckParam));
+
+  if(0 == param.group || 1 == param.group){
+      group_no_ = param.group;
+      memcpy(&(check_param_[group_no_]),&param,sizeof(CheckParam));
+      auto& configGroup = Config::ConfigGroup::GetInstance();
+      configGroup.SetCapCheckParam (group_no_, param.i_discharge, param.vol_discharge, param.v_group_thr,
+          param.v_bat_thr,param.t_bat_thr,param.time_discharge );
+      configGroup.FileChange();
+      configGroup.Save();
       return 0;
   }else{
       return -1;
   }
+}
+
+void CapacityCheck::InitParam(){
+    auto& configGroup = Config::ConfigGroup::GetInstance();
+    for (int i = 0; i < 2;i++){
+      auto [i_d, v_d, v_g, v_b, t_b, tm_dis] = configGroup.GetCapCheckParam(i);
+      check_param_[i].i_discharge = roundf(i_d * 100) / 100;
+      check_param_[i].vol_discharge = roundf(v_d * 100) / 100;
+      check_param_[i].v_group_thr = roundf(v_g * 100) / 100;
+      check_param_[i].v_bat_thr = roundf(v_b * 100)/ 100;
+      check_param_[i].t_bat_thr = roundf(t_b * 100) / 100;
+      check_param_[i].time_discharge = roundf(tm_dis * 100) / 100;
+    }
 }
 
 CheckParam CapacityCheck::GetParam(int gno){

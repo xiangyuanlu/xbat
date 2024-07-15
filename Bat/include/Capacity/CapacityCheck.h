@@ -26,6 +26,7 @@ class CapacityCheck{
   //状态机,业务状态机.
     static CapacityCheck &GetInstance();
     int SetParam(const CheckParam& param);
+    void InitParam();
     CheckParam GetParam(int gno);
     //only changed State
     void KdCheck(int gno);

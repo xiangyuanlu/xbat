@@ -647,6 +647,40 @@ tuple<float, float> ConfigGroup::GetAiCaliParam(int groupId){
   return {k, b};
 }
 
+int ConfigGroup::SetCapCheckParam(int groupId, float i_dis, float vol_dis, float v_g_thr, float v_b_thr, float t_b_thr, float tm){
+
+  std::unique_lock<mutex> lk(mtxFile_);
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return -1;
+  }
+  toml::table info;
+  info.insert_or_assign("i_discharge", i_dis);
+  info.insert_or_assign("vol_discharge", vol_dis);
+  info.insert_or_assign("v_group_thr", v_g_thr);
+  info.insert_or_assign("v_bat_thr", v_b_thr);
+  info.insert_or_assign("t_bat_thr", t_b_thr);
+  info.insert_or_assign("time_discharge", tm);
+  info.is_inline(true);
+
+  group->insert_or_assign("capcheck", info);
+
+  return 0;
+}
+tuple<float, float, float, float, float, float> ConfigGroup::GetCapCheckParam(int groupId){
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+  }
+  float i_d = (*group)["capcheck"]["i_discharge"].value_or(0.0f);
+  float v_d = (*group)["capcheck"]["vol_discharge"].value_or(0.0f);
+  float v_g = (*group)["capcheck"]["v_group_thr"].value_or(0.0f);
+  float v_b = (*group)["capcheck"]["v_bat_thr"].value_or(0.0f);
+  float t_b = (*group)["capcheck"]["t_bat_thr"].value_or(0.0f);
+  float tm = (*group)["capcheck"]["time_discharge"].value_or(0.0f);
+
+  return {i_d, v_d, v_g, v_b, t_b, tm};
+}
 
 int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
   std::unique_lock<mutex> lk(mtxFile_);

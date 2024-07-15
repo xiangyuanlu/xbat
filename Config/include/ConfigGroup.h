@@ -114,6 +114,9 @@ class ConfigGroup : public Config {
   int SetAiCaliParam(int groupId, float k, float b);
   tuple<float, float> GetAiCaliParam(int groupId);
 
+  int SetCapCheckParam(int groupId, float i_dis, float vol_dis, float v_g_thr, float v_b_thr, float t_b_thr, float tm);
+  tuple<float, float, float, float, float, float> GetCapCheckParam(int groupId);
+
  private:
   ConfigGroup();
 
