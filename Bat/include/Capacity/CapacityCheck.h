@@ -55,6 +55,8 @@ class CapacityCheck{
 
     int32_t group_no_;
     string sn;
+    string key_check_;
+    string id_ukey_;
     string sign;
     int valuePushMax_;
 //mqttt north

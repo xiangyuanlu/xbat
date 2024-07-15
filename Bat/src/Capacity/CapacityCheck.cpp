@@ -286,7 +286,6 @@ CapacityCheck &CapacityCheck::GetInstance() {
 
 
 void CapacityCheck::InitTelemetry() {
-  string pid_g3000 = "0_" + to_string(XBAT_MAX_GROUP_NUM+1);
     string pid = "0_" + to_string( XBAT_MAX_GROUP_NUM+2);
     //name begin from group-1, but id begin from 18
     auto telem = std::make_shared<Telemetry>("project_root", pid, "Bat-Capacity_1",
@@ -330,16 +329,16 @@ void CapacityCheck::InitTelemetry() {
     AddTelemetry(pid, "2_1004_0", "组1操作指令返回结果", "int", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].rc_act, 1);
     });
-    AddTelemetry(pid_g3000, "2_5_0", "核容装置序列号", "string", "", [&]() -> shared_ptr<Metric> {
+    AddTelemetry(pid, "2_5_0", "核容装置序列号", "string", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(sn, 1);
     });
-    AddTelemetry(pid_g3000, "2_1006_0", "核容装置验签返回值", "string", "", [&]() -> shared_ptr<Metric> {
+    AddTelemetry(pid, "2_1006_0", "核容装置验签返回值", "string", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(key_check_, 1);
     });
-    AddTelemetry(pid_g3000, "2_7_0", "核容装置UkeyID", "string", "", [&]() -> shared_ptr<Metric> {
+    AddTelemetry(pid, "2_7_0", "核容装置UkeyID", "string", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(id_ukey_, 1);
     });
-    AddTelemetry(pid_g3000, "3_8_0", "设置sign校验值", "string", "",
+    AddTelemetry(pid, "3_8_0", "设置sign校验值", "string", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(sign, 1); },
                  [&](string args) -> int {
                      sign = args;
@@ -918,6 +917,616 @@ void CapacityCheck::InitTelemetry() {
     AddTelemetry(pid, "2_1244_24", "组1第24节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].bat_info[23].alarm_volume, 1);
     });
+//************************组2
+    AddTelemetry(pid, "2_2001_0", "组2系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].check_status, 1);
+    });
+
+    AddTelemetry(pid, "2_2002_0", "组2K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
+      int s = (check_info_[1].k1_status == "闭合") ? 1:0;
+      return make_shared<Metric>(s, 1);
+    });
+
+    AddTelemetry(pid, "2_2003_0", "组2K2,K3开关状态", "int", "", [&]() -> shared_ptr<Metric> {
+      int s = (check_info_[1].k2_k3_status == "闭合") ? 1:0;
+      return make_shared<Metric>(s, 1);
+    });
+
+    AddTelemetry(pid, "1_2001_0", "组2K1触点电阻", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].r_k1, 1);
+    });
+    AddTelemetry(pid, "1_2002_0", "组2K1触点测试电流", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].i_k1, 1);
+    });
+    AddTelemetry(pid, "1_2003_0", "组2D1导通压降", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_d1, 1);
+    });
+    AddTelemetry(pid, "1_2004_0", "组2D1导通测试电流", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].i_d1, 1);
+    });
+    AddTelemetry(pid, "1_2005_0", "组2装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].temp_inner, 1);
+    });
+    AddTelemetry(pid, "2_2004_0", "组2操作指令返回结果", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].rc_act, 1);
+    });
+    AddTelemetry(pid, "2_2006_0", "组2核容装置验签返回值", "string", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(key_check_, 1);
+    });
+    AddTelemetry(pid, "2_2008_0", "组2接触器K1告警", "string", "", [&]() -> shared_ptr<Metric> {
+      int s = (check_info_[1].alarm_k1 == "正常") ? 0:1;
+      return make_shared<Metric>(s, 1);
+    });
+    AddTelemetry(pid, "2_2009_0", "组2核容装置通讯告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].alarm_comm, 1);
+    });
+    AddTelemetry(pid, "2_20010_0", "组2核容装置过温告警", "string", "", [&]() -> shared_ptr<Metric> {
+      int alarm = check_info_[1].temp_inner > 85 ? 1:0;
+      return make_shared<Metric>(alarm, 1);
+    });
+    AddTelemetry(pid, "2_20011_0", "组2二极管D1告警", "int", "", [&]() -> shared_ptr<Metric> {
+      int s = (check_info_[1].alarm_d1 == "正常") ? 0:1;
+      return make_shared<Metric>(s, 1);
+    });
+    AddTelemetry(pid, "2_20012_0", "组2第1个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(0, 1);
+    });
+    AddTelemetry(pid, "2_20013_0", "组2第2个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(0, 1);
+    });
+    AddTelemetry(pid, "2_20014_0", "组2核容装置总告警", "int", "", [&]() -> shared_ptr<Metric> {
+      int s = (check_info_[1].check_failed == CapCheckFailed::NO_FAILED) ? 0:1;
+      return make_shared<Metric>(s, 1);
+    });
+    AddTelemetry(pid, "2_20015_0", "组2核容装终止原因", "int", "", [&]() -> shared_ptr<Metric> {
+      int s = check_info_[1].check_failed;
+      return make_shared<Metric>(s, 1);
+    });
+    AddTelemetry(pid, "1_2006_0", "组2核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].volume_dis, 1);
+    });
+
+    AddTelemetry(pid, "1_2007_0", "组2核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[1].tm_dis), 1);
+    });
+    AddTelemetry(pid, "1_2008_0", "组2核容装终止组电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_group, 1);
+    });
+    AddTelemetry(pid, "1_2009_0", "组2核容装终止时蓄电池组端电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_bus, 1);
+    });
+    AddTelemetry(pid, "1_20010_0", "组2核容装终止时核容电流", "float", "A", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].i_group, 1);
+    });
+    AddTelemetry(pid, "2_2016_0", "组2核容装电池组电压告警", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(0, 1);
+    });
+
+    AddTelemetry(pid, "3_2001_0", "组2放电电流设置", "float", "A ",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[0].i_discharge, 1); },
+                 [&](string args) -> int {
+                     check_param_[1].i_discharge = atof(args.c_str());
+                     return 0;
+    });
+    AddTelemetry(pid, "3_2002_0", "组2放电时长设置", "float", "h",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[1].time_discharge, 1); },
+                 [&](string args) -> int {
+                     check_param_[1].time_discharge = atof(args.c_str());
+                     return 0;
+    });
+    AddTelemetry(pid, "3_2003_0", "组2放电容量设置", "float", "h",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[1].vol_discharge, 1); },
+                 [&](string args) -> int {
+                     check_param_[1].vol_discharge = atof(args.c_str());
+                     return 0;
+    });
+    AddTelemetry(pid, "3_2004_0", "组2蓄电池放电终止个数", "int", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+                 [&](string args) -> int {
+                     int n  = atoi(args.c_str());
+                     return 0;
+    });
+
+    AddTelemetry(pid, "3_2005_0", "组2蓄电池组放电终止电压", "float", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[1].v_group_thr, 1); },
+                 [&](string args) -> int {
+                      check_param_[1].v_group_thr = atof(args.c_str());
+                     return 0;
+    });
+
+
+    AddTelemetry(pid, "3_2006_0", "组2蓄电池组单体终止电压", "float", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[1].v_bat_thr, 1); },
+                 [&](string args) -> int {
+                      check_param_[1].v_bat_thr = atof(args.c_str());
+                     return 0;
+    });
+    AddTelemetry(pid, "3_2007_0", "组2蓄电池组单体终止温度", "float", "℃",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[1].t_bat_thr, 1); },
+                 [&](string args) -> int {
+                      check_param_[1].t_bat_thr = atof(args.c_str());
+                     return 0;
+    });
+    AddTelemetry(pid, "3_2009_0", "组2核容测试开关", "int", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+                 [&](string args) -> int {
+                   int sw = atoi(args.c_str());
+                   if(1 == sw){
+                     CapCheck(1);
+                   }else if(0 == sw){
+                     StopCheck(1);
+                   }
+                  return 0;
+    });
+    AddTelemetry(pid, "3_2010_0", "组2K/D测试开关", "int", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
+                 [&](string args) -> int {
+                   int sw = atoi(args.c_str());
+                   if(1 == sw){
+                     KdCheck(1);
+                   }else if(0 == sw){
+                     StopCheck(1);
+                   }
+                  return 0;
+    });
+
+    AddTelemetry(pid, "1_2011_1", "组2第1节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].v, 1);
+    });
+    AddTelemetry(pid, "1_2012_1", "组2第1节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].t, 1);
+    });
+    AddTelemetry(pid, "2_2011_1", "组2第1节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2012_1", "组2第1节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2013_1", "组2第1节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2014_1", "组2第1节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[0].alarm_volume, 1);
+    });
+  //////
+    AddTelemetry(pid, "1_2021_2", "组2第2节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].v, 1);
+    });
+    AddTelemetry(pid, "1_2022_2", "组2第2节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].t, 1);
+    });
+    AddTelemetry(pid, "2_2021_2", "组2第2节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2022_2", "组2第2节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2023_2", "组2第2节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2024_2", "组2第2节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[1].alarm_volume, 1);
+    });
+///////
+    AddTelemetry(pid, "1_2031_3", "组2第3节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].v, 1);
+    });
+    AddTelemetry(pid, "1_2032_3", "组2第3节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].t, 1);
+    });
+    AddTelemetry(pid, "2_2031_3", "组2第3节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2032_3", "组2第3节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2033_3", "组2第3节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2034_3", "组2第3节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[2].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2041_4", "组2第4节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].v, 1);
+    });
+    AddTelemetry(pid, "1_2042_4", "组2第4节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].t, 1);
+    });
+    AddTelemetry(pid, "2_2041_4", "组2第4节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2042_4", "组2第4节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2043_4", "组2第4节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2044_4", "组2第4节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[3].alarm_volume, 1);
+    });
+//////
+    AddTelemetry(pid, "1_2051_5", "组2第5节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].v, 1);
+    });
+    AddTelemetry(pid, "1_2052_5", "组2第5节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].t, 1);
+    });
+    AddTelemetry(pid, "2_2051_5", "组2第5节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2052_5", "组2第5节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2053_5", "组2第5节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2054_5", "组2第5节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[4].alarm_volume, 1);
+    });
+//////
+    AddTelemetry(pid, "1_2061_6", "组2第6节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].v, 1);
+    });
+    AddTelemetry(pid, "1_2062_6", "组2第6节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].t, 1);
+    });
+    AddTelemetry(pid, "2_2061_6", "组2第6节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2062_6", "组2第6节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2063_6", "组2第6节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2064_6", "组2第6节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[5].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2071_7", "组2第7节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].v, 1);
+    });
+    AddTelemetry(pid, "1_2072_7", "组2第7节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].t, 1);
+    });
+    AddTelemetry(pid, "2_2071_7", "组2第7节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2072_7", "组2第7节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2073_7", "组2第7节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2074_7", "组2第7节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[6].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2081_8", "组2第8节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].v, 1);
+    });
+    AddTelemetry(pid, "1_2082_8", "组2第8节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].t, 1);
+    });
+    AddTelemetry(pid, "2_2081_8", "组2第8节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2082_8", "组2第8节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2083_8", "组2第8节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2084_8", "组2第8节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[7].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2091_9", "组2第9节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].v, 1);
+    });
+    AddTelemetry(pid, "1_2092_9", "组2第9节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].t, 1);
+    });
+    AddTelemetry(pid, "2_2091_9", "组2第9节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2092_9", "组2第9节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2093_9", "组2第9节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2094_9", "组2第9节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[8].alarm_volume, 1);
+    });
+
+//10 --- 19
+    AddTelemetry(pid, "1_2101_10", "组2第10节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].v, 1);
+    });
+    AddTelemetry(pid, "1_2102_10", "组2第10节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].t, 1);
+    });
+    AddTelemetry(pid, "2_2101_10", "组2第10节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2102_10", "组2第10节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2103_10", "组2第10节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2104_10", "组2第10节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[9].alarm_volume, 1);
+    });
+  
+    AddTelemetry(pid, "1_2111_11", "组2第11节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].v, 1);
+    });
+    AddTelemetry(pid, "1_2112_11", "组2第11节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].t, 1);
+    });
+    AddTelemetry(pid, "2_2111_11", "组2第11节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2112_11", "组2第11节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2113_11", "组2第11节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2114_11", "组2第11节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[10].alarm_volume, 1);
+    });
+  //////
+    AddTelemetry(pid, "1_2121_12", "组2第12节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].v, 1);
+    });
+    AddTelemetry(pid, "1_2122_12", "组2第12节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].t, 1);
+    });
+    AddTelemetry(pid, "2_2121_12", "组2第12节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2122_12", "组2第12节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2123_12", "组2第12节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2124_12", "组2第12节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[11].alarm_volume, 1);
+    });
+///////
+    AddTelemetry(pid, "1_2131_13", "组2第13节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].v, 1);
+    });
+    AddTelemetry(pid, "1_2132_13", "组2第13节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].t, 1);
+    });
+    AddTelemetry(pid, "2_2131_13", "组2第13节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2132_13", "组2第13节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2133_13", "组2第13节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2134_13", "组2第13节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[12].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2141_14", "组2第14节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].v, 1);
+    });
+    AddTelemetry(pid, "1_2142_14", "组2第14节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].t, 1);
+    });
+    AddTelemetry(pid, "2_2141_14", "组2第14节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2142_14", "组2第14节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2143_14", "组2第14节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2144_14", "组2第14节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[13].alarm_volume, 1);
+    });
+//////
+    AddTelemetry(pid, "1_2151_15", "组2第15节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].v, 1);
+    });
+    AddTelemetry(pid, "1_2152_15", "组2第15节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].t, 1);
+    });
+    AddTelemetry(pid, "2_2151_15", "组2第15节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2152_15", "组2第15节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2153_15", "组2第15节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2154_15", "组2第15节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[14].alarm_volume, 1);
+    });
+//////
+    AddTelemetry(pid, "1_2161_16", "组2第16节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].v, 1);
+    });
+    AddTelemetry(pid, "1_2162_16", "组2第16节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].t, 1);
+    });
+    AddTelemetry(pid, "2_2161_16", "组2第16节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2162_16", "组2第16节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2163_16", "组2第16节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2164_16", "组2第16节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[15].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2171_17", "组2第17节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].v, 1);
+    });
+    AddTelemetry(pid, "1_2172_17", "组2第17节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].t, 1);
+    });
+    AddTelemetry(pid, "2_2171_17", "组2第17节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2172_17", "组2第17节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2173_17", "组2第17节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2174_17", "组2第17节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[16].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2181_18", "组2第18节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].v, 1);
+    });
+    AddTelemetry(pid, "1_2182_18", "组2第18节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].t, 1);
+    });
+    AddTelemetry(pid, "2_2181_18", "组2第18节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2182_18", "组2第18节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2183_18", "组2第18节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2184_18", "组2第18节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[17].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2191_19", "组2第19节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].v, 1);
+    });
+    AddTelemetry(pid, "1_2192_19", "组2第19节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].t, 1);
+    });
+    AddTelemetry(pid, "2_2191_19", "组2第19节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2192_19", "组2第19节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2193_19", "组2第19节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2194_19", "组2第19节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[18].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2201_20", "组2第20节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].v, 1);
+    });
+    AddTelemetry(pid, "1_2202_20", "组2第20节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].t, 1);
+    });
+    AddTelemetry(pid, "2_2201_20", "组2第20节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2202_20", "组2第20节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2203_20", "组2第20节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2204_20", "组2第20节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[19].alarm_volume, 1);
+    });
+  
+    AddTelemetry(pid, "1_2211_21", "组2第21节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].v, 1);
+    });
+    AddTelemetry(pid, "1_2212_21", "组2第21节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].t, 1);
+    });
+    AddTelemetry(pid, "2_2211_21", "组2第21节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2212_21", "组2第21节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2213_21", "组2第21节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2214_21", "组2第21节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[20].alarm_volume, 1);
+    });
+  //////
+    AddTelemetry(pid, "1_2221_22", "组2第22节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].v, 1);
+    });
+    AddTelemetry(pid, "1_2222_22", "组2第22节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].t, 1);
+    });
+    AddTelemetry(pid, "2_2221_22", "组2第22节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2222_22", "组2第22节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2223_22", "组2第22节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2224_22", "组2第22节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[21].alarm_volume, 1);
+    });
+///////
+    AddTelemetry(pid, "1_2231_23", "组2第23节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].v, 1);
+    });
+    AddTelemetry(pid, "1_2232_23", "组2第23节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].t, 1);
+    });
+    AddTelemetry(pid, "2_2231_23", "组2第23节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2232_23", "组2第23节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2233_23", "组2第23节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2234_23", "组2第23节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[22].alarm_volume, 1);
+    });
+
+    AddTelemetry(pid, "1_2241_24", "组2第24节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].v, 1);
+    });
+    AddTelemetry(pid, "1_2242_24", "组2第24节核容终止时温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].t, 1);
+    });
+    AddTelemetry(pid, "2_2241_24", "组2第24节电池电压告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].alarm_v, 1);
+    });
+    AddTelemetry(pid, "2_2242_24", "组2第24节电池内组告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].alarm_r, 1);
+    });
+    AddTelemetry(pid, "2_2243_24", "组2第24节电池温度告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].alarm_t, 1);
+    });
+    AddTelemetry(pid, "2_2244_24", "组2第24节电池剩余容量告警", "int", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].bat_info[23].alarm_volume, 1);
+    });
+
 }
 
 
