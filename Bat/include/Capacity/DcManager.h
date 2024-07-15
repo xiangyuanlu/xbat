@@ -87,6 +87,7 @@ public:
     static DcManager &GetInstance();
     void DcDetect();
     void StartDetect();
+    void CalcLoop();
     void DischargeStart(float v, float i);
     void DischargeStop(int gno);
 
@@ -143,6 +144,7 @@ public:
 private:
     int group_no;
     float target_stable_i;
+    float t_max;        //dc模块最高温
     DcManager();
     ~DcManager(){};
     DcManager(const DcManager &) = delete;

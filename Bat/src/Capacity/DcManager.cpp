@@ -456,6 +456,8 @@ void DcManager::DcDetect() {
     SPDLOG_INFO("-------------------------------- start detect");
     thread detThread(&DcManager::StartDetect, this);
     detThread.detach();
+    thread loopThread(&DcManager::CalcLoop, this);
+    loopThread.detach();
 }
 
 void DcManager::StartDetect(){
@@ -495,6 +497,40 @@ void DcManager::StartDetect(){
         }
     }
     InitDc();
+}
+
+
+
+void DcManager::CalcLoop(){
+    while(true){
+    float f = FLOAT_MIN;
+    float ret  = FLOAT_MIN;
+    //query first temp need collect realtime
+    // if(false == QueryTemp()){
+    //     return ret;
+    // }
+
+    {
+        std::lock_guard<std::mutex> lk(mtx_chs_);
+        for(auto &item : charge_dcdcs_){
+            f = item.second->GetTemp();
+            if(ret < f){
+                ret = f;
+            }
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lk(mtx_dischs_);
+        for(auto &item : discharge_dcdcs_){
+            f = item.second->GetTemp();
+            if(ret < f){
+                ret = f;
+            }
+        }
+    }
+    t_max = roundf(ret*100) / 100;
+    std::this_thread::sleep_for(1000ms);
+    }
 }
 
 
@@ -783,33 +819,7 @@ bool DcManager::QueryTemp(bool isSync){
 }
 
 float DcManager::GetMaxTemp(){
-    float f = FLOAT_MIN;
-    float ret  = FLOAT_MIN;
-    //query first temp need collect realtime
-    // if(false == QueryTemp()){
-    //     return ret;
-    // }
-
-    {
-        std::lock_guard<std::mutex> lk(mtx_chs_);
-        for(auto &item : charge_dcdcs_){
-            f = item.second->GetTemp();
-            if(ret < f){
-                ret = f;
-            }
-        }
-    }
-    {
-        std::lock_guard<std::mutex> lk(mtx_dischs_);
-        for(auto &item : discharge_dcdcs_){
-            f = item.second->GetTemp();
-            if(ret < f){
-                ret = f;
-            }
-        }
-    }
-    ret = roundf(ret*100) / 100;
-    return ret;
+    return t_max;
 }
 
 
