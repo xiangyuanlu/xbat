@@ -144,5 +144,42 @@ string UtilString::Uint64ToString(uint64_t src){
     return  ss.str();
 }
 
+string UtilString::IpToStr(uint32_t ip){
+    std::ostringstream ss;
+    ss << (ip & 0xff) << ".";
+    ss << ((ip >> 8) & 0xff) << ".";
+    ss << ((ip >> 16) & 0xff) << ".";
+    ss << ((ip >> 24) & 0xff);
+    return  ss.str();
+}
+
+uint32_t UtilString::IpToUint(string &ip){
+    vector<string> strs = splitString(ip, ".");
+    if(4 != strs.size()){
+        return 0;
+    }
+    uint32_t ret  = 0;
+    uint32_t tmp = stoul(strs[3],nullptr, 0);
+    tmp = tmp & 0x000000ff;
+    tmp = tmp <<24;
+    ret = ret | tmp;
+
+    tmp = stoul(strs[2],nullptr, 0);
+    tmp = tmp & 0x000000ff;
+    tmp = tmp <<16;
+    ret = ret | tmp;
+
+    tmp = stoul(strs[1],nullptr, 0);
+    tmp = tmp & 0x000000ff;
+    tmp = tmp <<8;
+    ret = ret | tmp;
+
+    tmp = stoul(strs[0],nullptr, 0);
+    tmp = tmp & 0x000000ff;
+    ret = ret | tmp;
+
+    return ret;
+}
+
 }
 }
