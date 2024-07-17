@@ -62,7 +62,7 @@ RecordManager::RecordManager() {
 
   //从文件读取实时告警
   OSFile file;
-  string recordFile = config.GetDischargeFilePath() + "/CapcheckData";
+  string recordFile = config.GetCapCheckFilePath() + "/CapcheckData";
   file.OpenNormal(recordFile.c_str(), false);
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
