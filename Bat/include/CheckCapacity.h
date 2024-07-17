@@ -67,7 +67,7 @@ class CheckCapRecode {
  public:
   int group_;                   //组号
   int64_t startTime_ = 0;       //内阻测试开始时间
-  int64_t end7Time_ = 0;       //内阻测试开始时间
+  int64_t endTime_ = 0;       //内阻测试开始时间
   int total_ = 0;               //总模块数
   int success_ = 0;            //成功个数
   int failure_ = 0;            //失败个数
