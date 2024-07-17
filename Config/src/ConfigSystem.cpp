@@ -267,6 +267,21 @@ string ConfigSystem::GetDischargeFilePath() {
     return path;
 }
 
+string ConfigSystem::GetCapCheckFilePath() {
+    string path = tableToml_["capcheck"]["filePtah"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "Data/CapcheckRecord/";
+    }
+
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
+
+    return path;
+}
+
+
 string ConfigSystem::GetRTestRecordFilePath() {
     string path = tableToml_["rtestrecord"]["filePtah"].value_or("");
     if (path == "") {

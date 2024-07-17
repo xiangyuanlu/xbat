@@ -46,6 +46,8 @@ public:
     string GetRTestRecordFilePath();
     int GetRTestRecordSaveTime();
 
+    string GetCapCheckFilePath();
+
     tuple<int, int, int> GetHistoryInfo();//历史记录开关，0关闭 1打开   非放电存储周期，放电存周期
 
     string GetHistoryFilePath();

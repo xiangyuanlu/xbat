@@ -1,8 +1,11 @@
 #include "Capacity/CapacityCheck.h"
 #include "Capacity/DcManager.h"
+#include "Capacity/RecordManager.h"
 #include "fmt/format.h"
 #include <ConfigGlobal.h>
 #include <math.h>
+#include <UtilString.h>
+
 using namespace std;
 
 namespace Xbat {
@@ -444,7 +447,8 @@ void CapacityCheck::InitTelemetry() {
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
-                     CapCheck(1);
+                     string ip = "192.168.0.1";
+                     CapCheck(1, ip);
                    }else if(0 == sw){
                      StopCheck(1);
                    }
@@ -1053,7 +1057,8 @@ void CapacityCheck::InitTelemetry() {
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
-                     CapCheck(1);
+                     string ip = "192.168.0.1";
+                     CapCheck(1, ip);
                    }else if(0 == sw){
                      StopCheck(1);
                    }
@@ -1589,8 +1594,9 @@ int CapacityCheck::SetParam(const CheckParam& param){
       group_no_ = param.group;
       memcpy(&(check_param_[group_no_]),&param,sizeof(CheckParam));
       auto& configGroup = Config::ConfigGroup::GetInstance();
-      configGroup.SetCapCheckParam (group_no_, param.i_discharge, param.vol_discharge, param.v_group_thr,
-          param.v_bat_thr,param.t_bat_thr,param.time_discharge );
+      configGroup.SetCapCheckParam (group_no_, roundf(param.i_discharge * 100)/ 100,roundf(param.vol_discharge * 1000)/100,
+        roundf(param.v_group_thr * 100) / 100, roundf(param.v_bat_thr * 100)/ 100,
+        roundf(param.t_bat_thr * 100)/ 100, roundf(param.time_discharge *100)/ 100);
       configGroup.FileChange();
       configGroup.Save();
       return 0;
@@ -1631,14 +1637,21 @@ void CapacityCheck::KdCheck(int gno){
     group_no_ = gno;
 }
 
-void CapacityCheck::CapCheck(int gno){
+void CapacityCheck::CapCheck(int gno, string &ip){
+    uint32_t ip_u = Util::UtilString::IpToUint(ip);
+    string ip_str = Util::UtilString::IpToStr(ip_u);
+
+    SPDLOG_ERROR("++++++++++++++++ ip_str:{0}  ip_u:{1}  ip:{2}", ip_str, ip_u, ip);
+  
+    RecordManager::GetInstance().RecordStart(gno, time(NULL), ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::IDLE;
     group_no_ = gno;
-}
+    SPDLOG_ERROR("+++++++ after CapCheck");
 
+}
 
 void CapacityCheck::StopCheck(int gno){
   if(nullptr != state_cur_){
@@ -1676,24 +1689,25 @@ void CapacityCheck::workLoop(){
   CapCheckStates idx_nxt = CapCheckStates::IDLE;
   while ((true)){
     if(nullptr != state_cur_){
-      // SPDLOG_ERROR("state ids :{0}", state_cur_->GetState());
-      idx_nxt = state_cur_->Do();
+      SPDLOG_ERROR(" ++++++ state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
+
       if(true ==  state_set_){
+        idx_nxt = state_cur_->Do();
         state_set_ = false;
-        std::lock_guard<std::mutex> lk(mtx_state_);{
-          state_cur_ = states_[idx_nxt];
-        }
-        // SPDLOG_ERROR("state true after do cur_stat:{0} nxt:{1}  dst:{2}", state_cur_->GetState(), idx_nxt, state_dest_idx_);
+        state_cur_ = states_[idx_nxt];
+        SPDLOG_ERROR(" 00 state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
       }else{
-          std::lock_guard<std::mutex> lk(mtx_state_);{
-            if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
-              idx_nxt = CapCheckStates::IDLE;
-            }
-            if(false == state_set_){
-              state_cur_ = states_[idx_nxt];
-            }
+        idx_nxt = state_cur_->Do();
+        std::lock_guard<std::mutex> lk(mtx_state_);{
+          if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
+            idx_nxt = CapCheckStates::IDLE;
           }
-          // SPDLOG_ERROR("state false  cur state idx :{0}  state:{1}",idx_nxt, state_cur_->GetState());
+          //避免Do()过程中,web设置的state被覆盖.
+          if(state_set_ = false){
+            state_cur_ = states_[idx_nxt];
+          }
+        }
+        SPDLOG_ERROR(" 11 state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
       }
     }else{
         std::this_thread::sleep_for(1000ms);

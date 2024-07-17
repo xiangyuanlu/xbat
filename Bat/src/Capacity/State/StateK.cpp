@@ -2,6 +2,7 @@
 #include "Capacity/CapacityCheck.h"
 #include "G3000Manager.h"
 #include <math.h>
+#include "Capacity/RecordManager.h"
 
 namespace Xbat {
 namespace Capacity {
@@ -13,11 +14,17 @@ CapCheckStates StateK::PreCheck(){
     SPDLOG_INFO("--------------------------------start PreCheck---");
     auto &dcm = DcManager::GetInstance();
     bool ret = dcm.QueryTemp();
-    SPDLOG_INFO("ret:{0}", ret);
 
-    if(false == ret){
+    auto action_failed = [&](){
+        RecordManager::GetInstance().RecordComplete(time(NULL));
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
         CapacityCheck::GetInstance().Invalidate(0);
+    };
+
+    if(false == ret){
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_ERROR("PreCheck failed, dcdc get temp failed");
         return CapCheckStates::IDLE;
     }
@@ -25,19 +32,20 @@ CapCheckStates StateK::PreCheck(){
     auto &am = AlarmManager::GetInstance();
     if(0 != am.GetAlarmSize())
     {
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-            CapacityCheck::GetInstance().Invalidate(0);
+            // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+            // CapacityCheck::GetInstance().Invalidate(0);
+            action_failed();
             SPDLOG_INFO("PreCheck failed, comm alarm size not zero");
             return CapCheckStates::IDLE;
     }
 
     int gno = CapacityCheck::GetInstance().GetGroupNo();
     auto group = GroupManager::GetInstance().GetGroup(gno);
-    SPDLOG_INFO("gno:{0}", gno);
 
     if(nullptr == group){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_ERROR("PreCheck failed, group get null, group_no:{0}", gno);
         return CapCheckStates::IDLE;       
     }
@@ -48,31 +56,34 @@ CapCheckStates StateK::PreCheck(){
     float v_bottom  = ginfo.std_vol > 6 ? 10.8 : 1.8;
     auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min] = group->GetDataForCapCheck();
     if(v_min < v_bottom){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, v_min:{0} < v_bottom:{1}", v_min, v_bottom);
         return CapCheckStates::IDLE;               
     }
 
     if(r_rate_max > 50){
-        CapacityCheck::GetInstance().GetCheckInfo(gno).check_failed = CapCheckFailed::NO_RSP;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo(gno).check_failed = CapCheckFailed::NO_RSP;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, r_rate:{0} large than 0.5", r_rate_max);
         return CapCheckStates::IDLE;               
     }
 
     if(gv < 43.2){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, group v:{0} < 43.2", gv);
         return CapCheckStates::IDLE;               
     }
-        SPDLOG_INFO("after gv");
     float current_ai = Tool::MeasureCurrentAi(gno);
     
     if(current_ai < gparam.dc_cur || current_ai > gparam.c_cur){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, current_ai:{0} out of range dc_cur:{1}  c_cur:{2}", current_ai, gparam.dc_cur, gparam.c_cur);
         return CapCheckStates::IDLE;               
     }
@@ -80,31 +91,35 @@ CapCheckStates StateK::PreCheck(){
     auto [t1,t2,xx] = G3000Manager::GetInstance().GetEnvData();
     float t_env_level = (t1+t2) / 2;
     if(t_env_level < 5 || t_env_level > 45){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, temp env out of range t1:{0} t2:{1}", t1, t2);
         return CapCheckStates::IDLE;
     }
 
     if((t_max > t_env_level + 5) ||(t_min < t_env_level - 5)){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, temp bat out of range t_min:{0} t_max:{1} t_evn_level:{2}", t_min, t_max, t_env_level);
         return CapCheckStates::IDLE;
     }
 
     ret = dcm.QueryVoltageInCharge();
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_ERROR("PreCheck failed, dcdc query vol in charge failed");
         return CapCheckStates::IDLE;
     }
     float v_bus = dcm.GetChargeVolIn();
     SPDLOG_TRACE("after query charge vol in as v_bus:{0}", v_bus);
     if (v_bus > 58.5 || v_bus < 43.2){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         SPDLOG_INFO("PreCheck failed, v_bus:{0} out of range  [43.2, 58.5]", v_bus);
         return CapCheckStates::IDLE;
     }
@@ -114,8 +129,9 @@ CapCheckStates StateK::PreCheck(){
     float i_1 = i_3 - gi;
     if(0 >= i_1){
         SPDLOG_INFO("PreCheck failed  i1 <= 0 group_i:{0} i_3:{1}", gi, i_3);
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().Invalidate(0);
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().Invalidate(0);
+        action_failed();
         return CapCheckStates::IDLE;
     }
 
