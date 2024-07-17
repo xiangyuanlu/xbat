@@ -1698,12 +1698,13 @@ void CapacityCheck::workLoop(){
         SPDLOG_ERROR(" 00 state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
       }else{
         idx_nxt = state_cur_->Do();
-        std::lock_guard<std::mutex> lk(mtx_state_);{
+        {
+          std::lock_guard<std::mutex> lk(mtx_state_);
           if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
             idx_nxt = CapCheckStates::IDLE;
           }
           //避免Do()过程中,web设置的state被覆盖.
-          if(state_set_ = false){
+          if(false == state_set_){
             state_cur_ = states_[idx_nxt];
           }
         }
