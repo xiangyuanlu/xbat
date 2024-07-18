@@ -2,7 +2,6 @@
 #include "Capacity/CapacityCheck.h"
 #include "G3000Manager.h"
 #include <math.h>
-#include "Capacity/RecordManager.h"
 
 namespace Xbat {
 namespace Capacity {
@@ -16,7 +15,7 @@ CapCheckStates StateK::PreCheck(){
     bool ret = dcm.QueryTemp();
 
     auto action_failed = [&](){
-        RecordManager::GetInstance().RecordComplete(time(NULL));
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
         CapacityCheck::GetInstance().Invalidate(0);
     };
@@ -98,7 +97,7 @@ CapCheckStates StateK::PreCheck(){
         return CapCheckStates::IDLE;
     }
 
-    if((t_max > t_env_level + 5) ||(t_min < t_env_level - 5)){
+    if((t_max > t_env_level + 15) ||(t_min < t_env_level - 15)){
         // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
         // CapacityCheck::GetInstance().Invalidate(0);
         action_failed();
@@ -184,9 +183,7 @@ CapCheckStates StateK::Do(){
     bool ret = dcm.QueryVoltageOutCharge();
     if(false == ret){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE  query charge out vol rsp null");
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-        CapacityCheck::GetInstance().Invalidate(0);
+        ActionAfterFailure();
         return CapCheckStates::IDLE;
     }
     float v_charge_out = dcm.GetChargeVolOut();
@@ -194,10 +191,8 @@ CapCheckStates StateK::Do(){
 
     ret = dcm.QueryVoltageInCharge();
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge in vol rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     //采集母线电压
@@ -211,10 +206,8 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("+++ set charge out v_bus+1 vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(100ms);
@@ -223,10 +216,8 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out current rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -237,10 +228,8 @@ CapCheckStates StateK::Do(){
     // IN 350   OUT 30
     SPDLOG_TRACE("+++ open charge in & out");
     if(false == dcm.OpenChargeIn() || false == dcm.OpenChargeOut()){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE open charge in and out rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(2000ms);
@@ -252,10 +241,8 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("+++ set charge out v_bus+1 vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
     std::this_thread::sleep_for(100ms);
@@ -263,10 +250,8 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }
 
@@ -284,10 +269,8 @@ CapCheckStates StateK::Do(){
         current_ai = Tool::MeasureCurrentAi(gno);
 
         if(false == dcm.QueryChargeCurrentOut()){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-            CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+            ActionAfterFailure();
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge out current rsp null");
-            CapacityCheck::GetInstance().Invalidate(0);
             return CapCheckStates::IDLE;
         }
         float i_dc_out = dcm.GetChargeCurrentOut();
@@ -297,9 +280,7 @@ CapCheckStates StateK::Do(){
 
         ret = dcm.QueryVoltageInCharge();
         if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-            CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-            CapacityCheck::GetInstance().Invalidate(0);
+            ActionAfterFailure();
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge in vol rsp null");
             return CapCheckStates::IDLE;
         }
@@ -308,10 +289,8 @@ CapCheckStates StateK::Do(){
         bool ret_5 = dcm.QueryTemp();
         ret = dcm.QueryVoltageOutCharge();
         if(false == ret || false == ret_5){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-            CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+            ActionAfterFailure();
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query temp or charge out vol rsp null");
-            CapacityCheck::GetInstance().Invalidate(0);
             return CapCheckStates::IDLE;
         }
 
@@ -330,9 +309,7 @@ CapCheckStates StateK::Do(){
             SPDLOG_TRACE("+++ set charge out 20+ai to:{0}", 20+current_ai);
             ret = dcm.SetChargeCurrentOut(20 + current_ai);
             if(false == ret){
-                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-                CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-                CapacityCheck::GetInstance().Invalidate(0);
+                ActionAfterFailure();
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge i out rsp null");
                 return CapCheckStates::IDLE;
             }
@@ -351,10 +328,8 @@ CapCheckStates StateK::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().r_k1 =fabs((v_bus - v_charge_out) / i_diff);
     SPDLOG_TRACE("measure i:{0}  v_bus:{1}  v_charge_out:{2}", current_ai, v_bus, v_charge_out);
     if(fabs(v_bus - v_charge_out) > 0.1){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE because of v_bus:{0} - v_charge_out:{1} > 0.1");
-        CapacityCheck::GetInstance().Invalidate(0);
         return CapCheckStates::IDLE;
     }else{
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "正常";
@@ -363,9 +338,7 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("+++ close charge in");
     ret = dcm.CloseChargeIn();
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-        CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-        CapacityCheck::GetInstance().Invalidate(0);
+        ActionAfterFailure();
         SPDLOG_ERROR("------------------> K1K2 -> IDLE close charge in rsp null");
         return CapCheckStates::IDLE;
     }
@@ -392,6 +365,13 @@ void StateK::Clear(){
 }
 
 void StateK::Reset(){
+}
+
+void StateK::ActionAfterFailure(){
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+    CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
+    CapacityCheck::GetInstance().Invalidate(0);
 }
 
 CapCheckStates StateK::AbortAction(){

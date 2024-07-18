@@ -246,6 +246,7 @@ CapCheckStates StateFrontDischarge::Do(){
 void StateFrontDischarge::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
     CapacityCheck::GetInstance().Invalidate(0);
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     auto &dcm = DcManager::GetInstance();
     dcm.CloseDischargeIn();
     std::this_thread::sleep_for(100ms);

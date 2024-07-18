@@ -96,8 +96,9 @@ int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, fl
     return 0;
 }
 
-int RecordManager::RecordComplete(int64_t tm_end){
+int RecordManager::RecordComplete(int64_t tm_end, uint8_t rson){
     record_.tm_end = tm_end;
+    record_.reason = rson;
     auto rd = make_shared<Record>(record_);
     records_.push_back(rd);
     SaveRecord();

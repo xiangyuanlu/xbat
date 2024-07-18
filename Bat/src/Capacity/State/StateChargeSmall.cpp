@@ -18,7 +18,7 @@ CapCheckStates StateChargeSmall::Do(){
 
     auto group = grp_mgr.GetGroup(gno);
     if(nullptr == group){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         ActionAfterFailure();
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL because group is null");
         return CapCheckStates::CHARGE_SMALL;
@@ -31,7 +31,7 @@ CapCheckStates StateChargeSmall::Do(){
     SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
     bool ret = dcm.SetChargeCurrentOut(i_out_target);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
         ActionAfterFailure();
         return CapCheckStates::CHARGE_SMALL;
@@ -41,7 +41,7 @@ CapCheckStates StateChargeSmall::Do(){
     SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
     ret = dcm.SetChargeVolOut(56);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL set charge v out rsp null");
         ActionAfterFailure();
         return CapCheckStates::CHARGE_SMALL;
@@ -57,7 +57,7 @@ CapCheckStates StateChargeSmall::Do(){
     SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
     ret = dcm.SetChargeCurrentOut(i_out_target);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
         ActionAfterFailure();
         return CapCheckStates::CHARGE_SMALL;
@@ -67,7 +67,7 @@ CapCheckStates StateChargeSmall::Do(){
     SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
     ret = dcm.SetChargeVolOut(56);
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL set charge v out rsp null");
         ActionAfterFailure();
         return CapCheckStates::CHARGE_SMALL;
@@ -94,7 +94,7 @@ CapCheckStates StateChargeSmall::Do(){
 
         ret = dcm.QueryChargeCurrentOut();
         if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             ActionAfterFailure();
             SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL query charge i out rsp null");
             return CapCheckStates::CHARGE_SMALL;
@@ -106,7 +106,7 @@ CapCheckStates StateChargeSmall::Do(){
             SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
             bool ret = dcm.SetChargeCurrentOut(i_out_target);
             if(false == ret){
-                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge i out rsp null");
                 ActionAfterFailure();
                 return CapCheckStates::CHARGE_SMALL;
@@ -116,7 +116,7 @@ CapCheckStates StateChargeSmall::Do(){
             SPDLOG_TRACE("+++ set charge out target vol:{0}", 56);
             ret = dcm.SetChargeVolOut(56);
             if(false == ret){
-                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_SMALL set charge v out rsp null");
                 ActionAfterFailure();
                 return CapCheckStates::CHARGE_SMALL;
@@ -127,7 +127,7 @@ CapCheckStates StateChargeSmall::Do(){
 
         ret = dcm.QueryVoltageOutDischarge();
         if(false == ret){
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             SPDLOG_INFO("------------> CAP_CHARGE -> CHARGE_SMALL query discharge v out rsp null");
             ActionAfterFailure();
             return CapCheckStates::CHARGE_SMALL;
@@ -139,7 +139,7 @@ CapCheckStates StateChargeSmall::Do(){
         bool ret = dcm.QueryTemp();
         if(false == ret){
             SPDLOG_INFO("+++ query temp no rsp");
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             ActionAfterFailure();
             SPDLOG_INFO("------------> CAP_CHARGE_SMALL-> CHARGE_SMALL query temp rsp null");
             return CapCheckStates::CHARGE_SMALL;

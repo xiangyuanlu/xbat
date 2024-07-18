@@ -24,6 +24,7 @@ public:
   float v_group_stop = 0.0f;
   float v_bat_min_stop = 0.0f;
   uint8_t reason = 0;
+  string r_str;
 };
 //业务
 class RecordManager {
@@ -38,7 +39,7 @@ class RecordManager {
     static RecordManager &GetInstance();
     int RecordStart(int gno, int64_t tm_s, uint32_t ip);
     int RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, float v_bat, uint8_t rs);
-    int RecordComplete(int64_t tm_end);
+    int RecordComplete(int64_t tm_end, uint8_t rson);
     int DeleteRecord(int group, int64_t startT);
     void SaveRecord();
     std::list<std::shared_ptr<Record>> GetRecords(int group, int size, int num,const std::string& lg = "zh-CN");

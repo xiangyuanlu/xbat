@@ -163,7 +163,7 @@ CapCheckStates StateChargeConstI::Do(){
         SPDLOG_INFO("+++ after query temp:{}", dc_temp);
 
         float current_ai = Tool::MeasureCurrentAi(gno);
-
+        //达到恒流充电结束条件,继续充60s即可
         if(v_charge_out >= 54 && 0.02 * std_cap >  current_ai){
             auto &dcm = DcManager::GetInstance();
             dcm.CloseChargeOut();
@@ -191,12 +191,19 @@ CapCheckStates StateChargeConstI::Do(){
                 }
                 std::this_thread::sleep_for(2000ms);
             }
+            SPDLOG_INFO("------------> CAP_CHARGE -> idle because v_charge_out and ai");
+            dcm.CloseChargeOut();
+            std::this_thread::sleep_for(100ms);
+            dcm.CloseChargeIn();
+            std::this_thread::sleep_for(100ms);
+
             Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
             std::this_thread::sleep_for(5ms);
             Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
             SPDLOG_INFO("+++ set DO1_OUT to 0");
             Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
             std::this_thread::sleep_for(100ms);
+            RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
             return CapCheckStates::IDLE;
         }
     }

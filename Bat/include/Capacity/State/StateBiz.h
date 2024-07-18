@@ -9,6 +9,7 @@
 #include <spdlog/spdlog.h>
 #include "Capacity/DcManager.h"
 #include "AlarmManager.h"
+#include "Capacity/RecordManager.h"
 
 // #include "Capacity/CapacityCheck.h"
 

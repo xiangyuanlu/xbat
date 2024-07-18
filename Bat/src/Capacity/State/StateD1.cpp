@@ -251,6 +251,7 @@ CapCheckStates StateD1::Do(){
 void StateD1::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_d1 = "异常";
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
 
     DcManager::GetInstance().CloseChargeIn();
