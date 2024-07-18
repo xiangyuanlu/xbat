@@ -52,6 +52,11 @@ DcOpError CanDCDC::QueryVersion(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -71,6 +76,11 @@ DcOpError CanDCDC::CloseIn(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -90,6 +100,11 @@ DcOpError CanDCDC::CloseOut(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -108,6 +123,11 @@ DcOpError CanDCDC::OpenIn(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -125,6 +145,11 @@ DcOpError CanDCDC::OpenOut(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -151,6 +176,12 @@ DcOpError CanDCDC::QueryVoltageIn(bool isSync){
         v_in = rsp->GetFloat4();;
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            v_in = rsp->GetFloat4();
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -170,6 +201,12 @@ DcOpError CanDCDC::QueryVoltageOut(bool isSync){
         v_out = rsp->GetFloat4();;
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            v_out = rsp->GetFloat4();
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -191,6 +228,12 @@ DcOpError CanDCDC::QueryCurrentOut(bool isSync){
 
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            i_out = rsp->GetFloat4();
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -215,6 +258,11 @@ DcOpError CanDCDC::SetVoltageOut(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -239,6 +287,11 @@ DcOpError CanDCDC::SetVoltageOutDefault(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -264,6 +317,11 @@ DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -288,6 +346,11 @@ DcOpError CanDCDC::SetCurrentOutDefault(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -311,6 +374,11 @@ DcOpError CanDCDC::SetCurrentInDefault(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -334,6 +402,11 @@ DcOpError CanDCDC::SetPowerLimitDefault(float v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -350,6 +423,11 @@ DcOpError CanDCDC::SetPowerOffDefault(uint8_t v, bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -369,6 +447,12 @@ DcOpError CanDCDC::QueryTemp(bool isSync){
         temp = rsp->GetFloat4();;
         return DcOpError::OP_SUCCESS;
     }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            temp = rsp->GetFloat4();;
+            return DcOpError::OP_SUCCESS;
+        }
         return DcOpError::OP_RSP_NULL;
     }
 }

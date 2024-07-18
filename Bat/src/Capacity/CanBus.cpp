@@ -43,6 +43,15 @@ std::shared_ptr<DcRequest> CanBus::QuerySync(uint16_t dc_type, uint8_t s_id, uin
     return req;
 }
 
+
+void CanBus::RetrySync(std::shared_ptr<DcRequest> req){
+    {
+        std::unique_lock<std::mutex> lk(mutex_hig_);
+        prio_hig_.push(std::weak_ptr<DcRequest>(req));
+    }
+}
+
+
 std::shared_ptr<DcRequest> CanBus::QueryAsync(uint16_t dc_type, uint8_t s_id, uint8_t d_id, uint8_t m_type, uint16_t v_type, uint8_t* buf, uint8_t blen){
     std::shared_ptr<DcRequest> req = std::make_shared<DcRequest>(dc_type ,s_id, d_id, m_type, v_type,buf, blen);
     {

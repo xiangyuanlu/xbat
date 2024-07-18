@@ -26,6 +26,8 @@ public:
     std::shared_ptr<DcRequest> FindReq(uint64_t pair_id);
     void RmReq(uint64_t pair_id);
 
+    void RetrySync(std::shared_ptr<DcRequest> req);
+
 private:
     uint32_t can_id;
     uint8_t len = 0;
