@@ -19,8 +19,8 @@ CapCheckStates StateCharge::Do(){
     bool ret = dcm.CloseDischargeOut();
     if(false == ret){
         ActionAfterFailure();
-        SPDLOG_ERROR("charge close DischargeOut return false");
-        return CapCheckStates::IDLE;
+        SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL close discharge out return false");
+        return CapCheckStates::CHARGE_SMALL;
     }
 
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
@@ -32,9 +32,9 @@ CapCheckStates StateCharge::Do(){
 
     auto group = GroupManager::GetInstance().GetGroup(gno);
     if(nullptr == group){
-        SPDLOG_ERROR("group is nullptr");
+        SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL group get nullptr");
         ActionAfterFailure();
-        return CapCheckStates::IDLE;      
+        return CapCheckStates::CHARGE_SMALL;
     }
     float v_bat_min = 9999;
     //等待温度
@@ -54,10 +54,10 @@ CapCheckStates StateCharge::Do(){
 
     ret = dcm.QueryVoltageInCharge();
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         ActionAfterFailure();
-        SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 01");
-        return CapCheckStates::IDLE;
+        SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge in vol return false");
+        return CapCheckStates::CHARGE_SMALL;
     }
     float v_bus = dcm.GetChargeVolIn();
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
@@ -68,10 +68,10 @@ CapCheckStates StateCharge::Do(){
 
     ret = dcm.QueryVoltageOutCharge();
     if(false == ret){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         ActionAfterFailure();
-        SPDLOG_INFO("------------> CAP_CHARGE -> IDLE 01");
-        return CapCheckStates::IDLE;
+        SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge out vol return false");
+        return CapCheckStates::CHARGE_SMALL;
     }
     float v_charge_out = dcm.GetChargeVolOut();
     //todo invalidate
