@@ -21,7 +21,7 @@ CapCheckStates StateCharge::Do(){
     SPDLOG_INFO("+++ set DO2_OUT to 0");
     std::this_thread::sleep_for(100ms);
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-    CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
+    // CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_WAIT_CHARGE;
 
     SPDLOG_INFO("+++ close discharge out");

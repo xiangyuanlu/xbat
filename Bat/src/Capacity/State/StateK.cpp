@@ -149,8 +149,8 @@ CapCheckStates StateK::Do(){
     int gno = CapacityCheck::GetInstance().GetGroupNo();
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::K1K2;
     CapacityCheck::GetInstance().GetCheckInfo().status_str = CapCheckStatusName[CapCheckStates::K1K2];
-    CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
-    CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
+    // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+    // CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
     CapacityCheck::GetInstance().GetCheckInfo().volume_dis = 0;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "-";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;

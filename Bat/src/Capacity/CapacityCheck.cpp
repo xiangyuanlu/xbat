@@ -306,12 +306,25 @@ void CapacityCheck::InitTelemetry() {
     });
 
     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-      int s = (check_info_[0].k1_status == "闭合") ? 1:0;
+      int s = 0;
+      int charge_s = check_info_[0].charge_status;
+      int check_s = check_info_[0].check_status;
+      if(charge_s < 6){
+        s = 1;
+        if(Capacity::CapCheckStates::K1K2 != check_s && CAP_CHECK == charge_s){
+            s = 0;
+        }
+      }
       return make_shared<Metric>(s, 1);
     });
 
     AddTelemetry(pid, "2_1003_0", "组1K2,K3开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-      int s = (check_info_[0].k2_k3_status == "闭合") ? 1:0;
+      int s = 0;
+      int charge_s = check_info_[0].charge_status;
+      int check_s = check_info_[0].check_status;
+      if(ChargeStatus::CAP_CHECK  == charge_s || ChargeStatus::CAP_DISCHARGE  == charge_s || ChargeStatus::CAP_CHARGE  == charge_s){
+        s = 1;
+      }
       return make_shared<Metric>(s, 1);
     });
 
@@ -928,12 +941,25 @@ void CapacityCheck::InitTelemetry() {
     });
 
     AddTelemetry(pid, "2_2002_0", "组2K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-      int s = (check_info_[1].k1_status == "闭合") ? 1:0;
+      int s = 0;
+      int charge_s = check_info_[1].charge_status;
+      int check_s = check_info_[1].check_status;
+      if(charge_s < 6){
+        s = 1;
+        if(Capacity::CapCheckStates::K1K2 != check_s && CAP_CHECK == charge_s){
+            s = 0;
+        }
+      }
       return make_shared<Metric>(s, 1);
     });
 
     AddTelemetry(pid, "2_2003_0", "组2K2,K3开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-      int s = (check_info_[1].k2_k3_status == "闭合") ? 1:0;
+        int s = 0;
+      int charge_s = check_info_[1].charge_status;
+      int check_s = check_info_[1].check_status;
+      if(ChargeStatus::CAP_CHECK  == charge_s || ChargeStatus::CAP_DISCHARGE  == charge_s || ChargeStatus::CAP_CHARGE  == charge_s){
+        s = 1;
+      }
       return make_shared<Metric>(s, 1);
     });
 

@@ -205,7 +205,7 @@ CapCheckStates StateChargeConstI::Do(){
             Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
             std::this_thread::sleep_for(100ms);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
-            CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+            // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
             CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
             return CapCheckStates::IDLE;
         }
