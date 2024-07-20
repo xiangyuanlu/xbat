@@ -34,6 +34,7 @@ CapCheckStates StateChargeConstI::Do(){
     auto g_info = g_cfgm.GetGroupInfo(gno);
     float std_info_cap = g_info.std_cap;
 //todo 异常,停在该阶段
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
 
     auto group = grp_mgr.GetGroup(gno);
     if(nullptr == group){
@@ -204,6 +205,8 @@ CapCheckStates StateChargeConstI::Do(){
             Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
             std::this_thread::sleep_for(100ms);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
+            CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
             return CapCheckStates::IDLE;
         }
     }

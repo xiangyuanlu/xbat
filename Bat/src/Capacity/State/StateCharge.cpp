@@ -15,6 +15,15 @@ CapCheckStates StateCharge::Do(){
     G3000Manager& g3000_mgr = G3000Manager::GetInstance();
     SPDLOG_INFO("--------------------------------start charge wait---");
 
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
+    std::this_thread::sleep_for(5ms);
+    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
+    SPDLOG_INFO("+++ set DO2_OUT to 0");
+    std::this_thread::sleep_for(100ms);
+    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+    CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_WAIT_CHARGE;
+
     SPDLOG_INFO("+++ close discharge out");
     bool ret = dcm.CloseDischargeOut();
     if(false == ret){
@@ -23,12 +32,8 @@ CapCheckStates StateCharge::Do(){
         return CapCheckStates::CHARGE_SMALL;
     }
 
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
-    SPDLOG_INFO("+++ set DO2_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
+
 
     auto group = GroupManager::GetInstance().GetGroup(gno);
     if(nullptr == group){

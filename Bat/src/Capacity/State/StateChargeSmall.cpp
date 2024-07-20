@@ -15,6 +15,7 @@ CapCheckStates StateChargeSmall::Do(){
     auto g_info = g_cfgm.GetGroupInfo(gno);
     float std_info_cap = g_info.std_cap;
 //todo 异常,停在该阶段
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
 
     auto group = grp_mgr.GetGroup(gno);
     if(nullptr == group){
@@ -158,6 +159,7 @@ CapCheckStates StateChargeSmall::Do(){
 
 CapCheckStates StateChargeSmall::Abort(){
     abort_ = true;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
     return CapCheckStates::IDLE;
 }
 

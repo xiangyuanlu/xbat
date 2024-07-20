@@ -150,6 +150,7 @@ CapCheckStates StateK::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::K1K2;
     CapacityCheck::GetInstance().GetCheckInfo().status_str = CapCheckStatusName[CapCheckStates::K1K2];
     CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+    CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
     CapacityCheck::GetInstance().GetCheckInfo().volume_dis = 0;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "-";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;
@@ -372,6 +373,8 @@ void StateK::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+
 }
 
 CapCheckStates StateK::AbortAction(){
@@ -379,6 +382,7 @@ CapCheckStates StateK::AbortAction(){
     SPDLOG_ERROR("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
     return CapCheckStates::IDLE;
 }
 

@@ -12,11 +12,11 @@ CapCheckStates StateD1::Do(){
     int gno = CapacityCheck::GetInstance().GetGroupNo();
     CapacityCheck::GetInstance().GetCheckInfo().alarm_d1 = "-";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;
-
+    CapacityCheck::GetInstance().GetCheckInfo().k1_status = "断开";
     //???k1默认是开开始关
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
     std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);    //k1 闭合
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);
     SPDLOG_INFO("+++ set DO1_OUT to 1");
     std::this_thread::sleep_for(1000ms);
     Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);    //k1 闭合
@@ -241,6 +241,7 @@ CapCheckStates StateD1::Do(){
     SPDLOG_INFO("+++ set DO1_OUT to 0");
     std::this_thread::sleep_for(100ms);
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+    CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
 
     SPDLOG_INFO("------------------------> state switch to CAP_PRE_DISCHARGE");
 
@@ -260,10 +261,12 @@ void StateD1::ActionAfterFailure(){
 
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
     std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);    //k1 闭合
+    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
     std::this_thread::sleep_for(100ms);
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+    CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
 }
 
 
@@ -297,6 +300,7 @@ CapCheckStates StateD1::AbortAction(){
     SPDLOG_ERROR("------------------> D1 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
 
     return CapCheckStates::IDLE;
 }
