@@ -322,8 +322,10 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         points.ParseFromArray(msg->payload, msg->payloadlen);
 
         //todo
+        SPDLOG_INFO(" ------ print BatchUpdateSetpointsRequest={0} ", points.DebugString());
         auto& ecc = ECCVerify::GetInstance();
         bool isSucc = ecc.isVerifySucc(points);
+        SPDLOG_INFO(" ------ Verify result:{0} ", isSucc);
         //
 
         int size = points.setpoints().size();
