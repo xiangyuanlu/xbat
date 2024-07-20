@@ -488,6 +488,10 @@ tuple<int, int, int, int, int, int> Group::GetAlarmData() {
   return {alarmStatus_[0], alarmStatus_[1], alarmStatus_[2], alarmStatus_[3], alarmStatus_[4], alarmStatus_[5]};
 }
 
+int Group::GetGroupChargeStatus(){
+  return chargeStatus_;
+}
+
 json Group::GetBatDataDetail(int num, int size, int addr,bool r_only) {
   json jsData;
   json jsList = json::array();
@@ -1300,7 +1304,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   int cycle = 0;
   cycle = groupParam_.c_cycle;
 
-  if(collectRStatus_ != 0){
+  if(0 == collectRStatus_){
     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
       cycle = groupParam_.c_cycle;
       chargeStatus_ = GROUP_CHARGE;
@@ -1340,6 +1344,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
     chargeStatus_ = cap_charge_status;
   }
+
   //test charge discharge switch
   // static int last_time = 0;
   // if(curTime != last_time && curTime %3600 == 0){

@@ -83,7 +83,7 @@ class Group : public Transfer::Transaction {
   Xbat::Config::GroupInfo GetGroupInfo(){return groupInfo_;};
   Xbat::Config::GroupParam GetGroupParam(){return groupParam_;};
   void CollectLimit();
-
+  int GetGroupChargeStatus();
   void SetGroupIAndSwitch(bool sw, float iv);
 
   float CaliAi(int type, float value);    //对AI电流进行校准,返回校准后的测量值.

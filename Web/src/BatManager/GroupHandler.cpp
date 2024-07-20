@@ -20,6 +20,7 @@
 #include <DischargeManager.h>
 #include <RTestRecordManager.h>
 #include "Capacity/CapacityCheck.h"
+#include "Capacity/RecordManager.h"
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
@@ -1807,8 +1808,11 @@ void handleCapCheckStart(request& req, response& res) {
 
     json rJson;
 
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+
     auto& mgr = Capacity::CapacityCheck::GetInstance();
-    mgr.CapCheck(group);
+    mgr.CapCheck(group, r_addr);
     // if(false == mgr.PreCheck(group)){
     //     rJson["error_code"] = "99";
     //     rJson["error_msg"] = "PreCheck failed!!!";
@@ -1852,14 +1856,6 @@ void handleCapCheckDebugParam(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-
-//   int group = 0;
-//   float i_group = 0.0;
-//   float volume = 0.0;
-//   float v_group_thr = 0.0;
-//   float v_bat_thr = 0.0;
-//   float t_bat_thr = 0.0;
-//   float time = 0.0;
 void handleCapCheckParam(request& req, response& res) {
     json rJson;
     Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
@@ -1907,31 +1903,7 @@ void handleCapCheckParam(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-// struct CapCheckInfo{
-//   int group;
-//   float dcdc_temp;
-//   float k1_r;
-//   float k1_i;
-//   float d1_v;
-//   float d1_i;
-//   string k1_status;
-//   string k2_k3_status;
-//   CapCheckStatus status;
-//   string k1_alarm;
-//   string d1_alarm;
-//   float volume;
-//   float volume_dis;
-//   float v_group;
-//   float i_group;
-//   float v_generatrix;
-//   float bat_v_min;
-//   float bat_t_max;
-//   int64_t time_start;
-//   int64_t time_stop;
-// };
-
 void handleCapCheckDetail(request& req, response& res) {
-    SPDLOG_TRACE("----------------------------jump int get 0");
     json rJson;
     GroupManager& group_mgr = GroupManager::GetInstance();
     Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
@@ -1941,46 +1913,79 @@ void handleCapCheckDetail(request& req, response& res) {
         if (!req.get_query_value("group").empty()) {
             groupid = req.get_query_value<int32_t>("group");
         }
+
         json groupJson;
         json devJson;
         json dataJson;
+        auto group = group_mgr.GetGroup(groupid);
+        if(nullptr != group) {
+            Capacity::CapCheckInfo info = cap_mgr.GetCheckInfo(groupid);
+            // Capacity::CapCheckInfo info;
+            groupJson["time_start"] = info.time_start;
+            groupJson["time_stop"] = info.time_stop;
+            groupJson["volume_total"] = info.volume;
+            groupJson["volume_dis"] = info.volume_dis / 3600;
+            groupJson["v_group"] = info.v_group;
+            groupJson["i_group"] = info.i_group;
+            groupJson["v_bat_min"] = info.v_bat_min;
+            groupJson["t_bat_max"] = info.t_bat_max;
+            groupJson["v_bus"] = info.v_bus;
+            groupJson["soh"] = info.soh;
+            groupJson["i_load"] = info.i_load;
+            groupJson["error"] = info.check_failed_str;
 
-        Capacity::CapCheckInfo info = cap_mgr.GetCheckInfo(groupid);
+            // groupJson["soh"] = 98;
+            int g_c_s = group->GetGroupChargeStatus();
+            switch (g_c_s){
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    devJson["k1_status"] = 1;       //闭合
+                    devJson["k2_k3_status"] = 0;    //段开
+                    break;
+                case 5:
+                    devJson["k2_k3_status"] = 1;
+                    if(Capacity::CapCheckStates::K1K2 == info.check_status){
+                        devJson["k1_status"] = 1;       //闭合
+                    }else{
+                        devJson["k1_status"] = 0;
+                    }
+                    break;
+                case 6:
+                case 8:
+                    devJson["k1_status"] = 0;       //开
+                    devJson["k2_k3_status"] = 1;    //合
+                    break;
+                case 7:
+                    devJson["k1_status"] = 0;
+                    devJson["k2_k3_status"] = 0;
+                    break;
+                default:
+                    devJson["k1_status"] = 0;       //开
+                    devJson["k2_k3_status"] = 1;    //合
+                    break;
+            }
 
-        // Capacity::CapCheckInfo info;
-        groupJson["time_start"] = info.time_start;
-        groupJson["time_stop"] = info.time_stop;
-        groupJson["volume_total"] = info.volume;
-        groupJson["volume_dis"] = info.volume_dis / 3600;
-        groupJson["v_group"] = info.v_group;
-        groupJson["i_group"] = info.i_group;
-        groupJson["v_bat_min"] = info.v_bat_min;
-        groupJson["t_bat_max"] = info.t_bat_max;
-        groupJson["v_bus"] = info.v_bus;
-        groupJson["soh"] = 98;
-        groupJson["error"] = info.check_failed_str;
-
-        // groupJson["soh"] = 98;
-
-        devJson["status"] = info.status_str;
-        devJson["temperature"] = info.temp_inner;
-        devJson["k1_status"] = info.k1_status;
-        devJson["r_k1"] = info.r_k1;
-        devJson["i_k1"] = info.i_k1;
-        devJson["alarm_k1"] = info.alarm_k1;
-        devJson["v_d1"] = info.v_d1;
-        devJson["i_d1"] = info.i_d1;
-        devJson["alarm_d1"] = info.alarm_d1;
-        dataJson["group_info"] = groupJson;
-        dataJson["cap_check_device"] = devJson;
-        rJson["data"] = dataJson;
-        rJson["error_code"] = "00";
-        rJson["error_msg"] = "Succeed";
+            devJson["status"] = group->GetGroupChargeStatus();
+            devJson["temperature"] = info.temp_inner;
+            devJson["r_k1"] = info.r_k1;
+            devJson["i_k1"] = info.i_k1;
+            devJson["alarm_k1"] = info.alarm_k1;
+            devJson["v_d1"] = info.v_d1;
+            devJson["i_d1"] = info.i_d1;
+            devJson["alarm_d1"] = info.alarm_d1;
+            dataJson["group_info"] = groupJson;
+            dataJson["cap_check_device"] = devJson;
+            rJson["data"] = dataJson;
+            rJson["error_code"] = "00";
+            rJson["error_msg"] = "Succeed";
+        }else{
+            rJson["error_code"] = "-99";
+            rJson["error_msg"] = "Group null";            
+        }
     }
-    SPDLOG_TRACE("++++++++++++++++ end");
-
-    rJson["error_code"] = "00";
-    rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
@@ -2039,24 +2044,54 @@ void handleCapCheckCali(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleCapCheckRecord(request& req, response& res) {
+    int32_t page = req.get_query_value<int32_t>("page");
+    int32_t size = req.get_query_value<int32_t>("size");
+    int32_t group = req.get_query_value<int32_t>("group");
 
 
-    // if (addr == 0 && sensor_type == 0) {//校准全部内阻模块
-    //     jsData["cali"] = caliNum;
-    //     jsData["n_cali"] = unCaliNum;
-    // } else {
-    //     jsData["value"] = Util::UtilString::FloatToString(rtValue, bit);
-    // }
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
 
-    // if (sensor_type == 0 && cmd_type == 1) {//内阻校准，将校准后的值写入文件
-    //     auto gPtr = GroupManager::GetInstance().GetGroup(group);
-    //     if (gPtr) {
-    //         gPtr->SaveAllBatRValue();
-    //     }
-    // }
-    // rJson["data"] = jsData;
-    // rJson["error_code"] = "00";
-    // rJson["error_msg"] = "Succeed";
+    json rJson;
+    json jsData;
+    json jsList = json::array();
+
+    int action = 0;
+    if (!req.get_query_value("action").empty()) {
+        action = req.get_query_value<int>("action");
+    }
+    int64_t start_time = 0;
+    if (!req.get_query_value("start_time").empty()) {
+        start_time = req.get_query_value<int64_t>("start_time");
+    }
+
+    auto& mgr = Capacity::RecordManager::GetInstance();
+    //增加手动删除放录的后门url,以便不时之需
+    if(2 == action){
+        mgr.DeleteRecord(group, start_time);
+    }else{
+        auto rds = mgr.GetRecords(group,size, page);
+        for(auto &r : rds){
+            json js;
+            js["group"] = r->group;
+            js["time_start"] = r->tm_start;
+            js["time_stop"] = r->tm_end;
+            js["time_len"] = r->tm_len;
+            js["volume"] = r->volume;
+            js["ip"] = Util::UtilString::IpToStr(r->ip);
+            js["v_group_stop"] = r->v_group_stop;
+            js["v_bat_stop"] = r->v_bat_min_stop;
+            js["reason"] = r->reason;
+            jsList.push_back(js);
+        }
+    }
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     if(nullptr == server){
@@ -2094,6 +2129,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history", handleCapCheckRecord,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali,log_user{});
 }
 
