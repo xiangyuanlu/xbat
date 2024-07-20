@@ -225,7 +225,7 @@ void MqttClient::MetricPublish() {
         } else {
             vb.SerializeToArray(buffer_, size);
             publish(NULL, topicPush_.c_str(), size, buffer_, 1);
-            SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
+            // SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
         }
     }
 }
