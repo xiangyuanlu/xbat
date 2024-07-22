@@ -18,7 +18,7 @@ target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 target_link_libraries(
         ${TARGET_NAME}
         PUBLIC ${DROGON_LIBRARIES}
-        config
+        xbatconfig
         bat
         north
         sqlite3

@@ -17,4 +17,4 @@ target_sources(${TARGET_NAME} PRIVATE
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 
 # find_package(Xlnt REQUIRED)
-target_link_libraries(${TARGET_NAME} PUBLIC config sqlite dl)
+target_link_libraries(${TARGET_NAME} PUBLIC xbatconfig sqlite dl)
