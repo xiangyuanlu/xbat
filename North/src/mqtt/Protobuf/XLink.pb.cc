@@ -4,902 +4,973 @@
 #include "XLink.pb.h"
 
 #include <algorithm>
-
-#include <google/protobuf/io/coded_stream.h>
-#include <google/protobuf/extension_set.h>
-#include <google/protobuf/wire_format_lite.h>
-#include <google/protobuf/descriptor.h>
-#include <google/protobuf/generated_message_reflection.h>
-#include <google/protobuf/reflection_ops.h>
-#include <google/protobuf/wire_format.h>
+#include "google/protobuf/io/coded_stream.h"
+#include "google/protobuf/extension_set.h"
+#include "google/protobuf/wire_format_lite.h"
+#include "google/protobuf/descriptor.h"
+#include "google/protobuf/generated_message_reflection.h"
+#include "google/protobuf/reflection_ops.h"
+#include "google/protobuf/wire_format.h"
+#include "google/protobuf/generated_message_tctable_impl.h"
 // @@protoc_insertion_point(includes)
-#include <google/protobuf/port_def.inc>
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_EventState_XLink_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Resource_XLink_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Setpoint_XLink_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_Valpkg_XLink_2eproto;
-extern PROTOBUF_INTERNAL_EXPORT_XLink_2eproto ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto;
+
+// Must be included last.
+#include "google/protobuf/port_def.inc"
+PROTOBUF_PRAGMA_INIT_SEG
+namespace _pb = ::google::protobuf;
+namespace _pbi = ::google::protobuf::internal;
+namespace _fl = ::google::protobuf::internal::field_layout;
 namespace xbat {
-class RootAttributesDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<RootAttributes> _instance;
-} _RootAttributes_default_instance_;
-class RegisterResponseDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<RegisterResponse> _instance;
-} _RegisterResponse_default_instance_;
-class ResourceDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Resource> _instance;
-} _Resource_default_instance_;
-class GetResourceRequestDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<GetResourceRequest> _instance;
-} _GetResourceRequest_default_instance_;
-class ResourceBundleDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<ResourceBundle> _instance;
-} _ResourceBundle_default_instance_;
-class Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Valpkg_LabelsEntry_DoNotUse> _instance;
-} _Valpkg_LabelsEntry_DoNotUse_default_instance_;
-class ValpkgDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Valpkg> _instance;
-} _Valpkg_default_instance_;
-class ValpkgBundleDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<ValpkgBundle> _instance;
-} _ValpkgBundle_default_instance_;
-class EventDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Event> _instance;
-} _Event_default_instance_;
-class EventStateDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<EventState> _instance;
-} _EventState_default_instance_;
-class SetpointDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<Setpoint> _instance;
-} _Setpoint_default_instance_;
-class BatchUpdateSetpointsRequestDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsRequest> _instance;
-} _BatchUpdateSetpointsRequest_default_instance_;
-class BatchUpdateSetpointsResponse_ResultDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsResponse_Result> _instance;
-} _BatchUpdateSetpointsResponse_Result_default_instance_;
-class BatchUpdateSetpointsResponseDefaultTypeInternal {
- public:
-  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<BatchUpdateSetpointsResponse> _instance;
-} _BatchUpdateSetpointsResponse_default_instance_;
+      template <typename>
+PROTOBUF_CONSTEXPR Valpkg_LabelsEntry_DoNotUse::Valpkg_LabelsEntry_DoNotUse(::_pbi::ConstantInitialized) {}
+struct Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal() {}
+  union {
+    Valpkg_LabelsEntry_DoNotUse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 Valpkg_LabelsEntry_DoNotUseDefaultTypeInternal _Valpkg_LabelsEntry_DoNotUse_default_instance_;
+
+inline constexpr Setpoint::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        value_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR Setpoint::Setpoint(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct SetpointDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR SetpointDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~SetpointDefaultTypeInternal() {}
+  union {
+    Setpoint _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 SetpointDefaultTypeInternal _Setpoint_default_instance_;
+
+inline constexpr RootAttributes::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : device_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        addr_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        system_name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        hardware_info_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        version_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        system_type_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RootAttributes::RootAttributes(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct RootAttributesDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RootAttributesDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RootAttributesDefaultTypeInternal() {}
+  union {
+    RootAttributes _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RootAttributesDefaultTypeInternal _RootAttributes_default_instance_;
+
+inline constexpr Resource::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : resource_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        parent_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        attributes_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        version_{::int64_t{0}},
+        deleted_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR Resource::Resource(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct ResourceDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ResourceDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ResourceDefaultTypeInternal() {}
+  union {
+    Resource _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ResourceDefaultTypeInternal _Resource_default_instance_;
+
+inline constexpr RegisterResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : token_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        system_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        compress_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR RegisterResponse::RegisterResponse(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct RegisterResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR RegisterResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~RegisterResponseDefaultTypeInternal() {}
+  union {
+    RegisterResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 RegisterResponseDefaultTypeInternal _RegisterResponse_default_instance_;
+
+inline constexpr GetResourceRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : async_{false},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR GetResourceRequest::GetResourceRequest(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct GetResourceRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR GetResourceRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~GetResourceRequestDefaultTypeInternal() {}
+  union {
+    GetResourceRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 GetResourceRequestDefaultTypeInternal _GetResourceRequest_default_instance_;
+
+inline constexpr EventState::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : description_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        trigger_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        value_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        suggest_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        timestamp_{::int64_t{0}},
+        status_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR EventState::EventState(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct EventStateDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR EventStateDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~EventStateDefaultTypeInternal() {}
+  union {
+    EventState _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 EventStateDefaultTypeInternal _EventState_default_instance_;
+
+inline constexpr BatchUpdateSetpointsResponse_Result::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        value_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        error_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct BatchUpdateSetpointsResponse_ResultDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse_ResultDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~BatchUpdateSetpointsResponse_ResultDefaultTypeInternal() {}
+  union {
+    BatchUpdateSetpointsResponse_Result _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 BatchUpdateSetpointsResponse_ResultDefaultTypeInternal _BatchUpdateSetpointsResponse_Result_default_instance_;
+
+inline constexpr Valpkg::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : labels_{},
+        resource_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        value_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        str_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        timestamp_{::int64_t{0}},
+        val_{0},
+        status_{0},
+        quality_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR Valpkg::Valpkg(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct ValpkgDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ValpkgDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ValpkgDefaultTypeInternal() {}
+  union {
+    Valpkg _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ValpkgDefaultTypeInternal _Valpkg_default_instance_;
+
+inline constexpr ResourceBundle::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : resources_{},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR ResourceBundle::ResourceBundle(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct ResourceBundleDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ResourceBundleDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ResourceBundleDefaultTypeInternal() {}
+  union {
+    ResourceBundle _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ResourceBundleDefaultTypeInternal _ResourceBundle_default_instance_;
+
+inline constexpr Event::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : life_cycle_{},
+        guid_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        resource_id_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        qaq_passthrough_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        type_{0},
+        level_{0},
+        system_type_{0},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR Event::Event(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct EventDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR EventDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~EventDefaultTypeInternal() {}
+  union {
+    Event _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 EventDefaultTypeInternal _Event_default_instance_;
+
+inline constexpr BatchUpdateSetpointsResponse::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : results_{},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct BatchUpdateSetpointsResponseDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponseDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~BatchUpdateSetpointsResponseDefaultTypeInternal() {}
+  union {
+    BatchUpdateSetpointsResponse _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 BatchUpdateSetpointsResponseDefaultTypeInternal _BatchUpdateSetpointsResponse_default_instance_;
+
+inline constexpr BatchUpdateSetpointsRequest::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : setpoints_{},
+        name_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct BatchUpdateSetpointsRequestDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR BatchUpdateSetpointsRequestDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~BatchUpdateSetpointsRequestDefaultTypeInternal() {}
+  union {
+    BatchUpdateSetpointsRequest _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 BatchUpdateSetpointsRequestDefaultTypeInternal _BatchUpdateSetpointsRequest_default_instance_;
+
+inline constexpr ValpkgBundle::Impl_::Impl_(
+    ::_pbi::ConstantInitialized) noexcept
+      : valpkgs_{},
+        _cached_size_{0} {}
+
+template <typename>
+PROTOBUF_CONSTEXPR ValpkgBundle::ValpkgBundle(::_pbi::ConstantInitialized)
+    : _impl_(::_pbi::ConstantInitialized()) {}
+struct ValpkgBundleDefaultTypeInternal {
+  PROTOBUF_CONSTEXPR ValpkgBundleDefaultTypeInternal() : _instance(::_pbi::ConstantInitialized{}) {}
+  ~ValpkgBundleDefaultTypeInternal() {}
+  union {
+    ValpkgBundle _instance;
+  };
+};
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 ValpkgBundleDefaultTypeInternal _ValpkgBundle_default_instance_;
 }  // namespace xbat
-static void InitDefaultsscc_info_BatchUpdateSetpointsRequest_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_BatchUpdateSetpointsRequest_default_instance_;
-    new (ptr) ::xbat::BatchUpdateSetpointsRequest();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::BatchUpdateSetpointsRequest::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_BatchUpdateSetpointsRequest_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_BatchUpdateSetpointsRequest_XLink_2eproto}, {
-      &scc_info_Setpoint_XLink_2eproto.base,}};
-
-static void InitDefaultsscc_info_BatchUpdateSetpointsResponse_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_BatchUpdateSetpointsResponse_default_instance_;
-    new (ptr) ::xbat::BatchUpdateSetpointsResponse();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::BatchUpdateSetpointsResponse::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_BatchUpdateSetpointsResponse_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_BatchUpdateSetpointsResponse_XLink_2eproto}, {
-      &scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base,}};
-
-static void InitDefaultsscc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_BatchUpdateSetpointsResponse_Result_default_instance_;
-    new (ptr) ::xbat::BatchUpdateSetpointsResponse_Result();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::BatchUpdateSetpointsResponse_Result::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_Event_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_Event_default_instance_;
-    new (ptr) ::xbat::Event();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::Event::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_Event_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_Event_XLink_2eproto}, {
-      &scc_info_EventState_XLink_2eproto.base,}};
-
-static void InitDefaultsscc_info_EventState_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_EventState_default_instance_;
-    new (ptr) ::xbat::EventState();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::EventState::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_EventState_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_EventState_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_GetResourceRequest_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_GetResourceRequest_default_instance_;
-    new (ptr) ::xbat::GetResourceRequest();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::GetResourceRequest::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_GetResourceRequest_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_GetResourceRequest_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_RegisterResponse_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_RegisterResponse_default_instance_;
-    new (ptr) ::xbat::RegisterResponse();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::RegisterResponse::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RegisterResponse_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RegisterResponse_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_Resource_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_Resource_default_instance_;
-    new (ptr) ::xbat::Resource();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::Resource::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Resource_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_Resource_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_ResourceBundle_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_ResourceBundle_default_instance_;
-    new (ptr) ::xbat::ResourceBundle();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::ResourceBundle::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_ResourceBundle_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_ResourceBundle_XLink_2eproto}, {
-      &scc_info_Resource_XLink_2eproto.base,}};
-
-static void InitDefaultsscc_info_RootAttributes_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_RootAttributes_default_instance_;
-    new (ptr) ::xbat::RootAttributes();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::RootAttributes::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RootAttributes_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RootAttributes_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_Setpoint_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_Setpoint_default_instance_;
-    new (ptr) ::xbat::Setpoint();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::Setpoint::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Setpoint_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_Setpoint_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_Valpkg_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_Valpkg_default_instance_;
-    new (ptr) ::xbat::Valpkg();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::Valpkg::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_Valpkg_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_Valpkg_XLink_2eproto}, {
-      &scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto.base,}};
-
-static void InitDefaultsscc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_Valpkg_LabelsEntry_DoNotUse_default_instance_;
-    new (ptr) ::xbat::Valpkg_LabelsEntry_DoNotUse();
-  }
-  ::xbat::Valpkg_LabelsEntry_DoNotUse::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto}, {}};
-
-static void InitDefaultsscc_info_ValpkgBundle_XLink_2eproto() {
-  GOOGLE_PROTOBUF_VERIFY_VERSION;
-
-  {
-    void* ptr = &::xbat::_ValpkgBundle_default_instance_;
-    new (ptr) ::xbat::ValpkgBundle();
-    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
-  }
-  ::xbat::ValpkgBundle::InitAsDefaultInstance();
-}
-
-::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<1> scc_info_ValpkgBundle_XLink_2eproto =
-    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 1, 0, InitDefaultsscc_info_ValpkgBundle_XLink_2eproto}, {
-      &scc_info_Valpkg_XLink_2eproto.base,}};
-
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_XLink_2eproto[14];
-static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_XLink_2eproto = nullptr;
-static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_XLink_2eproto = nullptr;
-
-const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_XLink_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, device_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, name_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, system_type_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, system_name_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, addr_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, hardware_info_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, version_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, token_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, system_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, compress_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, resource_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, parent_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, version_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, deleted_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Resource, attributes_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::GetResourceRequest, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::GetResourceRequest, async_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::ResourceBundle, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::ResourceBundle, resources_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, _has_bits_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, key_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, value_),
-  0,
-  1,
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, resource_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, timestamp_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, labels_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, val_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, str_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, status_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, quality_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, value_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::ValpkgBundle, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::ValpkgBundle, valpkgs_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, guid_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, resource_id_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, type_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, level_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, life_cycle_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, system_type_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Event, qaq_passthrough_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, status_),
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, timestamp_),
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, description_),
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, suggest_),
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, trigger_),
-  PROTOBUF_FIELD_OFFSET(::xbat::EventState, value_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, name_),
-  PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, value_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, name_),
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, setpoints_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, name_),
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, error_),
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, value_),
-  ~0u,  // no _has_bits_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, _internal_metadata_),
-  ~0u,  // no _extensions_
-  ~0u,  // no _oneof_case_
-  ~0u,  // no _weak_field_map_
-  PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, results_),
-};
-static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
-  { 0, -1, sizeof(::xbat::RootAttributes)},
-  { 12, -1, sizeof(::xbat::RegisterResponse)},
-  { 20, -1, sizeof(::xbat::Resource)},
-  { 30, -1, sizeof(::xbat::GetResourceRequest)},
-  { 36, -1, sizeof(::xbat::ResourceBundle)},
-  { 42, 49, sizeof(::xbat::Valpkg_LabelsEntry_DoNotUse)},
-  { 51, -1, sizeof(::xbat::Valpkg)},
-  { 64, -1, sizeof(::xbat::ValpkgBundle)},
-  { 70, -1, sizeof(::xbat::Event)},
-  { 82, -1, sizeof(::xbat::EventState)},
-  { 93, -1, sizeof(::xbat::Setpoint)},
-  { 100, -1, sizeof(::xbat::BatchUpdateSetpointsRequest)},
-  { 107, -1, sizeof(::xbat::BatchUpdateSetpointsResponse_Result)},
-  { 115, -1, sizeof(::xbat::BatchUpdateSetpointsResponse)},
+static ::_pb::Metadata file_level_metadata_XLink_2eproto[14];
+static constexpr const ::_pb::EnumDescriptor**
+    file_level_enum_descriptors_XLink_2eproto = nullptr;
+static constexpr const ::_pb::ServiceDescriptor**
+    file_level_service_descriptors_XLink_2eproto = nullptr;
+const ::uint32_t TableStruct_XLink_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(
+    protodesc_cold) = {
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.device_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.name_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.system_type_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.system_name_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.addr_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.hardware_info_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RootAttributes, _impl_.version_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, _impl_.token_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, _impl_.system_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::RegisterResponse, _impl_.compress_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _impl_.resource_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _impl_.parent_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _impl_.version_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _impl_.deleted_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Resource, _impl_.attributes_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::GetResourceRequest, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::GetResourceRequest, _impl_.async_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::ResourceBundle, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::ResourceBundle, _impl_.resources_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, _has_bits_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, key_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg_LabelsEntry_DoNotUse, value_),
+    0,
+    1,
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.resource_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.timestamp_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.labels_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.val_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.str_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.status_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.quality_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Valpkg, _impl_.value_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::ValpkgBundle, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::ValpkgBundle, _impl_.valpkgs_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.guid_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.resource_id_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.type_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.level_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.life_cycle_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.system_type_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.qaq_passthrough_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.status_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.timestamp_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.description_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.suggest_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.trigger_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.value_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _impl_.name_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _impl_.value_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, _impl_.name_),
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsRequest, _impl_.setpoints_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _impl_.name_),
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _impl_.error_),
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse_Result, _impl_.value_),
+    ~0u,  // no _has_bits_
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, _internal_metadata_),
+    ~0u,  // no _extensions_
+    ~0u,  // no _oneof_case_
+    ~0u,  // no _weak_field_map_
+    ~0u,  // no _inlined_string_donated_
+    ~0u,  // no _split_
+    ~0u,  // no sizeof(Split)
+    PROTOBUF_FIELD_OFFSET(::xbat::BatchUpdateSetpointsResponse, _impl_.results_),
 };
 
-static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_RootAttributes_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_RegisterResponse_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Resource_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_GetResourceRequest_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_ResourceBundle_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Valpkg_LabelsEntry_DoNotUse_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Valpkg_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_ValpkgBundle_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Event_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_EventState_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_Setpoint_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsRequest_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsResponse_Result_default_instance_),
-  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::xbat::_BatchUpdateSetpointsResponse_default_instance_),
+static const ::_pbi::MigrationSchema
+    schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
+        {0, -1, -1, sizeof(::xbat::RootAttributes)},
+        {15, -1, -1, sizeof(::xbat::RegisterResponse)},
+        {26, -1, -1, sizeof(::xbat::Resource)},
+        {39, -1, -1, sizeof(::xbat::GetResourceRequest)},
+        {48, -1, -1, sizeof(::xbat::ResourceBundle)},
+        {57, 67, -1, sizeof(::xbat::Valpkg_LabelsEntry_DoNotUse)},
+        {69, -1, -1, sizeof(::xbat::Valpkg)},
+        {85, -1, -1, sizeof(::xbat::ValpkgBundle)},
+        {94, -1, -1, sizeof(::xbat::Event)},
+        {109, -1, -1, sizeof(::xbat::EventState)},
+        {123, -1, -1, sizeof(::xbat::Setpoint)},
+        {133, -1, -1, sizeof(::xbat::BatchUpdateSetpointsRequest)},
+        {143, -1, -1, sizeof(::xbat::BatchUpdateSetpointsResponse_Result)},
+        {154, -1, -1, sizeof(::xbat::BatchUpdateSetpointsResponse)},
 };
 
-const char descriptor_table_protodef_XLink_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
-  "\n\013XLink.proto\022\004xbat\"\221\001\n\016RootAttributes\022\021"
-  "\n\tdevice_id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\023\n\013syste"
-  "m_type\030\003 \001(\005\022\023\n\013system_name\030\005 \001(\t\022\014\n\004add"
-  "r\030\004 \001(\t\022\025\n\rhardware_info\030\n \001(\t\022\017\n\007versio"
-  "n\030\026 \001(\t\"F\n\020RegisterResponse\022\r\n\005token\030\001 \001"
-  "(\t\022\021\n\tsystem_id\030\002 \001(\t\022\020\n\010compress\030\003 \001(\t\""
-  "h\n\010Resource\022\023\n\013resource_id\030\001 \001(\t\022\021\n\tpare"
-  "nt_id\030\002 \001(\t\022\017\n\007version\030\003 \001(\003\022\017\n\007deleted\030"
-  "\004 \001(\005\022\022\n\nattributes\030\005 \001(\t\"#\n\022GetResource"
-  "Request\022\r\n\005async\030\020 \001(\010\"3\n\016ResourceBundle"
-  "\022!\n\tresources\030\n \003(\0132\016.xbat.Resource\"\331\001\n\006"
-  "Valpkg\022\023\n\013resource_id\030\001 \001(\t\022\021\n\ttimestamp"
-  "\030\004 \001(\003\022(\n\006labels\030\017 \003(\0132\030.xbat.Valpkg.Lab"
-  "elsEntry\022\013\n\003val\030\005 \001(\001\022\013\n\003str\030\006 \001(\t\022\016\n\006st"
-  "atus\030\003 \001(\005\022\017\n\007quality\030\010 \001(\005\022\r\n\005value\030\002 \001"
-  "(\t\032-\n\013LabelsEntry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030"
-  "\002 \001(\t:\0028\001J\004\010\t\020\017\"-\n\014ValpkgBundle\022\035\n\007Valpk"
-  "gs\030\001 \003(\0132\014.xbat.Valpkg\"\234\001\n\005Event\022\014\n\004GUID"
-  "\030\001 \001(\t\022\023\n\013resource_id\030\002 \001(\t\022\014\n\004type\030\003 \001("
-  "\005\022\r\n\005level\030\004 \001(\005\022$\n\nlife_cycle\030\006 \003(\0132\020.x"
-  "bat.EventState\022\023\n\013system_type\030\007 \001(\005\022\030\n\017Q"
-  "AQ_Passthrough\030\346N \001(\014\"u\n\nEventState\022\016\n\006s"
-  "tatus\030\001 \001(\005\022\021\n\ttimestamp\030\002 \001(\003\022\023\n\013descri"
-  "ption\030\003 \001(\t\022\017\n\007suggest\030\006 \001(\t\022\017\n\007trigger\030"
-  "\004 \001(\t\022\r\n\005value\030\005 \001(\t\"\'\n\010Setpoint\022\014\n\004name"
-  "\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\"N\n\033BatchUpdateSetp"
-  "ointsRequest\022\014\n\004name\030\001 \001(\t\022!\n\tsetpoints\030"
-  "\002 \003(\0132\016.xbat.Setpoint\"\220\001\n\034BatchUpdateSet"
-  "pointsResponse\022:\n\007results\030\001 \003(\0132).xbat.B"
-  "atchUpdateSetpointsResponse.Result\0324\n\006Re"
-  "sult\022\014\n\004name\030\001 \001(\t\022\r\n\005error\030\002 \001(\005\022\r\n\005val"
-  "ue\030\003 \001(\tb\006proto3"
-  ;
-static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_XLink_2eproto_deps[1] = {
+static const ::_pb::Message* const file_default_instances[] = {
+    &::xbat::_RootAttributes_default_instance_._instance,
+    &::xbat::_RegisterResponse_default_instance_._instance,
+    &::xbat::_Resource_default_instance_._instance,
+    &::xbat::_GetResourceRequest_default_instance_._instance,
+    &::xbat::_ResourceBundle_default_instance_._instance,
+    &::xbat::_Valpkg_LabelsEntry_DoNotUse_default_instance_._instance,
+    &::xbat::_Valpkg_default_instance_._instance,
+    &::xbat::_ValpkgBundle_default_instance_._instance,
+    &::xbat::_Event_default_instance_._instance,
+    &::xbat::_EventState_default_instance_._instance,
+    &::xbat::_Setpoint_default_instance_._instance,
+    &::xbat::_BatchUpdateSetpointsRequest_default_instance_._instance,
+    &::xbat::_BatchUpdateSetpointsResponse_Result_default_instance_._instance,
+    &::xbat::_BatchUpdateSetpointsResponse_default_instance_._instance,
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_XLink_2eproto_sccs[14] = {
-  &scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base,
-  &scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base,
-  &scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base,
-  &scc_info_Event_XLink_2eproto.base,
-  &scc_info_EventState_XLink_2eproto.base,
-  &scc_info_GetResourceRequest_XLink_2eproto.base,
-  &scc_info_RegisterResponse_XLink_2eproto.base,
-  &scc_info_Resource_XLink_2eproto.base,
-  &scc_info_ResourceBundle_XLink_2eproto.base,
-  &scc_info_RootAttributes_XLink_2eproto.base,
-  &scc_info_Setpoint_XLink_2eproto.base,
-  &scc_info_Valpkg_XLink_2eproto.base,
-  &scc_info_Valpkg_LabelsEntry_DoNotUse_XLink_2eproto.base,
-  &scc_info_ValpkgBundle_XLink_2eproto.base,
+const char descriptor_table_protodef_XLink_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
+    "\n\013XLink.proto\022\004xbat\"\221\001\n\016RootAttributes\022\021"
+    "\n\tdevice_id\030\001 \001(\t\022\014\n\004name\030\002 \001(\t\022\023\n\013syste"
+    "m_type\030\003 \001(\005\022\023\n\013system_name\030\005 \001(\t\022\014\n\004add"
+    "r\030\004 \001(\t\022\025\n\rhardware_info\030\n \001(\t\022\017\n\007versio"
+    "n\030\026 \001(\t\"F\n\020RegisterResponse\022\r\n\005token\030\001 \001"
+    "(\t\022\021\n\tsystem_id\030\002 \001(\t\022\020\n\010compress\030\003 \001(\t\""
+    "h\n\010Resource\022\023\n\013resource_id\030\001 \001(\t\022\021\n\tpare"
+    "nt_id\030\002 \001(\t\022\017\n\007version\030\003 \001(\003\022\017\n\007deleted\030"
+    "\004 \001(\005\022\022\n\nattributes\030\005 \001(\t\"#\n\022GetResource"
+    "Request\022\r\n\005async\030\020 \001(\010\"3\n\016ResourceBundle"
+    "\022!\n\tresources\030\n \003(\0132\016.xbat.Resource\"\331\001\n\006"
+    "Valpkg\022\023\n\013resource_id\030\001 \001(\t\022\021\n\ttimestamp"
+    "\030\004 \001(\003\022(\n\006labels\030\017 \003(\0132\030.xbat.Valpkg.Lab"
+    "elsEntry\022\013\n\003val\030\005 \001(\001\022\013\n\003str\030\006 \001(\t\022\016\n\006st"
+    "atus\030\003 \001(\005\022\017\n\007quality\030\010 \001(\005\022\r\n\005value\030\002 \001"
+    "(\t\032-\n\013LabelsEntry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030"
+    "\002 \001(\t:\0028\001J\004\010\t\020\017\"-\n\014ValpkgBundle\022\035\n\007Valpk"
+    "gs\030\001 \003(\0132\014.xbat.Valpkg\"\234\001\n\005Event\022\014\n\004GUID"
+    "\030\001 \001(\t\022\023\n\013resource_id\030\002 \001(\t\022\014\n\004type\030\003 \001("
+    "\005\022\r\n\005level\030\004 \001(\005\022$\n\nlife_cycle\030\006 \003(\0132\020.x"
+    "bat.EventState\022\023\n\013system_type\030\007 \001(\005\022\030\n\017Q"
+    "AQ_Passthrough\030\346N \001(\014\"u\n\nEventState\022\016\n\006s"
+    "tatus\030\001 \001(\005\022\021\n\ttimestamp\030\002 \001(\003\022\023\n\013descri"
+    "ption\030\003 \001(\t\022\017\n\007suggest\030\006 \001(\t\022\017\n\007trigger\030"
+    "\004 \001(\t\022\r\n\005value\030\005 \001(\t\"\'\n\010Setpoint\022\014\n\004name"
+    "\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\"N\n\033BatchUpdateSetp"
+    "ointsRequest\022\014\n\004name\030\001 \001(\t\022!\n\tsetpoints\030"
+    "\002 \003(\0132\016.xbat.Setpoint\"\220\001\n\034BatchUpdateSet"
+    "pointsResponse\022:\n\007results\030\001 \003(\0132).xbat.B"
+    "atchUpdateSetpointsResponse.Result\0324\n\006Re"
+    "sult\022\014\n\004name\030\001 \001(\t\022\r\n\005error\030\002 \001(\005\022\r\n\005val"
+    "ue\030\003 \001(\tb\006proto3"
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_XLink_2eproto_once;
-const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_XLink_2eproto = {
-  false, false, descriptor_table_protodef_XLink_2eproto, "XLink.proto", 1256,
-  &descriptor_table_XLink_2eproto_once, descriptor_table_XLink_2eproto_sccs, descriptor_table_XLink_2eproto_deps, 14, 0,
-  schemas, file_default_instances, TableStruct_XLink_2eproto::offsets,
-  file_level_metadata_XLink_2eproto, 14, file_level_enum_descriptors_XLink_2eproto, file_level_service_descriptors_XLink_2eproto,
+static ::absl::once_flag descriptor_table_XLink_2eproto_once;
+const ::_pbi::DescriptorTable descriptor_table_XLink_2eproto = {
+    false,
+    false,
+    1256,
+    descriptor_table_protodef_XLink_2eproto,
+    "XLink.proto",
+    &descriptor_table_XLink_2eproto_once,
+    nullptr,
+    0,
+    14,
+    schemas,
+    file_default_instances,
+    TableStruct_XLink_2eproto::offsets,
+    file_level_metadata_XLink_2eproto,
+    file_level_enum_descriptors_XLink_2eproto,
+    file_level_service_descriptors_XLink_2eproto,
 };
 
+// This function exists to be marked as weak.
+// It can significantly speed up compilation by breaking up LLVM's SCC
+// in the .pb.cc translation units. Large translation units see a
+// reduction of more than 35% of walltime for optimized builds. Without
+// the weak attribute all the messages in the file, including all the
+// vtables and everything they use become part of the same SCC through
+// a cycle like:
+// GetMetadata -> descriptor table -> default instances ->
+//   vtables -> GetMetadata
+// By adding a weak function here we break the connection from the
+// individual vtables back into the descriptor table.
+PROTOBUF_ATTRIBUTE_WEAK const ::_pbi::DescriptorTable* descriptor_table_XLink_2eproto_getter() {
+  return &descriptor_table_XLink_2eproto;
+}
 // Force running AddDescriptors() at dynamic initialization time.
-static bool dynamic_init_dummy_XLink_2eproto = (static_cast<void>(::PROTOBUF_NAMESPACE_ID::internal::AddDescriptors(&descriptor_table_XLink_2eproto)), true);
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY2
+static ::_pbi::AddDescriptorsRunner dynamic_init_dummy_XLink_2eproto(&descriptor_table_XLink_2eproto);
 namespace xbat {
-
 // ===================================================================
 
-void RootAttributes::InitAsDefaultInstance() {
-}
 class RootAttributes::_Internal {
  public:
 };
 
-RootAttributes::RootAttributes(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+RootAttributes::RootAttributes(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.RootAttributes)
 }
-RootAttributes::RootAttributes(const RootAttributes& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  device_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_device_id().empty()) {
-    device_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_device_id(),
-      GetArena());
-  }
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_name().empty()) {
-    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
-      GetArena());
-  }
-  addr_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_addr().empty()) {
-    addr_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_addr(),
-      GetArena());
-  }
-  system_name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_system_name().empty()) {
-    system_name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_system_name(),
-      GetArena());
-  }
-  hardware_info_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_hardware_info().empty()) {
-    hardware_info_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_hardware_info(),
-      GetArena());
-  }
-  version_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_version().empty()) {
-    version_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_version(),
-      GetArena());
-  }
-  system_type_ = from.system_type_;
+inline PROTOBUF_NDEBUG_INLINE RootAttributes::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : device_id_(arena, from.device_id_),
+        name_(arena, from.name_),
+        addr_(arena, from.addr_),
+        system_name_(arena, from.system_name_),
+        hardware_info_(arena, from.hardware_info_),
+        version_(arena, from.version_),
+        _cached_size_{0} {}
+
+RootAttributes::RootAttributes(
+    ::google::protobuf::Arena* arena,
+    const RootAttributes& from)
+    : ::google::protobuf::Message(arena) {
+  RootAttributes* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  _impl_.system_type_ = from._impl_.system_type_;
+
   // @@protoc_insertion_point(copy_constructor:xbat.RootAttributes)
 }
+inline PROTOBUF_NDEBUG_INLINE RootAttributes::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : device_id_(arena),
+        name_(arena),
+        addr_(arena),
+        system_name_(arena),
+        hardware_info_(arena),
+        version_(arena),
+        _cached_size_{0} {}
 
-void RootAttributes::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_RootAttributes_XLink_2eproto.base);
-  device_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  addr_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  system_name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  hardware_info_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  version_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  system_type_ = 0;
+inline void RootAttributes::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.system_type_ = {};
 }
-
 RootAttributes::~RootAttributes() {
   // @@protoc_insertion_point(destructor:xbat.RootAttributes)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void RootAttributes::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.device_id_.Destroy();
+  _impl_.name_.Destroy();
+  _impl_.addr_.Destroy();
+  _impl_.system_name_.Destroy();
+  _impl_.hardware_info_.Destroy();
+  _impl_.version_.Destroy();
+  _impl_.~Impl_();
 }
 
-void RootAttributes::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  device_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  addr_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  system_name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  hardware_info_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  version_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void RootAttributes::ArenaDtor(void* object) {
-  RootAttributes* _this = reinterpret_cast< RootAttributes* >(object);
-  (void)_this;
-}
-void RootAttributes::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void RootAttributes::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const RootAttributes& RootAttributes::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_RootAttributes_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void RootAttributes::Clear() {
+PROTOBUF_NOINLINE void RootAttributes::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.RootAttributes)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  device_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  addr_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  system_name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  hardware_info_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  version_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  system_type_ = 0;
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.device_id_.ClearToEmpty();
+  _impl_.name_.ClearToEmpty();
+  _impl_.addr_.ClearToEmpty();
+  _impl_.system_name_.ClearToEmpty();
+  _impl_.hardware_info_.ClearToEmpty();
+  _impl_.version_.ClearToEmpty();
+  _impl_.system_type_ = 0;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* RootAttributes::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string device_id = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_device_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.device_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string name = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_name();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.name"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 system_type = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          system_type_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string addr = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          auto str = _internal_mutable_addr();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.addr"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string system_name = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          auto str = _internal_mutable_system_name();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.system_name"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string hardware_info = 10;
-      case 10:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 82)) {
-          auto str = _internal_mutable_hardware_info();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.hardware_info"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string version = 22;
-      case 22:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 178)) {
-          auto str = _internal_mutable_version();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RootAttributes.version"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* RootAttributes::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* RootAttributes::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 7, 0, 76, 2> RootAttributes::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    22, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4292869600,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    7,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_RootAttributes_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string device_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.device_id_)}},
+    // string name = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.name_)}},
+    // int32 system_type = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(RootAttributes, _impl_.system_type_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.system_type_)}},
+    // string addr = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.addr_)}},
+    // string system_name = 5;
+    {::_pbi::TcParser::FastUS1,
+     {42, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.system_name_)}},
+    // string version = 22;
+    {::_pbi::TcParser::FastUS2,
+     {434, 63, 0, PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.version_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string device_id = 1;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.device_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string name = 2;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 system_type = 3;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.system_type_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // string addr = 4;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.addr_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string system_name = 5;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.system_name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string hardware_info = 10;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.hardware_info_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string version = 22;
+    {PROTOBUF_FIELD_OFFSET(RootAttributes, _impl_.version_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\23\11\4\0\4\13\15\7"
+    "xbat.RootAttributes"
+    "device_id"
+    "name"
+    "addr"
+    "system_name"
+    "hardware_info"
+    "version"
+  }},
+};
+
+::uint8_t* RootAttributes::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.RootAttributes)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string device_id = 1;
-  if (this->device_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_device_id().data(), static_cast<int>(this->_internal_device_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.device_id");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_device_id(), target);
+  if (!this->_internal_device_id().empty()) {
+    const std::string& _s = this->_internal_device_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.device_id");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string name = 2;
-  if (this->name().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.name");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_name(), target);
+  if (!this->_internal_name().empty()) {
+    const std::string& _s = this->_internal_name();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.name");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   // int32 system_type = 3;
-  if (this->system_type() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_system_type(), target);
+  if (this->_internal_system_type() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<3>(
+            stream, this->_internal_system_type(), target);
   }
 
   // string addr = 4;
-  if (this->addr().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_addr().data(), static_cast<int>(this->_internal_addr().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.addr");
-    target = stream->WriteStringMaybeAliased(
-        4, this->_internal_addr(), target);
+  if (!this->_internal_addr().empty()) {
+    const std::string& _s = this->_internal_addr();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.addr");
+    target = stream->WriteStringMaybeAliased(4, _s, target);
   }
 
   // string system_name = 5;
-  if (this->system_name().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_system_name().data(), static_cast<int>(this->_internal_system_name().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.system_name");
-    target = stream->WriteStringMaybeAliased(
-        5, this->_internal_system_name(), target);
+  if (!this->_internal_system_name().empty()) {
+    const std::string& _s = this->_internal_system_name();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.system_name");
+    target = stream->WriteStringMaybeAliased(5, _s, target);
   }
 
   // string hardware_info = 10;
-  if (this->hardware_info().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_hardware_info().data(), static_cast<int>(this->_internal_hardware_info().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.hardware_info");
-    target = stream->WriteStringMaybeAliased(
-        10, this->_internal_hardware_info(), target);
+  if (!this->_internal_hardware_info().empty()) {
+    const std::string& _s = this->_internal_hardware_info();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.hardware_info");
+    target = stream->WriteStringMaybeAliased(10, _s, target);
   }
 
   // string version = 22;
-  if (this->version().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_version().data(), static_cast<int>(this->_internal_version().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RootAttributes.version");
-    target = stream->WriteStringMaybeAliased(
-        22, this->_internal_version(), target);
+  if (!this->_internal_version().empty()) {
+    const std::string& _s = this->_internal_version();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RootAttributes.version");
+    target = stream->WriteStringMaybeAliased(22, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.RootAttributes)
   return target;
 }
 
-size_t RootAttributes::ByteSizeLong() const {
+::size_t RootAttributes::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.RootAttributes)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string device_id = 1;
-  if (this->device_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_device_id());
+  if (!this->_internal_device_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_device_id());
   }
 
   // string name = 2;
-  if (this->name().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_name());
+  if (!this->_internal_name().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_name());
   }
 
   // string addr = 4;
-  if (this->addr().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_addr());
+  if (!this->_internal_addr().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_addr());
   }
 
   // string system_name = 5;
-  if (this->system_name().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_system_name());
+  if (!this->_internal_system_name().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_system_name());
   }
 
   // string hardware_info = 10;
-  if (this->hardware_info().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_hardware_info());
+  if (!this->_internal_hardware_info().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_hardware_info());
   }
 
   // string version = 22;
-  if (this->version().size() > 0) {
-    total_size += 2 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_version());
+  if (!this->_internal_version().empty()) {
+    total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_version());
   }
 
   // int32 system_type = 3;
-  if (this->system_type() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_system_type() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_system_type());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void RootAttributes::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.RootAttributes)
-  GOOGLE_DCHECK_NE(&from, this);
-  const RootAttributes* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<RootAttributes>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.RootAttributes)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.RootAttributes)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData RootAttributes::_class_data_ = {
+    RootAttributes::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* RootAttributes::GetClassData() const {
+  return &_class_data_;
 }
 
-void RootAttributes::MergeFrom(const RootAttributes& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.RootAttributes)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void RootAttributes::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<RootAttributes*>(&to_msg);
+  auto& from = static_cast<const RootAttributes&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.RootAttributes)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.device_id().size() > 0) {
-    _internal_set_device_id(from._internal_device_id());
+  if (!from._internal_device_id().empty()) {
+    _this->_internal_set_device_id(from._internal_device_id());
   }
-  if (from.name().size() > 0) {
-    _internal_set_name(from._internal_name());
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
   }
-  if (from.addr().size() > 0) {
-    _internal_set_addr(from._internal_addr());
+  if (!from._internal_addr().empty()) {
+    _this->_internal_set_addr(from._internal_addr());
   }
-  if (from.system_name().size() > 0) {
-    _internal_set_system_name(from._internal_system_name());
+  if (!from._internal_system_name().empty()) {
+    _this->_internal_set_system_name(from._internal_system_name());
   }
-  if (from.hardware_info().size() > 0) {
-    _internal_set_hardware_info(from._internal_hardware_info());
+  if (!from._internal_hardware_info().empty()) {
+    _this->_internal_set_hardware_info(from._internal_hardware_info());
   }
-  if (from.version().size() > 0) {
-    _internal_set_version(from._internal_version());
+  if (!from._internal_version().empty()) {
+    _this->_internal_set_version(from._internal_version());
   }
-  if (from.system_type() != 0) {
-    _internal_set_system_type(from._internal_system_type());
+  if (from._internal_system_type() != 0) {
+    _this->_internal_set_system_type(from._internal_system_type());
   }
-}
-
-void RootAttributes::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.RootAttributes)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void RootAttributes::CopyFrom(const RootAttributes& from) {
@@ -909,286 +980,250 @@ void RootAttributes::CopyFrom(const RootAttributes& from) {
   MergeFrom(from);
 }
 
-bool RootAttributes::IsInitialized() const {
+PROTOBUF_NOINLINE bool RootAttributes::IsInitialized() const {
   return true;
 }
 
-void RootAttributes::InternalSwap(RootAttributes* other) {
+::_pbi::CachedSize* RootAttributes::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void RootAttributes::InternalSwap(RootAttributes* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  device_id_.Swap(&other->device_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  addr_.Swap(&other->addr_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  system_name_.Swap(&other->system_name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  hardware_info_.Swap(&other->hardware_info_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  version_.Swap(&other->version_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  swap(system_type_, other->system_type_);
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.device_id_, &other->_impl_.device_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.addr_, &other->_impl_.addr_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.system_name_, &other->_impl_.system_name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.hardware_info_, &other->_impl_.hardware_info_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.version_, &other->_impl_.version_, arena);
+        swap(_impl_.system_type_, other->_impl_.system_type_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata RootAttributes::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata RootAttributes::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[0]);
 }
-
-
 // ===================================================================
 
-void RegisterResponse::InitAsDefaultInstance() {
-}
 class RegisterResponse::_Internal {
  public:
 };
 
-RegisterResponse::RegisterResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+RegisterResponse::RegisterResponse(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.RegisterResponse)
 }
-RegisterResponse::RegisterResponse(const RegisterResponse& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  token_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_token().empty()) {
-    token_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_token(),
-      GetArena());
-  }
-  system_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_system_id().empty()) {
-    system_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_system_id(),
-      GetArena());
-  }
-  compress_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_compress().empty()) {
-    compress_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_compress(),
-      GetArena());
-  }
+inline PROTOBUF_NDEBUG_INLINE RegisterResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : token_(arena, from.token_),
+        system_id_(arena, from.system_id_),
+        compress_(arena, from.compress_),
+        _cached_size_{0} {}
+
+RegisterResponse::RegisterResponse(
+    ::google::protobuf::Arena* arena,
+    const RegisterResponse& from)
+    : ::google::protobuf::Message(arena) {
+  RegisterResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.RegisterResponse)
 }
+inline PROTOBUF_NDEBUG_INLINE RegisterResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : token_(arena),
+        system_id_(arena),
+        compress_(arena),
+        _cached_size_{0} {}
 
-void RegisterResponse::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_RegisterResponse_XLink_2eproto.base);
-  token_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  system_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  compress_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+inline void RegisterResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 RegisterResponse::~RegisterResponse() {
   // @@protoc_insertion_point(destructor:xbat.RegisterResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void RegisterResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.token_.Destroy();
+  _impl_.system_id_.Destroy();
+  _impl_.compress_.Destroy();
+  _impl_.~Impl_();
 }
 
-void RegisterResponse::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  token_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  system_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  compress_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void RegisterResponse::ArenaDtor(void* object) {
-  RegisterResponse* _this = reinterpret_cast< RegisterResponse* >(object);
-  (void)_this;
-}
-void RegisterResponse::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void RegisterResponse::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const RegisterResponse& RegisterResponse::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_RegisterResponse_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void RegisterResponse::Clear() {
+PROTOBUF_NOINLINE void RegisterResponse::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.RegisterResponse)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  token_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  system_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  compress_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.token_.ClearToEmpty();
+  _impl_.system_id_.ClearToEmpty();
+  _impl_.compress_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* RegisterResponse::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string token = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_token();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RegisterResponse.token"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string system_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_system_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RegisterResponse.system_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string compress = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
-          auto str = _internal_mutable_compress();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.RegisterResponse.compress"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* RegisterResponse::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* RegisterResponse::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 3, 0, 52, 2> RegisterResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967288,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    3,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_RegisterResponse_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string token = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.token_)}},
+    // string system_id = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.system_id_)}},
+    // string compress = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.compress_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string token = 1;
+    {PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.token_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string system_id = 2;
+    {PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.system_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string compress = 3;
+    {PROTOBUF_FIELD_OFFSET(RegisterResponse, _impl_.compress_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\25\5\11\10\0\0\0\0"
+    "xbat.RegisterResponse"
+    "token"
+    "system_id"
+    "compress"
+  }},
+};
+
+::uint8_t* RegisterResponse::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.RegisterResponse)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string token = 1;
-  if (this->token().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_token().data(), static_cast<int>(this->_internal_token().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RegisterResponse.token");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_token(), target);
+  if (!this->_internal_token().empty()) {
+    const std::string& _s = this->_internal_token();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RegisterResponse.token");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string system_id = 2;
-  if (this->system_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_system_id().data(), static_cast<int>(this->_internal_system_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RegisterResponse.system_id");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_system_id(), target);
+  if (!this->_internal_system_id().empty()) {
+    const std::string& _s = this->_internal_system_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RegisterResponse.system_id");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   // string compress = 3;
-  if (this->compress().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_compress().data(), static_cast<int>(this->_internal_compress().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.RegisterResponse.compress");
-    target = stream->WriteStringMaybeAliased(
-        3, this->_internal_compress(), target);
+  if (!this->_internal_compress().empty()) {
+    const std::string& _s = this->_internal_compress();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.RegisterResponse.compress");
+    target = stream->WriteStringMaybeAliased(3, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.RegisterResponse)
   return target;
 }
 
-size_t RegisterResponse::ByteSizeLong() const {
+::size_t RegisterResponse::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.RegisterResponse)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string token = 1;
-  if (this->token().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_token());
+  if (!this->_internal_token().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_token());
   }
 
   // string system_id = 2;
-  if (this->system_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_system_id());
+  if (!this->_internal_system_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_system_id());
   }
 
   // string compress = 3;
-  if (this->compress().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_compress());
+  if (!this->_internal_compress().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_compress());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void RegisterResponse::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.RegisterResponse)
-  GOOGLE_DCHECK_NE(&from, this);
-  const RegisterResponse* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<RegisterResponse>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.RegisterResponse)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.RegisterResponse)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData RegisterResponse::_class_data_ = {
+    RegisterResponse::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* RegisterResponse::GetClassData() const {
+  return &_class_data_;
 }
 
-void RegisterResponse::MergeFrom(const RegisterResponse& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.RegisterResponse)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void RegisterResponse::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<RegisterResponse*>(&to_msg);
+  auto& from = static_cast<const RegisterResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.RegisterResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.token().size() > 0) {
-    _internal_set_token(from._internal_token());
+  if (!from._internal_token().empty()) {
+    _this->_internal_set_token(from._internal_token());
   }
-  if (from.system_id().size() > 0) {
-    _internal_set_system_id(from._internal_system_id());
+  if (!from._internal_system_id().empty()) {
+    _this->_internal_set_system_id(from._internal_system_id());
   }
-  if (from.compress().size() > 0) {
-    _internal_set_compress(from._internal_compress());
+  if (!from._internal_compress().empty()) {
+    _this->_internal_set_compress(from._internal_compress());
   }
-}
-
-void RegisterResponse::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.RegisterResponse)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void RegisterResponse::CopyFrom(const RegisterResponse& from) {
@@ -1198,337 +1233,308 @@ void RegisterResponse::CopyFrom(const RegisterResponse& from) {
   MergeFrom(from);
 }
 
-bool RegisterResponse::IsInitialized() const {
+PROTOBUF_NOINLINE bool RegisterResponse::IsInitialized() const {
   return true;
 }
 
-void RegisterResponse::InternalSwap(RegisterResponse* other) {
+::_pbi::CachedSize* RegisterResponse::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void RegisterResponse::InternalSwap(RegisterResponse* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  token_.Swap(&other->token_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  system_id_.Swap(&other->system_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  compress_.Swap(&other->compress_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.token_, &other->_impl_.token_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.system_id_, &other->_impl_.system_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.compress_, &other->_impl_.compress_, arena);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata RegisterResponse::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata RegisterResponse::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[1]);
 }
-
-
 // ===================================================================
 
-void Resource::InitAsDefaultInstance() {
-}
 class Resource::_Internal {
  public:
 };
 
-Resource::Resource(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+Resource::Resource(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.Resource)
 }
-Resource::Resource(const Resource& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_resource_id().empty()) {
-    resource_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_resource_id(),
-      GetArena());
-  }
-  parent_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_parent_id().empty()) {
-    parent_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_parent_id(),
-      GetArena());
-  }
-  attributes_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_attributes().empty()) {
-    attributes_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_attributes(),
-      GetArena());
-  }
-  ::memcpy(&version_, &from.version_,
-    static_cast<size_t>(reinterpret_cast<char*>(&deleted_) -
-    reinterpret_cast<char*>(&version_)) + sizeof(deleted_));
+inline PROTOBUF_NDEBUG_INLINE Resource::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : resource_id_(arena, from.resource_id_),
+        parent_id_(arena, from.parent_id_),
+        attributes_(arena, from.attributes_),
+        _cached_size_{0} {}
+
+Resource::Resource(
+    ::google::protobuf::Arena* arena,
+    const Resource& from)
+    : ::google::protobuf::Message(arena) {
+  Resource* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, version_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, version_),
+           offsetof(Impl_, deleted_) -
+               offsetof(Impl_, version_) +
+               sizeof(Impl_::deleted_));
+
   // @@protoc_insertion_point(copy_constructor:xbat.Resource)
 }
+inline PROTOBUF_NDEBUG_INLINE Resource::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : resource_id_(arena),
+        parent_id_(arena),
+        attributes_(arena),
+        _cached_size_{0} {}
 
-void Resource::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_Resource_XLink_2eproto.base);
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  parent_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  attributes_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&version_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&deleted_) -
-      reinterpret_cast<char*>(&version_)) + sizeof(deleted_));
+inline void Resource::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, version_),
+           0,
+           offsetof(Impl_, deleted_) -
+               offsetof(Impl_, version_) +
+               sizeof(Impl_::deleted_));
 }
-
 Resource::~Resource() {
   // @@protoc_insertion_point(destructor:xbat.Resource)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void Resource::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.resource_id_.Destroy();
+  _impl_.parent_id_.Destroy();
+  _impl_.attributes_.Destroy();
+  _impl_.~Impl_();
 }
 
-void Resource::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  resource_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  parent_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  attributes_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void Resource::ArenaDtor(void* object) {
-  Resource* _this = reinterpret_cast< Resource* >(object);
-  (void)_this;
-}
-void Resource::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void Resource::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const Resource& Resource::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_Resource_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void Resource::Clear() {
+PROTOBUF_NOINLINE void Resource::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.Resource)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  resource_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  parent_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  attributes_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&version_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&deleted_) -
-      reinterpret_cast<char*>(&version_)) + sizeof(deleted_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.resource_id_.ClearToEmpty();
+  _impl_.parent_id_.ClearToEmpty();
+  _impl_.attributes_.ClearToEmpty();
+  ::memset(&_impl_.version_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.deleted_) -
+      reinterpret_cast<char*>(&_impl_.version_)) + sizeof(_impl_.deleted_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* Resource::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string resource_id = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_resource_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Resource.resource_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string parent_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_parent_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Resource.parent_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int64 version = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          version_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 deleted = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          deleted_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string attributes = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          auto str = _internal_mutable_attributes();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Resource.attributes"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* Resource::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* Resource::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 5, 0, 52, 2> Resource::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    5, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967264,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    5,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_Resource_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string resource_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(Resource, _impl_.resource_id_)}},
+    // string parent_id = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(Resource, _impl_.parent_id_)}},
+    // int64 version = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(Resource, _impl_.version_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(Resource, _impl_.version_)}},
+    // int32 deleted = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Resource, _impl_.deleted_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(Resource, _impl_.deleted_)}},
+    // string attributes = 5;
+    {::_pbi::TcParser::FastUS1,
+     {42, 63, 0, PROTOBUF_FIELD_OFFSET(Resource, _impl_.attributes_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string resource_id = 1;
+    {PROTOBUF_FIELD_OFFSET(Resource, _impl_.resource_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string parent_id = 2;
+    {PROTOBUF_FIELD_OFFSET(Resource, _impl_.parent_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int64 version = 3;
+    {PROTOBUF_FIELD_OFFSET(Resource, _impl_.version_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // int32 deleted = 4;
+    {PROTOBUF_FIELD_OFFSET(Resource, _impl_.deleted_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // string attributes = 5;
+    {PROTOBUF_FIELD_OFFSET(Resource, _impl_.attributes_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\15\13\11\0\0\12\0\0"
+    "xbat.Resource"
+    "resource_id"
+    "parent_id"
+    "attributes"
+  }},
+};
+
+::uint8_t* Resource::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.Resource)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string resource_id = 1;
-  if (this->resource_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_resource_id().data(), static_cast<int>(this->_internal_resource_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Resource.resource_id");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_resource_id(), target);
+  if (!this->_internal_resource_id().empty()) {
+    const std::string& _s = this->_internal_resource_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Resource.resource_id");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string parent_id = 2;
-  if (this->parent_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_parent_id().data(), static_cast<int>(this->_internal_parent_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Resource.parent_id");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_parent_id(), target);
+  if (!this->_internal_parent_id().empty()) {
+    const std::string& _s = this->_internal_parent_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Resource.parent_id");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   // int64 version = 3;
-  if (this->version() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(3, this->_internal_version(), target);
+  if (this->_internal_version() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt64ToArrayWithField<3>(
+            stream, this->_internal_version(), target);
   }
 
   // int32 deleted = 4;
-  if (this->deleted() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(4, this->_internal_deleted(), target);
+  if (this->_internal_deleted() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<4>(
+            stream, this->_internal_deleted(), target);
   }
 
   // string attributes = 5;
-  if (this->attributes().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_attributes().data(), static_cast<int>(this->_internal_attributes().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Resource.attributes");
-    target = stream->WriteStringMaybeAliased(
-        5, this->_internal_attributes(), target);
+  if (!this->_internal_attributes().empty()) {
+    const std::string& _s = this->_internal_attributes();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Resource.attributes");
+    target = stream->WriteStringMaybeAliased(5, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.Resource)
   return target;
 }
 
-size_t Resource::ByteSizeLong() const {
+::size_t Resource::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.Resource)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string resource_id = 1;
-  if (this->resource_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_resource_id());
+  if (!this->_internal_resource_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_resource_id());
   }
 
   // string parent_id = 2;
-  if (this->parent_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_parent_id());
+  if (!this->_internal_parent_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_parent_id());
   }
 
   // string attributes = 5;
-  if (this->attributes().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_attributes());
+  if (!this->_internal_attributes().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_attributes());
   }
 
   // int64 version = 3;
-  if (this->version() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
+  if (this->_internal_version() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
         this->_internal_version());
   }
 
   // int32 deleted = 4;
-  if (this->deleted() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_deleted() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_deleted());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void Resource::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.Resource)
-  GOOGLE_DCHECK_NE(&from, this);
-  const Resource* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<Resource>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.Resource)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.Resource)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData Resource::_class_data_ = {
+    Resource::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* Resource::GetClassData() const {
+  return &_class_data_;
 }
 
-void Resource::MergeFrom(const Resource& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.Resource)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void Resource::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<Resource*>(&to_msg);
+  auto& from = static_cast<const Resource&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.Resource)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.resource_id().size() > 0) {
-    _internal_set_resource_id(from._internal_resource_id());
+  if (!from._internal_resource_id().empty()) {
+    _this->_internal_set_resource_id(from._internal_resource_id());
   }
-  if (from.parent_id().size() > 0) {
-    _internal_set_parent_id(from._internal_parent_id());
+  if (!from._internal_parent_id().empty()) {
+    _this->_internal_set_parent_id(from._internal_parent_id());
   }
-  if (from.attributes().size() > 0) {
-    _internal_set_attributes(from._internal_attributes());
+  if (!from._internal_attributes().empty()) {
+    _this->_internal_set_attributes(from._internal_attributes());
   }
-  if (from.version() != 0) {
-    _internal_set_version(from._internal_version());
+  if (from._internal_version() != 0) {
+    _this->_internal_set_version(from._internal_version());
   }
-  if (from.deleted() != 0) {
-    _internal_set_deleted(from._internal_deleted());
+  if (from._internal_deleted() != 0) {
+    _this->_internal_set_deleted(from._internal_deleted());
   }
-}
-
-void Resource::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.Resource)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void Resource::CopyFrom(const Resource& from) {
@@ -1538,200 +1544,176 @@ void Resource::CopyFrom(const Resource& from) {
   MergeFrom(from);
 }
 
-bool Resource::IsInitialized() const {
+PROTOBUF_NOINLINE bool Resource::IsInitialized() const {
   return true;
 }
 
-void Resource::InternalSwap(Resource* other) {
+::_pbi::CachedSize* Resource::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void Resource::InternalSwap(Resource* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  resource_id_.Swap(&other->resource_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  parent_id_.Swap(&other->parent_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  attributes_.Swap(&other->attributes_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(Resource, deleted_)
-      + sizeof(Resource::deleted_)
-      - PROTOBUF_FIELD_OFFSET(Resource, version_)>(
-          reinterpret_cast<char*>(&version_),
-          reinterpret_cast<char*>(&other->version_));
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resource_id_, &other->_impl_.resource_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.parent_id_, &other->_impl_.parent_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.attributes_, &other->_impl_.attributes_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(Resource, _impl_.deleted_)
+      + sizeof(Resource::_impl_.deleted_)
+      - PROTOBUF_FIELD_OFFSET(Resource, _impl_.version_)>(
+          reinterpret_cast<char*>(&_impl_.version_),
+          reinterpret_cast<char*>(&other->_impl_.version_));
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata Resource::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata Resource::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[2]);
 }
-
-
 // ===================================================================
 
-void GetResourceRequest::InitAsDefaultInstance() {
-}
 class GetResourceRequest::_Internal {
  public:
 };
 
-GetResourceRequest::GetResourceRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+GetResourceRequest::GetResourceRequest(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.GetResourceRequest)
 }
-GetResourceRequest::GetResourceRequest(const GetResourceRequest& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  async_ = from.async_;
-  // @@protoc_insertion_point(copy_constructor:xbat.GetResourceRequest)
+GetResourceRequest::GetResourceRequest(
+    ::google::protobuf::Arena* arena, const GetResourceRequest& from)
+    : GetResourceRequest(arena) {
+  MergeFrom(from);
 }
+inline PROTOBUF_NDEBUG_INLINE GetResourceRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : _cached_size_{0} {}
 
-void GetResourceRequest::SharedCtor() {
-  async_ = false;
+inline void GetResourceRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.async_ = {};
 }
-
 GetResourceRequest::~GetResourceRequest() {
   // @@protoc_insertion_point(destructor:xbat.GetResourceRequest)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void GetResourceRequest::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.~Impl_();
 }
 
-void GetResourceRequest::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-}
-
-void GetResourceRequest::ArenaDtor(void* object) {
-  GetResourceRequest* _this = reinterpret_cast< GetResourceRequest* >(object);
-  (void)_this;
-}
-void GetResourceRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void GetResourceRequest::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const GetResourceRequest& GetResourceRequest::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_GetResourceRequest_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void GetResourceRequest::Clear() {
+PROTOBUF_NOINLINE void GetResourceRequest::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.GetResourceRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  async_ = false;
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.async_ = false;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* GetResourceRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // bool async = 16;
-      case 16:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 128)) {
-          async_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* GetResourceRequest::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* GetResourceRequest::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 0, 0, 2> GetResourceRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    16, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294934527,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_GetResourceRequest_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // bool async = 16;
+    {::_pbi::TcParser::FastV8S2,
+     {384, 63, 0, PROTOBUF_FIELD_OFFSET(GetResourceRequest, _impl_.async_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // bool async = 16;
+    {PROTOBUF_FIELD_OFFSET(GetResourceRequest, _impl_.async_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBool)},
+  }},
+  // no aux_entries
+  {{
+  }},
+};
+
+::uint8_t* GetResourceRequest::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.GetResourceRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // bool async = 16;
-  if (this->async() != 0) {
+  if (this->_internal_async() != 0) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteBoolToArray(16, this->_internal_async(), target);
+    target = ::_pbi::WireFormatLite::WriteBoolToArray(
+        16, this->_internal_async(), target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.GetResourceRequest)
   return target;
 }
 
-size_t GetResourceRequest::ByteSizeLong() const {
+::size_t GetResourceRequest::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.GetResourceRequest)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // bool async = 16;
-  if (this->async() != 0) {
-    total_size += 2 + 1;
+  if (this->_internal_async() != 0) {
+    total_size += 3;
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void GetResourceRequest::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.GetResourceRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  const GetResourceRequest* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<GetResourceRequest>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.GetResourceRequest)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.GetResourceRequest)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData GetResourceRequest::_class_data_ = {
+    GetResourceRequest::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* GetResourceRequest::GetClassData() const {
+  return &_class_data_;
 }
 
-void GetResourceRequest::MergeFrom(const GetResourceRequest& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.GetResourceRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void GetResourceRequest::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<GetResourceRequest*>(&to_msg);
+  auto& from = static_cast<const GetResourceRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.GetResourceRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.async() != 0) {
-    _internal_set_async(from._internal_async());
+  if (from._internal_async() != 0) {
+    _this->_internal_set_async(from._internal_async());
   }
-}
-
-void GetResourceRequest::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.GetResourceRequest)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void GetResourceRequest::CopyFrom(const GetResourceRequest& from) {
@@ -1741,200 +1723,180 @@ void GetResourceRequest::CopyFrom(const GetResourceRequest& from) {
   MergeFrom(from);
 }
 
-bool GetResourceRequest::IsInitialized() const {
+PROTOBUF_NOINLINE bool GetResourceRequest::IsInitialized() const {
   return true;
 }
 
-void GetResourceRequest::InternalSwap(GetResourceRequest* other) {
+::_pbi::CachedSize* GetResourceRequest::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void GetResourceRequest::InternalSwap(GetResourceRequest* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  swap(async_, other->async_);
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+        swap(_impl_.async_, other->_impl_.async_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata GetResourceRequest::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata GetResourceRequest::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[3]);
 }
-
-
 // ===================================================================
 
-void ResourceBundle::InitAsDefaultInstance() {
-}
 class ResourceBundle::_Internal {
  public:
 };
 
-ResourceBundle::ResourceBundle(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  resources_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+ResourceBundle::ResourceBundle(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.ResourceBundle)
 }
-ResourceBundle::ResourceBundle(const ResourceBundle& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      resources_(from.resources_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+inline PROTOBUF_NDEBUG_INLINE ResourceBundle::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : resources_{visibility, arena, from.resources_},
+        _cached_size_{0} {}
+
+ResourceBundle::ResourceBundle(
+    ::google::protobuf::Arena* arena,
+    const ResourceBundle& from)
+    : ::google::protobuf::Message(arena) {
+  ResourceBundle* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.ResourceBundle)
 }
+inline PROTOBUF_NDEBUG_INLINE ResourceBundle::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : resources_{visibility, arena},
+        _cached_size_{0} {}
 
-void ResourceBundle::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_ResourceBundle_XLink_2eproto.base);
+inline void ResourceBundle::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 ResourceBundle::~ResourceBundle() {
   // @@protoc_insertion_point(destructor:xbat.ResourceBundle)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void ResourceBundle::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.~Impl_();
 }
 
-void ResourceBundle::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-}
-
-void ResourceBundle::ArenaDtor(void* object) {
-  ResourceBundle* _this = reinterpret_cast< ResourceBundle* >(object);
-  (void)_this;
-}
-void ResourceBundle::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void ResourceBundle::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const ResourceBundle& ResourceBundle::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_ResourceBundle_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void ResourceBundle::Clear() {
+PROTOBUF_NOINLINE void ResourceBundle::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.ResourceBundle)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  resources_.Clear();
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.resources_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* ResourceBundle::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // repeated .xbat.Resource resources = 10;
-      case 10:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 82)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_resources(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<82>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* ResourceBundle::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* ResourceBundle::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 1, 0, 2> ResourceBundle::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    10, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294966783,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_ResourceBundle_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // repeated .xbat.Resource resources = 10;
+    {::_pbi::TcParser::FastMtR1,
+     {82, 63, 0, PROTOBUF_FIELD_OFFSET(ResourceBundle, _impl_.resources_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // repeated .xbat.Resource resources = 10;
+    {PROTOBUF_FIELD_OFFSET(ResourceBundle, _impl_.resources_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::xbat::Resource>()},
+  }}, {{
+  }},
+};
+
+::uint8_t* ResourceBundle::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.ResourceBundle)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // repeated .xbat.Resource resources = 10;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_resources_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(10, this->_internal_resources(i), target, stream);
+  for (unsigned i = 0,
+      n = static_cast<unsigned>(this->_internal_resources_size()); i < n; i++) {
+    const auto& repfield = this->_internal_resources().Get(i);
+    target = ::google::protobuf::internal::WireFormatLite::
+        InternalWriteMessage(10, repfield, repfield.GetCachedSize(), target, stream);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.ResourceBundle)
   return target;
 }
 
-size_t ResourceBundle::ByteSizeLong() const {
+::size_t ResourceBundle::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.ResourceBundle)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // repeated .xbat.Resource resources = 10;
   total_size += 1UL * this->_internal_resources_size();
-  for (const auto& msg : this->resources_) {
+  for (const auto& msg : this->_internal_resources()) {
     total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+      ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
   }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void ResourceBundle::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.ResourceBundle)
-  GOOGLE_DCHECK_NE(&from, this);
-  const ResourceBundle* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<ResourceBundle>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.ResourceBundle)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.ResourceBundle)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData ResourceBundle::_class_data_ = {
+    ResourceBundle::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* ResourceBundle::GetClassData() const {
+  return &_class_data_;
 }
 
-void ResourceBundle::MergeFrom(const ResourceBundle& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.ResourceBundle)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void ResourceBundle::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<ResourceBundle*>(&to_msg);
+  auto& from = static_cast<const ResourceBundle&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.ResourceBundle)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  resources_.MergeFrom(from.resources_);
-}
-
-void ResourceBundle::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.ResourceBundle)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_mutable_resources()->MergeFrom(
+      from._internal_resources());
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void ResourceBundle::CopyFrom(const ResourceBundle& from) {
@@ -1944,466 +1906,421 @@ void ResourceBundle::CopyFrom(const ResourceBundle& from) {
   MergeFrom(from);
 }
 
-bool ResourceBundle::IsInitialized() const {
+PROTOBUF_NOINLINE bool ResourceBundle::IsInitialized() const {
   return true;
 }
 
-void ResourceBundle::InternalSwap(ResourceBundle* other) {
+::_pbi::CachedSize* ResourceBundle::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void ResourceBundle::InternalSwap(ResourceBundle* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  resources_.InternalSwap(&other->resources_);
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.resources_.InternalSwap(&other->_impl_.resources_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata ResourceBundle::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata ResourceBundle::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[4]);
 }
-
-
 // ===================================================================
 
 Valpkg_LabelsEntry_DoNotUse::Valpkg_LabelsEntry_DoNotUse() {}
-Valpkg_LabelsEntry_DoNotUse::Valpkg_LabelsEntry_DoNotUse(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+Valpkg_LabelsEntry_DoNotUse::Valpkg_LabelsEntry_DoNotUse(::google::protobuf::Arena* arena)
     : SuperType(arena) {}
-void Valpkg_LabelsEntry_DoNotUse::MergeFrom(const Valpkg_LabelsEntry_DoNotUse& other) {
-  MergeFromInternal(other);
+::google::protobuf::Metadata Valpkg_LabelsEntry_DoNotUse::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[5]);
 }
-::PROTOBUF_NAMESPACE_ID::Metadata Valpkg_LabelsEntry_DoNotUse::GetMetadata() const {
-  return GetMetadataStatic();
-}
-void Valpkg_LabelsEntry_DoNotUse::MergeFrom(
-    const ::PROTOBUF_NAMESPACE_ID::Message& other) {
-  ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom(other);
-}
-
-
 // ===================================================================
 
-void Valpkg::InitAsDefaultInstance() {
-}
 class Valpkg::_Internal {
  public:
 };
 
-Valpkg::Valpkg(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  labels_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+Valpkg::Valpkg(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.Valpkg)
 }
-Valpkg::Valpkg(const Valpkg& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  labels_.MergeFrom(from.labels_);
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_resource_id().empty()) {
-    resource_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_resource_id(),
-      GetArena());
-  }
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_value().empty()) {
-    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
-      GetArena());
-  }
-  str_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_str().empty()) {
-    str_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_str(),
-      GetArena());
-  }
-  ::memcpy(&timestamp_, &from.timestamp_,
-    static_cast<size_t>(reinterpret_cast<char*>(&quality_) -
-    reinterpret_cast<char*>(&timestamp_)) + sizeof(quality_));
+inline PROTOBUF_NDEBUG_INLINE Valpkg::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : labels_{visibility, arena, from.labels_},
+        resource_id_(arena, from.resource_id_),
+        value_(arena, from.value_),
+        str_(arena, from.str_),
+        _cached_size_{0} {}
+
+Valpkg::Valpkg(
+    ::google::protobuf::Arena* arena,
+    const Valpkg& from)
+    : ::google::protobuf::Message(arena) {
+  Valpkg* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, timestamp_),
+           offsetof(Impl_, quality_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::quality_));
+
   // @@protoc_insertion_point(copy_constructor:xbat.Valpkg)
 }
+inline PROTOBUF_NDEBUG_INLINE Valpkg::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : labels_{visibility, arena},
+        resource_id_(arena),
+        value_(arena),
+        str_(arena),
+        _cached_size_{0} {}
 
-void Valpkg::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_Valpkg_XLink_2eproto.base);
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  str_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&timestamp_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&quality_) -
-      reinterpret_cast<char*>(&timestamp_)) + sizeof(quality_));
+inline void Valpkg::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           0,
+           offsetof(Impl_, quality_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::quality_));
 }
-
 Valpkg::~Valpkg() {
   // @@protoc_insertion_point(destructor:xbat.Valpkg)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void Valpkg::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.resource_id_.Destroy();
+  _impl_.value_.Destroy();
+  _impl_.str_.Destroy();
+  _impl_.~Impl_();
 }
 
-void Valpkg::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  resource_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  str_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void Valpkg::ArenaDtor(void* object) {
-  Valpkg* _this = reinterpret_cast< Valpkg* >(object);
-  (void)_this;
-}
-void Valpkg::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void Valpkg::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const Valpkg& Valpkg::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_Valpkg_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void Valpkg::Clear() {
+PROTOBUF_NOINLINE void Valpkg::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.Valpkg)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  labels_.Clear();
-  resource_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  str_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&timestamp_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&quality_) -
-      reinterpret_cast<char*>(&timestamp_)) + sizeof(quality_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.labels_.Clear();
+  _impl_.resource_id_.ClearToEmpty();
+  _impl_.value_.ClearToEmpty();
+  _impl_.str_.ClearToEmpty();
+  ::memset(&_impl_.timestamp_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.quality_) -
+      reinterpret_cast<char*>(&_impl_.timestamp_)) + sizeof(_impl_.quality_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* Valpkg::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string resource_id = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_resource_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Valpkg.resource_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string value = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_value();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Valpkg.value"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 status = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          status_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int64 timestamp = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          timestamp_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // double val = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 41)) {
-          val_ = ::PROTOBUF_NAMESPACE_ID::internal::UnalignedLoad<double>(ptr);
-          ptr += sizeof(double);
-        } else goto handle_unusual;
-        continue;
-      // string str = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          auto str = _internal_mutable_str();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Valpkg.str"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 quality = 8;
-      case 8:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 64)) {
-          quality_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // map<string, string> labels = 15;
-      case 15:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 122)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(&labels_, ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<122>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* Valpkg::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* Valpkg::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 8, 1, 53, 2> Valpkg::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    15, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294950720,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    8,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_Valpkg_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // int32 quality = 8;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Valpkg, _impl_.quality_), 63>(),
+     {64, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.quality_)}},
+    // string resource_id = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.resource_id_)}},
+    // string value = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.value_)}},
+    // int32 status = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Valpkg, _impl_.status_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.status_)}},
+    // int64 timestamp = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(Valpkg, _impl_.timestamp_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.timestamp_)}},
+    // double val = 5;
+    {::_pbi::TcParser::FastF64S1,
+     {41, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.val_)}},
+    // string str = 6;
+    {::_pbi::TcParser::FastUS1,
+     {50, 63, 0, PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.str_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string resource_id = 1;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.resource_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string value = 2;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.value_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 status = 3;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.status_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // int64 timestamp = 4;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.timestamp_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // double val = 5;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.val_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kDouble)},
+    // string str = 6;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.str_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 quality = 8;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.quality_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // map<string, string> labels = 15;
+    {PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.labels_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMap)},
+  }}, {{
+    {::_pbi::TcParser::GetMapAuxInfo<
+        decltype(Valpkg()._impl_.labels_)>(
+        1, 0, 0, 9,
+        9)},
+  }}, {{
+    "\13\13\5\0\0\0\3\0\6\0\0\0\0\0\0\0"
+    "xbat.Valpkg"
+    "resource_id"
+    "value"
+    "str"
+    "labels"
+  }},
+};
+
+::uint8_t* Valpkg::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.Valpkg)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string resource_id = 1;
-  if (this->resource_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_resource_id().data(), static_cast<int>(this->_internal_resource_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Valpkg.resource_id");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_resource_id(), target);
+  if (!this->_internal_resource_id().empty()) {
+    const std::string& _s = this->_internal_resource_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.resource_id");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string value = 2;
-  if (this->value().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Valpkg.value");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_value(), target);
+  if (!this->_internal_value().empty()) {
+    const std::string& _s = this->_internal_value();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.value");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   // int32 status = 3;
-  if (this->status() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_status(), target);
+  if (this->_internal_status() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<3>(
+            stream, this->_internal_status(), target);
   }
 
   // int64 timestamp = 4;
-  if (this->timestamp() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(4, this->_internal_timestamp(), target);
+  if (this->_internal_timestamp() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt64ToArrayWithField<4>(
+            stream, this->_internal_timestamp(), target);
   }
 
   // double val = 5;
-  if (!(this->val() <= 0 && this->val() >= 0)) {
+  static_assert(sizeof(::uint64_t) == sizeof(double),
+                "Code assumes ::uint64_t and double are the same size.");
+  double tmp_val = this->_internal_val();
+  ::uint64_t raw_val;
+  memcpy(&raw_val, &tmp_val, sizeof(tmp_val));
+  if (raw_val != 0) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteDoubleToArray(5, this->_internal_val(), target);
+    target = ::_pbi::WireFormatLite::WriteDoubleToArray(
+        5, this->_internal_val(), target);
   }
 
   // string str = 6;
-  if (this->str().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_str().data(), static_cast<int>(this->_internal_str().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Valpkg.str");
-    target = stream->WriteStringMaybeAliased(
-        6, this->_internal_str(), target);
+  if (!this->_internal_str().empty()) {
+    const std::string& _s = this->_internal_str();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.str");
+    target = stream->WriteStringMaybeAliased(6, _s, target);
   }
 
   // int32 quality = 8;
-  if (this->quality() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(8, this->_internal_quality(), target);
+  if (this->_internal_quality() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<8>(
+            stream, this->_internal_quality(), target);
   }
 
   // map<string, string> labels = 15;
-  if (!this->_internal_labels().empty()) {
-    typedef ::PROTOBUF_NAMESPACE_ID::Map< std::string, std::string >::const_pointer
-        ConstPtr;
-    typedef ConstPtr SortItem;
-    typedef ::PROTOBUF_NAMESPACE_ID::internal::CompareByDerefFirst<SortItem> Less;
-    struct Utf8Check {
-      static void Check(ConstPtr p) {
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-          p->first.data(), static_cast<int>(p->first.length()),
-          ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-          "xbat.Valpkg.LabelsEntry.key");
-        ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-          p->second.data(), static_cast<int>(p->second.length()),
-          ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-          "xbat.Valpkg.LabelsEntry.value");
-      }
-    };
+  if (!_internal_labels().empty()) {
+    using MapType = ::google::protobuf::Map<std::string, std::string>;
+    using WireHelper = _pbi::MapEntryFuncs<std::string, std::string,
+                                   _pbi::WireFormatLite::TYPE_STRING,
+                                   _pbi::WireFormatLite::TYPE_STRING>;
+    const auto& field = _internal_labels();
 
-    if (stream->IsSerializationDeterministic() &&
-        this->_internal_labels().size() > 1) {
-      ::std::unique_ptr<SortItem[]> items(
-          new SortItem[this->_internal_labels().size()]);
-      typedef ::PROTOBUF_NAMESPACE_ID::Map< std::string, std::string >::size_type size_type;
-      size_type n = 0;
-      for (::PROTOBUF_NAMESPACE_ID::Map< std::string, std::string >::const_iterator
-          it = this->_internal_labels().begin();
-          it != this->_internal_labels().end(); ++it, ++n) {
-        items[static_cast<ptrdiff_t>(n)] = SortItem(&*it);
-      }
-      ::std::sort(&items[0], &items[static_cast<ptrdiff_t>(n)], Less());
-      for (size_type i = 0; i < n; i++) {
-        target = Valpkg_LabelsEntry_DoNotUse::Funcs::InternalSerialize(15, items[static_cast<ptrdiff_t>(i)]->first, items[static_cast<ptrdiff_t>(i)]->second, target, stream);
-        Utf8Check::Check(&(*items[static_cast<ptrdiff_t>(i)]));
+    if (stream->IsSerializationDeterministic() && field.size() > 1) {
+      for (const auto& entry : ::google::protobuf::internal::MapSorterPtr<MapType>(field)) {
+        target = WireHelper::InternalSerialize(
+            15, entry.first, entry.second, target, stream);
+        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+            entry.first.data(), static_cast<int>(entry.first.length()),
+ ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.labels");
+        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+            entry.second.data(), static_cast<int>(entry.second.length()),
+ ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.labels");
       }
     } else {
-      for (::PROTOBUF_NAMESPACE_ID::Map< std::string, std::string >::const_iterator
-          it = this->_internal_labels().begin();
-          it != this->_internal_labels().end(); ++it) {
-        target = Valpkg_LabelsEntry_DoNotUse::Funcs::InternalSerialize(15, it->first, it->second, target, stream);
-        Utf8Check::Check(&(*it));
+      for (const auto& entry : field) {
+        target = WireHelper::InternalSerialize(
+            15, entry.first, entry.second, target, stream);
+        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+            entry.first.data(), static_cast<int>(entry.first.length()),
+ ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.labels");
+        ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+            entry.second.data(), static_cast<int>(entry.second.length()),
+ ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Valpkg.labels");
       }
     }
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.Valpkg)
   return target;
 }
 
-size_t Valpkg::ByteSizeLong() const {
+::size_t Valpkg::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.Valpkg)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // map<string, string> labels = 15;
-  total_size += 1 *
-      ::PROTOBUF_NAMESPACE_ID::internal::FromIntSize(this->_internal_labels_size());
-  for (::PROTOBUF_NAMESPACE_ID::Map< std::string, std::string >::const_iterator
-      it = this->_internal_labels().begin();
-      it != this->_internal_labels().end(); ++it) {
-    total_size += Valpkg_LabelsEntry_DoNotUse::Funcs::ByteSizeLong(it->first, it->second);
+  total_size += 1 * ::google::protobuf::internal::FromIntSize(_internal_labels_size());
+  for (const auto& entry : _internal_labels()) {
+    total_size += _pbi::MapEntryFuncs<std::string, std::string,
+                                   _pbi::WireFormatLite::TYPE_STRING,
+                                   _pbi::WireFormatLite::TYPE_STRING>::ByteSizeLong(entry.first, entry.second);
   }
-
   // string resource_id = 1;
-  if (this->resource_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_resource_id());
+  if (!this->_internal_resource_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_resource_id());
   }
 
   // string value = 2;
-  if (this->value().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_value());
+  if (!this->_internal_value().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_value());
   }
 
   // string str = 6;
-  if (this->str().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_str());
+  if (!this->_internal_str().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_str());
   }
 
   // int64 timestamp = 4;
-  if (this->timestamp() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
+  if (this->_internal_timestamp() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
         this->_internal_timestamp());
   }
 
   // double val = 5;
-  if (!(this->val() <= 0 && this->val() >= 0)) {
-    total_size += 1 + 8;
+  static_assert(sizeof(::uint64_t) == sizeof(double),
+                "Code assumes ::uint64_t and double are the same size.");
+  double tmp_val = this->_internal_val();
+  ::uint64_t raw_val;
+  memcpy(&raw_val, &tmp_val, sizeof(tmp_val));
+  if (raw_val != 0) {
+    total_size += 9;
   }
 
   // int32 status = 3;
-  if (this->status() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_status() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_status());
   }
 
   // int32 quality = 8;
-  if (this->quality() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_quality() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_quality());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void Valpkg::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.Valpkg)
-  GOOGLE_DCHECK_NE(&from, this);
-  const Valpkg* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<Valpkg>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.Valpkg)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.Valpkg)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData Valpkg::_class_data_ = {
+    Valpkg::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* Valpkg::GetClassData() const {
+  return &_class_data_;
 }
 
-void Valpkg::MergeFrom(const Valpkg& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.Valpkg)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void Valpkg::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<Valpkg*>(&to_msg);
+  auto& from = static_cast<const Valpkg&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.Valpkg)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  labels_.MergeFrom(from.labels_);
-  if (from.resource_id().size() > 0) {
-    _internal_set_resource_id(from._internal_resource_id());
+  _this->_impl_.labels_.MergeFrom(from._impl_.labels_);
+  if (!from._internal_resource_id().empty()) {
+    _this->_internal_set_resource_id(from._internal_resource_id());
   }
-  if (from.value().size() > 0) {
-    _internal_set_value(from._internal_value());
+  if (!from._internal_value().empty()) {
+    _this->_internal_set_value(from._internal_value());
   }
-  if (from.str().size() > 0) {
-    _internal_set_str(from._internal_str());
+  if (!from._internal_str().empty()) {
+    _this->_internal_set_str(from._internal_str());
   }
-  if (from.timestamp() != 0) {
-    _internal_set_timestamp(from._internal_timestamp());
+  if (from._internal_timestamp() != 0) {
+    _this->_internal_set_timestamp(from._internal_timestamp());
   }
-  if (!(from.val() <= 0 && from.val() >= 0)) {
-    _internal_set_val(from._internal_val());
+  static_assert(sizeof(::uint64_t) == sizeof(double),
+                "Code assumes ::uint64_t and double are the same size.");
+  double tmp_val = from._internal_val();
+  ::uint64_t raw_val;
+  memcpy(&raw_val, &tmp_val, sizeof(tmp_val));
+  if (raw_val != 0) {
+    _this->_internal_set_val(from._internal_val());
   }
-  if (from.status() != 0) {
-    _internal_set_status(from._internal_status());
+  if (from._internal_status() != 0) {
+    _this->_internal_set_status(from._internal_status());
   }
-  if (from.quality() != 0) {
-    _internal_set_quality(from._internal_quality());
+  if (from._internal_quality() != 0) {
+    _this->_internal_set_quality(from._internal_quality());
   }
-}
-
-void Valpkg::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.Valpkg)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void Valpkg::CopyFrom(const Valpkg& from) {
@@ -2413,209 +2330,191 @@ void Valpkg::CopyFrom(const Valpkg& from) {
   MergeFrom(from);
 }
 
-bool Valpkg::IsInitialized() const {
+PROTOBUF_NOINLINE bool Valpkg::IsInitialized() const {
   return true;
 }
 
-void Valpkg::InternalSwap(Valpkg* other) {
+::_pbi::CachedSize* Valpkg::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void Valpkg::InternalSwap(Valpkg* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  labels_.Swap(&other->labels_);
-  resource_id_.Swap(&other->resource_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  str_.Swap(&other->str_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(Valpkg, quality_)
-      + sizeof(Valpkg::quality_)
-      - PROTOBUF_FIELD_OFFSET(Valpkg, timestamp_)>(
-          reinterpret_cast<char*>(&timestamp_),
-          reinterpret_cast<char*>(&other->timestamp_));
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.labels_.InternalSwap(&other->_impl_.labels_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resource_id_, &other->_impl_.resource_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.value_, &other->_impl_.value_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.str_, &other->_impl_.str_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.quality_)
+      + sizeof(Valpkg::_impl_.quality_)
+      - PROTOBUF_FIELD_OFFSET(Valpkg, _impl_.timestamp_)>(
+          reinterpret_cast<char*>(&_impl_.timestamp_),
+          reinterpret_cast<char*>(&other->_impl_.timestamp_));
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata Valpkg::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata Valpkg::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[6]);
 }
-
-
 // ===================================================================
 
-void ValpkgBundle::InitAsDefaultInstance() {
-}
 class ValpkgBundle::_Internal {
  public:
 };
 
-ValpkgBundle::ValpkgBundle(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  valpkgs_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+ValpkgBundle::ValpkgBundle(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.ValpkgBundle)
 }
-ValpkgBundle::ValpkgBundle(const ValpkgBundle& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      valpkgs_(from.valpkgs_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+inline PROTOBUF_NDEBUG_INLINE ValpkgBundle::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : valpkgs_{visibility, arena, from.valpkgs_},
+        _cached_size_{0} {}
+
+ValpkgBundle::ValpkgBundle(
+    ::google::protobuf::Arena* arena,
+    const ValpkgBundle& from)
+    : ::google::protobuf::Message(arena) {
+  ValpkgBundle* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.ValpkgBundle)
 }
+inline PROTOBUF_NDEBUG_INLINE ValpkgBundle::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : valpkgs_{visibility, arena},
+        _cached_size_{0} {}
 
-void ValpkgBundle::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_ValpkgBundle_XLink_2eproto.base);
+inline void ValpkgBundle::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 ValpkgBundle::~ValpkgBundle() {
   // @@protoc_insertion_point(destructor:xbat.ValpkgBundle)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void ValpkgBundle::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.~Impl_();
 }
 
-void ValpkgBundle::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-}
-
-void ValpkgBundle::ArenaDtor(void* object) {
-  ValpkgBundle* _this = reinterpret_cast< ValpkgBundle* >(object);
-  (void)_this;
-}
-void ValpkgBundle::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void ValpkgBundle::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const ValpkgBundle& ValpkgBundle::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_ValpkgBundle_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void ValpkgBundle::Clear() {
+PROTOBUF_NOINLINE void ValpkgBundle::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.ValpkgBundle)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  valpkgs_.Clear();
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.valpkgs_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* ValpkgBundle::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // repeated .xbat.Valpkg Valpkgs = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_valpkgs(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<10>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* ValpkgBundle::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* ValpkgBundle::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 1, 0, 2> ValpkgBundle::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_ValpkgBundle_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // repeated .xbat.Valpkg Valpkgs = 1;
+    {::_pbi::TcParser::FastMtR1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(ValpkgBundle, _impl_.valpkgs_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // repeated .xbat.Valpkg Valpkgs = 1;
+    {PROTOBUF_FIELD_OFFSET(ValpkgBundle, _impl_.valpkgs_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::xbat::Valpkg>()},
+  }}, {{
+  }},
+};
+
+::uint8_t* ValpkgBundle::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.ValpkgBundle)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // repeated .xbat.Valpkg Valpkgs = 1;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_valpkgs_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(1, this->_internal_valpkgs(i), target, stream);
+  for (unsigned i = 0,
+      n = static_cast<unsigned>(this->_internal_valpkgs_size()); i < n; i++) {
+    const auto& repfield = this->_internal_valpkgs().Get(i);
+    target = ::google::protobuf::internal::WireFormatLite::
+        InternalWriteMessage(1, repfield, repfield.GetCachedSize(), target, stream);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.ValpkgBundle)
   return target;
 }
 
-size_t ValpkgBundle::ByteSizeLong() const {
+::size_t ValpkgBundle::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.ValpkgBundle)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // repeated .xbat.Valpkg Valpkgs = 1;
   total_size += 1UL * this->_internal_valpkgs_size();
-  for (const auto& msg : this->valpkgs_) {
+  for (const auto& msg : this->_internal_valpkgs()) {
     total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+      ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
   }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void ValpkgBundle::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.ValpkgBundle)
-  GOOGLE_DCHECK_NE(&from, this);
-  const ValpkgBundle* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<ValpkgBundle>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.ValpkgBundle)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.ValpkgBundle)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData ValpkgBundle::_class_data_ = {
+    ValpkgBundle::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* ValpkgBundle::GetClassData() const {
+  return &_class_data_;
 }
 
-void ValpkgBundle::MergeFrom(const ValpkgBundle& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.ValpkgBundle)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void ValpkgBundle::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<ValpkgBundle*>(&to_msg);
+  auto& from = static_cast<const ValpkgBundle&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.ValpkgBundle)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  valpkgs_.MergeFrom(from.valpkgs_);
-}
-
-void ValpkgBundle::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.ValpkgBundle)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_mutable_valpkgs()->MergeFrom(
+      from._internal_valpkgs());
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void ValpkgBundle::CopyFrom(const ValpkgBundle& from) {
@@ -2625,384 +2524,346 @@ void ValpkgBundle::CopyFrom(const ValpkgBundle& from) {
   MergeFrom(from);
 }
 
-bool ValpkgBundle::IsInitialized() const {
+PROTOBUF_NOINLINE bool ValpkgBundle::IsInitialized() const {
   return true;
 }
 
-void ValpkgBundle::InternalSwap(ValpkgBundle* other) {
+::_pbi::CachedSize* ValpkgBundle::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void ValpkgBundle::InternalSwap(ValpkgBundle* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  valpkgs_.InternalSwap(&other->valpkgs_);
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.valpkgs_.InternalSwap(&other->_impl_.valpkgs_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata ValpkgBundle::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata ValpkgBundle::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[7]);
 }
-
-
 // ===================================================================
 
-void Event::InitAsDefaultInstance() {
-}
 class Event::_Internal {
  public:
 };
 
-Event::Event(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  life_cycle_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+Event::Event(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.Event)
 }
-Event::Event(const Event& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      life_cycle_(from.life_cycle_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  guid_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_guid().empty()) {
-    guid_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_guid(),
-      GetArena());
-  }
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_resource_id().empty()) {
-    resource_id_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_resource_id(),
-      GetArena());
-  }
-  qaq_passthrough_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_qaq_passthrough().empty()) {
-    qaq_passthrough_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_qaq_passthrough(),
-      GetArena());
-  }
-  ::memcpy(&type_, &from.type_,
-    static_cast<size_t>(reinterpret_cast<char*>(&system_type_) -
-    reinterpret_cast<char*>(&type_)) + sizeof(system_type_));
+inline PROTOBUF_NDEBUG_INLINE Event::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : life_cycle_{visibility, arena, from.life_cycle_},
+        guid_(arena, from.guid_),
+        resource_id_(arena, from.resource_id_),
+        qaq_passthrough_(arena, from.qaq_passthrough_),
+        _cached_size_{0} {}
+
+Event::Event(
+    ::google::protobuf::Arena* arena,
+    const Event& from)
+    : ::google::protobuf::Message(arena) {
+  Event* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, type_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, type_),
+           offsetof(Impl_, system_type_) -
+               offsetof(Impl_, type_) +
+               sizeof(Impl_::system_type_));
+
   // @@protoc_insertion_point(copy_constructor:xbat.Event)
 }
+inline PROTOBUF_NDEBUG_INLINE Event::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : life_cycle_{visibility, arena},
+        guid_(arena),
+        resource_id_(arena),
+        qaq_passthrough_(arena),
+        _cached_size_{0} {}
 
-void Event::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_Event_XLink_2eproto.base);
-  guid_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  resource_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  qaq_passthrough_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&type_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&system_type_) -
-      reinterpret_cast<char*>(&type_)) + sizeof(system_type_));
+inline void Event::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, type_),
+           0,
+           offsetof(Impl_, system_type_) -
+               offsetof(Impl_, type_) +
+               sizeof(Impl_::system_type_));
 }
-
 Event::~Event() {
   // @@protoc_insertion_point(destructor:xbat.Event)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void Event::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.guid_.Destroy();
+  _impl_.resource_id_.Destroy();
+  _impl_.qaq_passthrough_.Destroy();
+  _impl_.~Impl_();
 }
 
-void Event::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  guid_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  resource_id_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  qaq_passthrough_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void Event::ArenaDtor(void* object) {
-  Event* _this = reinterpret_cast< Event* >(object);
-  (void)_this;
-}
-void Event::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void Event::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const Event& Event::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_Event_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void Event::Clear() {
+PROTOBUF_NOINLINE void Event::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.Event)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  life_cycle_.Clear();
-  guid_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  resource_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  qaq_passthrough_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&type_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&system_type_) -
-      reinterpret_cast<char*>(&type_)) + sizeof(system_type_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.life_cycle_.Clear();
+  _impl_.guid_.ClearToEmpty();
+  _impl_.resource_id_.ClearToEmpty();
+  _impl_.qaq_passthrough_.ClearToEmpty();
+  ::memset(&_impl_.type_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.system_type_) -
+      reinterpret_cast<char*>(&_impl_.type_)) + sizeof(_impl_.system_type_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* Event::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string GUID = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_guid();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Event.GUID"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string resource_id = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_resource_id();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Event.resource_id"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 type = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
-          type_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 level = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
-          level_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .xbat.EventState life_cycle = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_life_cycle(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<50>(ptr));
-        } else goto handle_unusual;
-        continue;
-      // int32 system_type = 7;
-      case 7:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 56)) {
-          system_type_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // bytes QAQ_Passthrough = 10086;
-      case 10086:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          auto str = _internal_mutable_qaq_passthrough();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* Event::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* Event::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    10086, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967184,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    7,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_Event_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string GUID = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.guid_)}},
+    // string resource_id = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.resource_id_)}},
+    // int32 type = 3;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Event, _impl_.type_), 63>(),
+     {24, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.type_)}},
+    // int32 level = 4;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Event, _impl_.level_), 63>(),
+     {32, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.level_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    // repeated .xbat.EventState life_cycle = 6;
+    {::_pbi::TcParser::FastMtR1,
+     {50, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.life_cycle_)}},
+    // int32 system_type = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Event, _impl_.system_type_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_)}},
+  }}, {{
+    10086, 0, 1,
+    65534, 6,
+    65535, 65535
+  }}, {{
+    // string GUID = 1;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.guid_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string resource_id = 2;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.resource_id_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 type = 3;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.type_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // int32 level = 4;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.level_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // repeated .xbat.EventState life_cycle = 6;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.life_cycle_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+    // int32 system_type = 7;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // bytes QAQ_Passthrough = 10086;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.qaq_passthrough_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::xbat::EventState>()},
+  }}, {{
+    "\12\4\13\0\0\0\0\0"
+    "xbat.Event"
+    "GUID"
+    "resource_id"
+  }},
+};
+
+::uint8_t* Event::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.Event)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string GUID = 1;
-  if (this->guid().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_guid().data(), static_cast<int>(this->_internal_guid().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Event.GUID");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_guid(), target);
+  if (!this->_internal_guid().empty()) {
+    const std::string& _s = this->_internal_guid();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Event.GUID");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string resource_id = 2;
-  if (this->resource_id().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_resource_id().data(), static_cast<int>(this->_internal_resource_id().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Event.resource_id");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_resource_id(), target);
+  if (!this->_internal_resource_id().empty()) {
+    const std::string& _s = this->_internal_resource_id();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Event.resource_id");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   // int32 type = 3;
-  if (this->type() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(3, this->_internal_type(), target);
+  if (this->_internal_type() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<3>(
+            stream, this->_internal_type(), target);
   }
 
   // int32 level = 4;
-  if (this->level() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(4, this->_internal_level(), target);
+  if (this->_internal_level() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<4>(
+            stream, this->_internal_level(), target);
   }
 
   // repeated .xbat.EventState life_cycle = 6;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_life_cycle_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(6, this->_internal_life_cycle(i), target, stream);
+  for (unsigned i = 0,
+      n = static_cast<unsigned>(this->_internal_life_cycle_size()); i < n; i++) {
+    const auto& repfield = this->_internal_life_cycle().Get(i);
+    target = ::google::protobuf::internal::WireFormatLite::
+        InternalWriteMessage(6, repfield, repfield.GetCachedSize(), target, stream);
   }
 
   // int32 system_type = 7;
-  if (this->system_type() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(7, this->_internal_system_type(), target);
+  if (this->_internal_system_type() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<7>(
+            stream, this->_internal_system_type(), target);
   }
 
   // bytes QAQ_Passthrough = 10086;
-  if (this->qaq_passthrough().size() > 0) {
-    target = stream->WriteBytesMaybeAliased(
-        10086, this->_internal_qaq_passthrough(), target);
+  if (!this->_internal_qaq_passthrough().empty()) {
+    const std::string& _s = this->_internal_qaq_passthrough();
+    target = stream->WriteBytesMaybeAliased(10086, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.Event)
   return target;
 }
 
-size_t Event::ByteSizeLong() const {
+::size_t Event::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.Event)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // repeated .xbat.EventState life_cycle = 6;
   total_size += 1UL * this->_internal_life_cycle_size();
-  for (const auto& msg : this->life_cycle_) {
+  for (const auto& msg : this->_internal_life_cycle()) {
     total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+      ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
   }
-
   // string GUID = 1;
-  if (this->guid().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_guid());
+  if (!this->_internal_guid().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_guid());
   }
 
   // string resource_id = 2;
-  if (this->resource_id().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_resource_id());
+  if (!this->_internal_resource_id().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_resource_id());
   }
 
   // bytes QAQ_Passthrough = 10086;
-  if (this->qaq_passthrough().size() > 0) {
-    total_size += 3 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
-        this->_internal_qaq_passthrough());
+  if (!this->_internal_qaq_passthrough().empty()) {
+    total_size += 3 + ::google::protobuf::internal::WireFormatLite::BytesSize(
+                                    this->_internal_qaq_passthrough());
   }
 
   // int32 type = 3;
-  if (this->type() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_type() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_type());
   }
 
   // int32 level = 4;
-  if (this->level() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_level() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_level());
   }
 
   // int32 system_type = 7;
-  if (this->system_type() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_system_type() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_system_type());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void Event::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.Event)
-  GOOGLE_DCHECK_NE(&from, this);
-  const Event* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<Event>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.Event)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.Event)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData Event::_class_data_ = {
+    Event::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* Event::GetClassData() const {
+  return &_class_data_;
 }
 
-void Event::MergeFrom(const Event& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.Event)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void Event::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<Event*>(&to_msg);
+  auto& from = static_cast<const Event&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.Event)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  life_cycle_.MergeFrom(from.life_cycle_);
-  if (from.guid().size() > 0) {
-    _internal_set_guid(from._internal_guid());
+  _this->_internal_mutable_life_cycle()->MergeFrom(
+      from._internal_life_cycle());
+  if (!from._internal_guid().empty()) {
+    _this->_internal_set_guid(from._internal_guid());
   }
-  if (from.resource_id().size() > 0) {
-    _internal_set_resource_id(from._internal_resource_id());
+  if (!from._internal_resource_id().empty()) {
+    _this->_internal_set_resource_id(from._internal_resource_id());
   }
-  if (from.qaq_passthrough().size() > 0) {
-    _internal_set_qaq_passthrough(from._internal_qaq_passthrough());
+  if (!from._internal_qaq_passthrough().empty()) {
+    _this->_internal_set_qaq_passthrough(from._internal_qaq_passthrough());
   }
-  if (from.type() != 0) {
-    _internal_set_type(from._internal_type());
+  if (from._internal_type() != 0) {
+    _this->_internal_set_type(from._internal_type());
   }
-  if (from.level() != 0) {
-    _internal_set_level(from._internal_level());
+  if (from._internal_level() != 0) {
+    _this->_internal_set_level(from._internal_level());
   }
-  if (from.system_type() != 0) {
-    _internal_set_system_type(from._internal_system_type());
+  if (from._internal_system_type() != 0) {
+    _this->_internal_set_system_type(from._internal_system_type());
   }
-}
-
-void Event::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.Event)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void Event::CopyFrom(const Event& from) {
@@ -3012,381 +2873,342 @@ void Event::CopyFrom(const Event& from) {
   MergeFrom(from);
 }
 
-bool Event::IsInitialized() const {
+PROTOBUF_NOINLINE bool Event::IsInitialized() const {
   return true;
 }
 
-void Event::InternalSwap(Event* other) {
+::_pbi::CachedSize* Event::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void Event::InternalSwap(Event* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  life_cycle_.InternalSwap(&other->life_cycle_);
-  guid_.Swap(&other->guid_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  resource_id_.Swap(&other->resource_id_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  qaq_passthrough_.Swap(&other->qaq_passthrough_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(Event, system_type_)
-      + sizeof(Event::system_type_)
-      - PROTOBUF_FIELD_OFFSET(Event, type_)>(
-          reinterpret_cast<char*>(&type_),
-          reinterpret_cast<char*>(&other->type_));
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.life_cycle_.InternalSwap(&other->_impl_.life_cycle_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.guid_, &other->_impl_.guid_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resource_id_, &other->_impl_.resource_id_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.qaq_passthrough_, &other->_impl_.qaq_passthrough_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_)
+      + sizeof(Event::_impl_.system_type_)
+      - PROTOBUF_FIELD_OFFSET(Event, _impl_.type_)>(
+          reinterpret_cast<char*>(&_impl_.type_),
+          reinterpret_cast<char*>(&other->_impl_.type_));
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata Event::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata Event::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[8]);
 }
-
-
 // ===================================================================
 
-void EventState::InitAsDefaultInstance() {
-}
 class EventState::_Internal {
  public:
 };
 
-EventState::EventState(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+EventState::EventState(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.EventState)
 }
-EventState::EventState(const EventState& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  description_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_description().empty()) {
-    description_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_description(),
-      GetArena());
-  }
-  trigger_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_trigger().empty()) {
-    trigger_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_trigger(),
-      GetArena());
-  }
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_value().empty()) {
-    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
-      GetArena());
-  }
-  suggest_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_suggest().empty()) {
-    suggest_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_suggest(),
-      GetArena());
-  }
-  ::memcpy(&timestamp_, &from.timestamp_,
-    static_cast<size_t>(reinterpret_cast<char*>(&status_) -
-    reinterpret_cast<char*>(&timestamp_)) + sizeof(status_));
+inline PROTOBUF_NDEBUG_INLINE EventState::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : description_(arena, from.description_),
+        trigger_(arena, from.trigger_),
+        value_(arena, from.value_),
+        suggest_(arena, from.suggest_),
+        _cached_size_{0} {}
+
+EventState::EventState(
+    ::google::protobuf::Arena* arena,
+    const EventState& from)
+    : ::google::protobuf::Message(arena) {
+  EventState* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  ::memcpy(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           reinterpret_cast<const char *>(&from._impl_) +
+               offsetof(Impl_, timestamp_),
+           offsetof(Impl_, status_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::status_));
+
   // @@protoc_insertion_point(copy_constructor:xbat.EventState)
 }
+inline PROTOBUF_NDEBUG_INLINE EventState::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : description_(arena),
+        trigger_(arena),
+        value_(arena),
+        suggest_(arena),
+        _cached_size_{0} {}
 
-void EventState::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_EventState_XLink_2eproto.base);
-  description_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  trigger_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  suggest_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&timestamp_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&status_) -
-      reinterpret_cast<char*>(&timestamp_)) + sizeof(status_));
+inline void EventState::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char *>(&_impl_) +
+               offsetof(Impl_, timestamp_),
+           0,
+           offsetof(Impl_, status_) -
+               offsetof(Impl_, timestamp_) +
+               sizeof(Impl_::status_));
 }
-
 EventState::~EventState() {
   // @@protoc_insertion_point(destructor:xbat.EventState)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void EventState::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.description_.Destroy();
+  _impl_.trigger_.Destroy();
+  _impl_.value_.Destroy();
+  _impl_.suggest_.Destroy();
+  _impl_.~Impl_();
 }
 
-void EventState::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  description_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  trigger_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  suggest_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void EventState::ArenaDtor(void* object) {
-  EventState* _this = reinterpret_cast< EventState* >(object);
-  (void)_this;
-}
-void EventState::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void EventState::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const EventState& EventState::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_EventState_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void EventState::Clear() {
+PROTOBUF_NOINLINE void EventState::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.EventState)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  description_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  trigger_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  suggest_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&timestamp_, 0, static_cast<size_t>(
-      reinterpret_cast<char*>(&status_) -
-      reinterpret_cast<char*>(&timestamp_)) + sizeof(status_));
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.description_.ClearToEmpty();
+  _impl_.trigger_.ClearToEmpty();
+  _impl_.value_.ClearToEmpty();
+  _impl_.suggest_.ClearToEmpty();
+  ::memset(&_impl_.timestamp_, 0, static_cast<::size_t>(
+      reinterpret_cast<char*>(&_impl_.status_) -
+      reinterpret_cast<char*>(&_impl_.timestamp_)) + sizeof(_impl_.status_));
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* EventState::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // int32 status = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
-          status_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int64 timestamp = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          timestamp_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string description = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
-          auto str = _internal_mutable_description();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.EventState.description"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string trigger = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
-          auto str = _internal_mutable_trigger();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.EventState.trigger"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string value = 5;
-      case 5:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
-          auto str = _internal_mutable_value();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.EventState.value"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string suggest = 6;
-      case 6:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 50)) {
-          auto str = _internal_mutable_suggest();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.EventState.suggest"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* EventState::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* EventState::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    6, 56,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967232,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    6,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_EventState_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // int32 status = 1;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EventState, _impl_.status_), 63>(),
+     {8, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.status_)}},
+    // int64 timestamp = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EventState, _impl_.timestamp_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.timestamp_)}},
+    // string description = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.description_)}},
+    // string trigger = 4;
+    {::_pbi::TcParser::FastUS1,
+     {34, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.trigger_)}},
+    // string value = 5;
+    {::_pbi::TcParser::FastUS1,
+     {42, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.value_)}},
+    // string suggest = 6;
+    {::_pbi::TcParser::FastUS1,
+     {50, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.suggest_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // int32 status = 1;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.status_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // int64 timestamp = 2;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.timestamp_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
+    // string description = 3;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.description_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string trigger = 4;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.trigger_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string value = 5;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.value_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string suggest = 6;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.suggest_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\17\0\0\13\7\5\7\0"
+    "xbat.EventState"
+    "description"
+    "trigger"
+    "value"
+    "suggest"
+  }},
+};
+
+::uint8_t* EventState::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.EventState)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // int32 status = 1;
-  if (this->status() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(1, this->_internal_status(), target);
+  if (this->_internal_status() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<1>(
+            stream, this->_internal_status(), target);
   }
 
   // int64 timestamp = 2;
-  if (this->timestamp() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt64ToArray(2, this->_internal_timestamp(), target);
+  if (this->_internal_timestamp() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt64ToArrayWithField<2>(
+            stream, this->_internal_timestamp(), target);
   }
 
   // string description = 3;
-  if (this->description().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_description().data(), static_cast<int>(this->_internal_description().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.EventState.description");
-    target = stream->WriteStringMaybeAliased(
-        3, this->_internal_description(), target);
+  if (!this->_internal_description().empty()) {
+    const std::string& _s = this->_internal_description();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.EventState.description");
+    target = stream->WriteStringMaybeAliased(3, _s, target);
   }
 
   // string trigger = 4;
-  if (this->trigger().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_trigger().data(), static_cast<int>(this->_internal_trigger().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.EventState.trigger");
-    target = stream->WriteStringMaybeAliased(
-        4, this->_internal_trigger(), target);
+  if (!this->_internal_trigger().empty()) {
+    const std::string& _s = this->_internal_trigger();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.EventState.trigger");
+    target = stream->WriteStringMaybeAliased(4, _s, target);
   }
 
   // string value = 5;
-  if (this->value().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.EventState.value");
-    target = stream->WriteStringMaybeAliased(
-        5, this->_internal_value(), target);
+  if (!this->_internal_value().empty()) {
+    const std::string& _s = this->_internal_value();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.EventState.value");
+    target = stream->WriteStringMaybeAliased(5, _s, target);
   }
 
   // string suggest = 6;
-  if (this->suggest().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_suggest().data(), static_cast<int>(this->_internal_suggest().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.EventState.suggest");
-    target = stream->WriteStringMaybeAliased(
-        6, this->_internal_suggest(), target);
+  if (!this->_internal_suggest().empty()) {
+    const std::string& _s = this->_internal_suggest();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.EventState.suggest");
+    target = stream->WriteStringMaybeAliased(6, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.EventState)
   return target;
 }
 
-size_t EventState::ByteSizeLong() const {
+::size_t EventState::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.EventState)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string description = 3;
-  if (this->description().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_description());
+  if (!this->_internal_description().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_description());
   }
 
   // string trigger = 4;
-  if (this->trigger().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_trigger());
+  if (!this->_internal_trigger().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_trigger());
   }
 
   // string value = 5;
-  if (this->value().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_value());
+  if (!this->_internal_value().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_value());
   }
 
   // string suggest = 6;
-  if (this->suggest().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_suggest());
+  if (!this->_internal_suggest().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_suggest());
   }
 
   // int64 timestamp = 2;
-  if (this->timestamp() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int64Size(
+  if (this->_internal_timestamp() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
         this->_internal_timestamp());
   }
 
   // int32 status = 1;
-  if (this->status() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_status() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_status());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void EventState::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.EventState)
-  GOOGLE_DCHECK_NE(&from, this);
-  const EventState* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<EventState>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.EventState)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.EventState)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData EventState::_class_data_ = {
+    EventState::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* EventState::GetClassData() const {
+  return &_class_data_;
 }
 
-void EventState::MergeFrom(const EventState& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.EventState)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void EventState::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<EventState*>(&to_msg);
+  auto& from = static_cast<const EventState&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.EventState)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.description().size() > 0) {
-    _internal_set_description(from._internal_description());
+  if (!from._internal_description().empty()) {
+    _this->_internal_set_description(from._internal_description());
   }
-  if (from.trigger().size() > 0) {
-    _internal_set_trigger(from._internal_trigger());
+  if (!from._internal_trigger().empty()) {
+    _this->_internal_set_trigger(from._internal_trigger());
   }
-  if (from.value().size() > 0) {
-    _internal_set_value(from._internal_value());
+  if (!from._internal_value().empty()) {
+    _this->_internal_set_value(from._internal_value());
   }
-  if (from.suggest().size() > 0) {
-    _internal_set_suggest(from._internal_suggest());
+  if (!from._internal_suggest().empty()) {
+    _this->_internal_set_suggest(from._internal_suggest());
   }
-  if (from.timestamp() != 0) {
-    _internal_set_timestamp(from._internal_timestamp());
+  if (from._internal_timestamp() != 0) {
+    _this->_internal_set_timestamp(from._internal_timestamp());
   }
-  if (from.status() != 0) {
-    _internal_set_status(from._internal_status());
+  if (from._internal_status() != 0) {
+    _this->_internal_set_status(from._internal_status());
   }
-}
-
-void EventState::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.EventState)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void EventState::CopyFrom(const EventState& from) {
@@ -3396,252 +3218,224 @@ void EventState::CopyFrom(const EventState& from) {
   MergeFrom(from);
 }
 
-bool EventState::IsInitialized() const {
+PROTOBUF_NOINLINE bool EventState::IsInitialized() const {
   return true;
 }
 
-void EventState::InternalSwap(EventState* other) {
+::_pbi::CachedSize* EventState::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void EventState::InternalSwap(EventState* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  description_.Swap(&other->description_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  trigger_.Swap(&other->trigger_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  suggest_.Swap(&other->suggest_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::PROTOBUF_NAMESPACE_ID::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EventState, status_)
-      + sizeof(EventState::status_)
-      - PROTOBUF_FIELD_OFFSET(EventState, timestamp_)>(
-          reinterpret_cast<char*>(&timestamp_),
-          reinterpret_cast<char*>(&other->timestamp_));
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.trigger_, &other->_impl_.trigger_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.value_, &other->_impl_.value_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.suggest_, &other->_impl_.suggest_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(EventState, _impl_.status_)
+      + sizeof(EventState::_impl_.status_)
+      - PROTOBUF_FIELD_OFFSET(EventState, _impl_.timestamp_)>(
+          reinterpret_cast<char*>(&_impl_.timestamp_),
+          reinterpret_cast<char*>(&other->_impl_.timestamp_));
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata EventState::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata EventState::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[9]);
 }
-
-
 // ===================================================================
 
-void Setpoint::InitAsDefaultInstance() {
-}
 class Setpoint::_Internal {
  public:
 };
 
-Setpoint::Setpoint(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+Setpoint::Setpoint(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.Setpoint)
 }
-Setpoint::Setpoint(const Setpoint& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_name().empty()) {
-    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
-      GetArena());
-  }
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_value().empty()) {
-    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
-      GetArena());
-  }
+inline PROTOBUF_NDEBUG_INLINE Setpoint::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : name_(arena, from.name_),
+        value_(arena, from.value_),
+        _cached_size_{0} {}
+
+Setpoint::Setpoint(
+    ::google::protobuf::Arena* arena,
+    const Setpoint& from)
+    : ::google::protobuf::Message(arena) {
+  Setpoint* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.Setpoint)
 }
+inline PROTOBUF_NDEBUG_INLINE Setpoint::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : name_(arena),
+        value_(arena),
+        _cached_size_{0} {}
 
-void Setpoint::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_Setpoint_XLink_2eproto.base);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+inline void Setpoint::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 Setpoint::~Setpoint() {
   // @@protoc_insertion_point(destructor:xbat.Setpoint)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void Setpoint::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.name_.Destroy();
+  _impl_.value_.Destroy();
+  _impl_.~Impl_();
 }
 
-void Setpoint::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void Setpoint::ArenaDtor(void* object) {
-  Setpoint* _this = reinterpret_cast< Setpoint* >(object);
-  (void)_this;
-}
-void Setpoint::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void Setpoint::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const Setpoint& Setpoint::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_Setpoint_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void Setpoint::Clear() {
+PROTOBUF_NOINLINE void Setpoint::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.Setpoint)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.name_.ClearToEmpty();
+  _impl_.value_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* Setpoint::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string name = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_name();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Setpoint.name"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string value = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          auto str = _internal_mutable_value();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.Setpoint.value"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* Setpoint::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* Setpoint::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 0, 31, 2> Setpoint::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_Setpoint_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // string value = 2;
+    {::_pbi::TcParser::FastUS1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(Setpoint, _impl_.value_)}},
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(Setpoint, _impl_.name_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(Setpoint, _impl_.name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string value = 2;
+    {PROTOBUF_FIELD_OFFSET(Setpoint, _impl_.value_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\15\4\5\0\0\0\0\0"
+    "xbat.Setpoint"
+    "name"
+    "value"
+  }},
+};
+
+::uint8_t* Setpoint::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.Setpoint)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string name = 1;
-  if (this->name().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Setpoint.name");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_name(), target);
+  if (!this->_internal_name().empty()) {
+    const std::string& _s = this->_internal_name();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Setpoint.name");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // string value = 2;
-  if (this->value().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.Setpoint.value");
-    target = stream->WriteStringMaybeAliased(
-        2, this->_internal_value(), target);
+  if (!this->_internal_value().empty()) {
+    const std::string& _s = this->_internal_value();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Setpoint.value");
+    target = stream->WriteStringMaybeAliased(2, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.Setpoint)
   return target;
 }
 
-size_t Setpoint::ByteSizeLong() const {
+::size_t Setpoint::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.Setpoint)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string name = 1;
-  if (this->name().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_name());
+  if (!this->_internal_name().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_name());
   }
 
   // string value = 2;
-  if (this->value().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_value());
+  if (!this->_internal_value().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_value());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void Setpoint::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.Setpoint)
-  GOOGLE_DCHECK_NE(&from, this);
-  const Setpoint* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<Setpoint>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.Setpoint)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.Setpoint)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData Setpoint::_class_data_ = {
+    Setpoint::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* Setpoint::GetClassData() const {
+  return &_class_data_;
 }
 
-void Setpoint::MergeFrom(const Setpoint& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.Setpoint)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void Setpoint::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<Setpoint*>(&to_msg);
+  auto& from = static_cast<const Setpoint&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.Setpoint)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.name().size() > 0) {
-    _internal_set_name(from._internal_name());
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
   }
-  if (from.value().size() > 0) {
-    _internal_set_value(from._internal_value());
+  if (!from._internal_value().empty()) {
+    _this->_internal_set_value(from._internal_value());
   }
-}
-
-void Setpoint::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.Setpoint)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void Setpoint::CopyFrom(const Setpoint& from) {
@@ -3651,238 +3445,213 @@ void Setpoint::CopyFrom(const Setpoint& from) {
   MergeFrom(from);
 }
 
-bool Setpoint::IsInitialized() const {
+PROTOBUF_NOINLINE bool Setpoint::IsInitialized() const {
   return true;
 }
 
-void Setpoint::InternalSwap(Setpoint* other) {
+::_pbi::CachedSize* Setpoint::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void Setpoint::InternalSwap(Setpoint* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.value_, &other->_impl_.value_, arena);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata Setpoint::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata Setpoint::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[10]);
 }
-
-
 // ===================================================================
 
-void BatchUpdateSetpointsRequest::InitAsDefaultInstance() {
-}
 class BatchUpdateSetpointsRequest::_Internal {
  public:
 };
 
-BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  setpoints_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsRequest)
 }
-BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(const BatchUpdateSetpointsRequest& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      setpoints_(from.setpoints_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_name().empty()) {
-    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
-      GetArena());
-  }
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : setpoints_{visibility, arena, from.setpoints_},
+        name_(arena, from.name_),
+        _cached_size_{0} {}
+
+BatchUpdateSetpointsRequest::BatchUpdateSetpointsRequest(
+    ::google::protobuf::Arena* arena,
+    const BatchUpdateSetpointsRequest& from)
+    : ::google::protobuf::Message(arena) {
+  BatchUpdateSetpointsRequest* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsRequest)
 }
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsRequest::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : setpoints_{visibility, arena},
+        name_(arena),
+        _cached_size_{0} {}
 
-void BatchUpdateSetpointsRequest::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+inline void BatchUpdateSetpointsRequest::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 BatchUpdateSetpointsRequest::~BatchUpdateSetpointsRequest() {
   // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsRequest)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void BatchUpdateSetpointsRequest::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.name_.Destroy();
+  _impl_.~Impl_();
 }
 
-void BatchUpdateSetpointsRequest::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void BatchUpdateSetpointsRequest::ArenaDtor(void* object) {
-  BatchUpdateSetpointsRequest* _this = reinterpret_cast< BatchUpdateSetpointsRequest* >(object);
-  (void)_this;
-}
-void BatchUpdateSetpointsRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void BatchUpdateSetpointsRequest::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const BatchUpdateSetpointsRequest& BatchUpdateSetpointsRequest::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsRequest_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void BatchUpdateSetpointsRequest::Clear() {
+PROTOBUF_NOINLINE void BatchUpdateSetpointsRequest::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  setpoints_.Clear();
-  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.setpoints_.Clear();
+  _impl_.name_.ClearToEmpty();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* BatchUpdateSetpointsRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string name = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_name();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsRequest.name"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // repeated .xbat.Setpoint setpoints = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_setpoints(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<18>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* BatchUpdateSetpointsRequest::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsRequest::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<1, 2, 1, 45, 2> BatchUpdateSetpointsRequest::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    2, 8,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967292,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    2,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_BatchUpdateSetpointsRequest_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // repeated .xbat.Setpoint setpoints = 2;
+    {::_pbi::TcParser::FastMtR1,
+     {18, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsRequest, _impl_.setpoints_)}},
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsRequest, _impl_.name_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsRequest, _impl_.name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // repeated .xbat.Setpoint setpoints = 2;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsRequest, _impl_.setpoints_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::xbat::Setpoint>()},
+  }}, {{
+    "\40\4\0\0\0\0\0\0"
+    "xbat.BatchUpdateSetpointsRequest"
+    "name"
+  }},
+};
+
+::uint8_t* BatchUpdateSetpointsRequest::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsRequest)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string name = 1;
-  if (this->name().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.BatchUpdateSetpointsRequest.name");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_name(), target);
+  if (!this->_internal_name().empty()) {
+    const std::string& _s = this->_internal_name();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.BatchUpdateSetpointsRequest.name");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // repeated .xbat.Setpoint setpoints = 2;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_setpoints_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(2, this->_internal_setpoints(i), target, stream);
+  for (unsigned i = 0,
+      n = static_cast<unsigned>(this->_internal_setpoints_size()); i < n; i++) {
+    const auto& repfield = this->_internal_setpoints().Get(i);
+    target = ::google::protobuf::internal::WireFormatLite::
+        InternalWriteMessage(2, repfield, repfield.GetCachedSize(), target, stream);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsRequest)
   return target;
 }
 
-size_t BatchUpdateSetpointsRequest::ByteSizeLong() const {
+::size_t BatchUpdateSetpointsRequest::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsRequest)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // repeated .xbat.Setpoint setpoints = 2;
   total_size += 1UL * this->_internal_setpoints_size();
-  for (const auto& msg : this->setpoints_) {
+  for (const auto& msg : this->_internal_setpoints()) {
     total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+      ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
   }
-
   // string name = 1;
-  if (this->name().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_name());
+  if (!this->_internal_name().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_name());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void BatchUpdateSetpointsRequest::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  const BatchUpdateSetpointsRequest* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsRequest>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsRequest)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsRequest)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData BatchUpdateSetpointsRequest::_class_data_ = {
+    BatchUpdateSetpointsRequest::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* BatchUpdateSetpointsRequest::GetClassData() const {
+  return &_class_data_;
 }
 
-void BatchUpdateSetpointsRequest::MergeFrom(const BatchUpdateSetpointsRequest& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsRequest)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void BatchUpdateSetpointsRequest::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<BatchUpdateSetpointsRequest*>(&to_msg);
+  auto& from = static_cast<const BatchUpdateSetpointsRequest&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  setpoints_.MergeFrom(from.setpoints_);
-  if (from.name().size() > 0) {
-    _internal_set_name(from._internal_name());
+  _this->_internal_mutable_setpoints()->MergeFrom(
+      from._internal_setpoints());
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
   }
-}
-
-void BatchUpdateSetpointsRequest::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsRequest)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void BatchUpdateSetpointsRequest::CopyFrom(const BatchUpdateSetpointsRequest& from) {
@@ -3892,270 +3661,242 @@ void BatchUpdateSetpointsRequest::CopyFrom(const BatchUpdateSetpointsRequest& fr
   MergeFrom(from);
 }
 
-bool BatchUpdateSetpointsRequest::IsInitialized() const {
+PROTOBUF_NOINLINE bool BatchUpdateSetpointsRequest::IsInitialized() const {
   return true;
 }
 
-void BatchUpdateSetpointsRequest::InternalSwap(BatchUpdateSetpointsRequest* other) {
+::_pbi::CachedSize* BatchUpdateSetpointsRequest::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void BatchUpdateSetpointsRequest::InternalSwap(BatchUpdateSetpointsRequest* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  setpoints_.InternalSwap(&other->setpoints_);
-  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.setpoints_.InternalSwap(&other->_impl_.setpoints_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsRequest::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata BatchUpdateSetpointsRequest::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[11]);
 }
-
-
 // ===================================================================
 
-void BatchUpdateSetpointsResponse_Result::InitAsDefaultInstance() {
-}
 class BatchUpdateSetpointsResponse_Result::_Internal {
  public:
 };
 
-BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsResponse.Result)
 }
-BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(const BatchUpdateSetpointsResponse_Result& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message() {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_name().empty()) {
-    name_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_name(),
-      GetArena());
-  }
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  if (!from._internal_value().empty()) {
-    value_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_value(),
-      GetArena());
-  }
-  error_ = from.error_;
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsResponse_Result::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : name_(arena, from.name_),
+        value_(arena, from.value_),
+        _cached_size_{0} {}
+
+BatchUpdateSetpointsResponse_Result::BatchUpdateSetpointsResponse_Result(
+    ::google::protobuf::Arena* arena,
+    const BatchUpdateSetpointsResponse_Result& from)
+    : ::google::protobuf::Message(arena) {
+  BatchUpdateSetpointsResponse_Result* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+  _impl_.error_ = from._impl_.error_;
+
   // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsResponse.Result)
 }
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsResponse_Result::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : name_(arena),
+        value_(arena),
+        _cached_size_{0} {}
 
-void BatchUpdateSetpointsResponse_Result::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base);
-  name_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  error_ = 0;
+inline void BatchUpdateSetpointsResponse_Result::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  _impl_.error_ = {};
 }
-
 BatchUpdateSetpointsResponse_Result::~BatchUpdateSetpointsResponse_Result() {
   // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsResponse.Result)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void BatchUpdateSetpointsResponse_Result::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.name_.Destroy();
+  _impl_.value_.Destroy();
+  _impl_.~Impl_();
 }
 
-void BatchUpdateSetpointsResponse_Result::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-  name_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  value_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-}
-
-void BatchUpdateSetpointsResponse_Result::ArenaDtor(void* object) {
-  BatchUpdateSetpointsResponse_Result* _this = reinterpret_cast< BatchUpdateSetpointsResponse_Result* >(object);
-  (void)_this;
-}
-void BatchUpdateSetpointsResponse_Result::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void BatchUpdateSetpointsResponse_Result::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const BatchUpdateSetpointsResponse_Result& BatchUpdateSetpointsResponse_Result::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsResponse_Result_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void BatchUpdateSetpointsResponse_Result::Clear() {
+PROTOBUF_NOINLINE void BatchUpdateSetpointsResponse_Result::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsResponse.Result)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  name_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  error_ = 0;
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.name_.ClearToEmpty();
+  _impl_.value_.ClearToEmpty();
+  _impl_.error_ = 0;
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* BatchUpdateSetpointsResponse_Result::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // string name = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          auto str = _internal_mutable_name();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsResponse.Result.name"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // int32 error = 2;
-      case 2:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
-          error_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint64(&ptr);
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      // string value = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
-          auto str = _internal_mutable_value();
-          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
-          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "xbat.BatchUpdateSetpointsResponse.Result.value"));
-          CHK_(ptr);
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* BatchUpdateSetpointsResponse_Result::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsResponse_Result::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<2, 3, 0, 58, 2> BatchUpdateSetpointsResponse_Result::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    3, 24,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967288,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    3,  // num_field_entries
+    0,  // num_aux_entries
+    offsetof(decltype(_table_), field_names),  // no aux_entries
+    &_BatchUpdateSetpointsResponse_Result_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    {::_pbi::TcParser::MiniParse, {}},
+    // string name = 1;
+    {::_pbi::TcParser::FastUS1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.name_)}},
+    // int32 error = 2;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BatchUpdateSetpointsResponse_Result, _impl_.error_), 63>(),
+     {16, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.error_)}},
+    // string value = 3;
+    {::_pbi::TcParser::FastUS1,
+     {26, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.value_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // string name = 1;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.name_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int32 error = 2;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.error_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
+    // string value = 3;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse_Result, _impl_.value_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+  }},
+  // no aux_entries
+  {{
+    "\50\4\0\5\0\0\0\0"
+    "xbat.BatchUpdateSetpointsResponse.Result"
+    "name"
+    "value"
+  }},
+};
+
+::uint8_t* BatchUpdateSetpointsResponse_Result::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsResponse.Result)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // string name = 1;
-  if (this->name().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_name().data(), static_cast<int>(this->_internal_name().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.BatchUpdateSetpointsResponse.Result.name");
-    target = stream->WriteStringMaybeAliased(
-        1, this->_internal_name(), target);
+  if (!this->_internal_name().empty()) {
+    const std::string& _s = this->_internal_name();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.BatchUpdateSetpointsResponse.Result.name");
+    target = stream->WriteStringMaybeAliased(1, _s, target);
   }
 
   // int32 error = 2;
-  if (this->error() != 0) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteInt32ToArray(2, this->_internal_error(), target);
+  if (this->_internal_error() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt32ToArrayWithField<2>(
+            stream, this->_internal_error(), target);
   }
 
   // string value = 3;
-  if (this->value().size() > 0) {
-    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
-      this->_internal_value().data(), static_cast<int>(this->_internal_value().length()),
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
-      "xbat.BatchUpdateSetpointsResponse.Result.value");
-    target = stream->WriteStringMaybeAliased(
-        3, this->_internal_value(), target);
+  if (!this->_internal_value().empty()) {
+    const std::string& _s = this->_internal_value();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.BatchUpdateSetpointsResponse.Result.value");
+    target = stream->WriteStringMaybeAliased(3, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsResponse.Result)
   return target;
 }
 
-size_t BatchUpdateSetpointsResponse_Result::ByteSizeLong() const {
+::size_t BatchUpdateSetpointsResponse_Result::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsResponse.Result)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // string name = 1;
-  if (this->name().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_name());
+  if (!this->_internal_name().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_name());
   }
 
   // string value = 3;
-  if (this->value().size() > 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
-        this->_internal_value());
+  if (!this->_internal_value().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_value());
   }
 
   // int32 error = 2;
-  if (this->error() != 0) {
-    total_size += 1 +
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::Int32Size(
+  if (this->_internal_error() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
         this->_internal_error());
   }
 
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void BatchUpdateSetpointsResponse_Result::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsResponse.Result)
-  GOOGLE_DCHECK_NE(&from, this);
-  const BatchUpdateSetpointsResponse_Result* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsResponse_Result>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsResponse.Result)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsResponse.Result)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData BatchUpdateSetpointsResponse_Result::_class_data_ = {
+    BatchUpdateSetpointsResponse_Result::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* BatchUpdateSetpointsResponse_Result::GetClassData() const {
+  return &_class_data_;
 }
 
-void BatchUpdateSetpointsResponse_Result::MergeFrom(const BatchUpdateSetpointsResponse_Result& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse.Result)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void BatchUpdateSetpointsResponse_Result::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<BatchUpdateSetpointsResponse_Result*>(&to_msg);
+  auto& from = static_cast<const BatchUpdateSetpointsResponse_Result&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse.Result)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  if (from.name().size() > 0) {
-    _internal_set_name(from._internal_name());
+  if (!from._internal_name().empty()) {
+    _this->_internal_set_name(from._internal_name());
   }
-  if (from.value().size() > 0) {
-    _internal_set_value(from._internal_value());
+  if (!from._internal_value().empty()) {
+    _this->_internal_set_value(from._internal_value());
   }
-  if (from.error() != 0) {
-    _internal_set_error(from._internal_error());
+  if (from._internal_error() != 0) {
+    _this->_internal_set_error(from._internal_error());
   }
-}
-
-void BatchUpdateSetpointsResponse_Result::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsResponse.Result)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void BatchUpdateSetpointsResponse_Result::CopyFrom(const BatchUpdateSetpointsResponse_Result& from) {
@@ -4165,202 +3906,184 @@ void BatchUpdateSetpointsResponse_Result::CopyFrom(const BatchUpdateSetpointsRes
   MergeFrom(from);
 }
 
-bool BatchUpdateSetpointsResponse_Result::IsInitialized() const {
+PROTOBUF_NOINLINE bool BatchUpdateSetpointsResponse_Result::IsInitialized() const {
   return true;
 }
 
-void BatchUpdateSetpointsResponse_Result::InternalSwap(BatchUpdateSetpointsResponse_Result* other) {
+::_pbi::CachedSize* BatchUpdateSetpointsResponse_Result::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void BatchUpdateSetpointsResponse_Result::InternalSwap(BatchUpdateSetpointsResponse_Result* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  name_.Swap(&other->name_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  value_.Swap(&other->value_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  swap(error_, other->error_);
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.value_, &other->_impl_.value_, arena);
+        swap(_impl_.error_, other->_impl_.error_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsResponse_Result::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata BatchUpdateSetpointsResponse_Result::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[12]);
 }
-
-
 // ===================================================================
 
-void BatchUpdateSetpointsResponse::InitAsDefaultInstance() {
-}
 class BatchUpdateSetpointsResponse::_Internal {
  public:
 };
 
-BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena)
-  : ::PROTOBUF_NAMESPACE_ID::Message(arena),
-  results_(arena) {
-  SharedCtor();
-  RegisterArenaDtor(arena);
+BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(::google::protobuf::Arena* arena)
+    : ::google::protobuf::Message(arena) {
+  SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:xbat.BatchUpdateSetpointsResponse)
 }
-BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(const BatchUpdateSetpointsResponse& from)
-  : ::PROTOBUF_NAMESPACE_ID::Message(),
-      results_(from.results_) {
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility, ::google::protobuf::Arena* arena,
+    const Impl_& from)
+      : results_{visibility, arena, from.results_},
+        _cached_size_{0} {}
+
+BatchUpdateSetpointsResponse::BatchUpdateSetpointsResponse(
+    ::google::protobuf::Arena* arena,
+    const BatchUpdateSetpointsResponse& from)
+    : ::google::protobuf::Message(arena) {
+  BatchUpdateSetpointsResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_);
+
   // @@protoc_insertion_point(copy_constructor:xbat.BatchUpdateSetpointsResponse)
 }
+inline PROTOBUF_NDEBUG_INLINE BatchUpdateSetpointsResponse::Impl_::Impl_(
+    ::google::protobuf::internal::InternalVisibility visibility,
+    ::google::protobuf::Arena* arena)
+      : results_{visibility, arena},
+        _cached_size_{0} {}
 
-void BatchUpdateSetpointsResponse::SharedCtor() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base);
+inline void BatchUpdateSetpointsResponse::SharedCtor(::_pb::Arena* arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
 }
-
 BatchUpdateSetpointsResponse::~BatchUpdateSetpointsResponse() {
   // @@protoc_insertion_point(destructor:xbat.BatchUpdateSetpointsResponse)
+  _internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   SharedDtor();
-  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+inline void BatchUpdateSetpointsResponse::SharedDtor() {
+  ABSL_DCHECK(GetArena() == nullptr);
+  _impl_.~Impl_();
 }
 
-void BatchUpdateSetpointsResponse::SharedDtor() {
-  GOOGLE_DCHECK(GetArena() == nullptr);
-}
-
-void BatchUpdateSetpointsResponse::ArenaDtor(void* object) {
-  BatchUpdateSetpointsResponse* _this = reinterpret_cast< BatchUpdateSetpointsResponse* >(object);
-  (void)_this;
-}
-void BatchUpdateSetpointsResponse::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
-}
-void BatchUpdateSetpointsResponse::SetCachedSize(int size) const {
-  _cached_size_.Set(size);
-}
-const BatchUpdateSetpointsResponse& BatchUpdateSetpointsResponse::default_instance() {
-  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_BatchUpdateSetpointsResponse_XLink_2eproto.base);
-  return *internal_default_instance();
-}
-
-
-void BatchUpdateSetpointsResponse::Clear() {
+PROTOBUF_NOINLINE void BatchUpdateSetpointsResponse::Clear() {
 // @@protoc_insertion_point(message_clear_start:xbat.BatchUpdateSetpointsResponse)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
-  results_.Clear();
-  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+  _impl_.results_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
 
-const char* BatchUpdateSetpointsResponse::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
-#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
-  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
-  while (!ctx->Done(&ptr)) {
-    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
-    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
-    CHK_(ptr);
-    switch (tag >> 3) {
-      // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
-      case 1:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
-          ptr -= 1;
-          do {
-            ptr += 1;
-            ptr = ctx->ParseMessage(_internal_add_results(), ptr);
-            CHK_(ptr);
-            if (!ctx->DataAvailable(ptr)) break;
-          } while (::PROTOBUF_NAMESPACE_ID::internal::ExpectTag<10>(ptr));
-        } else goto handle_unusual;
-        continue;
-      default: {
-      handle_unusual:
-        if ((tag & 7) == 4 || tag == 0) {
-          ctx->SetLastTag(tag);
-          goto success;
-        }
-        ptr = UnknownFieldParse(tag,
-            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
-            ptr, ctx);
-        CHK_(ptr != nullptr);
-        continue;
-      }
-    }  // switch
-  }  // while
-success:
+const char* BatchUpdateSetpointsResponse::_InternalParse(
+    const char* ptr, ::_pbi::ParseContext* ctx) {
+  ptr = ::_pbi::TcParser::ParseLoop(this, ptr, ctx, &_table_.header);
   return ptr;
-failure:
-  ptr = nullptr;
-  goto success;
-#undef CHK_
 }
 
-::PROTOBUF_NAMESPACE_ID::uint8* BatchUpdateSetpointsResponse::_InternalSerialize(
-    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
+const ::_pbi::TcParseTable<0, 1, 1, 0, 2> BatchUpdateSetpointsResponse::_table_ = {
+  {
+    0,  // no _has_bits_
+    0, // no _extensions_
+    1, 0,  // max_field_number, fast_idx_mask
+    offsetof(decltype(_table_), field_lookup_table),
+    4294967294,  // skipmap
+    offsetof(decltype(_table_), field_entries),
+    1,  // num_field_entries
+    1,  // num_aux_entries
+    offsetof(decltype(_table_), aux_entries),
+    &_BatchUpdateSetpointsResponse_default_instance_._instance,
+    ::_pbi::TcParser::GenericFallback,  // fallback
+  }, {{
+    // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+    {::_pbi::TcParser::FastMtR1,
+     {10, 63, 0, PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse, _impl_.results_)}},
+  }}, {{
+    65535, 65535
+  }}, {{
+    // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+    {PROTOBUF_FIELD_OFFSET(BatchUpdateSetpointsResponse, _impl_.results_), 0, 0,
+    (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+  }}, {{
+    {::_pbi::TcParser::GetTable<::xbat::BatchUpdateSetpointsResponse_Result>()},
+  }}, {{
+  }},
+};
+
+::uint8_t* BatchUpdateSetpointsResponse::_InternalSerialize(
+    ::uint8_t* target,
+    ::google::protobuf::io::EpsCopyOutputStream* stream) const {
   // @@protoc_insertion_point(serialize_to_array_start:xbat.BatchUpdateSetpointsResponse)
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
-  (void) cached_has_bits;
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
 
   // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
-  for (unsigned int i = 0,
-      n = static_cast<unsigned int>(this->_internal_results_size()); i < n; i++) {
-    target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::
-      InternalWriteMessage(1, this->_internal_results(i), target, stream);
+  for (unsigned i = 0,
+      n = static_cast<unsigned>(this->_internal_results_size()); i < n; i++) {
+    const auto& repfield = this->_internal_results().Get(i);
+    target = ::google::protobuf::internal::WireFormatLite::
+        InternalWriteMessage(1, repfield, repfield.GetCachedSize(), target, stream);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
-        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
   }
   // @@protoc_insertion_point(serialize_to_array_end:xbat.BatchUpdateSetpointsResponse)
   return target;
 }
 
-size_t BatchUpdateSetpointsResponse::ByteSizeLong() const {
+::size_t BatchUpdateSetpointsResponse::ByteSizeLong() const {
 // @@protoc_insertion_point(message_byte_size_start:xbat.BatchUpdateSetpointsResponse)
-  size_t total_size = 0;
+  ::size_t total_size = 0;
 
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  ::uint32_t cached_has_bits = 0;
   // Prevent compiler warnings about cached_has_bits being unused
   (void) cached_has_bits;
 
   // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
   total_size += 1UL * this->_internal_results_size();
-  for (const auto& msg : this->results_) {
+  for (const auto& msg : this->_internal_results()) {
     total_size +=
-      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::MessageSize(msg);
+      ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
   }
-
-  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
-    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
-        _internal_metadata_, total_size, &_cached_size_);
-  }
-  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
-  SetCachedSize(cached_size);
-  return total_size;
+  return MaybeComputeUnknownFieldsSize(total_size, &_impl_._cached_size_);
 }
 
-void BatchUpdateSetpointsResponse::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_merge_from_start:xbat.BatchUpdateSetpointsResponse)
-  GOOGLE_DCHECK_NE(&from, this);
-  const BatchUpdateSetpointsResponse* source =
-      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<BatchUpdateSetpointsResponse>(
-          &from);
-  if (source == nullptr) {
-  // @@protoc_insertion_point(generalized_merge_from_cast_fail:xbat.BatchUpdateSetpointsResponse)
-    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
-  } else {
-  // @@protoc_insertion_point(generalized_merge_from_cast_success:xbat.BatchUpdateSetpointsResponse)
-    MergeFrom(*source);
-  }
+const ::google::protobuf::Message::ClassData BatchUpdateSetpointsResponse::_class_data_ = {
+    BatchUpdateSetpointsResponse::MergeImpl,
+    nullptr,  // OnDemandRegisterArenaDtor
+};
+const ::google::protobuf::Message::ClassData* BatchUpdateSetpointsResponse::GetClassData() const {
+  return &_class_data_;
 }
 
-void BatchUpdateSetpointsResponse::MergeFrom(const BatchUpdateSetpointsResponse& from) {
-// @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse)
-  GOOGLE_DCHECK_NE(&from, this);
-  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
-  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+void BatchUpdateSetpointsResponse::MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg) {
+  auto* const _this = static_cast<BatchUpdateSetpointsResponse*>(&to_msg);
+  auto& from = static_cast<const BatchUpdateSetpointsResponse&>(from_msg);
+  // @@protoc_insertion_point(class_specific_merge_from_start:xbat.BatchUpdateSetpointsResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
   (void) cached_has_bits;
 
-  results_.MergeFrom(from.results_);
-}
-
-void BatchUpdateSetpointsResponse::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
-// @@protoc_insertion_point(generalized_copy_from_start:xbat.BatchUpdateSetpointsResponse)
-  if (&from == this) return;
-  Clear();
-  MergeFrom(from);
+  _this->_internal_mutable_results()->MergeFrom(
+      from._internal_results());
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(from._internal_metadata_);
 }
 
 void BatchUpdateSetpointsResponse::CopyFrom(const BatchUpdateSetpointsResponse& from) {
@@ -4370,67 +4093,29 @@ void BatchUpdateSetpointsResponse::CopyFrom(const BatchUpdateSetpointsResponse& 
   MergeFrom(from);
 }
 
-bool BatchUpdateSetpointsResponse::IsInitialized() const {
+PROTOBUF_NOINLINE bool BatchUpdateSetpointsResponse::IsInitialized() const {
   return true;
 }
 
-void BatchUpdateSetpointsResponse::InternalSwap(BatchUpdateSetpointsResponse* other) {
+::_pbi::CachedSize* BatchUpdateSetpointsResponse::AccessCachedSize() const {
+  return &_impl_._cached_size_;
+}
+void BatchUpdateSetpointsResponse::InternalSwap(BatchUpdateSetpointsResponse* PROTOBUF_RESTRICT other) {
   using std::swap;
-  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
-  results_.InternalSwap(&other->results_);
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  _impl_.results_.InternalSwap(&other->_impl_.results_);
 }
 
-::PROTOBUF_NAMESPACE_ID::Metadata BatchUpdateSetpointsResponse::GetMetadata() const {
-  return GetMetadataStatic();
+::google::protobuf::Metadata BatchUpdateSetpointsResponse::GetMetadata() const {
+  return ::_pbi::AssignDescriptors(
+      &descriptor_table_XLink_2eproto_getter, &descriptor_table_XLink_2eproto_once,
+      file_level_metadata_XLink_2eproto[13]);
 }
-
-
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace xbat
-PROTOBUF_NAMESPACE_OPEN
-template<> PROTOBUF_NOINLINE ::xbat::RootAttributes* Arena::CreateMaybeMessage< ::xbat::RootAttributes >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::RootAttributes >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::RegisterResponse* Arena::CreateMaybeMessage< ::xbat::RegisterResponse >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::RegisterResponse >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::Resource* Arena::CreateMaybeMessage< ::xbat::Resource >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::Resource >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::GetResourceRequest* Arena::CreateMaybeMessage< ::xbat::GetResourceRequest >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::GetResourceRequest >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::ResourceBundle* Arena::CreateMaybeMessage< ::xbat::ResourceBundle >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::ResourceBundle >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::Valpkg_LabelsEntry_DoNotUse* Arena::CreateMaybeMessage< ::xbat::Valpkg_LabelsEntry_DoNotUse >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::Valpkg_LabelsEntry_DoNotUse >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::Valpkg* Arena::CreateMaybeMessage< ::xbat::Valpkg >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::Valpkg >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::ValpkgBundle* Arena::CreateMaybeMessage< ::xbat::ValpkgBundle >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::ValpkgBundle >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::Event* Arena::CreateMaybeMessage< ::xbat::Event >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::Event >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::EventState* Arena::CreateMaybeMessage< ::xbat::EventState >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::EventState >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::Setpoint* Arena::CreateMaybeMessage< ::xbat::Setpoint >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::Setpoint >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsRequest* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsRequest >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsRequest >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsResponse_Result* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsResponse_Result >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsResponse_Result >(arena);
-}
-template<> PROTOBUF_NOINLINE ::xbat::BatchUpdateSetpointsResponse* Arena::CreateMaybeMessage< ::xbat::BatchUpdateSetpointsResponse >(Arena* arena) {
-  return Arena::CreateMessageInternal< ::xbat::BatchUpdateSetpointsResponse >(arena);
-}
-PROTOBUF_NAMESPACE_CLOSE
-
+namespace google {
+namespace protobuf {
+}  // namespace protobuf
+}  // namespace google
 // @@protoc_insertion_point(global_scope)
-#include <google/protobuf/port_undef.inc>
+#include "google/protobuf/port_undef.inc"

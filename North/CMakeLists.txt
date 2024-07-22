@@ -7,7 +7,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
 include(modbus)
 include(snmp)
 include(mosquitto)
-
+include(protobuf)
 # find_package(PkgConfig REQUIRED)
 # pkg_search_module(PKG_MOSQUITTO REQUIRED  "libmosquittopp")
 
@@ -20,8 +20,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/cinatra/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/mosquitto-2.0.14/include"
         )
-
-find_package(Protobuf REQUIRED)
+# find_package(Protobuf REQUIRED)
 
 add_definitions(-D MQTT_BREAKCACHE)
 
@@ -37,7 +36,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/mqtt/Protobuf/XLink.pb.cc"
         )
 
-target_link_libraries(${TARGET_NAME} PUBLIC
-        bat modbus snmp config spdlog resource_csv crypto
-        ${Protobuf_LIBRARIES} ${PKG_MOSQUITTO_LIBRARIES} pthread -lstdc++fs -latomic mosquittopp_static)
+target_link_libraries(${TARGET_NAME} PRIVATE
+        bat modbus snmp xbatconfig spdlog resource_csv crypto
+        protobuf::libprotobuf ${PKG_MOSQUITTO_LIBRARIES} pthread -lstdc++fs -latomic mosquittopp_static)
 message(STATUS "mqtt 11 ${PKG_MOSQUITTO_LIBRARIES}")
