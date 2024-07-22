@@ -24,7 +24,7 @@ std::string ECCVerify::vecToString(const std::vector<float>& vec)
             ss << ",";
         }
     }
-    SPDLOG_INFO("vecToString={0}", ss.str());
+    SPDLOG_INFO("vecToString = {0}", ss.str());
 
     return ss.str();
 }
@@ -33,6 +33,7 @@ bool ECCVerify::isVerifySucc(xbat::BatchUpdateSetpointsRequest& pointsReq)
 {
     SPDLOG_INFO(" #############  开始 ECC 鉴权 ############# ");
     std::unique_lock<std::mutex> lk(mtxVerify);
+    myVec.clear();
     nlohmann::json jsObj;
 
     auto nameSize = pointsReq.name().size();    //device id
@@ -47,8 +48,8 @@ bool ECCVerify::isVerifySucc(xbat::BatchUpdateSetpointsRequest& pointsReq)
             SPDLOG_INFO(" pbSignature = {} ", pt.value());
             jsObj["pbSignature"] = pt.value();
         }
-        if( standard_id == curDischarge || standard_id == timeDischarge || standard_id == volDischarge
-            || standard_id == volGroupThr || standard_id == volBatThr || standard_id == temBatThr )
+        if( standard_id == curDischargeGroup1 || standard_id == timeDischargeGroup1 || standard_id == volDischargeGroup1
+         || standard_id == volGroupThrGroup1 || standard_id == volBatThrGroup1 || standard_id == temBatThrGroup1 )
         {
             myVec.emplace_back( std::stof(pt.value()) );
         }
@@ -59,18 +60,34 @@ bool ECCVerify::isVerifySucc(xbat::BatchUpdateSetpointsRequest& pointsReq)
         jsObj["pbSignature"] = "";
         // return false;
     }
+
     std::sort(myVec.begin(), myVec.end());
-    SPDLOG_INFO("myVec.size()={0}", myVec.size());
+    SPDLOG_INFO("myVec.size() = {0}", myVec.size());
     jsObj["pbData"] = vecToString(myVec);
     SPDLOG_INFO(" ######## post payload, jsObj={0}", jsObj.dump());
     SPDLOG_INFO(" 222222222222222222222 ");
 
-    std::string eccVerifyUrl = "http://127.0.0.1:1300/api/GetECCVerify";    //ECC公钥验签
+    std::string eccVerifyUrl = "http://127.0.0.1:2300/api/GetECCVerify";    //ECC公钥验签
     auto client = cinatra::client_factory::instance().new_client();
     cinatra::response_data resp = client->post(eccVerifyUrl, jsObj.dump());
-    client->close();
+    // client->close();
+    if(resp.status != 200)
+    {
+        SPDLOG_INFO(" get post status failed, resp.status = {0}", resp.status );
+        // return false;
+    }
+
+    SPDLOG_INFO(" ----- resp.resp_body = {0} ", resp.resp_body);
     SPDLOG_INFO(" 333333333333333333333 ");
-    nlohmann::json jsonResp = nlohmann::json::parse(resp.resp_body);
+    nlohmann::json jsonResp;
+    try{
+        jsonResp = nlohmann::json::parse(resp.resp_body);
+    }
+    catch(const std::exception& e) {
+        SPDLOG_INFO(" ----- 44444, parse resp error = {0} ", e.what());
+        // return false;
+    }
+    SPDLOG_INFO(" 66666666666666666666666 ");
     SPDLOG_INFO(" ######## jsonResp={0}", jsonResp.dump());
     if(jsonResp.contains("code"))
     {
@@ -86,6 +103,7 @@ bool ECCVerify::isVerifySucc(xbat::BatchUpdateSetpointsRequest& pointsReq)
         }
     }
     return false;
+
 }
 
 }

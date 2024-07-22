@@ -7,13 +7,20 @@
 #include <vector>
 #include "XLink.pb.h"
 
-constexpr char* signa         = "3_8_0";
-constexpr char* curDischarge  = "3_1_0";
-constexpr char* timeDischarge = "3_2_0";
-constexpr char* volDischarge  = "3_3_0";
-constexpr char* volGroupThr   = "3_5_0";
-constexpr char* volBatThr     = "3_6_0";
-constexpr char* temBatThr     = "3_7_0";
+constexpr char* signa               = "3_8_0";
+constexpr char* curDischargeGroup1  = "3_1001_0";
+constexpr char* timeDischargeGroup1 = "3_1002_0";
+constexpr char* volDischargeGroup1  = "3_1003_0";
+constexpr char* volGroupThrGroup1   = "3_1005_0";
+constexpr char* volBatThrGroup1     = "3_1006_0";
+constexpr char* temBatThrGroup1     = "3_1007_0";
+
+constexpr char* curDischargeGroup2  = "3_2001_0";
+constexpr char* timeDischargeGroup2 = "3_2002_0";
+constexpr char* volDischargeGroup2  = "3_2003_0";
+constexpr char* volGroupThrGroup2   = "3_2005_0";
+constexpr char* volBatThrGroup2     = "3_2006_0";
+constexpr char* temBatThrGroup2     = "3_2007_0";
 
 namespace Xbat {
 
