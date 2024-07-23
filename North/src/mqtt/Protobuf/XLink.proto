@@ -1,6 +1,7 @@
 syntax = "proto3";
 
 package xbat;
+import "google/protobuf/any.proto";
 
 message RootAttributes {
   string device_id =
@@ -84,11 +85,28 @@ message BatchUpdateSetpointsRequest {
   repeated Setpoint  setpoints  = 2;
 }
 
+
+message Status {
+  // The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+  int32 code = 1;
+
+  // A developer-facing error message, which should be in English. Any
+  // user-facing error message should be localized and sent in the
+  // [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+  string message = 2;
+
+  // A list of messages that carry the error details.  There will be a
+  // common set of message types for APIs to use.
+  repeated google.protobuf.Any details = 3;
+}
+
+
 message BatchUpdateSetpointsResponse {
   message Result {
     string        name      = 1;
     // 如果控制出错，或充填到这里.
-    int32 error = 2;
+//    int32 error = 2;
+    Status error = 2;
     // 如果是Setpoint，那返回的应该是它自身.
     // 如果存在observedBy关系，应该返回observedBy对端对象的值.
     string value            = 3;

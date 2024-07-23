@@ -37,6 +37,7 @@
 #include "google/protobuf/map_entry.h"
 #include "google/protobuf/map_field_inl.h"
 #include "google/protobuf/unknown_field_set.h"
+#include "google/protobuf/any.pb.h"
 // @@protoc_insertion_point(includes)
 
 // Must be included last.
@@ -92,6 +93,9 @@ extern RootAttributesDefaultTypeInternal _RootAttributes_default_instance_;
 class Setpoint;
 struct SetpointDefaultTypeInternal;
 extern SetpointDefaultTypeInternal _Setpoint_default_instance_;
+class Status;
+struct StatusDefaultTypeInternal;
+extern StatusDefaultTypeInternal _Status_default_instance_;
 class Valpkg;
 struct ValpkgDefaultTypeInternal;
 extern ValpkgDefaultTypeInternal _Valpkg_default_instance_;
@@ -1518,217 +1522,6 @@ class EventState final :
   friend struct ::TableStruct_XLink_2eproto;
 };// -------------------------------------------------------------------
 
-class BatchUpdateSetpointsResponse_Result final :
-    public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse.Result) */ {
- public:
-  inline BatchUpdateSetpointsResponse_Result() : BatchUpdateSetpointsResponse_Result(nullptr) {}
-  ~BatchUpdateSetpointsResponse_Result() override;
-  template<typename = void>
-  explicit PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse_Result(::google::protobuf::internal::ConstantInitialized);
-
-  inline BatchUpdateSetpointsResponse_Result(const BatchUpdateSetpointsResponse_Result& from)
-      : BatchUpdateSetpointsResponse_Result(nullptr, from) {}
-  BatchUpdateSetpointsResponse_Result(BatchUpdateSetpointsResponse_Result&& from) noexcept
-    : BatchUpdateSetpointsResponse_Result() {
-    *this = ::std::move(from);
-  }
-
-  inline BatchUpdateSetpointsResponse_Result& operator=(const BatchUpdateSetpointsResponse_Result& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline BatchUpdateSetpointsResponse_Result& operator=(BatchUpdateSetpointsResponse_Result&& from) noexcept {
-    if (this == &from) return *this;
-    if (GetArena() == from.GetArena()
-  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
-        && GetArena() != nullptr
-  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
-    ) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  static const ::google::protobuf::Descriptor* descriptor() {
-    return GetDescriptor();
-  }
-  static const ::google::protobuf::Descriptor* GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  static const ::google::protobuf::Reflection* GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  static const BatchUpdateSetpointsResponse_Result& default_instance() {
-    return *internal_default_instance();
-  }
-  static inline const BatchUpdateSetpointsResponse_Result* internal_default_instance() {
-    return reinterpret_cast<const BatchUpdateSetpointsResponse_Result*>(
-               &_BatchUpdateSetpointsResponse_Result_default_instance_);
-  }
-  static constexpr int kIndexInFileMessages =
-    12;
-
-  friend void swap(BatchUpdateSetpointsResponse_Result& a, BatchUpdateSetpointsResponse_Result& b) {
-    a.Swap(&b);
-  }
-  inline void Swap(BatchUpdateSetpointsResponse_Result* other) {
-    if (other == this) return;
-  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
-    if (GetArena() != nullptr &&
-        GetArena() == other->GetArena()) {
-   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
-    if (GetArena() == other->GetArena()) {
-  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(BatchUpdateSetpointsResponse_Result* other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  BatchUpdateSetpointsResponse_Result* New(::google::protobuf::Arena* arena = nullptr) const final {
-    return CreateMaybeMessage<BatchUpdateSetpointsResponse_Result>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const BatchUpdateSetpointsResponse_Result& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom( const BatchUpdateSetpointsResponse_Result& from) {
-    BatchUpdateSetpointsResponse_Result::MergeImpl(*this, from);
-  }
-  private:
-  static void MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg);
-  public:
-  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
-  bool IsInitialized() const final;
-
-  ::size_t ByteSizeLong() const final;
-  const char* _InternalParse(const char* ptr, ::google::protobuf::internal::ParseContext* ctx) final;
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target, ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
-  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
-
-  private:
-  ::google::protobuf::internal::CachedSize* AccessCachedSize() const final;
-  void SharedCtor(::google::protobuf::Arena* arena);
-  void SharedDtor();
-  void InternalSwap(BatchUpdateSetpointsResponse_Result* other);
-
-  private:
-  friend class ::google::protobuf::internal::AnyMetadata;
-  static ::absl::string_view FullMessageName() {
-    return "xbat.BatchUpdateSetpointsResponse.Result";
-  }
-  protected:
-  explicit BatchUpdateSetpointsResponse_Result(::google::protobuf::Arena* arena);
-  BatchUpdateSetpointsResponse_Result(::google::protobuf::Arena* arena, const BatchUpdateSetpointsResponse_Result& from);
-  public:
-
-  static const ClassData _class_data_;
-  const ::google::protobuf::Message::ClassData*GetClassData() const final;
-
-  ::google::protobuf::Metadata GetMetadata() const final;
-
-  // nested types ----------------------------------------------------
-
-  // accessors -------------------------------------------------------
-
-  enum : int {
-    kNameFieldNumber = 1,
-    kValueFieldNumber = 3,
-    kErrorFieldNumber = 2,
-  };
-  // string name = 1;
-  void clear_name() ;
-  const std::string& name() const;
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  std::string* mutable_name();
-  PROTOBUF_NODISCARD std::string* release_name();
-  void set_allocated_name(std::string* value);
-
-  private:
-  const std::string& _internal_name() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(
-      const std::string& value);
-  std::string* _internal_mutable_name();
-
-  public:
-  // string value = 3;
-  void clear_value() ;
-  const std::string& value() const;
-  template <typename Arg_ = const std::string&, typename... Args_>
-  void set_value(Arg_&& arg, Args_... args);
-  std::string* mutable_value();
-  PROTOBUF_NODISCARD std::string* release_value();
-  void set_allocated_value(std::string* value);
-
-  private:
-  const std::string& _internal_value() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_value(
-      const std::string& value);
-  std::string* _internal_mutable_value();
-
-  public:
-  // int32 error = 2;
-  void clear_error() ;
-  ::int32_t error() const;
-  void set_error(::int32_t value);
-
-  private:
-  ::int32_t _internal_error() const;
-  void _internal_set_error(::int32_t value);
-
-  public:
-  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse.Result)
- private:
-  class _Internal;
-
-  friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<
-      2, 3, 0,
-      58, 2>
-      _table_;
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-
-        inline explicit constexpr Impl_(
-            ::google::protobuf::internal::ConstantInitialized) noexcept;
-        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                              ::google::protobuf::Arena* arena);
-        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                              ::google::protobuf::Arena* arena, const Impl_& from);
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr value_;
-    ::int32_t error_;
-    mutable ::google::protobuf::internal::CachedSize _cached_size_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_XLink_2eproto;
-};// -------------------------------------------------------------------
-
 class Valpkg final :
     public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.Valpkg) */ {
  public:
@@ -2008,6 +1801,219 @@ class Valpkg final :
     double val_;
     ::int32_t status_;
     ::int32_t quality_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_XLink_2eproto;
+};// -------------------------------------------------------------------
+
+class Status final :
+    public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.Status) */ {
+ public:
+  inline Status() : Status(nullptr) {}
+  ~Status() override;
+  template<typename = void>
+  explicit PROTOBUF_CONSTEXPR Status(::google::protobuf::internal::ConstantInitialized);
+
+  inline Status(const Status& from)
+      : Status(nullptr, from) {}
+  Status(Status&& from) noexcept
+    : Status() {
+    *this = ::std::move(from);
+  }
+
+  inline Status& operator=(const Status& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline Status& operator=(Status&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const Status& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const Status* internal_default_instance() {
+    return reinterpret_cast<const Status*>(
+               &_Status_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    12;
+
+  friend void swap(Status& a, Status& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(Status* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr &&
+        GetArena() == other->GetArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(Status* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  Status* New(::google::protobuf::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<Status>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const Status& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom( const Status& from) {
+    Status::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  ::size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::google::protobuf::internal::ParseContext* ctx) final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target, ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  ::google::protobuf::internal::CachedSize* AccessCachedSize() const final;
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(Status* other);
+
+  private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() {
+    return "xbat.Status";
+  }
+  protected:
+  explicit Status(::google::protobuf::Arena* arena);
+  Status(::google::protobuf::Arena* arena, const Status& from);
+  public:
+
+  static const ClassData _class_data_;
+  const ::google::protobuf::Message::ClassData*GetClassData() const final;
+
+  ::google::protobuf::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kDetailsFieldNumber = 3,
+    kMessageFieldNumber = 2,
+    kCodeFieldNumber = 1,
+  };
+  // repeated .google.protobuf.Any details = 3;
+  int details_size() const;
+  private:
+  int _internal_details_size() const;
+
+  public:
+  void clear_details() ;
+  ::google::protobuf::Any* mutable_details(int index);
+  ::google::protobuf::RepeatedPtrField< ::google::protobuf::Any >*
+      mutable_details();
+  private:
+  const ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>& _internal_details() const;
+  ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>* _internal_mutable_details();
+  public:
+  const ::google::protobuf::Any& details(int index) const;
+  ::google::protobuf::Any* add_details();
+  const ::google::protobuf::RepeatedPtrField< ::google::protobuf::Any >&
+      details() const;
+  // string message = 2;
+  void clear_message() ;
+  const std::string& message() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_message(Arg_&& arg, Args_... args);
+  std::string* mutable_message();
+  PROTOBUF_NODISCARD std::string* release_message();
+  void set_allocated_message(std::string* value);
+
+  private:
+  const std::string& _internal_message() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_message(
+      const std::string& value);
+  std::string* _internal_mutable_message();
+
+  public:
+  // int32 code = 1;
+  void clear_code() ;
+  ::int32_t code() const;
+  void set_code(::int32_t value);
+
+  private:
+  ::int32_t _internal_code() const;
+  void _internal_set_code(::int32_t value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:xbat.Status)
+ private:
+  class _Internal;
+
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      2, 3, 1,
+      27, 2>
+      _table_;
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+
+        inline explicit constexpr Impl_(
+            ::google::protobuf::internal::ConstantInitialized) noexcept;
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena);
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena, const Impl_& from);
+    ::google::protobuf::RepeatedPtrField< ::google::protobuf::Any > details_;
+    ::google::protobuf::internal::ArenaStringPtr message_;
+    ::int32_t code_;
     mutable ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -2471,191 +2477,6 @@ class Event final :
   friend struct ::TableStruct_XLink_2eproto;
 };// -------------------------------------------------------------------
 
-class BatchUpdateSetpointsResponse final :
-    public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse) */ {
- public:
-  inline BatchUpdateSetpointsResponse() : BatchUpdateSetpointsResponse(nullptr) {}
-  ~BatchUpdateSetpointsResponse() override;
-  template<typename = void>
-  explicit PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse(::google::protobuf::internal::ConstantInitialized);
-
-  inline BatchUpdateSetpointsResponse(const BatchUpdateSetpointsResponse& from)
-      : BatchUpdateSetpointsResponse(nullptr, from) {}
-  BatchUpdateSetpointsResponse(BatchUpdateSetpointsResponse&& from) noexcept
-    : BatchUpdateSetpointsResponse() {
-    *this = ::std::move(from);
-  }
-
-  inline BatchUpdateSetpointsResponse& operator=(const BatchUpdateSetpointsResponse& from) {
-    CopyFrom(from);
-    return *this;
-  }
-  inline BatchUpdateSetpointsResponse& operator=(BatchUpdateSetpointsResponse&& from) noexcept {
-    if (this == &from) return *this;
-    if (GetArena() == from.GetArena()
-  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
-        && GetArena() != nullptr
-  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
-    ) {
-      InternalSwap(&from);
-    } else {
-      CopyFrom(from);
-    }
-    return *this;
-  }
-
-  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
-  }
-  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
-      ABSL_ATTRIBUTE_LIFETIME_BOUND {
-    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
-  }
-
-  static const ::google::protobuf::Descriptor* descriptor() {
-    return GetDescriptor();
-  }
-  static const ::google::protobuf::Descriptor* GetDescriptor() {
-    return default_instance().GetMetadata().descriptor;
-  }
-  static const ::google::protobuf::Reflection* GetReflection() {
-    return default_instance().GetMetadata().reflection;
-  }
-  static const BatchUpdateSetpointsResponse& default_instance() {
-    return *internal_default_instance();
-  }
-  static inline const BatchUpdateSetpointsResponse* internal_default_instance() {
-    return reinterpret_cast<const BatchUpdateSetpointsResponse*>(
-               &_BatchUpdateSetpointsResponse_default_instance_);
-  }
-  static constexpr int kIndexInFileMessages =
-    13;
-
-  friend void swap(BatchUpdateSetpointsResponse& a, BatchUpdateSetpointsResponse& b) {
-    a.Swap(&b);
-  }
-  inline void Swap(BatchUpdateSetpointsResponse* other) {
-    if (other == this) return;
-  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
-    if (GetArena() != nullptr &&
-        GetArena() == other->GetArena()) {
-   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
-    if (GetArena() == other->GetArena()) {
-  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
-      InternalSwap(other);
-    } else {
-      ::google::protobuf::internal::GenericSwap(this, other);
-    }
-  }
-  void UnsafeArenaSwap(BatchUpdateSetpointsResponse* other) {
-    if (other == this) return;
-    ABSL_DCHECK(GetArena() == other->GetArena());
-    InternalSwap(other);
-  }
-
-  // implements Message ----------------------------------------------
-
-  BatchUpdateSetpointsResponse* New(::google::protobuf::Arena* arena = nullptr) const final {
-    return CreateMaybeMessage<BatchUpdateSetpointsResponse>(arena);
-  }
-  using ::google::protobuf::Message::CopyFrom;
-  void CopyFrom(const BatchUpdateSetpointsResponse& from);
-  using ::google::protobuf::Message::MergeFrom;
-  void MergeFrom( const BatchUpdateSetpointsResponse& from) {
-    BatchUpdateSetpointsResponse::MergeImpl(*this, from);
-  }
-  private:
-  static void MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg);
-  public:
-  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
-  bool IsInitialized() const final;
-
-  ::size_t ByteSizeLong() const final;
-  const char* _InternalParse(const char* ptr, ::google::protobuf::internal::ParseContext* ctx) final;
-  ::uint8_t* _InternalSerialize(
-      ::uint8_t* target, ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
-  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
-
-  private:
-  ::google::protobuf::internal::CachedSize* AccessCachedSize() const final;
-  void SharedCtor(::google::protobuf::Arena* arena);
-  void SharedDtor();
-  void InternalSwap(BatchUpdateSetpointsResponse* other);
-
-  private:
-  friend class ::google::protobuf::internal::AnyMetadata;
-  static ::absl::string_view FullMessageName() {
-    return "xbat.BatchUpdateSetpointsResponse";
-  }
-  protected:
-  explicit BatchUpdateSetpointsResponse(::google::protobuf::Arena* arena);
-  BatchUpdateSetpointsResponse(::google::protobuf::Arena* arena, const BatchUpdateSetpointsResponse& from);
-  public:
-
-  static const ClassData _class_data_;
-  const ::google::protobuf::Message::ClassData*GetClassData() const final;
-
-  ::google::protobuf::Metadata GetMetadata() const final;
-
-  // nested types ----------------------------------------------------
-
-  using Result = BatchUpdateSetpointsResponse_Result;
-
-  // accessors -------------------------------------------------------
-
-  enum : int {
-    kResultsFieldNumber = 1,
-  };
-  // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
-  int results_size() const;
-  private:
-  int _internal_results_size() const;
-
-  public:
-  void clear_results() ;
-  ::xbat::BatchUpdateSetpointsResponse_Result* mutable_results(int index);
-  ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >*
-      mutable_results();
-  private:
-  const ::google::protobuf::RepeatedPtrField<::xbat::BatchUpdateSetpointsResponse_Result>& _internal_results() const;
-  ::google::protobuf::RepeatedPtrField<::xbat::BatchUpdateSetpointsResponse_Result>* _internal_mutable_results();
-  public:
-  const ::xbat::BatchUpdateSetpointsResponse_Result& results(int index) const;
-  ::xbat::BatchUpdateSetpointsResponse_Result* add_results();
-  const ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >&
-      results() const;
-  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse)
- private:
-  class _Internal;
-
-  friend class ::google::protobuf::internal::TcParser;
-  static const ::google::protobuf::internal::TcParseTable<
-      0, 1, 1,
-      0, 2>
-      _table_;
-  friend class ::google::protobuf::MessageLite;
-  friend class ::google::protobuf::Arena;
-  template <typename T>
-  friend class ::google::protobuf::Arena::InternalHelper;
-  using InternalArenaConstructable_ = void;
-  using DestructorSkippable_ = void;
-  struct Impl_ {
-
-        inline explicit constexpr Impl_(
-            ::google::protobuf::internal::ConstantInitialized) noexcept;
-        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                              ::google::protobuf::Arena* arena);
-        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
-                              ::google::protobuf::Arena* arena, const Impl_& from);
-    ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result > results_;
-    mutable ::google::protobuf::internal::CachedSize _cached_size_;
-    PROTOBUF_TSAN_DECLARE_MEMBER
-  };
-  union { Impl_ _impl_; };
-  friend struct ::TableStruct_XLink_2eproto;
-};// -------------------------------------------------------------------
-
 class BatchUpdateSetpointsRequest final :
     public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsRequest) */ {
  public:
@@ -3033,6 +2854,408 @@ class ValpkgBundle final :
         inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
                               ::google::protobuf::Arena* arena, const Impl_& from);
     ::google::protobuf::RepeatedPtrField< ::xbat::Valpkg > valpkgs_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_XLink_2eproto;
+};// -------------------------------------------------------------------
+
+class BatchUpdateSetpointsResponse_Result final :
+    public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse.Result) */ {
+ public:
+  inline BatchUpdateSetpointsResponse_Result() : BatchUpdateSetpointsResponse_Result(nullptr) {}
+  ~BatchUpdateSetpointsResponse_Result() override;
+  template<typename = void>
+  explicit PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse_Result(::google::protobuf::internal::ConstantInitialized);
+
+  inline BatchUpdateSetpointsResponse_Result(const BatchUpdateSetpointsResponse_Result& from)
+      : BatchUpdateSetpointsResponse_Result(nullptr, from) {}
+  BatchUpdateSetpointsResponse_Result(BatchUpdateSetpointsResponse_Result&& from) noexcept
+    : BatchUpdateSetpointsResponse_Result() {
+    *this = ::std::move(from);
+  }
+
+  inline BatchUpdateSetpointsResponse_Result& operator=(const BatchUpdateSetpointsResponse_Result& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline BatchUpdateSetpointsResponse_Result& operator=(BatchUpdateSetpointsResponse_Result&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const BatchUpdateSetpointsResponse_Result& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const BatchUpdateSetpointsResponse_Result* internal_default_instance() {
+    return reinterpret_cast<const BatchUpdateSetpointsResponse_Result*>(
+               &_BatchUpdateSetpointsResponse_Result_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    13;
+
+  friend void swap(BatchUpdateSetpointsResponse_Result& a, BatchUpdateSetpointsResponse_Result& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(BatchUpdateSetpointsResponse_Result* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr &&
+        GetArena() == other->GetArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(BatchUpdateSetpointsResponse_Result* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  BatchUpdateSetpointsResponse_Result* New(::google::protobuf::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse_Result>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const BatchUpdateSetpointsResponse_Result& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom( const BatchUpdateSetpointsResponse_Result& from) {
+    BatchUpdateSetpointsResponse_Result::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  ::size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::google::protobuf::internal::ParseContext* ctx) final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target, ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  ::google::protobuf::internal::CachedSize* AccessCachedSize() const final;
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(BatchUpdateSetpointsResponse_Result* other);
+
+  private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() {
+    return "xbat.BatchUpdateSetpointsResponse.Result";
+  }
+  protected:
+  explicit BatchUpdateSetpointsResponse_Result(::google::protobuf::Arena* arena);
+  BatchUpdateSetpointsResponse_Result(::google::protobuf::Arena* arena, const BatchUpdateSetpointsResponse_Result& from);
+  public:
+
+  static const ClassData _class_data_;
+  const ::google::protobuf::Message::ClassData*GetClassData() const final;
+
+  ::google::protobuf::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kNameFieldNumber = 1,
+    kValueFieldNumber = 3,
+    kErrorFieldNumber = 2,
+  };
+  // string name = 1;
+  void clear_name() ;
+  const std::string& name() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_name(Arg_&& arg, Args_... args);
+  std::string* mutable_name();
+  PROTOBUF_NODISCARD std::string* release_name();
+  void set_allocated_name(std::string* value);
+
+  private:
+  const std::string& _internal_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(
+      const std::string& value);
+  std::string* _internal_mutable_name();
+
+  public:
+  // string value = 3;
+  void clear_value() ;
+  const std::string& value() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_value(Arg_&& arg, Args_... args);
+  std::string* mutable_value();
+  PROTOBUF_NODISCARD std::string* release_value();
+  void set_allocated_value(std::string* value);
+
+  private:
+  const std::string& _internal_value() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_value(
+      const std::string& value);
+  std::string* _internal_mutable_value();
+
+  public:
+  // .xbat.Status error = 2;
+  bool has_error() const;
+  void clear_error() ;
+  const ::xbat::Status& error() const;
+  PROTOBUF_NODISCARD ::xbat::Status* release_error();
+  ::xbat::Status* mutable_error();
+  void set_allocated_error(::xbat::Status* value);
+  void unsafe_arena_set_allocated_error(::xbat::Status* value);
+  ::xbat::Status* unsafe_arena_release_error();
+
+  private:
+  const ::xbat::Status& _internal_error() const;
+  ::xbat::Status* _internal_mutable_error();
+
+  public:
+  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse.Result)
+ private:
+  class _Internal;
+
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      2, 3, 1,
+      58, 2>
+      _table_;
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+
+        inline explicit constexpr Impl_(
+            ::google::protobuf::internal::ConstantInitialized) noexcept;
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena);
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena, const Impl_& from);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    mutable ::google::protobuf::internal::CachedSize _cached_size_;
+    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::google::protobuf::internal::ArenaStringPtr value_;
+    ::xbat::Status* error_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_XLink_2eproto;
+};// -------------------------------------------------------------------
+
+class BatchUpdateSetpointsResponse final :
+    public ::google::protobuf::Message /* @@protoc_insertion_point(class_definition:xbat.BatchUpdateSetpointsResponse) */ {
+ public:
+  inline BatchUpdateSetpointsResponse() : BatchUpdateSetpointsResponse(nullptr) {}
+  ~BatchUpdateSetpointsResponse() override;
+  template<typename = void>
+  explicit PROTOBUF_CONSTEXPR BatchUpdateSetpointsResponse(::google::protobuf::internal::ConstantInitialized);
+
+  inline BatchUpdateSetpointsResponse(const BatchUpdateSetpointsResponse& from)
+      : BatchUpdateSetpointsResponse(nullptr, from) {}
+  BatchUpdateSetpointsResponse(BatchUpdateSetpointsResponse&& from) noexcept
+    : BatchUpdateSetpointsResponse() {
+    *this = ::std::move(from);
+  }
+
+  inline BatchUpdateSetpointsResponse& operator=(const BatchUpdateSetpointsResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline BatchUpdateSetpointsResponse& operator=(BatchUpdateSetpointsResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetArena() == from.GetArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  inline ::google::protobuf::UnknownFieldSet* mutable_unknown_fields()
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  static const ::google::protobuf::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::google::protobuf::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::google::protobuf::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const BatchUpdateSetpointsResponse& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const BatchUpdateSetpointsResponse* internal_default_instance() {
+    return reinterpret_cast<const BatchUpdateSetpointsResponse*>(
+               &_BatchUpdateSetpointsResponse_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    14;
+
+  friend void swap(BatchUpdateSetpointsResponse& a, BatchUpdateSetpointsResponse& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(BatchUpdateSetpointsResponse* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() != nullptr &&
+        GetArena() == other->GetArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetArena() == other->GetArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(BatchUpdateSetpointsResponse* other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  BatchUpdateSetpointsResponse* New(::google::protobuf::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<BatchUpdateSetpointsResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const BatchUpdateSetpointsResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom( const BatchUpdateSetpointsResponse& from) {
+    BatchUpdateSetpointsResponse::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::google::protobuf::Message& to_msg, const ::google::protobuf::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  ::size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::google::protobuf::internal::ParseContext* ctx) final;
+  ::uint8_t* _InternalSerialize(
+      ::uint8_t* target, ::google::protobuf::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const { return _impl_._cached_size_.Get(); }
+
+  private:
+  ::google::protobuf::internal::CachedSize* AccessCachedSize() const final;
+  void SharedCtor(::google::protobuf::Arena* arena);
+  void SharedDtor();
+  void InternalSwap(BatchUpdateSetpointsResponse* other);
+
+  private:
+  friend class ::google::protobuf::internal::AnyMetadata;
+  static ::absl::string_view FullMessageName() {
+    return "xbat.BatchUpdateSetpointsResponse";
+  }
+  protected:
+  explicit BatchUpdateSetpointsResponse(::google::protobuf::Arena* arena);
+  BatchUpdateSetpointsResponse(::google::protobuf::Arena* arena, const BatchUpdateSetpointsResponse& from);
+  public:
+
+  static const ClassData _class_data_;
+  const ::google::protobuf::Message::ClassData*GetClassData() const final;
+
+  ::google::protobuf::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  using Result = BatchUpdateSetpointsResponse_Result;
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kResultsFieldNumber = 1,
+  };
+  // repeated .xbat.BatchUpdateSetpointsResponse.Result results = 1;
+  int results_size() const;
+  private:
+  int _internal_results_size() const;
+
+  public:
+  void clear_results() ;
+  ::xbat::BatchUpdateSetpointsResponse_Result* mutable_results(int index);
+  ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >*
+      mutable_results();
+  private:
+  const ::google::protobuf::RepeatedPtrField<::xbat::BatchUpdateSetpointsResponse_Result>& _internal_results() const;
+  ::google::protobuf::RepeatedPtrField<::xbat::BatchUpdateSetpointsResponse_Result>* _internal_mutable_results();
+  public:
+  const ::xbat::BatchUpdateSetpointsResponse_Result& results(int index) const;
+  ::xbat::BatchUpdateSetpointsResponse_Result* add_results();
+  const ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result >&
+      results() const;
+  // @@protoc_insertion_point(class_scope:xbat.BatchUpdateSetpointsResponse)
+ private:
+  class _Internal;
+
+  friend class ::google::protobuf::internal::TcParser;
+  static const ::google::protobuf::internal::TcParseTable<
+      0, 1, 1,
+      0, 2>
+      _table_;
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+
+        inline explicit constexpr Impl_(
+            ::google::protobuf::internal::ConstantInitialized) noexcept;
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena);
+        inline explicit Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                              ::google::protobuf::Arena* arena, const Impl_& from);
+    ::google::protobuf::RepeatedPtrField< ::xbat::BatchUpdateSetpointsResponse_Result > results_;
     mutable ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -4948,6 +5171,131 @@ BatchUpdateSetpointsRequest::_internal_mutable_setpoints() {
 
 // -------------------------------------------------------------------
 
+// Status
+
+// int32 code = 1;
+inline void Status::clear_code() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.code_ = 0;
+}
+inline ::int32_t Status::code() const {
+  // @@protoc_insertion_point(field_get:xbat.Status.code)
+  return _internal_code();
+}
+inline void Status::set_code(::int32_t value) {
+  _internal_set_code(value);
+  // @@protoc_insertion_point(field_set:xbat.Status.code)
+}
+inline ::int32_t Status::_internal_code() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.code_;
+}
+inline void Status::_internal_set_code(::int32_t value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.code_ = value;
+}
+
+// string message = 2;
+inline void Status::clear_message() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.message_.ClearToEmpty();
+}
+inline const std::string& Status::message() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:xbat.Status.message)
+  return _internal_message();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void Status::set_message(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.message_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:xbat.Status.message)
+}
+inline std::string* Status::mutable_message() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_message();
+  // @@protoc_insertion_point(field_mutable:xbat.Status.message)
+  return _s;
+}
+inline const std::string& Status::_internal_message() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.message_.Get();
+}
+inline void Status::_internal_set_message(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.message_.Set(value, GetArena());
+}
+inline std::string* Status::_internal_mutable_message() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.message_.Mutable( GetArena());
+}
+inline std::string* Status::release_message() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:xbat.Status.message)
+  return _impl_.message_.Release();
+}
+inline void Status::set_allocated_message(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.message_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.message_.IsDefault()) {
+          _impl_.message_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:xbat.Status.message)
+}
+
+// repeated .google.protobuf.Any details = 3;
+inline int Status::_internal_details_size() const {
+  return _internal_details().size();
+}
+inline int Status::details_size() const {
+  return _internal_details_size();
+}
+inline ::google::protobuf::Any* Status::mutable_details(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:xbat.Status.details)
+  return _internal_mutable_details()->Mutable(index);
+}
+inline ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>* Status::mutable_details()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable_list:xbat.Status.details)
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  return _internal_mutable_details();
+}
+inline const ::google::protobuf::Any& Status::details(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:xbat.Status.details)
+  return _internal_details().Get(index);
+}
+inline ::google::protobuf::Any* Status::add_details() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ::google::protobuf::Any* _add = _internal_mutable_details()->Add();
+  // @@protoc_insertion_point(field_add:xbat.Status.details)
+  return _add;
+}
+inline const ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>& Status::details() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:xbat.Status.details)
+  return _internal_details();
+}
+inline const ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>&
+Status::_internal_details() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.details_;
+}
+inline ::google::protobuf::RepeatedPtrField<::google::protobuf::Any>*
+Status::_internal_mutable_details() {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return &_impl_.details_;
+}
+
+// -------------------------------------------------------------------
+
 // BatchUpdateSetpointsResponse_Result
 
 // string name = 1;
@@ -5003,27 +5351,100 @@ inline void BatchUpdateSetpointsResponse_Result::set_allocated_name(std::string*
   // @@protoc_insertion_point(field_set_allocated:xbat.BatchUpdateSetpointsResponse.Result.name)
 }
 
-// int32 error = 2;
+// .xbat.Status error = 2;
+inline bool BatchUpdateSetpointsResponse_Result::has_error() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  PROTOBUF_ASSUME(!value || _impl_.error_ != nullptr);
+  return value;
+}
 inline void BatchUpdateSetpointsResponse_Result::clear_error() {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
-  _impl_.error_ = 0;
+  if (_impl_.error_ != nullptr) _impl_.error_->Clear();
+  _impl_._has_bits_[0] &= ~0x00000001u;
 }
-inline ::int32_t BatchUpdateSetpointsResponse_Result::error() const {
+inline const ::xbat::Status& BatchUpdateSetpointsResponse_Result::_internal_error() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  const ::xbat::Status* p = _impl_.error_;
+  return p != nullptr ? *p : reinterpret_cast<const ::xbat::Status&>(::xbat::_Status_default_instance_);
+}
+inline const ::xbat::Status& BatchUpdateSetpointsResponse_Result::error() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
   // @@protoc_insertion_point(field_get:xbat.BatchUpdateSetpointsResponse.Result.error)
   return _internal_error();
 }
-inline void BatchUpdateSetpointsResponse_Result::set_error(::int32_t value) {
-  _internal_set_error(value);
-  // @@protoc_insertion_point(field_set:xbat.BatchUpdateSetpointsResponse.Result.error)
+inline void BatchUpdateSetpointsResponse_Result::unsafe_arena_set_allocated_error(::xbat::Status* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_);
+  }
+  _impl_.error_ = reinterpret_cast<::xbat::Status*>(value);
+  if (value != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:xbat.BatchUpdateSetpointsResponse.Result.error)
 }
-inline ::int32_t BatchUpdateSetpointsResponse_Result::_internal_error() const {
-  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+inline ::xbat::Status* BatchUpdateSetpointsResponse_Result::release_error() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::xbat::Status* released = _impl_.error_;
+  _impl_.error_ = nullptr;
+#ifdef PROTOBUF_FORCE_COPY_IN_RELEASE
+  auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+  released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  if (GetArena() == nullptr) {
+    delete old;
+  }
+#else   // PROTOBUF_FORCE_COPY_IN_RELEASE
+  if (GetArena() != nullptr) {
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+  }
+#endif  // !PROTOBUF_FORCE_COPY_IN_RELEASE
+  return released;
+}
+inline ::xbat::Status* BatchUpdateSetpointsResponse_Result::unsafe_arena_release_error() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:xbat.BatchUpdateSetpointsResponse.Result.error)
+
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  ::xbat::Status* temp = _impl_.error_;
+  _impl_.error_ = nullptr;
+  return temp;
+}
+inline ::xbat::Status* BatchUpdateSetpointsResponse_Result::_internal_mutable_error() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_._has_bits_[0] |= 0x00000001u;
+  if (_impl_.error_ == nullptr) {
+    auto* p = CreateMaybeMessage<::xbat::Status>(GetArena());
+    _impl_.error_ = reinterpret_cast<::xbat::Status*>(p);
+  }
   return _impl_.error_;
 }
-inline void BatchUpdateSetpointsResponse_Result::_internal_set_error(::int32_t value) {
+inline ::xbat::Status* BatchUpdateSetpointsResponse_Result::mutable_error() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::xbat::Status* _msg = _internal_mutable_error();
+  // @@protoc_insertion_point(field_mutable:xbat.BatchUpdateSetpointsResponse.Result.error)
+  return _msg;
+}
+inline void BatchUpdateSetpointsResponse_Result::set_allocated_error(::xbat::Status* value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
-  ;
-  _impl_.error_ = value;
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::xbat::Status*>(_impl_.error_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::xbat::Status*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+
+  _impl_.error_ = reinterpret_cast<::xbat::Status*>(value);
+  // @@protoc_insertion_point(field_set_allocated:xbat.BatchUpdateSetpointsResponse.Result.error)
 }
 
 // string value = 3;
