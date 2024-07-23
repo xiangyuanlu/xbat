@@ -340,7 +340,7 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
             auto rst = ptsRsp.add_results();
             rst->set_name(rid);
             rst->set_value(sv);
-            rst->set_error(rc);
+            // rst->set_error(0);
         }
         ptsRsp.SerializeToArray(buffer_, size);
         publish(NULL, (topicCapacitySetMetricResp_ + msgID + "/OK").c_str(), 1, buffer_, 0);
