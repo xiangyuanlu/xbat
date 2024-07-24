@@ -62,5 +62,4 @@ target_sources(
         "src/Capacity/State/StateChargeSmall.cpp"
         "src/Capacity/State/StateChargeConstI.cpp"
         "src/Capacity/State/StateChargeConstV.cpp"
-        "src/UsbKey/ECCVerify.cpp"
 )

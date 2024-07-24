@@ -34,6 +34,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/snmp/oid_manager.cc"
         "src/mqtt/mqttClient.cpp"
         "src/mqtt/Protobuf/XLink.pb.cc"
+        "src/UsbKey/ECCVerify.cpp"
         )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
