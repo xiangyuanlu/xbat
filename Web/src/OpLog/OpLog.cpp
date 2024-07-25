@@ -75,12 +75,14 @@ void OpLog::WriteOpLog(S_OpLog &op) {
 void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
     auto opLogFunc = [=]() {
         S_OpLog op;
+        struct tm now_st;
         op.user = user;
         op.module_name = module_n;
         op.type = type;
         time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
         std::stringstream ss;
-        ss <<put_time(localtime_r(&now), "%F %T");
+        localtime_r(&now, &now_st);
+        ss <<put_time(&now_st, "%F %T");
         op.time = ss.str();
         op.desc = desc;
         op.result = result;
