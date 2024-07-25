@@ -316,7 +316,7 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         sendAllTele_ = true;
     } else if (strncmp(msg->topic, topicCapacitySetMetric_.c_str(), topicCapacitySetMetric_.size()) == 0) {
         SPDLOG_INFO(" ------ onmessage topic:{0}", msg->topic);
-        auto msgID = string(msg->topic + topicSetMetric_.size());
+        auto msgID = string(msg->topic + topicCapacitySetMetric_.size());
 
         xbat::BatchUpdateSetpointsRequest points;
         xbat::BatchUpdateSetpointsResponse ptsRsp;
@@ -340,12 +340,14 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
             rc = mm.SetMetric(rid, sv);
             auto rst = ptsRsp.add_results();
             rst->set_name(rid);
+            xbat::Status *err = rst->mutable_error();
+            err->set_code(0);
             rst->set_value(sv);
-            // rst->set_error(0);
         }
-        ptsRsp.SerializeToArray(buffer_, size);
-        publish(NULL, (topicCapacitySetMetricResp_ + msgID + "/OK").c_str(), 1, buffer_, 0);
-        SPDLOG_INFO("onmessage rc:{0} ", 1);
+        int size_s = ptsRsp.ByteSize();
+        ptsRsp.SerializeToArray(buffer_, size_s);
+
+        publish(NULL, (topicCapacitySetMetricResp_ + msgID + "/OK").c_str(), size_s, buffer_, 1);
     } 
 }
 
