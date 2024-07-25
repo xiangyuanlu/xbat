@@ -1808,6 +1808,14 @@ void Group::GetBatAllVolumeAndTime() {
   //上次放电为非完全放电，则计算放电容量并加上标准放电记录的剩余电压差部分放电容量（未实现）
 }
 
+
+float Group::GetCapVol(float i_load, float temp){
+  if (soc_ == nullptr) {
+    return 0;
+  }
+  return soc_->CountAllVol(groupInfo_.std_cap, i_load, temp);
+}
+
 //更新剩余电量和剩余时间
 void Group::UpdateRemainVolume() {
   if (soc_ == nullptr) {

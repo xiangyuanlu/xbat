@@ -45,6 +45,7 @@ MqttClient::MqttClient(string cid, string host, int port, string name)
     topGetTeleResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/GetResource/";
     topicCapacitySetMetric_ = "mrpc/request/" + sn_ + "/bizmod.DownSide/BatchUpdateSetpoints/";
     topicCapacitySetMetricResp_ = "mrpc/response/" + sn_ + "/bizmod.DownSide/BatchUpdateSetpoints/";
+    topicPubEvent_ = "xlink/v1/" + sn_ + "/bizmod.UpSide/PushEvent";
 
     xbat::RootAttributes ra;
     ra.set_device_id(cid.c_str());

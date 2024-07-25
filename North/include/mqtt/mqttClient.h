@@ -61,6 +61,7 @@ private:
     std::string topSetMetricResp_;
     std::string topicCapacitySetMetric_;
     std::string topicCapacitySetMetricResp_;
+    std::string topicPubEvent_;
 
     int midSetMetric_;
 

@@ -147,16 +147,38 @@ CapCheckStates StateK::Do(){
     dcm.SwitchRoom(0);
     SPDLOG_TRACE("root switch to 0");
     int gno = CapacityCheck::GetInstance().GetGroupNo();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    auto bat_ptr = group->GetBattery(0);
+    if(nullptr == bat_ptr){
+        SPDLOG_ERROR("------------------> K1K2 -> IDLE  bat index 0 null");
+        return CapCheckStates::IDLE;
+    }
+
+    float i_dis =  CapacityCheck::GetInstance().GetParam(gno).i_discharge;
+
+    auto [t1_v, t2_v, relay_sts] = G3000Manager::GetInstance().GetEnvData();
+    float t_env = (t1_v + t2_v) / 2;
+    float cap_vol = group->GetCapVol(i_dis, t_env);
+
+    int soh_last = Config::ConfigGroup::GetInstance().GetCapSoh(gno);
+    if(0 == soh_last){
+        auto [rv, rt, soh] = bat_ptr->GetRemainData();
+        soh_last = soh;
+    }
+
+    CapacityCheck::GetInstance().GetCheckInfo().soh = soh_last;
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::K1K2;
     CapacityCheck::GetInstance().GetCheckInfo().status_str = CapCheckStatusName[CapCheckStates::K1K2];
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
     // CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
     CapacityCheck::GetInstance().GetCheckInfo().volume_dis = 0;
+    CapacityCheck::GetInstance().GetCheckInfo().volume = cap_vol;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "-";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;
     CapacityCheck::GetInstance().Invalidate(0);
 
-    auto group = GroupManager::GetInstance().GetGroup(gno);
+
+
     dcm.SwitchRoom(1);
     SPDLOG_TRACE("root switch to 1");
 

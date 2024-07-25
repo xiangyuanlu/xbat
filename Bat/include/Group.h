@@ -89,6 +89,8 @@ class Group : public Transfer::Transaction {
   float CaliAi(int type, float value);    //对AI电流进行校准,返回校准后的测量值.
   tuple<float, float> GetAiCaliParam();
   float GetGroupILoad(){return groupILoad_;};
+  float GetCapVol(float i_load, float temp);  //根据电流和温度,计算电池的总容量
+
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,

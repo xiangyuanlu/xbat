@@ -26,6 +26,15 @@ CapCheckStates StateDischarge::Do(){
     G3000Manager& g3000_mgr = G3000Manager::GetInstance();
     SPDLOG_INFO("discharge_begin tm_start:{0}  tm_discharge:{1}", tm_start, tm_discharge);
 
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
+        CapacityCheck::GetInstance().Invalidate(0);
+        ActionAfterFailure();
+        SPDLOG_ERROR("group get nullptr group_no:{0}", gno);
+        return CapCheckStates::CAP_CHARGE;
+    }
+
     float v_bus = dcm.GetDischargeVolOut();
     SPDLOG_INFO("after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
@@ -73,18 +82,6 @@ CapCheckStates StateDischarge::Do(){
         if(true == abort_){
             return AbortAction();
         }
-    }
-
-
-
-    auto group = GroupManager::GetInstance().GetGroup(gno);
-
-    if(nullptr == group){
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
-        CapacityCheck::GetInstance().Invalidate(0);
-        ActionAfterFailure();
-        SPDLOG_ERROR("group get nullptr group_no:{0}", gno);
-        return CapCheckStates::CAP_CHARGE;       
     }
 
     auto ginfo = group->GetGroupInfo();
@@ -197,7 +194,6 @@ DebugStep();
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
         CapacityCheck::GetInstance().Invalidate(0);
 
-
             auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
             //电池电压异常跌落
             if(v_level - v_min > 0.5){
@@ -286,17 +282,26 @@ DebugStep();
             ActionAfterFailure();
             return CapCheckStates::CAP_CHARGE;
         }
+
+        auto soh_update = [&](){
+            CapacityCheck::GetInstance().GetCheckInfo().volume_dis ;
+            int soh_tmp =(int) (CapacityCheck::GetInstance().GetCheckInfo().volume_dis / CapacityCheck::GetInstance().GetCheckInfo().volume * 100);
+            CapacityCheck::GetInstance().GetCheckInfo().soh = soh_tmp;
+            auto& configGroup = Config::ConfigGroup::GetInstance();
+            configGroup.SetCapSoh(gno, soh_tmp);
+        };
+
         float v_dis_in = dcm.GetDischargeVolIn();
         SPDLOG_INFO("+++ after query discharge vol in v_discharge_in:{}", v_dis_in);
         if(v_dis_in < 43.2){
             SPDLOG_INFO("v_bus too low v_bus:{0}", v_bus);
             //todo "组电压达到截止电压"
+            soh_update();
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
             CapacityCheck::GetInstance().Invalidate(0);
             ActionAfterFailure();
             return CapCheckStates::CAP_CHARGE;
         }
-
 
         tm_now = std::time(NULL);
         if(fabs (current_ai ) < i_dis * 0.9){
@@ -313,6 +318,7 @@ DebugStep();
             float v_bottom = v_std > 6 ? 10.8 : 1.8;
             //todo 添加12v
             if(v_min < v_bottom ||v_min < c_param.v_bat_thr){
+                soh_update();
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
                 SPDLOG_INFO(" --> CAP_CHARGE bat v_min too small v_min:{0}  thr:{1}  bottom:{2}", v_min, c_param.v_bat_thr, v_bottom);
                 ActionAfterFailure();

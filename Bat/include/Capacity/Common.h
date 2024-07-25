@@ -80,7 +80,7 @@ struct CapCheckInfo{
   int64_t tm_dis;
   struct CapCheckBatInfo bat_info[24];
   ChargeStatus charge_status;
-  float soh;
+  int soh;
 };
 
     // enum SocketCanStatus

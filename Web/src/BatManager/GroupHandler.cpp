@@ -1934,7 +1934,6 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["i_load"] = info.i_load;
             groupJson["error"] = info.check_failed_str;
 
-            // groupJson["soh"] = 98;
             int g_c_s = group->GetGroupChargeStatus();
             switch (g_c_s){
                 case 0:

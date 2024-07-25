@@ -117,6 +117,9 @@ class ConfigGroup : public Config {
   int SetCapCheckParam(int groupId, float i_dis, float vol_dis, float v_g_thr, float v_b_thr, float t_b_thr, float tm);
   tuple<float, float, float, float, float, float> GetCapCheckParam(int groupId);
 
+  int SetCapSoh(int groupId, int soh);
+  int GetCapSoh(int groupId);
+
  private:
   ConfigGroup();
 

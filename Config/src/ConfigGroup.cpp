@@ -682,6 +682,29 @@ tuple<float, float, float, float, float, float> ConfigGroup::GetCapCheckParam(in
   return {i_d, v_d, v_g, v_b, t_b, tm};
 }
 
+int ConfigGroup::SetCapSoh(int groupId, int soh){
+  std::unique_lock<mutex> lk(mtxFile_);
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return -1;
+  }
+  toml::table info;
+  info.insert_or_assign("soh", soh);
+  info.is_inline(true);
+
+  group->insert_or_assign("capinfo", info);
+  return 0;
+}
+
+int ConfigGroup::GetCapSoh(int groupId){
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return 0;
+  }
+  int soh = (*group)["capinfo"]["soh"].value_or(0);
+  return soh;
+}
+
 int ConfigGroup::SetRSensorDischargeInfo(int groupId, int index, float fVolume, int dTime) {
   std::unique_lock<mutex> lk(mtxFile_);
   auto group = GetGroupTable(groupId);
