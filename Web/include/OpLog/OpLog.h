@@ -12,7 +12,7 @@ using namespace std;
 typedef struct OpLogUnit {
     int id;
     string user;
-    string module;
+    string module_name;
     string type;
     string time;
     string ip;
@@ -25,7 +25,7 @@ typedef struct OpLogResult {
     vector<int> id;
     vector<string> user;
     vector<string> time;
-    vector<string> module;
+    vector<string> module_name;
     vector<string> type;
     vector<string> ip;
     vector<string> desc;
@@ -42,7 +42,7 @@ public:
     bool Init(const std::string& db_path);
 
     void WriteOpLog(S_OpLog &op);
-    void WriteOpLog(const string &user = "", const string &module = "", const string &type = "", const string &ip = "", const string &desc = "", const string &result = "成功", const string &args = "");
+    void WriteOpLog(const string &user = "", const string &module_name = "", const string &type = "", const string &ip = "", const string &desc = "", const string &result = "成功", const string &args = "");
 
     bool search(json &dataObj);
     bool GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount);

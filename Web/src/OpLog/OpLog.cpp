@@ -59,7 +59,7 @@ void OpLog::WriteOpLog(S_OpLog &op) {
     sqlite3_reset(stmt_update_);
     sqlite3_bind_text(stmt_update_, 1, op.user.c_str(), op.user.length() , NULL);
     sqlite3_bind_text(stmt_update_, 2, op.time.c_str(), op.time.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 3, op.module.c_str(), op.module.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 3, op.module_name.c_str(), op.module_name.length() , NULL);
     sqlite3_bind_text(stmt_update_, 4, op.type.c_str(), op.type.length() , NULL);
     sqlite3_bind_text(stmt_update_, 5, op.ip.c_str(), op.ip.length() , NULL);
     sqlite3_bind_text(stmt_update_, 6, op.desc.c_str(), op.desc.length() , NULL);
@@ -72,15 +72,15 @@ void OpLog::WriteOpLog(S_OpLog &op) {
     }
 }
 
-void OpLog::WriteOpLog(const string &user, const string &module, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
+void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
     auto opLogFunc = [=]() {
         S_OpLog op;
         op.user = user;
-        op.module = module;
+        op.module_name = module_n;
         op.type = type;
         time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
         std::stringstream ss;
-        ss <<put_time(localtime(&now), "%F %T");
+        ss <<put_time(localtime_r(&now), "%F %T");
         op.time = ss.str();
         op.desc = desc;
         op.result = result;
@@ -154,7 +154,7 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
         result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
         result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
         result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
-        result.module.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.module_name.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
         result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
         result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
         result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));
@@ -190,7 +190,7 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
         result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
         result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
         result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
-        result.module.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.module_name.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
         result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
         result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
         result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));

@@ -1329,7 +1329,7 @@ void handleSystemOpRecord(request& req, response& res) {
     json js_obj;
     js_obj["id"] = log_result.id[i];
     js_obj["user"] = log_result.user[i];
-    js_obj["module"] = log_result.module[i];
+    js_obj["module"] = log_result.module_name[i];
     js_obj["type"] = log_result.type[i];
     js_obj["ip"] = log_result.ip[i];
     js_obj["desc"] = log_result.desc[i];
