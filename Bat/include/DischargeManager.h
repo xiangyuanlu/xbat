@@ -14,7 +14,6 @@ class DischargeInfo {
   DischargeInfo(const char* buf, int& index);
   DischargeInfo(int group, int64_t startT, int64_t stopT,int value):
      group_(group), startTime_(startT), stopTime_(stopT), disDepth_(value){};
-  ~DischargeInfo();
   std::string GetKey();
   int InfoToChar(char* buf);
   static int size();

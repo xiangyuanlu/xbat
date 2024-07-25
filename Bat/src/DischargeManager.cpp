@@ -61,7 +61,7 @@ int DischargeInfo::size(){
   return 1 + sizeof(int64_t) + sizeof(int64_t) + sizeof(int) + sizeof(int);
 }
 
-DischargeInfo::~DischargeInfo() {}
+// DischargeInfo::~DischargeInfo() {}
 
 std::string DischargeInfo::GetKey(){
   auto key = fmt::format("{0}_{1}", group_, startTime_);
