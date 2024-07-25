@@ -6,7 +6,7 @@
 #include <iomanip>
 #include <sstream>
 using namespace std;
-OpLog::OpLog():stmt_update_(NULL), stmt_get_list_(NULL) {}
+OpLog::OpLog():stmt_update_(nullptr), stmt_get_list_(nullptr) {}
 
 OpLog::~OpLog() {}
 
@@ -37,7 +37,7 @@ bool OpLog::Init(const string &db_path) {
         ")";
 
   //创建数据表
-  ret = sqlite3_exec(db_, sql, NULL, 0, &errMsg);
+  ret = sqlite3_exec(db_, sql, nullptr, 0, &errMsg);
   if (ret != SQLITE_OK) {
     sqlite3_free(errMsg);
     return false;
@@ -47,33 +47,33 @@ bool OpLog::Init(const string &db_path) {
 
 void OpLog::WriteOpLog(S_OpLog &op) {
     std::string sql = "INSERT INTO oplog(user, time, module, type, ip, desc, result, args) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
-    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_update_, NULL);
+    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_update_, nullptr);
     if(SQLITE_OK != rc){
-        if (stmt_update_ != NULL) {
+        if (stmt_update_ != nullptr) {
           sqlite3_finalize(stmt_update_);
-          stmt_update_ = NULL;
+          stmt_update_ = nullptr;
         }
         return;
     }
 
     sqlite3_reset(stmt_update_);
-    sqlite3_bind_text(stmt_update_, 1, op.user.c_str(), op.user.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 2, op.time.c_str(), op.time.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 3, op.module_name.c_str(), op.module_name.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 4, op.type.c_str(), op.type.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 5, op.ip.c_str(), op.ip.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 6, op.desc.c_str(), op.desc.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 7, op.result.c_str(), op.result.length() , NULL);
-    sqlite3_bind_text(stmt_update_, 8, op.args.c_str(), op.args.length() , NULL);
+    sqlite3_bind_text(stmt_update_, 1, op.user.c_str(), op.user.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 2, op.time.c_str(), op.time.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 3, op.module_name.c_str(), op.module_name.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 4, op.type.c_str(), op.type.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 5, op.ip.c_str(), op.ip.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 6, op.desc.c_str(), op.desc.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 7, op.result.c_str(), op.result.length() , nullptr);
+    sqlite3_bind_text(stmt_update_, 8, op.args.c_str(), op.args.length() , nullptr);
     sqlite3_step(stmt_update_);
     if(nullptr  !=stmt_update_){
         sqlite3_finalize(stmt_update_);
-        stmt_update_ = NULL;
+        stmt_update_ = nullptr;
     }
 }
 
 void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
-    auto opLogFunc = [=]() {
+    auto opLogFunc = [&]() {
         S_OpLog op;
         struct tm now_st;
         op.user = user;
@@ -143,25 +143,25 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
     string sql = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 + "\' AND time > \'" + timeGt2
         + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + ";";
 
-    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_get_list_, NULL);
+    int rc = sqlite3_prepare_v2(db_, sql.c_str(), sql.size(), &stmt_get_list_, nullptr);
     if (rc != SQLITE_OK) {
-      if (stmt_get_list_ != NULL) {
+      if (stmt_get_list_ != nullptr) {
         sqlite3_finalize(stmt_get_list_);
-        stmt_get_list_ = NULL;
+        stmt_get_list_ = nullptr;
       }
       return false;
     }
 
     while (sqlite3_step(stmt_get_list_) == SQLITE_ROW) {
         result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
-        result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
-        result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
-        result.module_name.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
-        result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
-        result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
-        result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));
-        result.result.push_back((char*)sqlite3_column_text(stmt_get_list_, 7));
-        result.args.push_back((char*)sqlite3_column_text(stmt_get_list_, 8));
+        result.user.push_back((const char*)sqlite3_column_text(stmt_get_list_, 1));
+        result.time.push_back((const char*)sqlite3_column_text(stmt_get_list_, 2));
+        result.module_name.push_back((const char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.type.push_back((const char*)sqlite3_column_text(stmt_get_list_, 4));
+        result.ip.push_back((const char*)sqlite3_column_text(stmt_get_list_, 5));
+        result.desc.push_back((const char*)sqlite3_column_text(stmt_get_list_, 6));
+        result.result.push_back((const char*)sqlite3_column_text(stmt_get_list_, 7));
+        result.args.push_back((const char*)sqlite3_column_text(stmt_get_list_, 8));
     }
 
     resultCount = result.id.size();
@@ -179,30 +179,30 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
     string size2 = to_string(size);
     string sql2 = "SELECT id, user, time, module, type, ip, desc, result, args FROM oplog WHERE user LIKE \'" + user2 +"\' AND time > \'" + timeGt2
                              + "\' AND time < \'" + timeLt2 + "\' AND desc LIKE \'" + desc2 + "\' ORDER BY " + orderField2 + " " + orderType2 + " LIMIT " + start + ", " + size2 + ";";
-    rc = sqlite3_prepare_v2(db_, sql2.c_str(), sql2.size(), &stmt_get_list_, NULL);
+    rc = sqlite3_prepare_v2(db_, sql2.c_str(), sql2.size(), &stmt_get_list_, nullptr);
     if (rc != SQLITE_OK) {
-      if (stmt_get_list_ != NULL) {
+      if (stmt_get_list_ != nullptr) {
         sqlite3_finalize(stmt_get_list_);
-        stmt_get_list_ = NULL;
+        stmt_get_list_ = nullptr;
       }
       return false;
     }
 
     while (sqlite3_step(stmt_get_list_) == SQLITE_ROW) {
         result.id.push_back(sqlite3_column_int(stmt_get_list_, 0));
-        result.user.push_back((char*)sqlite3_column_text(stmt_get_list_, 1));
-        result.time.push_back((char*)sqlite3_column_text(stmt_get_list_, 2));
-        result.module_name.push_back((char*)sqlite3_column_text(stmt_get_list_, 3));
-        result.type.push_back((char*)sqlite3_column_text(stmt_get_list_, 4));
-        result.ip.push_back((char*)sqlite3_column_text(stmt_get_list_, 5));
-        result.desc.push_back((char*)sqlite3_column_text(stmt_get_list_, 6));
-        result.result.push_back((char*)sqlite3_column_text(stmt_get_list_, 7));
-        result.args.push_back((char*)sqlite3_column_text(stmt_get_list_, 8));
+        result.user.push_back((const char*)sqlite3_column_text(stmt_get_list_, 1));
+        result.time.push_back((const char*)sqlite3_column_text(stmt_get_list_, 2));
+        result.module_name.push_back((const char*)sqlite3_column_text(stmt_get_list_, 3));
+        result.type.push_back((const char*)sqlite3_column_text(stmt_get_list_, 4));
+        result.ip.push_back((const char*)sqlite3_column_text(stmt_get_list_, 5));
+        result.desc.push_back((const char*)sqlite3_column_text(stmt_get_list_, 6));
+        result.result.push_back((const char*)sqlite3_column_text(stmt_get_list_, 7));
+        result.args.push_back((const char*)sqlite3_column_text(stmt_get_list_, 8));
     }
 
     if(nullptr  !=stmt_get_list_){
         sqlite3_finalize(stmt_get_list_);
-        stmt_get_list_ = NULL;
+        stmt_get_list_ = nullptr;
     }
     return true;
 }
