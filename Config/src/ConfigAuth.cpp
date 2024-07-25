@@ -13,29 +13,27 @@ namespace Config {
 const std::string WEB_ACCOUNT = "WebAccount";
 const std::string WEB_PASSWD = "WebPasswd";
 const std::string LCD_PASSWD = "LcdPasswd";
-static std::string WEB_ACC_DEFAULT = "";
-static std::string WEB_PWD_DEFAULT  = "";
-static std::string LCD_PWD_DEFAULT = "";
 const int AUTH_SIZE = 256;
+
 
 ConfigAuth::ConfigAuth() {
     for(int i=4;i>0;i--){
-      LCD_PWD_DEFAULT += std::to_string(i);
+      lcd_pwd_default += std::to_string(i);
     }
 
     char a1[18] = {'a','b','d','e','m', 'n','i','j','n','A','@','#','1','1','2','2','3','3'};
     for(int i =0; i < 10; i++){
       if(0 == i%2){
         std::string tmp_str(1, a1[i]);
-        WEB_ACC_DEFAULT +=  tmp_str;
+        web_acc_default +=  tmp_str;
       }
     }
 
-    WEB_PWD_DEFAULT = "A";
+    web_pwd_default = "A";
      for(int i =1; i < 18; i++){
       if(0 == i%2){
         std::string tmp_str(1, a1[i]);
-        WEB_PWD_DEFAULT +=  tmp_str;
+        web_pwd_default +=  tmp_str;
       }
     }
 
@@ -77,9 +75,9 @@ ConfigAuth::ConfigAuth() {
 
     //没有读到密码数据，使用默认密钥，并给出错误日志
     if(clearAuth.empty()){
-      clearAuth = WEB_ACCOUNT +"=" + WEB_ACC_DEFAULT+";";
-      clearAuth += WEB_PASSWD +"=" + WEB_PWD_DEFAULT+";";
-      clearAuth += LCD_PASSWD +"=" + LCD_PWD_DEFAULT;
+      clearAuth = WEB_ACCOUNT +"=" + web_acc_default+";";
+      clearAuth += WEB_PASSWD +"=" + web_pwd_default+";";
+      clearAuth += LCD_PASSWD +"=" + lcd_pwd_default;
 
       std::string fullStr = AddLen(clearAuth);
       EncryptSaveAuthors(fullStr);
@@ -152,7 +150,7 @@ std::string ConfigAuth::AddLen(std::string clearStr){
 }
 
 std::string ConfigAuth::GetLcdPasswd(){
-  std::string pwd = LCD_PWD_DEFAULT;
+  std::string pwd = lcd_pwd_default;
   if(authors_.count(LCD_PASSWD)){
     pwd = authors_[LCD_PASSWD];
   }
@@ -171,11 +169,11 @@ int ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
                                 string &newPassword) {
   int ret = -1;
   int buteFlag = tableToml_["web"]["bruteForce"].value_or(0);
-  static int tlast = std::time(0);
+  static int tlast = std::time(nullptr);
   static int tryTimes = 0;
 
-  std::string accStore = WEB_ACC_DEFAULT;
-  std::string pwdStore = WEB_PWD_DEFAULT;
+  std::string accStore = web_acc_default;
+  std::string pwdStore = web_pwd_default;
 
   if(authors_.count(WEB_ACCOUNT)){
     accStore = authors_[WEB_ACCOUNT];
@@ -199,7 +197,7 @@ int ConfigAuth::ChangePassword(string &usrName, string &oldPassword,
     // return true;
   }
   if (buteFlag) {
-    int tnow = std::time(0);
+    int tnow = std::time(nullptr);
 
     if ((tnow - tlast) < 120) {
       if (tryTimes > 4) {
@@ -231,11 +229,11 @@ int ConfigAuth::Login(string &usrName, string &password) {
   int ret = -1;
   int buteFlag = tableToml_["web"]["bruteForce"].value_or(0);
 
-  static int tlast = std::time(0);
+  static int tlast = std::time(nullptr);
   static int tryTimes = 0;
 
-  std::string accStore = WEB_ACC_DEFAULT;
-  std::string pwdStore = WEB_PWD_DEFAULT;
+  std::string accStore = web_acc_default;
+  std::string pwdStore = web_pwd_default;
   if(authors_.count(WEB_ACCOUNT)){
     accStore = authors_[WEB_ACCOUNT];
   }
@@ -248,7 +246,7 @@ int ConfigAuth::Login(string &usrName, string &password) {
     }
 
   if (buteFlag) {
-    int tnow = std::time(0);
+    int tnow = std::time(nullptr);
     if(true == change_failed_too_many_){
       tlast = tnow;
       tryTimes = 5;

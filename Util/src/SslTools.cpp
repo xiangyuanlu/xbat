@@ -10,8 +10,8 @@
 namespace Xbat {
 namespace Util {
   //aes
-  static unsigned char *key = (unsigned char *)"0755xbrotherxbatchenmingzhongdashuaibi";
-  static unsigned char *iv = (unsigned char *)"0755xbrotherxbatchen";
+  const static unsigned char *key = (unsigned char *)"0755xbrotherxbatchenmingzhongdashuaibi";
+  const static unsigned char *iv = (unsigned char *)"0755xbrotherxbatchen";
 
   int aes_encrypt(unsigned char *plaintext, int plaintext_len, unsigned char *ciphertext){
     EVP_CIPHER_CTX *ctx;
@@ -21,7 +21,7 @@ namespace Util {
     if(!(ctx = EVP_CIPHER_CTX_new())){
       return -1;
     }
-    if(1 != EVP_EncryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv)){
+    if(1 != EVP_EncryptInit_ex(ctx, EVP_aes_256_cbc(), nullptr, key, iv)){
       return -2;
     }
     if(1 != EVP_EncryptUpdate(ctx, ciphertext, &len, plaintext, plaintext_len)){
@@ -44,7 +44,7 @@ int aes_decrypt(unsigned char *ciphertext, int ciphertext_len, unsigned char *pl
     if(!(ctx = EVP_CIPHER_CTX_new())){
       return -1;
     }
-    if(1 != EVP_DecryptInit_ex(ctx, EVP_aes_256_cbc(), NULL, key, iv)){
+    if(1 != EVP_DecryptInit_ex(ctx, EVP_aes_256_cbc(), nullptr, key, iv)){
       return -2;
     }
     if(1 != EVP_DecryptUpdate(ctx, plaintext, &len, ciphertext, ciphertext_len)){

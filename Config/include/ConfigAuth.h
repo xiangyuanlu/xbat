@@ -36,6 +36,9 @@ private:
     std::string path_;
     std::unordered_map<std::string, std::string> authors_;
     bool change_failed_too_many_ = false;
+    std::string web_acc_default = "";
+    std::string web_pwd_default  = "";
+    std::string lcd_pwd_default = "";
 };
 }
 }

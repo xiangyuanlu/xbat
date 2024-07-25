@@ -5,7 +5,7 @@
 #include <time.h>
 #include <iomanip>
 #include <sstream>
-
+using namespace std;
 OpLog::OpLog():stmt_update_(NULL), stmt_get_list_(NULL) {}
 
 OpLog::~OpLog() {}

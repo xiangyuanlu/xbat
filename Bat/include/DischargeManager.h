@@ -29,7 +29,6 @@ class DischargeInfo {
 class DischargeManager {
  private:
   DischargeManager();
-  ~DischargeManager();
   DischargeManager(const DischargeManager&) = delete;
   DischargeManager& operator=(const DischargeManager&) = delete;
 

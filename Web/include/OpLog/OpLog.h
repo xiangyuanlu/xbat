@@ -7,30 +7,29 @@
 #include <cinatra/nlohmann_json.hpp>
 
 using json = nlohmann::json;
-using namespace std;
 
 typedef struct OpLogUnit {
     int id;
-    string user;
-    string module_name;
-    string type;
-    string time;
-    string ip;
-    string desc;
-    string result;
-    string args;
+    std::string user;
+    std::string module_name;
+    std::string type;
+    std::string time;
+    std::string ip;
+    std::string desc;
+    std::string result;
+    std::string args;
 } S_OpLog;
 
 typedef struct OpLogResult {
-    vector<int> id;
-    vector<string> user;
-    vector<string> time;
-    vector<string> module_name;
-    vector<string> type;
-    vector<string> ip;
-    vector<string> desc;
-    vector<string> result;
-    vector<string> args;
+    std::vector<int> id;
+    std::vector<std::string> user;
+    std::vector<std::string> time;
+    std::vector<std::string> module_name;
+    std::vector<std::string> type;
+    std::vector<std::string> ip;
+    std::vector<std::string> desc;
+    std::vector<std::string> result;
+    std::vector<std::string> args;
 } S_OpLogResult;
 
 class OpLog {
@@ -42,10 +41,10 @@ public:
     bool Init(const std::string& db_path);
 
     void WriteOpLog(S_OpLog &op);
-    void WriteOpLog(const string &user = "", const string &module_name = "", const string &type = "", const string &ip = "", const string &desc = "", const string &result = "成功", const string &args = "");
+    void WriteOpLog(const std::string &user = "", const std::string &module_name = "", const std::string &type = "", const std::string &ip = "", const std::string &desc = "", const std::string &result = "成功", const std::string &args = "");
 
     bool search(json &dataObj);
-    bool GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount);
+    bool GetOpLog(S_OpLogResult &result, const std::string &user, const std::string &timeGt, const std::string &timeLt, const std::string &desc, const std::string &orderField, const std::string &orderType, int pageStart, int pageSize, int &resultCount);
 
 private:
     sqlite3* db_;  // Sqlite数据库

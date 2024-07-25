@@ -75,18 +75,18 @@ DischargeManager::DischargeManager() {
   saveInterval_ = config.GetDischargeSaveTime();
   lastSaveTime_ = UtilTime::GetSystemTimeCount();
 
-  //从文件读取实时告警
   OSFile file;
   string recordFile = config.GetDischargeFilePath() + "DischargeData";
   file.OpenNormal(recordFile.c_str(), true);
 
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
-    char* buf = new char[dataLen];
-    file.Read(buf, dataLen);
+    std::unique_ptr<char[]> buf_ptr(new char[dataLen]);
+    // char* buf = new char[dataLen];
+    file.Read(buf_ptr.get(), dataLen);
     int index = 0;
     while (index < dataLen) {
-      auto info = DischargeInfo(buf, index);
+      auto info = DischargeInfo(buf_ptr.get(), index);
       int group = info.group_;
       if(group >= XBAT_MAX_GROUP_NUM){
         continue;
@@ -94,7 +94,7 @@ DischargeManager::DischargeManager() {
       discharges_[group].push_back(info);
       discharges_[group].sort(sortStartTime);
     }
-    delete buf;
+    // delete []buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
   // FileTool::RemoveFile(recordFile.c_str());
@@ -104,7 +104,6 @@ DischargeManager::DischargeManager() {
 
 }
 
-DischargeManager::~DischargeManager() {}
 
 DischargeManager& DischargeManager::GetInstance() {
   static DischargeManager inst;
@@ -294,14 +293,14 @@ void DischargeManager::workLoop() {
     //定时将告警存储到文件
     if (UtilTime::GetSystemTimeCount() - lastSaveTime_ > saveInterval_) {
       lastSaveTime_ = UtilTime::GetSystemTimeCount();
-      char* buf = nullptr;
       int len = 0;
       int dis_count = 0;
 
       for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
         dis_count += discharges_[i].size();
       }
-      buf = new char[DischargeInfo::size() * dis_count + 1];
+      std::unique_ptr<char[]> buf_ptr(new char[DischargeInfo::size() * dis_count + 1]);
+      char* buf = buf_ptr.get();
 
       for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
         for( auto &item : discharges_[i]){
@@ -314,17 +313,12 @@ void DischargeManager::workLoop() {
       if (!FileTool::PathExists(file.c_str())) {
         FileTool::MakeParentPath(file.c_str());
       }
-      if (buf != nullptr) {
-        file += "DischargeData";
-        fstream out(file, ios::out | ios::binary);
-        if (out.is_open()) {
-          out.write(buf, len);
-          out.close();
-        }
-        delete buf;
-        buf = nullptr;
+      file += "DischargeData";
+      fstream out(file, ios::out | ios::binary);
+      if (out.is_open()) {
+        out.write(buf, len);
+        out.close();
       }
-      len = 0;
     }
   }
 }
