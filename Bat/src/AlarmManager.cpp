@@ -1059,7 +1059,7 @@ void AlarmManager::workLoop() {
           out.write(buf, len);
           out.close();
         }
-        delete buf;
+        delete []buf;
         buf = nullptr;
       }
 
@@ -1087,7 +1087,7 @@ void AlarmManager::workLoop() {
           out.write(buf, len);
           out.close();
         }
-        delete buf;
+        delete []buf;
         buf = nullptr;
       }
     }
