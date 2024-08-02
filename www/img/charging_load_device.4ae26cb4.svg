@@ -1,0 +1,22 @@
+<svg width="56" height="120" viewBox="0 0 56 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 90">
+<rect id="Rectangle 16" width="56" height="120" rx="16" fill="url(#paint0_linear_8_3774)"/>
+<rect id="Rectangle 17" x="19" y="17" width="16" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 19" x="19" y="102" width="16" height="2" rx="1" fill="white"/>
+<g id="Group 3">
+<rect id="Rectangle 20" x="4" y="34" width="48" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 23" x="4" y="64" width="48" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 21" x="4" y="44" width="48" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 24" x="4" y="74" width="48" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 22" x="4" y="54" width="48" height="2" rx="1" fill="white"/>
+<rect id="Rectangle 25" x="4" y="84" width="48" height="2" rx="1" fill="white"/>
+</g>
+<rect id="Rectangle 18" x="28" y="10" width="16" height="2" rx="1" transform="rotate(90 28 10)" fill="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_8_3774" x1="49.7" y1="112.5" x2="-26.9159" y2="76.2042" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D9EBFF"/>
+<stop offset="1" stop-color="#007AFF"/>
+</linearGradient>
+</defs>
+</svg>
