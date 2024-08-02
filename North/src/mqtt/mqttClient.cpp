@@ -231,6 +231,39 @@ void MqttClient::MetricPublish() {
     }
 }
 
+void MqttClient::EventPublish() {
+    int teleCount = 0;
+
+    for (;;) {
+        if (!running_) break;
+        std::this_thread::sleep_for(100ms);
+        std::shared_ptr<Capacity::Event> event_ptr = MetricManager::GetInstance().PopEvent();
+        if (nullptr == event_ptr) continue;
+        xbat::Event event_pb;
+        event_pb.set_guid(std::to_string(std::time(nullptr)));
+        event_pb.set_resource_id(event_ptr->resource_id);
+        event_pb.set_type(event_ptr->type);
+        event_pb.set_level(event_ptr->level);
+        event_pb.set_system_type(event_ptr->system_type);
+        event_pb.set_event_kind(event_ptr->event_kind);
+        event_pb.set_content(event_ptr->content);
+        for (auto& stat : event_ptr->life_cycle){
+            xbat::EventState* state_pb = event_pb.add_life_cycle();
+            state_pb->set_status(stat->status);
+            state_pb->set_timestamp(stat->timestamp);
+            state_pb->set_description(stat->description);
+            state_pb->set_suggest(stat->suggest);
+            state_pb->set_trigger(stat->trigger);
+            state_pb->set_value(stat->value);
+            state_pb->set_timestamp_ms(stat->timestamp_ms);
+        }
+        auto size = event_pb.ByteSize();
+        event_pb.SerializeToArray(event_buffer_, size);
+        publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
+        SPDLOG_ERROR("mqtt publish_event {0} bytes", size);
+    }
+}
+
 void MqttClient::on_connect(int rc) {
     if (rc == 0) {
         connectStatus_ = true;
@@ -246,9 +279,11 @@ void MqttClient::on_connect(int rc) {
                 mq_ = MetricManager::GetInstance().AddMetricQueue();
                 if (mq_ != nullptr) {
                     thread trdPublish(&MqttClient::MetricPublish, this);
-
                     tHandle_ = trdPublish.native_handle();
                     trdPublish.detach();
+
+                    thread evtPublish(&MqttClient::EventPublish, this);
+                    evtPublish.detach();
                 }
             }
         }

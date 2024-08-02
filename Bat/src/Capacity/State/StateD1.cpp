@@ -254,6 +254,7 @@ void StateD1::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().alarm_d1 = "异常";
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
+    CapacityCheck::GetInstance().ConsCompleteEvent();
 
     DcManager::GetInstance().CloseChargeIn();
     std::this_thread::sleep_for(100ms);
@@ -271,7 +272,13 @@ void StateD1::ActionAfterFailure(){
 
 
 CapCheckStates StateD1::Abort(){
-    abort_ = true;
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    SPDLOG_ERROR("------------------> K1K2 -> IDLE abort is true");
+    CapacityCheck::GetInstance().Invalidate(0);
+    abort_ = false;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    CapacityCheck::GetInstance().ConsCompleteEvent();
     return CapCheckStates::IDLE;
 }
 

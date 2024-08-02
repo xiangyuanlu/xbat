@@ -176,6 +176,13 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
     return rt;
 }
 
+std::shared_ptr<Record> RecordManager::GetLastRecord(){
+    if(records_.empty()){
+        return nullptr;
+    }
+    return records_.back();
+}
+
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象
 }

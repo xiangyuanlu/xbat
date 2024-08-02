@@ -396,15 +396,17 @@ void StateK::ActionAfterFailure(){
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
-
+    CapacityCheck::GetInstance().ConsCompleteEvent();
 }
 
 CapCheckStates StateK::AbortAction(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     SPDLOG_ERROR("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    CapacityCheck::GetInstance().ConsCompleteEvent();
     return CapCheckStates::IDLE;
 }
 

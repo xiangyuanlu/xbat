@@ -414,6 +414,9 @@ void StateDischarge::ActionAfterFailure(){
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     CapacityCheck::GetInstance().Invalidate(0);
+
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapacityCheck::GetInstance().GetCheckInfo().check_failed);
+    CapacityCheck::GetInstance().ConsCompleteEvent();
     // RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
 }
 
@@ -441,6 +444,9 @@ CapCheckStates StateDischarge::AbortAction(){
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);;
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
     CapacityCheck::GetInstance().Invalidate(0);
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    CapacityCheck::GetInstance().ConsCompleteEvent();
+
     return CapCheckStates::CAP_CHARGE;
 }
 

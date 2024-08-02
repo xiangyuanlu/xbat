@@ -6,6 +6,7 @@
 #include <math.h>
 #include <UtilString.h>
 
+using json = nlohmann::json;
 using namespace std;
 
 namespace Xbat {
@@ -14,7 +15,6 @@ namespace Capacity {
 
 static const string PARAM_GROUP_ID = "1_0_1";
 static const string PARAM_GROUP_NAME = "1_0_1";
-
 
 // enum CapCheckStates {IDLE, STOP, PRE_CHECK, K1K2, D1, FULL_CHARGE, DISCHARGE, CHARGE, CAP_PRE_CHECK, CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE };
 // unordered_map<CapCheckStates, shared_ptr<StateBiz>,EnumClassHash > states_;
@@ -55,239 +55,6 @@ CapacityCheck &CapacityCheck::GetInstance() {
     static CapacityCheck mng;
     return mng;
 }
-
-    // auto telem = std::make_shared<Telemetry>("project_root", pid, "XBM-G3000",
-    //                                          [&]() -> shared_ptr<Metric> {
-    //                                              return make_shared<Metric>(1);
-    //                                          });
-
-// void CapacityCheck::InitTelemetry() {
-//   string pid_g3000 = "0_" + to_string(XBAT_MAX_GROUP_NUM+1);
-//   for(int i=0; i<1; i++){
-//     int gno = i;
-//     string pid = "0_" + to_string( XBAT_MAX_GROUP_NUM+2 + gno);
-//     //name begin from group-1, but id begin from 18
-//     auto telem = std::make_shared<Telemetry>("project_root", pid, "Bat-Capacity" + to_string(gno + 1),
-//             [&]() -> shared_ptr<Metric> {
-//                 return make_shared<Metric>(1);
-//     });
-
-//     telem->SetBordType("2.4.9.1.1.3.17");
-//     mpTelemetry_[pid] = telem;
-//     MetricManager::GetInstance().AddTelemetry(telem);
-
-//     AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].check_status, 1);
-//     });
-
-//     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-//       int s = (check_info_[i].k1_status == "闭合") ? 1:0;
-//       return make_shared<Metric>(s, 1);
-//     });
-
-//     AddTelemetry(pid, "2_1003_0", "组1K1,K3开关状态", "int", "", [&]() -> shared_ptr<Metric> {
-//       int s = (check_info_[i].k2_k3_status == "闭合") ? 1:0;
-//       return make_shared<Metric>(s, 1);
-//     });
-
-//     AddTelemetry(pid, "1_1001_0", "组1K1触点电阻", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].r_k1, 1);
-//     });
-//     AddTelemetry(pid, "1_1002_0", "组1K1触点测试电流", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].i_k1, 1);
-//     });
-//     AddTelemetry(pid, "1_1003_0", "组1D1导通压降", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].v_d1, 1);
-//     });
-//     AddTelemetry(pid, "1_1004_0", "组1D1导通测试电流", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].i_d1, 1);
-//     });
-//     AddTelemetry(pid, "1_1005_0", "组1装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].temp_inner, 1);
-//     });
-//     AddTelemetry(pid, "2_1001_0", "组1操作指令返回结果", "int", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].rc_act, 1);
-//     });
-//     AddTelemetry(pid_g3000, "2_5_0", "核容装置序列号", "string", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(sn, 1);
-//     });
-//     AddTelemetry(pid_g3000, "2_1006_0", "核容装置验签返回值", "string", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(sn, 1);
-//     });
-//     AddTelemetry(pid_g3000, "2_7_0", "核容装置UkeyID", "string", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(sn, 1);
-//     });
-//     AddTelemetry(pid_g3000, "3_8_0", "设置sign校验值", "string", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(sign, 1); },
-//                  [&](string args) -> int {
-//                      sign = args;
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "2_1008_0", "组1接触器K1告警", "string", "", [&]() -> shared_ptr<Metric> {
-//       int s = (check_info_[i].alarm_k1 == "正常") ? 0:1;
-//       return make_shared<Metric>(s, 1);
-//     });
-//     AddTelemetry(pid, "2_1009_0", "组1核容装置通讯告警", "int", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].alarm_comm, 1);
-//     });
-//     AddTelemetry(pid, "2_10010_0", "组1核容装置过温告警", "string", "", [&]() -> shared_ptr<Metric> {
-//       int alarm = check_info_[i].temp_inner > 85 ? 1:0;
-//       return make_shared<Metric>(alarm, 1);
-//     });
-//     AddTelemetry(pid, "2_10011_0", "组1二极管D1告警", "int", "", [&]() -> shared_ptr<Metric> {
-//       int s = (check_info_[i].alarm_d1 == "正常") ? 0:1;
-//       return make_shared<Metric>(s, 1);
-//     });
-//     AddTelemetry(pid, "2_10012_0", "组1第1个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(0, 1);
-//     });
-//     AddTelemetry(pid, "2_10013_0", "组1第2个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(0, 1);
-//     });
-//     AddTelemetry(pid, "2_10014_0", "组1核容装置总告警", "int", "", [&]() -> shared_ptr<Metric> {
-//       int s = (check_info_[i].check_failed == CapCheckFailed::NO_FAILED) ? 0:1;
-//       return make_shared<Metric>(s, 1);
-//     });
-//     AddTelemetry(pid, "2_10015_0", "组1核容装终止原因", "int", "", [&]() -> shared_ptr<Metric> {
-//       int s = check_info_[i].check_failed;
-//       return make_shared<Metric>(s, 1);
-//     });
-//     AddTelemetry(pid, "1_1006_0", "组1核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].volume_dis, 1);
-//     });
-
-//     AddTelemetry(pid, "1_1007_0", "组1核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(float(check_info_[i].tm_dis), 1);
-//     });
-//     AddTelemetry(pid, "1_1008_0", "组1核容装终止组电压", "float", "V", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].v_group, 1);
-//     });
-//     AddTelemetry(pid, "1_1009_0", "组1核容装终止时蓄电池组端电压", "float", "V", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].v_bus, 1);
-//     });
-//     AddTelemetry(pid, "1_10010_0", "组1核容装终止时核容电流", "float", "A", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(check_info_[i].i_group, 1);
-//     });
-//     AddTelemetry(pid, "2_1016_0", "组1核容装电池组电压告警", "float", "", [&]() -> shared_ptr<Metric> {
-//       return make_shared<Metric>(0, 1);
-//     });
-
-//     AddTelemetry(pid, "3_1001_0", "组1放电电流设置", "float", "A ",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].i_discharge, 1); },
-//                  [&](string args) -> int {
-//                      check_param_[i].i_discharge = atof(args.c_str());
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "3_1002_0", "组1放电时长设置", "float", "h",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-//                  [&](string args) -> int {
-//                      check_param_[i].time_discharge = atof(args.c_str());
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "3_1003_0", "组1放电容量设置", "float", "h",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].vol_discharge, 1); },
-//                  [&](string args) -> int {
-//                      check_param_[i].vol_discharge = atof(args.c_str());
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "3_1004_0", "组1蓄电池放电终止个数", "int", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-//                  [&](string args) -> int {
-//                      int n  = atoi(args.c_str());
-//                      return 0;
-//     });
-
-//     AddTelemetry(pid, "3_1005_0", "组1蓄电池组放电终止电压", "float", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_group_thr, 1); },
-//                  [&](string args) -> int {
-//                       check_param_[i].v_group_thr = atof(args.c_str());
-//                      return 0;
-//     });
-
-
-//     AddTelemetry(pid, "3_1006_0", "组1蓄电池组单体终止电压", "float", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].v_bat_thr, 1); },
-//                  [&](string args) -> int {
-//                       check_param_[i].v_bat_thr = atof(args.c_str());
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "3_1007_0", "组1蓄电池组单体终止温度", "float", "℃",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(check_param_[i].t_bat_thr, 1); },
-//                  [&](string args) -> int {
-//                       check_param_[i].t_bat_thr = atof(args.c_str());
-//                      return 0;
-//     });
-//     AddTelemetry(pid, "3_1009_0", "组1核容测试开关", "int", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-//                  [&](string args) -> int {
-//                    int sw = atoi(args.c_str());
-//                    if(1 == sw){
-//                      CapCheck(1);
-//                    }else if(0 == sw){
-//                      StopCheck(1);
-//                    }
-//                   return 0;
-//     });
-//     AddTelemetry(pid, "3_1010_0", "组1K/D测试开关", "int", "",
-//                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(1, 1); },
-//                  [&](string args) -> int {
-//                    int sw = atoi(args.c_str());
-//                    if(1 == sw){
-//                      KdCheck(1);
-//                    }else if(0 == sw){
-//                      StopCheck(1);
-//                    }
-//                   return 0;
-//     });
-//     //1-24节
-//     for (int j =1;j <25; j++){
-//       auto b_id = fmt::format("{:0>{}}", j, 2);
-//       string id = "1_" + to_string(gno +1) + b_id + "1_"+ to_string(j);
-//       string name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节核容终止时电压";
-//       AddTelemetry(pid, id, name, "float", "V", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].v, 1);
-//       });
-//       SPDLOG_ERROR("-------1 id:{0} name:{1}", id, name);
-
-//       id = "1_" + to_string(gno +1) + b_id + "2_"+ to_string(j);
-//       name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节核容终止时温度";
-//       AddTelemetry(pid, id, name, "float", "℃", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].v, 1);
-//       });
-//       SPDLOG_ERROR("-------2 id:{0} name:{1}", id, name);
-
-//       id = "2_" + to_string(gno +1) + b_id + "1_"+ to_string(j);
-//       name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节电池电压告警";
-//       AddTelemetry(pid, id, name, "float", "", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].alarm_v, 1);
-//       });
-//       SPDLOG_ERROR("-------3 id:{0} name:{1}", id, name);
-
-//       id = "2_" + to_string(gno +1) + b_id + "2_"+ to_string(j);
-//       name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节电池内阻告警";
-//       AddTelemetry(pid, id, name, "float", "", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].alarm_r, 1);
-//       });
-//       SPDLOG_ERROR("-------4 id:{0} name:{1}", id, name);
-
-//       id = "2_" + to_string(gno +1) + b_id + "3_"+ to_string(j);
-//       name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节电池温度告警";
-//       AddTelemetry(pid, id, name, "float", "", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].alarm_t, 1);
-//       });
-//       SPDLOG_ERROR("-------5 id:{0} name:{1}", id, name);
-
-//       id = "2_" + to_string(gno +1) + b_id + "4_"+ to_string(j);
-//       name = "第" + to_string(gno +1) + "组第" +  to_string(j)+"节电池容量告警";
-//       AddTelemetry(pid, id, name, "float", "", [&]() -> shared_ptr<Metric> {
-//         return make_shared<Metric>(check_info_[i].bat_info[j-1].alarm_volume, 1);
-//       });
-//       SPDLOG_ERROR("-------6 id:{0} name:{1}", id, name);
-//     }
-//   }
-// }
-
-
 
 void CapacityCheck::InitTelemetry() {
     string pid = "0_" + to_string( XBAT_MAX_GROUP_NUM+2);
@@ -359,6 +126,12 @@ void CapacityCheck::InitTelemetry() {
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(sign, 1); },
                  [&](string args) -> int {
                      sign = args;
+                     return 0;
+    });
+    AddTelemetry(pid, "task_id", "核容task_id", "string", "",
+                 [&]() -> shared_ptr<Metric> { return make_shared<Metric>(task_id, 1); },
+                 [&](string args) -> int {
+                     task_id = args;
                      return 0;
     });
     AddTelemetry(pid, "2_1008_0", "组1接触器K1告警", "string", "", [&]() -> shared_ptr<Metric> {
@@ -1575,6 +1348,109 @@ void CapacityCheck::InitTelemetry() {
     }
   }
   return 0;
+}
+
+void CapacityCheck::ConsCompleteEvent(int gno){
+  int groupno = gno;
+  if(-1 == gno || gno > 1){
+    groupno = group_no_;
+  }
+
+  std::shared_ptr<Record> rd = RecordManager::GetInstance().GetLastRecord();
+  if(nullptr != rd){
+    auto cycle_cell = std::make_shared<EventState>(EventState{1,rd->tm_start,"cap check complete","","","",0});
+    std::list<std::shared_ptr<EventState>> life_cycle;
+    life_cycle.push_back(cycle_cell);
+
+    json params = json::array();
+    json pm;
+    if(0 == groupno){
+      pm["name"] = "0_18_3_1001_0";
+      pm["value"] = std::to_string(check_param_[0].i_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1002_0";
+      pm["value"] = std::to_string(check_param_[0].time_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1003_0";
+      pm["value"] = std::to_string(check_param_[0].vol_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1004_0";
+      pm["value"] = std::to_string(1);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1005_0";
+      pm["value"] = std::to_string(check_param_[0].v_group_thr);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1006_0";
+      pm["value"] = std::to_string(check_param_[0].v_bat_thr);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_1007_0";
+      pm["value"] = std::to_string(check_param_[0].t_bat_thr);
+      params.push_back(pm);
+    }else{
+      pm["name"] = "0_18_3_2001_0";
+      pm["value"] = std::to_string(check_param_[1].i_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2002_0";
+      pm["value"] = std::to_string(check_param_[1].time_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2003_0";
+      pm["value"] = std::to_string(check_param_[1].vol_discharge);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2004_0";
+      pm["value"] = std::to_string(1);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2005_0";
+      pm["value"] = std::to_string(check_param_[1].v_group_thr);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2006_0";
+      pm["value"] = std::to_string(check_param_[1].v_bat_thr);
+      params.push_back(pm);
+      pm["name"] = "0_18_3_2007_0";
+      pm["value"] = std::to_string(check_param_[1].t_bat_thr);
+      params.push_back(pm);
+    }
+    json details = json::array();
+    json dt;
+    if(0 == groupno){
+      dt["name"] = "0_18_2_10015_0";
+      dt["value"] = CapCheckFailedName[rd->reason];
+      details.push_back(dt);
+      dt["name"] = "0_18_1_1006_0";
+      dt["value"] = std::to_string(rd->volume);
+      details.push_back(dt);
+      dt["name"] = "0_18_1_1007_0";
+      dt["value"] = std::to_string(rd->tm_len);
+      details.push_back(dt);
+      dt["name"] = "0_18_1_1008_0";
+      dt["value"] = std::to_string(rd->v_group_stop);
+    }else{
+      dt["name"] = "0_18_2_20015_0";
+      dt["value"] = CapCheckFailedName[rd->reason];
+      details.push_back(dt);
+      dt["name"] = "0_18_1_2006_0";
+      dt["value"] = std::to_string(rd->volume);
+      details.push_back(dt);
+      dt["name"] = "0_18_1_2007_0";
+      dt["value"] = std::to_string(rd->tm_len);
+      details.push_back(dt);
+      dt["name"] = "0_18_1_2008_0";
+      dt["value"] = std::to_string(rd->v_group_stop);
+    }
+
+    json conjs;
+    //todo
+    conjs["task_id"] = task_id;
+    conjs["capacity_verification_parameters"] = params;
+    conjs["capacity_verification_report_detail"] = details;
+    std::string res_id = "0_18_2_1001_0";
+    if(1 == groupno){
+      res_id = "0_18_2_2001_0";
+    }
+
+  std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
+      "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", conjs.dump()});
+  MetricManager::GetInstance().PushEvent(evt);
+  }
 }
 
 void CapacityCheck::AddTelemetry(string pid, string id, string name, string vtype, string unit,

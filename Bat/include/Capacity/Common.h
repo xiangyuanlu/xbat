@@ -4,7 +4,7 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
-
+#include <list>
 namespace Xbat {
 enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 namespace Capacity {
@@ -158,6 +158,28 @@ class Tool{
     public:
         static float MeasureCurrentAi(int gno);
 };
+
+struct EventState {
+    int32_t  status;	//当前所处状态 0:恢复,1:产生,2:已确认,3:已受理,4:被cep过滤,5:被告警屏蔽
+    int64_t  timestamp;	//告警产生时间戳
+    std::string description;	//告警内容
+    std::string suggest;	//处理建议
+    std::string trigger;	//告警产生者
+    std::string value;	    //触发告警的值
+    int64_t timestamp_ms;   //毫秒支持
+};
+struct Event {
+    std::string uuid;
+    std::string resource_id;
+    int32_t type;	//告警类型, 同Value中的status字段
+    int32_t level;	//告警等级,紧急,严重,重要,次要,预警 (具体常量 xanole 定义)
+    // repeated EventState life_cycle = 6;	//告警生命周期
+    std::list<std::shared_ptr<EventState>> life_cycle;
+    int32_t system_type;	// 10: CommonThirdParty
+    std::string  event_kind; // 告警模型名,告警类型, schema name
+    std::string  content; // 告警对应 schema 的内容
+};
+
 
 }
 }

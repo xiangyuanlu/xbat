@@ -8,6 +8,7 @@
 #include "MetricQueue.h"
 #include "Telemetry.h"
 #include "Capacity/CapacityCheck.h"
+#include "concurrentqueue.h"
 
 namespace Xbat {
 
@@ -33,6 +34,7 @@ class MetricManager {
   int AddMetric(shared_ptr<Metric> m);
   int AddTelemetry(shared_ptr<Telemetry> m);
   int DelTelemetry(shared_ptr<Telemetry> m);
+  moodycamel::ConcurrentQueue<std::shared_ptr<Capacity::Event>> event_que_;
 
  public:
   static MetricManager& GetInstance();
@@ -43,5 +45,8 @@ class MetricManager {
   std::shared_ptr<Metric> GetMetric(const std::string& tid);
 
   int SetMetric(const std::string& tid, const std::string& args);
+  void PushEvent( std::shared_ptr<Capacity::Event> evt);
+  std::shared_ptr<Capacity::Event> PopEvent();
+
 };
 }  // namespace Xbat

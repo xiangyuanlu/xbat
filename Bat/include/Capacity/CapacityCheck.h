@@ -6,6 +6,7 @@
 #include "RecordManager.h"
 #include "Monitor/Telemetry.h"
 #include "Monitor/MetricManager.h"
+#include <cinatra/nlohmann_json.hpp>
 
 using namespace std;
 
@@ -40,6 +41,7 @@ class CapacityCheck{
     CapCheckInfo& GetCheckInfo(int gno = -1);
     int GetGroupNo(){return group_no_;}
     int Invalidate(int mod);
+    void ConsCompleteEvent(int gno = -1);
 
   private:
   //store State, key is CapCheckStates
@@ -59,6 +61,7 @@ class CapacityCheck{
     string key_check_;
     string id_ukey_;
     string sign;
+    string task_id;
     int valuePushMax_;
 //mqttt north
   void InitTelemetry();

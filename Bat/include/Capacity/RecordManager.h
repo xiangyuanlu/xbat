@@ -43,6 +43,7 @@ class RecordManager {
     int DeleteRecord(int group, int64_t startT);
     void SaveRecord();
     std::list<std::shared_ptr<Record>> GetRecords(int group, int size, int num,const std::string& lg = "zh-CN");
+    std::shared_ptr<Record> GetLastRecord();
   private:
     std::mutex mtxRecord_;
     Record record_;
