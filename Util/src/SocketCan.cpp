@@ -144,7 +144,8 @@ namespace Util {
             /* ensure discrete CAN FD length values 0..8, 12, 16, 20, 24, 32, 64 */
             frame.len = can_dlc2len(can_len2dlc(frame.len));
         }
-        if(86 != frame.data[3]){
+        //query version dont show
+        if((86 != frame.data[3]) && (4 != frame.data[3])){
             std::array<char, 256> rh;
             rh.fill(0);
             std::memcpy(rh.data(), &frame, 8 + frame.len);
@@ -177,7 +178,7 @@ namespace Util {
         uint32_t cid = frame.can_id;
         // uint8_t sid = (cid & SRC_ADD_MASK) >> 3;
         uint8_t did = (cid & DST_ADD_MASK) >> 11;
-        if(0xFF != did && 86 != frame.data[3]){
+        if(0xFF != did && 86 != frame.data[3] && 4 != frame.data[3]){
             std::array<char, 256> rh;
             rh.fill(0);
             std::memcpy(rh.data(), &frame, frame.len + 8);

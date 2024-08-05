@@ -48,6 +48,7 @@ class RecordManager {
     std::mutex mtxRecord_;
     Record record_;
     std::list<std::shared_ptr<Record>> records_;
+    std::string rcd_file_;
 };
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象

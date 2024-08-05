@@ -290,7 +290,7 @@ int Sensor::CaliR(float caliValue, bool isRestore) {
   }
 
   float factor = caliValue / (rValue_ * 0.01);
-  rc = Cali(0x21, caliValue, factor);
+  rc = Cali(0x21, 0, caliValue);
   if (rc != 0) return -6;
 
   rValue_ = caliValue * 100;
@@ -314,7 +314,7 @@ int Sensor::CaliI(int type, float caliValue) {
     newValue = caliValue;
   }
 
-  rc = Cali(cmd, iValue_, newValue);
+  rc = Cali(cmd, 0, newValue);
   if (rc != 0) return -3;
 
   std::this_thread::sleep_for(3100ms);
@@ -351,7 +351,7 @@ int Sensor::Restore(char cmd) {
     if (xbus == nullptr) {
         return -1;
     }
-    auto req = xbus->QueryAsync(addr_,cmd, 0xFF, 1.0f);
+    auto req = xbus->QueryAsync(addr_,cmd, 0xFFFF, 1.0f);
     if (req == nullptr) {
         SPDLOG_INFO("Restore port:{0} addr:{1} cmd:{2} req is null", port_, addr_, cmd);
         return -2;

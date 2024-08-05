@@ -1439,9 +1439,10 @@ void handleCaliFile(request& req, response& res, const std::string&lg) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-    if(nullptr == req.get_session().lock()){
-        return;
-    }
+
+    // if(nullptr == req.get_session().lock()){
+    //     return;
+    // }
     auto stamp2time = [=] (int ts) {
         time_t tick = (time_t) (ts);
         struct tm tm;
@@ -1490,10 +1491,10 @@ void handleCaliFile(request& req, response& res, const std::string&lg) {
         ::close(fd);
         system("sync");
     }
-    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
-    std::string r_addr = r_host.substr(0, r_host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                            language.Get(lg, "BATCH_EXPORT"), language.Get(lg, "SUCCESS"), "");
+    // string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    // std::string r_addr = r_host.substr(0, r_host.find(":"));
+    // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+    //                         language.Get(lg, "BATCH_EXPORT"), language.Get(lg, "SUCCESS"), "");
 
 }
 
@@ -1524,8 +1525,8 @@ void handleCaliFileImport(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != csv or file bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                            language.Get(lg, "BATCH_EXPORT")+"sensor_cali.csv", language.Get(lg, "FAILED_NOT_CSV"), "");
+            // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+            //                 language.Get(lg, "BATCH_EXPORT")+"sensor_cali.csv", language.Get(lg, "FAILED_NOT_CSV"), "");
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -1686,8 +1687,8 @@ void handleCaliFileImport(request& req, response& res) {
 
     rJson["data"] = data;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                            language.Get(lg, "BATCH_EXPORT")+"sensor_cali.csv", language.Get(lg, op_str), "");
+    // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
+    //                         language.Get(lg, "BATCH_EXPORT")+"sensor_cali.csv", language.Get(lg, op_str), "");
 }
 
 void handleDischarge(request& req, response& res) {
@@ -1866,13 +1867,14 @@ void handleCapCheckParam(request& req, response& res) {
             groupid = req.get_query_value<int32_t>("group");
         }
         Capacity::CheckParam param = cap_mgr.GetParam(groupid);
+
         rJson["group"] = param.group ;
-        rJson["i_discharge"] = param.i_discharge;
-        rJson["vol_discharge"] = param.vol_discharge;
-        rJson["v_group_thr"] = param.v_group_thr;
-        rJson["v_bat_thr"] = param.v_bat_thr;
-        rJson["t_bat_thr"] = param.t_bat_thr;
-        rJson["time_discharge"] = param.time_discharge;
+        rJson["i_discharge"] = std::to_string(param.i_discharge);
+        rJson["vol_discharge"] = std::to_string(param.vol_discharge);
+        rJson["v_group_thr"] = std::to_string(param.v_group_thr);
+        rJson["v_bat_thr"] = std::to_string(param.v_bat_thr);
+        rJson["t_bat_thr"] = std::to_string(param.t_bat_thr);
+        rJson["time_discharge"] = std::to_string(param.time_discharge);
 
     } else {
         auto body = req.body();
@@ -1888,14 +1890,13 @@ void handleCapCheckParam(request& req, response& res) {
 
         Capacity::CheckParam param = {gid, i_dis, vol_dis, v_grp_thr, v_bat_thr, t_bat_thr, time_dis};
         cap_mgr.SetParam(param);
-
-        auto lgv = req.get_header_value("Accept-language");
-        std::string lg = {lgv.begin(), lgv.end()};
-        auto &language = ConfigLanguage::GetInstance();
-        string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
-        std::string r_addr = r_host.substr(0, r_host.find(":"));
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                                    language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
+        // auto lgv = req.get_header_value("Accept-language");
+        // std::string lg = {lgv.begin(), lgv.end()};
+        // auto &language = ConfigLanguage::GetInstance();
+        // string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+        // std::string r_addr = r_host.substr(0, r_host.find(":"));
+        // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
+        //                             language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
     }
 
     rJson["error_code"] = "00";

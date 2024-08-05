@@ -45,6 +45,7 @@ CapacityCheck::CapacityCheck(){
   valuePushMax_ = Config::ConfigGlobal::GetInstance().GetValuePushMax();
   InitTelemetry();
   InitParam();
+  RecordManager::GetInstance();
 }
 
 CapacityCheck::~CapacityCheck(){
@@ -1357,7 +1358,10 @@ void CapacityCheck::ConsCompleteEvent(int gno){
   }
 
   std::shared_ptr<Record> rd = RecordManager::GetInstance().GetLastRecord();
+        SPDLOG_DEBUG("++++++ after get record");
   if(nullptr != rd){
+        SPDLOG_DEBUG("++++++ record not null");
+
     auto cycle_cell = std::make_shared<EventState>(EventState{1,rd->tm_start,"cap check complete","","","",0});
     std::list<std::shared_ptr<EventState>> life_cycle;
     life_cycle.push_back(cycle_cell);
@@ -1446,10 +1450,11 @@ void CapacityCheck::ConsCompleteEvent(int gno){
     if(1 == groupno){
       res_id = "0_18_2_2001_0";
     }
-
   std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
       "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", conjs.dump()});
   MetricManager::GetInstance().PushEvent(evt);
+  }else{
+    SPDLOG_ERROR("RecordManager get last record return nullptr");
   }
 }
 
@@ -1491,14 +1496,13 @@ void CapacityCheck::DevDetect(){
 // }
 
 int CapacityCheck::SetParam(const CheckParam& param){
-
   if(0 == param.group || 1 == param.group){
       group_no_ = param.group;
       memcpy(&(check_param_[group_no_]),&param,sizeof(CheckParam));
       auto& configGroup = Config::ConfigGroup::GetInstance();
-      configGroup.SetCapCheckParam (group_no_, roundf(param.i_discharge * 100)/ 100,roundf(param.vol_discharge * 1000)/100,
-        roundf(param.v_group_thr * 100) / 100, roundf(param.v_bat_thr * 100)/ 100,
-        roundf(param.t_bat_thr * 100)/ 100, roundf(param.time_discharge *100)/ 100);
+      configGroup.SetCapCheckParam (group_no_, roundf(param.i_discharge * 100)/ 100,roundf(param.vol_discharge * 100)/100,
+      roundf(param.v_group_thr * 100) / 100, roundf(param.v_bat_thr * 100)/ 100,
+      roundf(param.t_bat_thr * 100)/ 100, roundf(param.time_discharge *100)/ 100);
       configGroup.FileChange();
       configGroup.Save();
       return 0;
@@ -1684,6 +1688,7 @@ CapCheckInfo& CapacityCheck::GetCheckInfo(int gno){
         check_info_[gno].v_bat_min = v_min;
         check_info_[gno].t_bat_max = t_max;
         check_info_[gno].temp_inner = dc_mgr.GetMaxTemp();
+        //  SPDLOG_ERROR("++++++ temp_inner :{0}",check_info_[gno].temp_inner);
     }
     return check_info_[gno];
   }else{

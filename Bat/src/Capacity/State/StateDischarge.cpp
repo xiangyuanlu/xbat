@@ -39,7 +39,7 @@ CapCheckStates StateDischarge::Do(){
     SPDLOG_INFO("after query discharge vol out as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     //开始计算放电时间
-    CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);;
+    // CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_DISCHARGE;
     CapacityCheck::GetInstance().GetCheckInfo().tm_dis = 0;
     CapacityCheck::GetInstance().Invalidate(0);

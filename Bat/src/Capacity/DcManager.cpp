@@ -52,11 +52,11 @@ DcOpError CanDCDC::QueryVersion(bool isSync){
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
-        can_bus_->RetrySync(req);
-        rsp = req->Wait(TIMEOUT_500);
-        if(nullptr != rsp){
-            return DcOpError::OP_SUCCESS;
-        }
+        // can_bus_->RetrySync(req);
+        // rsp = req->Wait(TIMEOUT_500);
+        // if(nullptr != rsp){
+        //     return DcOpError::OP_SUCCESS;
+        // }
         return DcOpError::OP_RSP_NULL;
     }
 }
@@ -532,7 +532,7 @@ DcManager &DcManager::GetInstance() {
 }
 
 DcManager::DcManager(){
-    // DcDetect();
+    DcDetect();
     HeartBeat();
 }
 
@@ -566,7 +566,6 @@ void DcManager::StartDetect(){
             uint16_t type = DC_TYPE[j];
             std::shared_ptr<CanDCDC> dc = std::make_shared<CanDCDC>(add, type, can_bus);
             DcOpError rt = dc->QueryVersion();
-            SPDLOG_INFO("query version rt:{0}", rt);
             if(DcOpError::OP_SUCCESS == rt){
                 if(DC_CHARGE_TYPE == type){
                     std::lock_guard<std::mutex> lk(mtx_chs_);
@@ -593,7 +592,7 @@ void DcManager::CalcLoop(){
     // if(false == QueryTemp()){
     //     return ret;
     // }
-
+    // QueryTemp();
     {
         std::lock_guard<std::mutex> lk(mtx_chs_);
         for(auto &item : charge_dcdcs_){
@@ -613,6 +612,7 @@ void DcManager::CalcLoop(){
         }
     }
     t_max = roundf(ret*100) / 100;
+    // SPDLOG_ERROR("------ after calc ttemp:{0}", t_max);
     std::this_thread::sleep_for(1000ms);
     }
 }
@@ -631,14 +631,14 @@ void DcManager::HeartBeatFun(){
         {
             std::lock_guard<std::mutex> lk(mtx_chs_);
             for(auto &item : charge_dcdcs_){
-                item.second->QueryVersion();
+                item.second->QueryTemp();
                 std::this_thread::sleep_for(1000ms);
             }
         }
         {
             std::lock_guard<std::mutex> lk(mtx_dischs_);
             for(auto &item : discharge_dcdcs_){
-                item.second->QueryVersion();
+                item.second->QueryTemp();
                 std::this_thread::sleep_for(1000ms);
             }
         }
@@ -875,6 +875,8 @@ bool DcManager::QueryChargeCurrentOut(){
 }
 
 bool DcManager::QueryTemp(bool isSync){
+    //beat heart quer temp, so no need to query
+    return true;
     bool rt = true;
     {
         std::lock_guard<std::mutex> lk(mtx_chs_);
@@ -903,6 +905,7 @@ bool DcManager::QueryTemp(bool isSync){
 }
 
 float DcManager::GetMaxTemp(){
+    // SPDLOG_ERROR("------ get max temp:{0}", t_max);
     return t_max;
 }
 
@@ -1051,6 +1054,7 @@ bool DcManager::SetDischargeCurrentOutDefault(float v){
 }
 
 bool DcManager::InitDc(){
+    SPDLOG_INFO("-------------------------------- init dc set default");
     bool rt = true;
     if( 0 == charge_dcdcs_.size()){
         return rt;

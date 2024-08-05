@@ -37,7 +37,7 @@ static bool download_check(request &req, response &res){
         std::string lg = std::string( req.get_query_value("language"));
         handleExportThreshold(req, res, lg);
     }
-    if (url.find("sensor_cali.csv") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("sensor_cali.csv") != string::npos) {
         std::string lg = std::string( req.get_query_value("language"));
         handleCaliFile(req, res, lg);
     }
@@ -112,7 +112,7 @@ WebAPI::WebAPI() {
             trdHttp.detach();
         }
     }else{
-        server = std::make_shared<http_server>(std::thread::hardware_concurrency()+2);
+        server = std::make_shared<http_server>(std::thread::hardware_concurrency()+10);
 
         server->enable_http_cache(false);  // set global cache
         server->set_res_cache_max_age(86400);
@@ -121,7 +121,6 @@ WebAPI::WebAPI() {
         server->set_static_dir(confGbl.GetWWWPath());
         server->set_upload_dir(up_dir);
         server->set_download_check(download_check);
-
         server->set_http_handler<GET>("/", [](request &req, response &res) { res.redirect("/index.html"); });
 
         server->set_validate(1024*1024, [](request &req) -> bool{

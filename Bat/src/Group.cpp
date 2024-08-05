@@ -1303,17 +1303,18 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
   cycle = groupParam_.c_cycle;
+  auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
 
   if(0 == collectRStatus_){
     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
       cycle = groupParam_.c_cycle;
-      chargeStatus_ = GROUP_CHARGE;
+      chargeStatus_ = (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_CHARGE;
     } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
               groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
       cycle = groupParam_.fc_cycle;
-      chargeStatus_ = GROUP_FULLCHARGE;
+      chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_FULLCHARGE;
     } else {  // discharge
-      chargeStatus_ = GROUP_DISCHARGE;
+      chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_DISCHARGE;
       cycle = groupParam_.dc_cycle;
     }
     
@@ -1325,13 +1326,13 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
       if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
-            chargeStatus_ = ChargeStatus::GROUP_OFFLINE;
+            chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
     }
   }else{
-        chargeStatus_ = ChargeStatus::GROUP_R_TEST;
+        chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
   }
-  if(chargeStatus_ != ChargeStatus::GROUP_OFFLINE){
+  if(chargeStatus_ !=  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE){
     groupVValueLast_ = groupVValue_;
   }
 
@@ -1339,11 +1340,11 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
         // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
   auto curTime = UtilTime::GetSystemTimeCount();
   // auto &cc = CapacityCheck::GetInstance().GetCheckInfo()
-  auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
-  //如果有核容,要以核容为准.
-  if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
-    chargeStatus_ = cap_charge_status;
-  }
+  // auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
+  // //如果有核容,要以核容为准.
+  // if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
+  //   chargeStatus_ = cap_charge_status;
+  // }
 
   //test charge discharge switch
   // static int last_time = 0;
