@@ -19,6 +19,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigSOC.cpp"
         "src/ConfigLanguage.cpp"
         "src/ConfigFriend.cpp"
+        "src/ConfigFliter.cpp"
         )
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 

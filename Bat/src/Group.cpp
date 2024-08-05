@@ -1254,13 +1254,13 @@ void Group::CalAverage(bool allCal) {
       rSumValue += r;
       rList.push_back(bat);
     }
-    index++;
     if (rUpdate && collectRStatus_ == 0) {  //如果有单独采集测试或校准后的内阻值，直接保存到文件中
       auto& config = ConfigGroup::GetInstance();
       config.SetRSensorRValue(groupIndex_, index, r);
       config.FileChange();
       config.Save();
     }
+    index++;
   }
 
   collectRSuccessCount_ = rSuccess;

@@ -144,6 +144,18 @@ int Sensor::MeasureR(bool isAsync) {
   int cmd = 0x11;
   int rc = Measure(cmd, 5000, rValue_, isAsync);
   lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
+
+  auto xbus = GetXbus();
+  if (nullptr != xbus) {
+    RFliter ft = xbus->GetRFliter();
+    if((true == ft.legal) && (rValue_ < ft.min || rValue_ > ft.max)){
+        int n_value = ft.std_v + rValue_ / ft.fac_v;
+        SPDLOG_INFO("r_fliter rvalue:{0} min:{1} max:{2} std:{3} fac:{4} new_v:{5}", rValue_, ft.min, ft.max, ft.std_v, ft.fac_v, n_value);
+        rValue_ = n_value;
+    }
+  }
+
+  updateData_ = true;
   return rc;
 }
 
@@ -741,7 +753,8 @@ int Sensor::Invalidate() {
 
 int Sensor::DO() {
   if (addr_ == 0) return 0;
-  bool updateData = false;
+  // bool updateData = false;
+updateData_ = false;
   GroupManager& groupMgr = GroupManager::GetInstance();
   //查找组
   shared_ptr<Group> group = groupMgr.GetGroup(group_);
@@ -811,7 +824,7 @@ int Sensor::DO() {
       }
     }
     lastMeasureTime_ = UtilTime::GetSystemTimeCount();
-    updateData = true;
+    updateData_ = true;
   }
 
   if (addr_ > 0 && addr_ < 255) {
@@ -824,11 +837,11 @@ int Sensor::DO() {
       SPDLOG_DEBUG("Collection R port:{0} addr:{1} group:{2}", port_, addr_, group_);
       rTestRet_ = MeasureR();
       lastMeasureRTime_ = UtilTime::GetSystemTimeCount();
-      updateData = true;
+      updateData_ = true;
     }
   }
 
-  if (!updateData) {
+  if (!updateData_) {
     return 0;
   }
 

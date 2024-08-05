@@ -5,6 +5,7 @@
 #include <Transfer/Xbus.h>
 #include <spdlog/spdlog.h>
 #include <stdlib.h>
+#include <ConfigFliter.h>
 
 #include <memory>
 #include <thread>
@@ -61,6 +62,15 @@ Xbus::Xbus(int index) : portIndex_(index) {
   for (int i = 1; i <= vSensorNum_; i++) {
     sensors_[i + 0x9000] = make_shared<Sensor>(index, i + 0x9000);
   }
+
+  auto &fliter_config = ConfigFliter::GetInstance();
+  auto[min, max, std_v,fac_v, legal] = fliter_config.GetFliter(portIndex_);
+  r_fliter.min = min;
+  r_fliter.max = max;
+  r_fliter.std_v = std_v;
+  r_fliter.fac_v = fac_v;
+  r_fliter.legal = legal;
+  SPDLOG_INFO("Xbus Init r_fliter port:{0} min:{1} max:{2} std_v:{3} fac_v:{4} legal:{5}", portIndex_, min, max, std_v, fac_v, legal);
 
   // start work thread and recv thread
   thread trdMaster(&Xbus::recvLoop, this);
@@ -648,6 +658,10 @@ int Xbus::SetProtocol(SensorVersion protocol) {
   config.FileChange();
   config.Save();
   return 0;
+}
+
+RFliter Xbus::GetRFliter(){
+  return r_fliter;
 }
 
 int Xbus::GetBaudrate() { return baudrate_; }

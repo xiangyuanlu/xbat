@@ -21,8 +21,8 @@ Battery::Battery(int port, int group, int addr, int batIndex, float fR, float fR
       fRInit_(fR_init) {
   vValue_ = INIT_DATA_VALUE;
   tValue_ = INIT_DATA_VALUE;
-  rValue_ = fR > 0.1 ? fR : INIT_DATA_VALUE;
-
+  // rValue_ = fR > 0.1 ? fR : INIT_DATA_VALUE;
+  rValue_ = fR;
   vEquilibrium_ = INIT_DATA_VALUE;
   rEquilibrium_ = INIT_DATA_VALUE;
   rRate_ = INIT_DATA_VALUE;

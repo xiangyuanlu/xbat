@@ -21,7 +21,8 @@ cmrc_add_resource_library(
         "toml/gpio_v3.toml"
         "toml/language.toml"
         "toml/friend.toml"
-)
+        "toml/fliter.toml"
+        )
 
 cmrc_add_resource_library(
         resource_misc

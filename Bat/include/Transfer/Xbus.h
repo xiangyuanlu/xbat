@@ -36,6 +36,15 @@ enum SensorVersion { // 采集模块版本
     V_3_2, // V3.2
 };
 
+struct RFliter
+{
+    bool legal;
+    int min;
+    int max;
+    int std_v;
+    int fac_v;
+};
+
 class Xbus {
 public:
     Xbus(int index);
@@ -70,6 +79,7 @@ public:
     shared_ptr<Sensor> GetSensor(int addr);
 
     tuple<int, int, int> GetSensorNum();
+    RFliter GetRFliter();
 
 private:
     void recvLoop();
@@ -110,8 +120,7 @@ private:
 
     string setBaudrateRec_;
     int setBaudrateAddr_;
-
-
+    RFliter r_fliter;
     //-------TEST-------
     void SetRecData(unsigned char *data, int len);
     unsigned char tempTest_[128];

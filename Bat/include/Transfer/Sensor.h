@@ -4,6 +4,7 @@
 #include <Transfer/Request.h>
 #include <map>
 #include <list>
+#include <atomic>
 
 using namespace Xbat::Transfer;
 namespace Xbat {
@@ -103,6 +104,7 @@ private:
 
     int errorCount_;
     int rTestRet_;
+    std::atomic<bool> updateData_;
 };
 }
 }
