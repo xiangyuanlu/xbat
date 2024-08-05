@@ -53,24 +53,26 @@ message Valpkg {
 message ValpkgBundle { repeated Valpkg Valpkgs = 1; }
 
 message Event {
-  string GUID = 1;
-  string resource_id = 2;
-  int32 type = 3;
-  int32 level = 4;
-  repeated EventState life_cycle = 6;
-  int32 system_type = 7;
-  // raw byte string
-  bytes QAQ_Passthrough = 10086;
+    string GUID                    = 1;	//唯一ID
+    string resource_id             = 2;	//测点ID
+    int32 type                     = 3;	//告警类型, 同Value中的status字段
+    int32 level                    = 4;	//告警等级,紧急,严重,重要,次要,预警 (具体常量 xanole 定义)
+    repeated EventState life_cycle = 6;	//告警生命周期
+    int32 system_type              = 7;	// 10: CommonThirdParty
+    string  event_kind             = 8; // 告警模型名,告警类型, schema name
+    string  content                = 9; // 告警对应 schema 的内容
 }
 
 message EventState {
-  int32 status = 1;
-  int64 timestamp = 2;
-  string description = 3;
-  string suggest = 6;
-  string trigger = 4;
-  string value = 5;
+    int32  status      = 1;	//当前所处状态 0:恢复,1:产生,2:已确认,3:已受理,4:被cep过滤,5:被告警屏蔽
+    int64  timestamp   = 2;	//告警产生时间戳
+    string description = 3;	//告警内容
+    string suggest     = 6;	//处理建议
+    string trigger     = 4;	//告警产生者
+    string value       = 5;	//触发告警的值
+    int64 timestamp_ms  = 7;//毫秒支持
 }
+
 // for capacity
 message Setpoint {
   // 名称

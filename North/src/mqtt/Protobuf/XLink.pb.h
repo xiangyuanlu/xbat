@@ -1400,6 +1400,7 @@ class EventState final :
     kValueFieldNumber = 5,
     kSuggestFieldNumber = 6,
     kTimestampFieldNumber = 2,
+    kTimestampMsFieldNumber = 7,
     kStatusFieldNumber = 1,
   };
   // string description = 3;
@@ -1476,6 +1477,16 @@ class EventState final :
   void _internal_set_timestamp(::int64_t value);
 
   public:
+  // int64 timestamp_ms = 7;
+  void clear_timestamp_ms() ;
+  ::int64_t timestamp_ms() const;
+  void set_timestamp_ms(::int64_t value);
+
+  private:
+  ::int64_t _internal_timestamp_ms() const;
+  void _internal_set_timestamp_ms(::int64_t value);
+
+  public:
   // int32 status = 1;
   void clear_status() ;
   ::int32_t status() const;
@@ -1492,7 +1503,7 @@ class EventState final :
 
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 6, 0,
+      3, 7, 0,
       54, 2>
       _table_;
   friend class ::google::protobuf::MessageLite;
@@ -1514,6 +1525,7 @@ class EventState final :
     ::google::protobuf::internal::ArenaStringPtr value_;
     ::google::protobuf::internal::ArenaStringPtr suggest_;
     ::int64_t timestamp_;
+    ::int64_t timestamp_ms_;
     ::int32_t status_;
     mutable ::google::protobuf::internal::CachedSize _cached_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -2339,7 +2351,8 @@ class Event final :
     kLifeCycleFieldNumber = 6,
     kGUIDFieldNumber = 1,
     kResourceIdFieldNumber = 2,
-    kQAQPassthroughFieldNumber = 10086,
+    kEventKindFieldNumber = 8,
+    kContentFieldNumber = 9,
     kTypeFieldNumber = 3,
     kLevelFieldNumber = 4,
     kSystemTypeFieldNumber = 7,
@@ -2394,20 +2407,36 @@ class Event final :
   std::string* _internal_mutable_resource_id();
 
   public:
-  // bytes QAQ_Passthrough = 10086;
-  void clear_qaq_passthrough() ;
-  const std::string& qaq_passthrough() const;
+  // string event_kind = 8;
+  void clear_event_kind() ;
+  const std::string& event_kind() const;
   template <typename Arg_ = const std::string&, typename... Args_>
-  void set_qaq_passthrough(Arg_&& arg, Args_... args);
-  std::string* mutable_qaq_passthrough();
-  PROTOBUF_NODISCARD std::string* release_qaq_passthrough();
-  void set_allocated_qaq_passthrough(std::string* value);
+  void set_event_kind(Arg_&& arg, Args_... args);
+  std::string* mutable_event_kind();
+  PROTOBUF_NODISCARD std::string* release_event_kind();
+  void set_allocated_event_kind(std::string* value);
 
   private:
-  const std::string& _internal_qaq_passthrough() const;
-  inline PROTOBUF_ALWAYS_INLINE void _internal_set_qaq_passthrough(
+  const std::string& _internal_event_kind() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_event_kind(
       const std::string& value);
-  std::string* _internal_mutable_qaq_passthrough();
+  std::string* _internal_mutable_event_kind();
+
+  public:
+  // string content = 9;
+  void clear_content() ;
+  const std::string& content() const;
+  template <typename Arg_ = const std::string&, typename... Args_>
+  void set_content(Arg_&& arg, Args_... args);
+  std::string* mutable_content();
+  PROTOBUF_NODISCARD std::string* release_content();
+  void set_allocated_content(std::string* value);
+
+  private:
+  const std::string& _internal_content() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_content(
+      const std::string& value);
+  std::string* _internal_mutable_content();
 
   public:
   // int32 type = 3;
@@ -2446,8 +2475,8 @@ class Event final :
 
   friend class ::google::protobuf::internal::TcParser;
   static const ::google::protobuf::internal::TcParseTable<
-      3, 7, 1,
-      34, 7>
+      4, 8, 1,
+      59, 2>
       _table_;
   friend class ::google::protobuf::MessageLite;
   friend class ::google::protobuf::Arena;
@@ -2466,7 +2495,8 @@ class Event final :
     ::google::protobuf::RepeatedPtrField< ::xbat::EventState > life_cycle_;
     ::google::protobuf::internal::ArenaStringPtr guid_;
     ::google::protobuf::internal::ArenaStringPtr resource_id_;
-    ::google::protobuf::internal::ArenaStringPtr qaq_passthrough_;
+    ::google::protobuf::internal::ArenaStringPtr event_kind_;
+    ::google::protobuf::internal::ArenaStringPtr content_;
     ::int32_t type_;
     ::int32_t level_;
     ::int32_t system_type_;
@@ -4638,57 +4668,110 @@ inline void Event::_internal_set_system_type(::int32_t value) {
   _impl_.system_type_ = value;
 }
 
-// bytes QAQ_Passthrough = 10086;
-inline void Event::clear_qaq_passthrough() {
+// string event_kind = 8;
+inline void Event::clear_event_kind() {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
-  _impl_.qaq_passthrough_.ClearToEmpty();
+  _impl_.event_kind_.ClearToEmpty();
 }
-inline const std::string& Event::qaq_passthrough() const
+inline const std::string& Event::event_kind() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:xbat.Event.QAQ_Passthrough)
-  return _internal_qaq_passthrough();
+  // @@protoc_insertion_point(field_get:xbat.Event.event_kind)
+  return _internal_event_kind();
 }
 template <typename Arg_, typename... Args_>
-inline PROTOBUF_ALWAYS_INLINE void Event::set_qaq_passthrough(Arg_&& arg,
+inline PROTOBUF_ALWAYS_INLINE void Event::set_event_kind(Arg_&& arg,
                                                      Args_... args) {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
   ;
-  _impl_.qaq_passthrough_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:xbat.Event.QAQ_Passthrough)
+  _impl_.event_kind_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:xbat.Event.event_kind)
 }
-inline std::string* Event::mutable_qaq_passthrough() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  std::string* _s = _internal_mutable_qaq_passthrough();
-  // @@protoc_insertion_point(field_mutable:xbat.Event.QAQ_Passthrough)
+inline std::string* Event::mutable_event_kind() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_event_kind();
+  // @@protoc_insertion_point(field_mutable:xbat.Event.event_kind)
   return _s;
 }
-inline const std::string& Event::_internal_qaq_passthrough() const {
+inline const std::string& Event::_internal_event_kind() const {
   PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
-  return _impl_.qaq_passthrough_.Get();
+  return _impl_.event_kind_.Get();
 }
-inline void Event::_internal_set_qaq_passthrough(const std::string& value) {
+inline void Event::_internal_set_event_kind(const std::string& value) {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
   ;
-  _impl_.qaq_passthrough_.Set(value, GetArena());
+  _impl_.event_kind_.Set(value, GetArena());
 }
-inline std::string* Event::_internal_mutable_qaq_passthrough() {
+inline std::string* Event::_internal_mutable_event_kind() {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
   ;
-  return _impl_.qaq_passthrough_.Mutable( GetArena());
+  return _impl_.event_kind_.Mutable( GetArena());
 }
-inline std::string* Event::release_qaq_passthrough() {
+inline std::string* Event::release_event_kind() {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
-  // @@protoc_insertion_point(field_release:xbat.Event.QAQ_Passthrough)
-  return _impl_.qaq_passthrough_.Release();
+  // @@protoc_insertion_point(field_release:xbat.Event.event_kind)
+  return _impl_.event_kind_.Release();
 }
-inline void Event::set_allocated_qaq_passthrough(std::string* value) {
+inline void Event::set_allocated_event_kind(std::string* value) {
   PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
-  _impl_.qaq_passthrough_.SetAllocated(value, GetArena());
+  _impl_.event_kind_.SetAllocated(value, GetArena());
   #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
-        if (_impl_.qaq_passthrough_.IsDefault()) {
-          _impl_.qaq_passthrough_.Set("", GetArena());
+        if (_impl_.event_kind_.IsDefault()) {
+          _impl_.event_kind_.Set("", GetArena());
         }
   #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
-  // @@protoc_insertion_point(field_set_allocated:xbat.Event.QAQ_Passthrough)
+  // @@protoc_insertion_point(field_set_allocated:xbat.Event.event_kind)
+}
+
+// string content = 9;
+inline void Event::clear_content() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.content_.ClearToEmpty();
+}
+inline const std::string& Event::content() const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:xbat.Event.content)
+  return _internal_content();
+}
+template <typename Arg_, typename... Args_>
+inline PROTOBUF_ALWAYS_INLINE void Event::set_content(Arg_&& arg,
+                                                     Args_... args) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.content_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:xbat.Event.content)
+}
+inline std::string* Event::mutable_content() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  std::string* _s = _internal_mutable_content();
+  // @@protoc_insertion_point(field_mutable:xbat.Event.content)
+  return _s;
+}
+inline const std::string& Event::_internal_content() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.content_.Get();
+}
+inline void Event::_internal_set_content(const std::string& value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.content_.Set(value, GetArena());
+}
+inline std::string* Event::_internal_mutable_content() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  return _impl_.content_.Mutable( GetArena());
+}
+inline std::string* Event::release_content() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  // @@protoc_insertion_point(field_release:xbat.Event.content)
+  return _impl_.content_.Release();
+}
+inline void Event::set_allocated_content(std::string* value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.content_.SetAllocated(value, GetArena());
+  #ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+        if (_impl_.content_.IsDefault()) {
+          _impl_.content_.Set("", GetArena());
+        }
+  #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:xbat.Event.content)
 }
 
 // -------------------------------------------------------------------
@@ -4951,6 +5034,29 @@ inline void EventState::set_allocated_value(std::string* value) {
         }
   #endif  // PROTOBUF_FORCE_COPY_DEFAULT_STRING
   // @@protoc_insertion_point(field_set_allocated:xbat.EventState.value)
+}
+
+// int64 timestamp_ms = 7;
+inline void EventState::clear_timestamp_ms() {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  _impl_.timestamp_ms_ = ::int64_t{0};
+}
+inline ::int64_t EventState::timestamp_ms() const {
+  // @@protoc_insertion_point(field_get:xbat.EventState.timestamp_ms)
+  return _internal_timestamp_ms();
+}
+inline void EventState::set_timestamp_ms(::int64_t value) {
+  _internal_set_timestamp_ms(value);
+  // @@protoc_insertion_point(field_set:xbat.EventState.timestamp_ms)
+}
+inline ::int64_t EventState::_internal_timestamp_ms() const {
+  PROTOBUF_TSAN_READ(&_impl_._tsan_detect_race);
+  return _impl_.timestamp_ms_;
+}
+inline void EventState::_internal_set_timestamp_ms(::int64_t value) {
+  PROTOBUF_TSAN_WRITE(&_impl_._tsan_detect_race);
+  ;
+  _impl_.timestamp_ms_ = value;
 }
 
 // -------------------------------------------------------------------

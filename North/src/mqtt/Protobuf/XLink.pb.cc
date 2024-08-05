@@ -185,6 +185,7 @@ inline constexpr EventState::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         timestamp_{::int64_t{0}},
+        timestamp_ms_{::int64_t{0}},
         status_{0},
         _cached_size_{0} {}
 
@@ -285,7 +286,10 @@ inline constexpr Event::Impl_::Impl_(
         resource_id_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        qaq_passthrough_(
+        event_kind_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        content_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         type_{0},
@@ -507,7 +511,8 @@ const ::uint32_t TableStruct_XLink_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(
     PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.level_),
     PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.life_cycle_),
     PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.system_type_),
-    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.qaq_passthrough_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.event_kind_),
+    PROTOBUF_FIELD_OFFSET(::xbat::Event, _impl_.content_),
     ~0u,  // no _has_bits_
     PROTOBUF_FIELD_OFFSET(::xbat::EventState, _internal_metadata_),
     ~0u,  // no _extensions_
@@ -522,6 +527,7 @@ const ::uint32_t TableStruct_XLink_2eproto::offsets[] PROTOBUF_SECTION_VARIABLE(
     PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.suggest_),
     PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.trigger_),
     PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.value_),
+    PROTOBUF_FIELD_OFFSET(::xbat::EventState, _impl_.timestamp_ms_),
     ~0u,  // no _has_bits_
     PROTOBUF_FIELD_OFFSET(::xbat::Setpoint, _internal_metadata_),
     ~0u,  // no _extensions_
@@ -589,12 +595,12 @@ static const ::_pbi::MigrationSchema
         {69, -1, -1, sizeof(::xbat::Valpkg)},
         {85, -1, -1, sizeof(::xbat::ValpkgBundle)},
         {94, -1, -1, sizeof(::xbat::Event)},
-        {109, -1, -1, sizeof(::xbat::EventState)},
-        {123, -1, -1, sizeof(::xbat::Setpoint)},
-        {133, -1, -1, sizeof(::xbat::BatchUpdateSetpointsRequest)},
-        {143, -1, -1, sizeof(::xbat::Status)},
-        {154, 165, -1, sizeof(::xbat::BatchUpdateSetpointsResponse_Result)},
-        {168, -1, -1, sizeof(::xbat::BatchUpdateSetpointsResponse)},
+        {110, -1, -1, sizeof(::xbat::EventState)},
+        {125, -1, -1, sizeof(::xbat::Setpoint)},
+        {135, -1, -1, sizeof(::xbat::BatchUpdateSetpointsRequest)},
+        {145, -1, -1, sizeof(::xbat::Status)},
+        {156, 167, -1, sizeof(::xbat::BatchUpdateSetpointsResponse_Result)},
+        {170, -1, -1, sizeof(::xbat::BatchUpdateSetpointsResponse)},
 };
 
 static const ::_pb::Message* const file_default_instances[] = {
@@ -633,23 +639,24 @@ const char descriptor_table_protodef_XLink_2eproto[] PROTOBUF_SECTION_VARIABLE(p
     "\007quality\030\010 \001(\005\022\r\n\005value\030\002 \001(\t\032-\n\013LabelsE"
     "ntry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001(\t:\0028\001J\004\010\t"
     "\020\017\"-\n\014ValpkgBundle\022\035\n\007Valpkgs\030\001 \003(\0132\014.xb"
-    "at.Valpkg\"\234\001\n\005Event\022\014\n\004GUID\030\001 \001(\t\022\023\n\013res"
+    "at.Valpkg\"\247\001\n\005Event\022\014\n\004GUID\030\001 \001(\t\022\023\n\013res"
     "ource_id\030\002 \001(\t\022\014\n\004type\030\003 \001(\005\022\r\n\005level\030\004 "
     "\001(\005\022$\n\nlife_cycle\030\006 \003(\0132\020.xbat.EventStat"
-    "e\022\023\n\013system_type\030\007 \001(\005\022\030\n\017QAQ_Passthroug"
-    "h\030\346N \001(\014\"u\n\nEventState\022\016\n\006status\030\001 \001(\005\022\021"
-    "\n\ttimestamp\030\002 \001(\003\022\023\n\013description\030\003 \001(\t\022\017"
-    "\n\007suggest\030\006 \001(\t\022\017\n\007trigger\030\004 \001(\t\022\r\n\005valu"
-    "e\030\005 \001(\t\"\'\n\010Setpoint\022\014\n\004name\030\001 \001(\t\022\r\n\005val"
-    "ue\030\002 \001(\t\"N\n\033BatchUpdateSetpointsRequest\022"
-    "\014\n\004name\030\001 \001(\t\022!\n\tsetpoints\030\002 \003(\0132\016.xbat."
-    "Setpoint\"N\n\006Status\022\014\n\004code\030\001 \001(\005\022\017\n\007mess"
-    "age\030\002 \001(\t\022%\n\007details\030\003 \003(\0132\024.google.prot"
-    "obuf.Any\"\236\001\n\034BatchUpdateSetpointsRespons"
-    "e\022:\n\007results\030\001 \003(\0132).xbat.BatchUpdateSet"
-    "pointsResponse.Result\032B\n\006Result\022\014\n\004name\030"
-    "\001 \001(\t\022\033\n\005error\030\002 \001(\0132\014.xbat.Status\022\r\n\005va"
-    "lue\030\003 \001(\tb\006proto3"
+    "e\022\023\n\013system_type\030\007 \001(\005\022\022\n\nevent_kind\030\010 \001"
+    "(\t\022\017\n\007content\030\t \001(\t\"\213\001\n\nEventState\022\016\n\006st"
+    "atus\030\001 \001(\005\022\021\n\ttimestamp\030\002 \001(\003\022\023\n\013descrip"
+    "tion\030\003 \001(\t\022\017\n\007suggest\030\006 \001(\t\022\017\n\007trigger\030\004"
+    " \001(\t\022\r\n\005value\030\005 \001(\t\022\024\n\014timestamp_ms\030\007 \001("
+    "\003\"\'\n\010Setpoint\022\014\n\004name\030\001 \001(\t\022\r\n\005value\030\002 \001"
+    "(\t\"N\n\033BatchUpdateSetpointsRequest\022\014\n\004nam"
+    "e\030\001 \001(\t\022!\n\tsetpoints\030\002 \003(\0132\016.xbat.Setpoi"
+    "nt\"N\n\006Status\022\014\n\004code\030\001 \001(\005\022\017\n\007message\030\002 "
+    "\001(\t\022%\n\007details\030\003 \003(\0132\024.google.protobuf.A"
+    "ny\"\236\001\n\034BatchUpdateSetpointsResponse\022:\n\007r"
+    "esults\030\001 \003(\0132).xbat.BatchUpdateSetpoints"
+    "Response.Result\032B\n\006Result\022\014\n\004name\030\001 \001(\t\022"
+    "\033\n\005error\030\002 \001(\0132\014.xbat.Status\022\r\n\005value\030\003 "
+    "\001(\tb\006proto3"
 };
 static const ::_pbi::DescriptorTable* const descriptor_table_XLink_2eproto_deps[1] =
     {
@@ -659,7 +666,7 @@ static ::absl::once_flag descriptor_table_XLink_2eproto_once;
 const ::_pbi::DescriptorTable descriptor_table_XLink_2eproto = {
     false,
     false,
-    1377,
+    1411,
     descriptor_table_protodef_XLink_2eproto,
     "XLink.proto",
     &descriptor_table_XLink_2eproto_once,
@@ -2605,7 +2612,8 @@ inline PROTOBUF_NDEBUG_INLINE Event::Impl_::Impl_(
       : life_cycle_{visibility, arena, from.life_cycle_},
         guid_(arena, from.guid_),
         resource_id_(arena, from.resource_id_),
-        qaq_passthrough_(arena, from.qaq_passthrough_),
+        event_kind_(arena, from.event_kind_),
+        content_(arena, from.content_),
         _cached_size_{0} {}
 
 Event::Event(
@@ -2633,7 +2641,8 @@ inline PROTOBUF_NDEBUG_INLINE Event::Impl_::Impl_(
       : life_cycle_{visibility, arena},
         guid_(arena),
         resource_id_(arena),
-        qaq_passthrough_(arena),
+        event_kind_(arena),
+        content_(arena),
         _cached_size_{0} {}
 
 inline void Event::SharedCtor(::_pb::Arena* arena) {
@@ -2654,7 +2663,8 @@ inline void Event::SharedDtor() {
   ABSL_DCHECK(GetArena() == nullptr);
   _impl_.guid_.Destroy();
   _impl_.resource_id_.Destroy();
-  _impl_.qaq_passthrough_.Destroy();
+  _impl_.event_kind_.Destroy();
+  _impl_.content_.Destroy();
   _impl_.~Impl_();
 }
 
@@ -2668,7 +2678,8 @@ PROTOBUF_NOINLINE void Event::Clear() {
   _impl_.life_cycle_.Clear();
   _impl_.guid_.ClearToEmpty();
   _impl_.resource_id_.ClearToEmpty();
-  _impl_.qaq_passthrough_.ClearToEmpty();
+  _impl_.event_kind_.ClearToEmpty();
+  _impl_.content_.ClearToEmpty();
   ::memset(&_impl_.type_, 0, static_cast<::size_t>(
       reinterpret_cast<char*>(&_impl_.system_type_) -
       reinterpret_cast<char*>(&_impl_.type_)) + sizeof(_impl_.system_type_));
@@ -2683,15 +2694,15 @@ const char* Event::_InternalParse(
 
 
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
+const ::_pbi::TcParseTable<4, 8, 1, 59, 2> Event::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    10086, 56,  // max_field_number, fast_idx_mask
+    9, 120,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967184,  // skipmap
+    4294966800,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    7,  // num_field_entries
+    8,  // num_field_entries
     1,  // num_aux_entries
     offsetof(decltype(_table_), aux_entries),
     &_Event_default_instance_._instance,
@@ -2717,9 +2728,19 @@ const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
     // int32 system_type = 7;
     {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(Event, _impl_.system_type_), 63>(),
      {56, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_)}},
+    // string event_kind = 8;
+    {::_pbi::TcParser::FastUS1,
+     {66, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.event_kind_)}},
+    // string content = 9;
+    {::_pbi::TcParser::FastUS1,
+     {74, 63, 0, PROTOBUF_FIELD_OFFSET(Event, _impl_.content_)}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
+    {::_pbi::TcParser::MiniParse, {}},
   }}, {{
-    10086, 0, 1,
-    65534, 6,
     65535, 65535
   }}, {{
     // string GUID = 1;
@@ -2740,16 +2761,21 @@ const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
     // int32 system_type = 7;
     {PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kInt32)},
-    // bytes QAQ_Passthrough = 10086;
-    {PROTOBUF_FIELD_OFFSET(Event, _impl_.qaq_passthrough_), 0, 0,
-    (0 | ::_fl::kFcSingular | ::_fl::kBytes | ::_fl::kRepAString)},
+    // string event_kind = 8;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.event_kind_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // string content = 9;
+    {PROTOBUF_FIELD_OFFSET(Event, _impl_.content_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
   }}, {{
     {::_pbi::TcParser::GetTable<::xbat::EventState>()},
   }}, {{
-    "\12\4\13\0\0\0\0\0"
+    "\12\4\13\0\0\0\0\12\7\0\0\0\0\0\0\0"
     "xbat.Event"
     "GUID"
     "resource_id"
+    "event_kind"
+    "content"
   }},
 };
 
@@ -2805,10 +2831,20 @@ const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
             stream, this->_internal_system_type(), target);
   }
 
-  // bytes QAQ_Passthrough = 10086;
-  if (!this->_internal_qaq_passthrough().empty()) {
-    const std::string& _s = this->_internal_qaq_passthrough();
-    target = stream->WriteBytesMaybeAliased(10086, _s, target);
+  // string event_kind = 8;
+  if (!this->_internal_event_kind().empty()) {
+    const std::string& _s = this->_internal_event_kind();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Event.event_kind");
+    target = stream->WriteStringMaybeAliased(8, _s, target);
+  }
+
+  // string content = 9;
+  if (!this->_internal_content().empty()) {
+    const std::string& _s = this->_internal_content();
+    ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+        _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "xbat.Event.content");
+    target = stream->WriteStringMaybeAliased(9, _s, target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -2846,10 +2882,16 @@ const ::_pbi::TcParseTable<3, 7, 1, 34, 7> Event::_table_ = {
                                     this->_internal_resource_id());
   }
 
-  // bytes QAQ_Passthrough = 10086;
-  if (!this->_internal_qaq_passthrough().empty()) {
-    total_size += 3 + ::google::protobuf::internal::WireFormatLite::BytesSize(
-                                    this->_internal_qaq_passthrough());
+  // string event_kind = 8;
+  if (!this->_internal_event_kind().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_event_kind());
+  }
+
+  // string content = 9;
+  if (!this->_internal_content().empty()) {
+    total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                    this->_internal_content());
   }
 
   // int32 type = 3;
@@ -2897,8 +2939,11 @@ void Event::MergeImpl(::google::protobuf::Message& to_msg, const ::google::proto
   if (!from._internal_resource_id().empty()) {
     _this->_internal_set_resource_id(from._internal_resource_id());
   }
-  if (!from._internal_qaq_passthrough().empty()) {
-    _this->_internal_set_qaq_passthrough(from._internal_qaq_passthrough());
+  if (!from._internal_event_kind().empty()) {
+    _this->_internal_set_event_kind(from._internal_event_kind());
+  }
+  if (!from._internal_content().empty()) {
+    _this->_internal_set_content(from._internal_content());
   }
   if (from._internal_type() != 0) {
     _this->_internal_set_type(from._internal_type());
@@ -2934,7 +2979,8 @@ void Event::InternalSwap(Event* PROTOBUF_RESTRICT other) {
   _impl_.life_cycle_.InternalSwap(&other->_impl_.life_cycle_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.guid_, &other->_impl_.guid_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resource_id_, &other->_impl_.resource_id_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.qaq_passthrough_, &other->_impl_.qaq_passthrough_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.event_kind_, &other->_impl_.event_kind_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.content_, &other->_impl_.content_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(Event, _impl_.system_type_)
       + sizeof(Event::_impl_.system_type_)
@@ -3044,15 +3090,15 @@ const char* EventState::_InternalParse(
 
 
 PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1
-const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
+const ::_pbi::TcParseTable<3, 7, 0, 54, 2> EventState::_table_ = {
   {
     0,  // no _has_bits_
     0, // no _extensions_
-    6, 56,  // max_field_number, fast_idx_mask
+    7, 56,  // max_field_number, fast_idx_mask
     offsetof(decltype(_table_), field_lookup_table),
-    4294967232,  // skipmap
+    4294967168,  // skipmap
     offsetof(decltype(_table_), field_entries),
-    6,  // num_field_entries
+    7,  // num_field_entries
     0,  // num_aux_entries
     offsetof(decltype(_table_), field_names),  // no aux_entries
     &_EventState_default_instance_._instance,
@@ -3077,7 +3123,9 @@ const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
     // string suggest = 6;
     {::_pbi::TcParser::FastUS1,
      {50, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.suggest_)}},
-    {::_pbi::TcParser::MiniParse, {}},
+    // int64 timestamp_ms = 7;
+    {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EventState, _impl_.timestamp_ms_), 63>(),
+     {56, 63, 0, PROTOBUF_FIELD_OFFSET(EventState, _impl_.timestamp_ms_)}},
   }}, {{
     65535, 65535
   }}, {{
@@ -3099,6 +3147,9 @@ const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
     // string suggest = 6;
     {PROTOBUF_FIELD_OFFSET(EventState, _impl_.suggest_), 0, 0,
     (0 | ::_fl::kFcSingular | ::_fl::kUtf8String | ::_fl::kRepAString)},
+    // int64 timestamp_ms = 7;
+    {PROTOBUF_FIELD_OFFSET(EventState, _impl_.timestamp_ms_), 0, 0,
+    (0 | ::_fl::kFcSingular | ::_fl::kInt64)},
   }},
   // no aux_entries
   {{
@@ -3164,6 +3215,13 @@ const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
     target = stream->WriteStringMaybeAliased(6, _s, target);
   }
 
+  // int64 timestamp_ms = 7;
+  if (this->_internal_timestamp_ms() != 0) {
+    target = ::google::protobuf::internal::WireFormatLite::
+        WriteInt64ToArrayWithField<7>(
+            stream, this->_internal_timestamp_ms(), target);
+  }
+
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -3211,6 +3269,12 @@ const ::_pbi::TcParseTable<3, 6, 0, 54, 2> EventState::_table_ = {
         this->_internal_timestamp());
   }
 
+  // int64 timestamp_ms = 7;
+  if (this->_internal_timestamp_ms() != 0) {
+    total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+        this->_internal_timestamp_ms());
+  }
+
   // int32 status = 1;
   if (this->_internal_status() != 0) {
     total_size += ::_pbi::WireFormatLite::Int32SizePlusOne(
@@ -3250,6 +3314,9 @@ void EventState::MergeImpl(::google::protobuf::Message& to_msg, const ::google::
   }
   if (from._internal_timestamp() != 0) {
     _this->_internal_set_timestamp(from._internal_timestamp());
+  }
+  if (from._internal_timestamp_ms() != 0) {
+    _this->_internal_set_timestamp_ms(from._internal_timestamp_ms());
   }
   if (from._internal_status() != 0) {
     _this->_internal_set_status(from._internal_status());
