@@ -398,7 +398,8 @@ int main(int argc, char** argv) {
 
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
-    Xbat::Capacity::CapacityCheck::GetInstance().DevDetect();
+    Xbat::Capacity::CapacityCheck::GetInstance();
+    // Xbat::Capacity::CapacityCheck::GetInstance().DevDetect();
 
     if(0 == access("/proc/net/can",F_OK)){
         XbmUIV3 *ui = new XbmUIV3();
