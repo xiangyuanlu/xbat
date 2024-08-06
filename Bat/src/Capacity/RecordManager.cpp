@@ -15,17 +15,17 @@ Record::Record(const char* buf, int& index){
   index += sizeof(int64_t);
   memcpy(&tm_end, buf + index, sizeof(int64_t));
   index += sizeof(int64_t);
-  memcpy(&tm_len, buf + index, sizeof(int));
+  memcpy(&tm_len, buf + index, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(&volume, buf + index, sizeof(int));
+  memcpy(&volume, buf + index, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(&ip, buf + index, sizeof(int));
+  memcpy(&ip, buf + index, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(&v_group_stop, buf + index, sizeof(int));
+  memcpy(&v_group_stop, buf + index, sizeof(float));
   index += sizeof(float);
-  memcpy(&v_bat_min_stop, buf + index, sizeof(int));
+  memcpy(&v_bat_min_stop, buf + index, sizeof(float));
   index += sizeof(float);
-  memcpy(&reason, buf + index, sizeof(int));
+  memcpy(&reason, buf + index, sizeof(1));
   index += 1;
 }
 
@@ -36,17 +36,17 @@ int Record::InfoToChar(char* buf) {
   index += sizeof(int64_t);
   memcpy(buf + index, &tm_end, sizeof(int64_t));
   index += sizeof(int64_t);
-  memcpy(buf + index, &tm_len, sizeof(int));
+  memcpy(buf + index, &tm_len, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(buf + index, &volume, sizeof(int));
+  memcpy(buf + index, &volume, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(buf + index, &ip, sizeof(int));
+  memcpy(buf + index, &ip, sizeof(uint32_t));
   index += sizeof(uint32_t);
-  memcpy(buf + index, &v_group_stop, sizeof(int));
+  memcpy(buf + index, &v_group_stop, sizeof(float));
   index += sizeof(float);
-  memcpy(buf + index, &v_bat_min_stop, sizeof(int));
+  memcpy(buf + index, &v_bat_min_stop, sizeof(float));
   index += sizeof(float);
-  memcpy(buf + index, &reason, sizeof(int));
+  memcpy(buf + index, &reason, 1);
   index += 1;
   return index;
 }
@@ -77,7 +77,7 @@ RecordManager::RecordManager() {
     }
     delete buf;
   }
-  file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
+  file.Close();
 }
 
 
@@ -130,9 +130,8 @@ void RecordManager::SaveRecord() {
     for( auto &item : records_){
         len += item->InfoToChar(buffer + len);
     }
-    SPDLOG_ERROR("++++++ char len:{0}", len);
-    auto& cfg = Config::ConfigSystem::GetInstance();
 
+    auto& cfg = Config::ConfigSystem::GetInstance();
     string file = cfg.GetCapCheckFilePath();
 
     if (!FileTool::PathExists(file.c_str())) {
@@ -140,12 +139,11 @@ void RecordManager::SaveRecord() {
     }
 
     file += "CapcheckData";
-    if(FileTool::FileExists(file.c_str())){
-        FileTool::RemoveFile(file.c_str());
-    }
-    SPDLOG_ERROR("++++++ after remove file:{0}", file);
+    // if(FileTool::FileExists(file.c_str())){
+    //     FileTool::RemoveFile(file.c_str());
+    // }
 
-    auto saveFile = [=] (int len) {
+    auto saveFile = [&] (int len) {
         OSFile compress_file;
         compress_file.OpenNew(file.c_str());
         compress_file.Write(buffer, len);
@@ -153,8 +151,15 @@ void RecordManager::SaveRecord() {
         compress_file.Close();
     };
     // saveFile(len);
-    SPDLOG_ERROR("++++++ after save file:{0}", file);
 
+    auto save_fs = [&] (int len) {
+        std::ofstream outfile(file.c_str());
+        if(outfile.is_open()){
+            outfile.write(buffer,len);
+            outfile.close();
+        }
+    };
+    save_fs(len);
     delete []buffer;
 }
 
