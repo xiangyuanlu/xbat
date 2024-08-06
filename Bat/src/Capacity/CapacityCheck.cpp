@@ -1351,6 +1351,7 @@ void CapacityCheck::InitTelemetry() {
   return 0;
 }
 
+//CONSTRUCT
 void CapacityCheck::ConsCompleteEvent(int gno){
   int groupno = gno;
   if(-1 == gno || gno > 1){
@@ -1358,10 +1359,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
   }
 
   std::shared_ptr<Record> rd = RecordManager::GetInstance().GetLastRecord();
-        SPDLOG_DEBUG("++++++ after get record");
   if(nullptr != rd){
-        SPDLOG_DEBUG("++++++ record not null");
-
     auto cycle_cell = std::make_shared<EventState>(EventState{1,rd->tm_start,"cap check complete","","","",0});
     std::list<std::shared_ptr<EventState>> life_cycle;
     life_cycle.push_back(cycle_cell);
@@ -1452,6 +1450,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
     }
   std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
       "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", conjs.dump()});
+  SPDLOG_INFO("cap_check event construct");
   MetricManager::GetInstance().PushEvent(evt);
   }else{
     SPDLOG_ERROR("RecordManager get last record return nullptr");

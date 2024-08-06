@@ -1,6 +1,9 @@
 #include "Capacity/RecordManager.h"
 #include <ConfigSystem.h>
 #include <UtilFile.h>
+#include <spdlog/spdlog.h>
+#include <thread>
+#include <unistd.h>
 using namespace Xbat::Util;
 
 namespace Xbat {
@@ -59,10 +62,9 @@ RecordManager &RecordManager::GetInstance() {
 
 RecordManager::RecordManager() {
   auto& config = Config::ConfigSystem::GetInstance();
-
   //从文件读取实时告警
   OSFile file;
-  string recordFile = config.GetCapCheckFilePath() + "/CapcheckData";
+  string recordFile = config.GetCapCheckFilePath() + "CapcheckData";
   file.OpenNormal(recordFile.c_str(), false);
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
@@ -76,7 +78,6 @@ RecordManager::RecordManager() {
     delete buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
-//   FileTool::RemoveFile(recordFile.c_str());
 }
 
 
@@ -116,60 +117,60 @@ int RecordManager::DeleteRecord(int group, int64_t startT){
     return 0;
 }
 
+
 void RecordManager::SaveRecord() {
     int len = 0;
-    char *buf = new char[records_.size() * record_.Size() + 1];
-
-    for( auto &item : records_){
-        len += item->InfoToChar(buf + len);
+    int record_len = records_.size() * record_.Size() + 1;
+    SPDLOG_INFO("cap_check record buf_len:{0}", record_len);
+    char *buffer = new char[record_len];
+    if(nullptr == buffer){
+        SPDLOG_ERROR("cap_check record new buffer failed, need len:{0}", record_len);
     }
 
+    for( auto &item : records_){
+        len += item->InfoToChar(buffer + len);
+    }
+    SPDLOG_ERROR("++++++ char len:{0}", len);
     auto& cfg = Config::ConfigSystem::GetInstance();
+
     string file = cfg.GetCapCheckFilePath();
 
     if (!FileTool::PathExists(file.c_str())) {
         FileTool::MakeParentPath(file.c_str());
     }
-    if (buf != nullptr) {
-        file += "CapcheckData";
-        fstream out(file, ios::out | ios::binary);
-        if (out.is_open()) {
-            out.write(buf, len);
-            out.close();
-        }
-        delete buf;
-        buf = nullptr;
+
+    file += "CapcheckData";
+    if(FileTool::FileExists(file.c_str())){
+        FileTool::RemoveFile(file.c_str());
     }
-    len = 0;
+    SPDLOG_ERROR("++++++ after remove file:{0}", file);
+
+    auto saveFile = [=] (int len) {
+        OSFile compress_file;
+        compress_file.OpenNew(file.c_str());
+        compress_file.Write(buffer, len);
+        compress_file.Sync();
+        compress_file.Close();
+    };
+    // saveFile(len);
+    SPDLOG_ERROR("++++++ after save file:{0}", file);
+
+    delete []buffer;
 }
-
-
-// std::list<DischargeInfo> DischargeManager::GetDischarge(int group, int size, int num){
-//   std::list<DischargeInfo> ret;
-//   if(group >= XBAT_MAX_GROUP_NUM){
-//     return ret;
-//   }
-//   std::unique_lock<mutex> lk(mtx_);
-//   if(discharges_[group].empty()){
-//     return ret;
-//   }
-
-//   int iCount = 0;
-//   int start = (num - 1) * size;
-//   int end = num * size;
-//   for (auto &item : discharges_[group]) {
-//     iCount++;
-//     if (iCount <= start || iCount > end) {
-//       continue;
-//     }
-//     ret.push_back(item);
-//   }
-// }
 
 std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size, int num,const std::string& lg){
     std::list<std::shared_ptr<Record>> rt;
+
+    int iCount = 0;
+    int start = (num - 1) * size;
+    int end = num * size;
+
     for(auto& item : records_){
         if(item->group == group){
+            iCount++;
+            if (iCount <= start || iCount > end) {
+                continue;
+            }
             rt.push_back(item);
         }
     }

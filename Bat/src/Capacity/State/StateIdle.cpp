@@ -6,7 +6,8 @@ namespace Capacity {
 
 
 CapCheckStates StateIdle::Do(){
-    std::this_thread::sleep_for(3000ms);
+    std::this_thread::sleep_for(1000ms);
+    SPDLOG_INFO("------ in idle ---");
     return CapCheckStates::IDLE;
 }
 

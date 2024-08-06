@@ -236,10 +236,11 @@ void MqttClient::EventPublish() {
 
     for (;;) {
         if (!running_) break;
-        std::this_thread::sleep_for(100ms);
+        std::this_thread::sleep_for(200ms);
         std::shared_ptr<Capacity::Event> event_ptr = MetricManager::GetInstance().PopEvent();
         if (nullptr == event_ptr) continue;
         xbat::Event event_pb;
+        SPDLOG_INFO("mqtt after pop event");
         event_pb.set_guid(std::to_string(std::time(nullptr)));
         event_pb.set_resource_id(event_ptr->resource_id);
         event_pb.set_type(event_ptr->type);
@@ -260,7 +261,7 @@ void MqttClient::EventPublish() {
         auto size = event_pb.ByteSize();
         event_pb.SerializeToArray(event_buffer_, size);
         publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
-        SPDLOG_ERROR("mqtt publish_event {0} bytes", size);
+        SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
     }
 }
 

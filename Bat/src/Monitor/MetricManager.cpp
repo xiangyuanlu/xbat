@@ -13,6 +13,8 @@ int MetricManager::AddMetric(shared_ptr<Metric> m) {
   for (int i = 0; i < 16; i++) {
     if (auto q = mqArray_[i].lock()) {
       q->AddMetric(m);
+    }else{
+      break;
     }
   }
   return 0;
@@ -23,6 +25,8 @@ int MetricManager::AddTelemetry(shared_ptr<Telemetry> t) {
   for (int i = 0; i < 16; i++) {
     if (auto q = mqArray_[i].lock()) {
       q->AddTelemetry(t);
+    }else{
+      break;
     }
   }
   return 0;
@@ -32,6 +36,8 @@ int MetricManager::DelTelemetry(shared_ptr<Telemetry> t) {
   for (int i = 0; i < 16; i++) {
     if (auto q = mqArray_[i].lock()) {
       q->DelTelemetry(t);
+    }else{
+      break;
     }
   }
   if (mpTelemetry_.count(t->ID()) > 0) {
