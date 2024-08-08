@@ -2,6 +2,7 @@
 
 #include <Group.h>
 #include <XbatDefine.h>
+#include "Common.h"
 
 namespace Xbat {
 namespace Capacity {
@@ -25,6 +26,7 @@ public:
   float v_bat_min_stop = 0.0f;
   uint8_t reason = 0;
   string r_str;
+  CheckParam param;
 };
 //业务
 class RecordManager {
