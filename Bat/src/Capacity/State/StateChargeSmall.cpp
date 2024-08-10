@@ -24,7 +24,7 @@ CapCheckStates StateChargeSmall::Do(){
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CAP_CHARGE_SMALL because group is null");
         return CapCheckStates::CHARGE_SMALL;
     }
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min,r_max] = group->GetDataForCapCheck();
     //涓流充电
     float i_out_target = 0.01 * std_cap;
 
@@ -78,7 +78,7 @@ CapCheckStates StateChargeSmall::Do(){
 
     while(true){
 
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min,r_max] = group->GetDataForCapCheck();
         if((v_min >= 1.9  && 6 >=v_min) || v_min >= 11.4){
             SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I v_min >=11.4 || v_min > 1.9");
             return CapCheckStates::CHARGE_CONST_I;

@@ -43,7 +43,7 @@ CapCheckStates StateChargeConstI::Do(){
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I group null");
         return CapCheckStates::CHARGE_CONST_I;
     }
-    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+    auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min,r_max] = group->GetDataForCapCheck();
     //涓流充电
     float i_out_target = 0.2 * std_cap;
 
@@ -97,7 +97,7 @@ CapCheckStates StateChargeConstI::Do(){
 
     while(true){
 
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
  
     //单体电池的最大温度是否超标
         if(t_max > 85){
@@ -161,9 +161,9 @@ CapCheckStates StateChargeConstI::Do(){
             return CapCheckStates::CHARGE_CONST_I;
         }
         float dc_temp = dcm.GetMaxTemp();
-        SPDLOG_INFO("+++ after query temp:{}", dc_temp);
 
         float current_ai = Tool::MeasureCurrentAi(gno);
+        SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可
         if(v_charge_out >= 54 && 0.02 * std_cap >  current_ai){
             auto &dcm = DcManager::GetInstance();

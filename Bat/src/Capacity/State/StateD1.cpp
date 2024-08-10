@@ -267,7 +267,7 @@ void StateD1::ActionAfterFailure(){
     std::this_thread::sleep_for(100ms);
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
-    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
 }
 
 
@@ -277,7 +277,7 @@ CapCheckStates StateD1::Abort(){
     SPDLOG_ERROR("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;
-    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     CapacityCheck::GetInstance().ConsCompleteEvent();
     return CapCheckStates::IDLE;
 }

@@ -194,7 +194,7 @@ DebugStep();
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
         CapacityCheck::GetInstance().Invalidate(0);
 
-            auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+            auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
             //电池电压异常跌落
             if(v_level - v_min > 0.5){
                 SPDLOG_INFO("bat v too less v_level:{0}  v_min:{1}", v_level, v_min);
@@ -332,7 +332,7 @@ DebugStep();
             }
             if(r_max  > r_base * 1.5){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_R_ILL;
-                SPDLOG_INFO("--> CAP_CHARGE bat r_max:{0} > 1.5 * r_base:{1", r_max, r_base);
+                SPDLOG_INFO("--> CAP_CHARGE bat r_max:{0} > 1.5 * r_base:{1}", r_max, r_base);
                 ActionAfterFailure();
                 return CapCheckStates::CAP_CHARGE;      
             }

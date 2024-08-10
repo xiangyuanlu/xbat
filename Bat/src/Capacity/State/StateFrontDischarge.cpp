@@ -263,7 +263,7 @@ void StateFrontDischarge::ActionAfterFailure(){
     std::this_thread::sleep_for(5ms);
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
-    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
 }
 
 CapCheckStates StateFrontDischarge::Abort(){

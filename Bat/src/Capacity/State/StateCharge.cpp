@@ -45,7 +45,7 @@ CapCheckStates StateCharge::Do(){
     //等待温度
     while(true) {
         auto [t1_v, t2_v, relay_sts] = g3000_mgr.GetEnvData();
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min,r_max] = group->GetDataForCapCheck();
         float t_env = (t1_v + t2_v) / 2;
         v_bat_min = v_min;
         if(t_max > t_env + 1 ){
