@@ -1,19 +1,11 @@
 #=======================================================================================================================
 # Preamble
 #=======================================================================================================================
-cmake_minimum_required(VERSION 3.13 FATAL_ERROR)
-project(OpenXLSX VERSION 0.2.0 LANGUAGES CXX)
-set(CMAKE_DEBUG_POSTFIX d)
+cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
+project(OpenXLSX VERSION 0.4.1 LANGUAGES CXX)
+
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN YES)
-
-#=======================================================================================================================
-# Set project metadata
-#=======================================================================================================================
-set(PROJECT_VENDOR "Kenneth Troldal Balslev")
-set(PROJECT_CONTACT "kenneth.balslev@gmail.com")
-set(PROJECT_URL "https://github.com/troldal/OpenXLSX")
-set(PROJECT_DESCRIPTION "A C++17 library for reading, writing and modifying Excel spreadsheets")
 
 #=======================================================================================================================
 # Set C/C++ compiler version
@@ -21,7 +13,7 @@ set(PROJECT_DESCRIPTION "A C++17 library for reading, writing and modifying Exce
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(IGNORE_ME ${CMAKE_C_COMPILER})
+set(IGNORE_ME ${CMAKE_C_COMPILER}) # Suppress CMake warning message
 
 #=======================================================================================================================
 # Output Directories.
@@ -33,34 +25,38 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
 #=======================================================================================================================
 # Add build options
 #=======================================================================================================================
-option(CREATE_DOCS "Build library documentation (requires Doxygen and Graphviz/Dot to be installed)" OFF)
-option(BUILD_OBJECT_LIB "Build object library (not available in Xcode)" OFF)
-option(ENABLE_COMPACT_MODE "Build library in compact mode (slower, but uses less memory)" OFF)
-option(ENABLE_UNICODE_FILENAMES "Enable handling of files with non-ASCII filenames (only relevant on Windows)" OFF)
-option(BUILD_SAMPLES "Build sample programs" OFF)
-option(BUILD_TESTS "Build and run library tests" OFF)
-option(BUILD_BENCHMARKS "Build and run library benchmarks" OFF)
-option(ENABLE_COVERAGE "Enable GCC/Clang code coverage in Debug build (tests, benchmarks and samples will NOT build
-when this is enabled!)" OFF)
+option(OPENXLSX_CREATE_DOCS "Build library documentation (requires Doxygen and Graphviz/Dot to be installed)" ON)
+option(OPENXLSX_BUILD_SAMPLES "Build sample programs" OFF)
+option(OPENXLSX_BUILD_TESTS "Build and run library tests" OFF)
+option(OPENXLSX_BUILD_BENCHMARKS "Build and run library benchmarks" OFF)
+option(OPENXLSX_ENABLE_LIBZIP "Enable using libzip" OFF)
+
+#=======================================================================================================================
+# Add project configurations (#ifdef / #ifndef testable)
+#=======================================================================================================================
+if(WIN32)
+    set(OPENXLSX_ENABLE_NOWIDE ON)
+endif()
 
 #=======================================================================================================================
 # Add project subdirectories
 #=======================================================================================================================
-add_subdirectory(library)
+add_subdirectory(OpenXLSX)
 
-if(${CREATE_DOCS})
-    add_subdirectory(doxy)
+if(${OPENXLSX_CREATE_DOCS})
+    add_subdirectory(Documentation)
 endif()
 
-if(${BUILD_SAMPLES})
-    add_subdirectory(examples)
+if(${OPENXLSX_BUILD_SAMPLES})
+    add_subdirectory(Examples)
 endif()
 
-if(${BUILD_TESTS})
-    add_subdirectory(tests)
+if(${OPENXLSX_BUILD_TESTS})
+    add_subdirectory(Tests)
 endif()
 
-if(${BUILD_BENCHMARKS})
-    add_subdirectory(benchmark)
+if(${OPENXLSX_BUILD_BENCHMARKS})
+    add_subdirectory(Benchmarks)
 endif()
+
 
