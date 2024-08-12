@@ -58,9 +58,9 @@ bool ConfigTime::SetTimeZone(int time_zone) {
         int id = tableToml_["timezone"][i]["id"].value_or(0);
         if (id == time_zone) {
             string timezonePath = tableToml_["timezone"][i]["path"].value_or("");
-            string cmd = "ln -sf " + timezonePath + " /etc/localtime";
+            string cmd = "sudo ln -sf " + timezonePath + " /etc/localtime";
             system(cmd.c_str());
-            system("hwclock -uw");
+            system("sudo hwclock -uw");
             return true;
         }
     }

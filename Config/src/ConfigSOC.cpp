@@ -62,10 +62,10 @@ void ConfigSOC::ParseExl() {
 
             if (doc.workbook().sheetExists("放电时间")) {
                 auto cell = doc.workbook().worksheet("放电时间").cell(OpenXLSX::XLCellReference(0, "B"));
-                if (cell.valueType() == OpenXLSX::XLValueType::Empty) {
+                if (cell.value().type() == OpenXLSX::XLValueType::Empty) {
                     break;
                 }
-                auto tempStr = cell.value().asString();
+                auto tempStr = cell.value().getString();
                 m_dischargeTime = atoi(tempStr.c_str());
             }
         } while (false);
@@ -87,7 +87,7 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
     vector<float> vVct;
     for (int r = 2; r < row_count; r++) {
         auto cell_title = i_sheet.cell(r, 1);//i_sheet->getCell(r, 1);
-        if (cell_title.valueType() == OpenXLSX::XLValueType::Empty) {
+        if (cell_title.value().type() == OpenXLSX::XLValueType::Empty) {
             if (title_row == 0) {
                 continue;
             } else {
@@ -95,7 +95,7 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
             }
         }
 
-        string valueStr = cell_title.value().asString();
+        string valueStr = cell_title.value().getString();
         if (valueStr.compare("F.V/Time") == 0) {
             title_row = r;
             continue;
@@ -119,13 +119,13 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
     vector<string> timeVct;
     for (int l = 2; l < col_count; l++) {
         auto cell_time = i_sheet.cell(title_row, l);
-        if (cell_time.valueType() == OpenXLSX::XLValueType::Empty) {
+        if (cell_time.value().type() == OpenXLSX::XLValueType::Empty) {
             continue;
         }
 
-        string tempStr = cell_time.value().asString();
+        string tempStr = cell_time.value().getString();
         tempStr = StripRight(tempStr, " ");
-        tempStr = tempStr.length() == 0 ? cell_time.value().asString() : tempStr;
+        tempStr = tempStr.length() == 0 ? cell_time.value().getString() : tempStr;
         timeVct.push_back(tempStr);
     }
 
@@ -157,10 +157,10 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
         }
 
         auto cell_i = i_sheet.cell(j + title_row, i + 1);
-        if (cell_i.valueType() == OpenXLSX::XLValueType::Empty) {
+        if (cell_i.value().type() == OpenXLSX::XLValueType::Empty) {
             continue;
         }
-        string iStr = cell_i.value().asString();
+        string iStr = cell_i.value().getString();
         iter->I = atof(iStr.c_str());
         if (iter->I <= 0.000001 || iter->I > 1000) {
             m_parseResult = false;
@@ -179,14 +179,14 @@ void ConfigSOC::ParseV(OpenXLSX::XLDocument &doc) {
         auto cell_time = v_sheet.cell(r, 2);
         auto cell_v = v_sheet.cell(r, 3);
 
-        if (cell_time.valueType() == OpenXLSX::XLValueType::Empty ||
-        cell_v.valueType() == OpenXLSX::XLValueType::Empty) {
+        if (cell_time.value().type() == OpenXLSX::XLValueType::Empty ||
+        cell_v.value().type() == OpenXLSX::XLValueType::Empty) {
             continue;
         }
 
         SocParam param;
-        param.T = cell_time.value().asString();
-        param.V = atof(cell_v.value().asString().c_str());
+        param.T = cell_time.value().getString();
+        param.V = atof(cell_v.value().getString().c_str());
         if (param.V <= 0.000001) {
             m_parseResult = false;
             error_info = "截止电压数据表第" + to_string(r - 2) + "行电压有误";
@@ -230,11 +230,11 @@ void ConfigSOC::ParseT(OpenXLSX::XLDocument &doc) {
     }
     for (int r = 3; r <= row_count; r++) {
         auto cell_k = t_sheet.cell(r, 3);
-        if (cell_k.valueType() == OpenXLSX::XLValueType::Empty) {
+        if (cell_k.value().type() == OpenXLSX::XLValueType::Empty) {
             continue;
         }
 
-        string kStr = cell_k.value().asString();
+        string kStr = cell_k.value().getString();
         switch (r) {
             case 3:
                 m_k_small_1hr = atof(kStr.c_str());
