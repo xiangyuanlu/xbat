@@ -1074,6 +1074,9 @@ bool DcManager::InitDc(){
             std::this_thread::sleep_for(100ms);
             item.second->SetVoltageOutDefault(53.5);
             std::this_thread::sleep_for(100ms);
+            item.second->CloseIn();
+            std::this_thread::sleep_for(100ms);
+            item.second->CloseOut();
         }
     }
     {
@@ -1091,6 +1094,9 @@ bool DcManager::InitDc(){
             std::this_thread::sleep_for(100ms);
             item.second->SetVoltageOutDefault(53.5);
             std::this_thread::sleep_for(100ms);
+            item.second->CloseIn();
+            std::this_thread::sleep_for(100ms);
+            item.second->CloseOut();
         }
     }
     return rt;

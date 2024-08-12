@@ -5,6 +5,7 @@
 #include <ConfigGlobal.h>
 #include <math.h>
 #include <UtilString.h>
+#include <OpenXLSX.hpp>
 
 using json = nlohmann::json;
 using namespace std;
@@ -1547,15 +1548,16 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     string ip_str = Util::UtilString::IpToStr(ip_u);
 
     SPDLOG_ERROR("++++++++++++++++ ip_str:{0}  ip_u:{1}  ip:{2}", ip_str, ip_u, ip);
-  
-    RecordManager::GetInstance().RecordStart(gno, time(NULL), ip_u);
+      // CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);
+    int64_t tm = time(NULL);
+    check_info_[gno].time_start = tm;
+    RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::IDLE;
     group_no_ = gno;
     SPDLOG_ERROR("+++++++ after CapCheck");
-
 }
 
 void CapacityCheck::StopCheck(int gno){
@@ -1680,13 +1682,14 @@ CapCheckInfo& CapacityCheck::GetCheckInfo(int gno){
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = grp_mgr.GetGroup(gno);
     if (nullptr != group ){
-        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_max, t_min] = group->GetDataForCapCheck();
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
         check_info_[gno].v_group = gv;
         check_info_[gno].i_load = group->GetGroupILoad();
         // check_info_[gno].volume = std_cap;
         check_info_[gno].v_bat_min = v_min;
         check_info_[gno].t_bat_max = t_max;
         check_info_[gno].temp_inner = dc_mgr.GetMaxTemp();
+        check_info_[gno].check_failed_str = CapCheckFailedName[check_info_[gno].check_failed];
         //  SPDLOG_ERROR("++++++ temp_inner :{0}",check_info_[gno].temp_inner);
     }
     return check_info_[gno];
