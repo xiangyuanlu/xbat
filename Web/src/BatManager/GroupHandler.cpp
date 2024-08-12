@@ -2015,8 +2015,8 @@ void handleCapCheckCali(request& req, response& res) {
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
         int32_t gid = js["group"].get<int32_t>();
-        int32_t type = js["cali_type"].get<int32_t>();
-        int32_t index = js["sensor_index"].get<int32_t>();
+        int32_t type = js["type"].get<int32_t>();
+        int32_t index = js["index"].get<int32_t>();
         float value = 0;
         float value_new = 0;
 
@@ -2044,7 +2044,7 @@ void handleCapCheckCali(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-void handleCapCheckRecord(request& req, response& res) {
+void handleCapCheckRecordList(request& req, response& res) {
     int32_t page = req.get_query_value<int32_t>("page");
     int32_t size = req.get_query_value<int32_t>("size");
     int32_t group = req.get_query_value<int32_t>("group");
@@ -2074,15 +2074,25 @@ void handleCapCheckRecord(request& req, response& res) {
         auto rds = mgr.GetRecords(group,size, page);
         for(auto &r : rds){
             json js;
-            js["group"] = r->group;
-            js["time_start"] = r->tm_start;
-            js["time_stop"] = r->tm_end;
-            js["time_len"] = r->tm_len;
-            js["volume"] = r->volume;
-            js["ip"] = Util::UtilString::IpToStr(r->ip);
-            js["v_group_stop"] = r->v_group_stop;
-            js["v_bat_stop"] = r->v_bat_min_stop;
-            js["reason"] = r->reason;
+            json record;
+            record["group"] = r->group;
+            record["time_start"] = r->tm_start;
+            record["time_stop"] = r->tm_end;
+            record["time_len"] = r->tm_len;
+            record["volume"] = r->volume;
+            record["ip"] = Util::UtilString::IpToStr(r->ip);
+            record["v_group_stop"] = r->v_group_stop;
+            record["v_bat_stop"] = r->v_bat_min_stop;
+            record["reason"] = r->reason;
+            json param;
+            param["i_discharge"] = std::to_string(r->param.i_discharge);
+            param["vol_discharge"] = std::to_string(r->param.vol_discharge);
+            param["v_group_thr"] = std::to_string(r->param.v_group_thr);
+            param["v_bat_thr"] = std::to_string(r->param.v_bat_thr);
+            param["t_bat_thr"] = std::to_string(r->param.t_bat_thr);
+            param["time_discharge"] = std::to_string(r->param.time_discharge);
+            js["record"] = record;
+            js["param"] = param;
             jsList.push_back(js);
         }
     }
@@ -2092,6 +2102,45 @@ void handleCapCheckRecord(request& req, response& res) {
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
+
+void handleCapCheckRecordDetail(request& req, response& res) {
+    int64_t tm = req.get_query_value<int64_t>("time");
+
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+
+    json rJson;
+    json jsData;
+    json jsGroupList = json::array();
+    json jsBatList = json::array();
+
+    auto& mgr = Capacity::RecordManager::GetInstance();
+    auto groupvs = mgr.GetGroupVPoints(tm);
+    for(auto &r : groupvs){
+        json js;
+        js["v_bus"] = r->v_bus;
+        js["v_group"] = r->v_group;
+        js["time"] = r->tm;
+        jsGroupList.push_back(js);
+    }
+
+    auto batvs = mgr.GetBatVPoints(tm);
+    for(auto &r : batvs){
+        json js;
+        js["index"] = r->no;
+        js["v"] = r->v;
+        jsBatList.push_back(js);
+    }
+
+    jsData["GroupList"] = jsGroupList;
+    jsData["BatList"] = jsBatList;
+
+    rJson["data"] = jsData;
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 
 void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     if(nullptr == server){
@@ -2129,7 +2178,8 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history", handleCapCheckRecord,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/list", handleCapCheckRecordList,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/detail", handleCapCheckRecordDetail,log_user{});
     server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali,log_user{});
 }
 
