@@ -413,6 +413,7 @@ void StateDischarge::ActionAfterFailure(){
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
 
     RecordManager::GetInstance().RecordComplete(time(NULL), CapacityCheck::GetInstance().GetCheckInfo().check_failed);
@@ -443,6 +444,7 @@ CapCheckStates StateDischarge::AbortAction(){
     abort_ = false;
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);;
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().ConsCompleteEvent();

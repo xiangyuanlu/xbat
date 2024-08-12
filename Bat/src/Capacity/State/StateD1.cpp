@@ -253,6 +253,7 @@ void StateD1::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
     CapacityCheck::GetInstance().GetCheckInfo().alarm_d1 = "异常";
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();
 
@@ -273,6 +274,8 @@ void StateD1::ActionAfterFailure(){
 
 CapCheckStates StateD1::Abort(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     SPDLOG_ERROR("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
@@ -304,6 +307,8 @@ CapCheckStates StateD1::AbortAction(){
     Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     SPDLOG_ERROR("------------------> D1 -> IDLE abort is true");
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;

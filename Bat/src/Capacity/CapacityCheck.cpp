@@ -112,6 +112,15 @@ void CapacityCheck::InitTelemetry() {
     AddTelemetry(pid, "1_1005_0", "组1装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].temp_inner, 1);
     });
+    AddTelemetry(pid, "1_1005_0", "组1装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].temp_inner, 1);
+    });
+      AddTelemetry(pid, "1_10011_0", "组1组电压", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].v_group, 1);
+    });
+      AddTelemetry(pid, "1_10013_0", "组1在线端电压", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].v_bus, 1);
+    });
     AddTelemetry(pid, "2_1004_0", "组1操作指令返回结果", "int", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].rc_act, 1);
     });
@@ -753,6 +762,12 @@ void CapacityCheck::InitTelemetry() {
     AddTelemetry(pid, "1_2005_0", "组2装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].temp_inner, 1);
     });
+      AddTelemetry(pid, "1_20011_0", "组2组电压", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_group, 1);
+    });
+      AddTelemetry(pid, "1_20013_0", "组2在线端电压", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_bus, 1);
+    });
     AddTelemetry(pid, "2_2004_0", "组2操作指令返回结果", "int", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].rc_act, 1);
     });
@@ -1352,6 +1367,31 @@ void CapacityCheck::InitTelemetry() {
   return 0;
 }
 
+void CapacityCheck::UpdateCapCheckBatInfo(int gno){
+  int groupno = gno;
+  if(-1 == gno || gno > 1){
+    groupno = group_no_;
+  }
+
+  auto group = GroupManager::GetInstance().GetGroup(groupno);
+  if (nullptr != group ){
+      SPDLOG_ERROR("group get nullptr, group no is:{0}", groupno);
+      int b_size = group->GetBatsSize();
+      for (int i = 0; i < b_size; i++){
+        auto bat = group->GetBattery(i+1);
+        if (nullptr == bat){
+          SPDLOG_ERROR("bat get nullptr, group no is:{0}", i+1);
+          continue;
+        }
+        auto [v_bat, t_bat, r_bat, lmt_bat, lmrt_bat, r_up_bat, t_rate_bat] = bat->GetMeasureData();
+        check_info_[groupno].bat_info[i].v = v_bat;
+        check_info_[groupno].bat_info[i].t = t_bat;
+      }
+    }
+}
+
+
+
 //CONSTRUCT
 void CapacityCheck::ConsCompleteEvent(int gno){
   int groupno = gno;
@@ -1439,12 +1479,50 @@ void CapacityCheck::ConsCompleteEvent(int gno){
       dt["name"] = "0_18_1_2008_0";
       dt["value"] = std::to_string(rd->v_group_stop);
     }
+    json history = json::array();
+//终止时单体电压&电池组电压信息
+// groupno
+//get batsize
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = grp_mgr.GetGroup(groupno);
+    if (nullptr != group ){
+      int b_size = group->GetBatsSize();
+      for (int i = 0; i < b_size; i++){
+        string id_bat_v = "0_18_1_" + std::to_string(groupno+1) + "0" + std::to_string(i+1)  + "1_" +std::to_string(i+1) ;
+        SPDLOG_DEBUG("+++++++++++++ id_bat_v:{0}", id_bat_v);
+        float v = check_info_[groupno].bat_info[i].v;
+        json dh;
+        dh["resource_id"] = id_bat_v;
+        dh["value"] = v;
+        dh["timestamp"] = check_info_[groupno].time_stop;
+        history.push_back(dh);
+      }
+    }
+
+    string id_v_group = "0_18_1_" + std::to_string(groupno+1) + "0011_0";
+    string id_v_bus = "0_18_1_" + std::to_string(groupno+1) + "0013_0";
+    auto groupvs = Capacity::RecordManager::GetInstance().GetGroupVPoints(check_info_[groupno].time_start);
+
+    for(auto &r : groupvs){
+        json js;
+        js["resource_id"] = id_v_group;
+        js["value"] = r->v_group;
+        js["timestamp"] = r->tm;
+        history.push_back(js);
+
+        js["resource_id"] = id_v_bus;
+        js["value"] = r->v_bus;
+        js["timestamp"] = r->tm;
+        history.push_back(js);
+    }
 
     json conjs;
     //todo
     conjs["task_id"] = task_id;
     conjs["capacity_verification_parameters"] = params;
     conjs["capacity_verification_report_detail"] = details;
+    conjs["capacity_verification_history_data"] = history;
+
     std::string res_id = "0_18_2_1001_0";
     if(1 == groupno){
       res_id = "0_18_2_2001_0";
@@ -1452,6 +1530,8 @@ void CapacityCheck::ConsCompleteEvent(int gno){
   std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
       "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", conjs.dump()});
   SPDLOG_INFO("cap_check event construct");
+  SPDLOG_INFO("++++++ cap_check_event:{0}", conjs.dump());
+
   MetricManager::GetInstance().PushEvent(evt);
   }else{
     SPDLOG_ERROR("RecordManager get last record return nullptr");

@@ -42,6 +42,7 @@ class CapacityCheck{
     int GetGroupNo(){return group_no_;}
     int Invalidate(int mod);
     void ConsCompleteEvent(int gno = -1);
+    void UpdateCapCheckBatInfo(int gno = -1);
 
   private:
   //store State, key is CapCheckStates

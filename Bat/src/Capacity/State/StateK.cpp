@@ -417,6 +417,7 @@ void StateK::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
     int64_t tm = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = tm;
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     RecordManager::GetInstance().RecordComplete(tm, CapCheckFailed::SELF_CHECK_FAILED);
     SPDLOG_ERROR("++++++ after record complete");
     CapacityCheck::GetInstance().Invalidate(0);
@@ -430,6 +431,8 @@ CapCheckStates StateK::AbortAction(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
     abort_ = false;
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;

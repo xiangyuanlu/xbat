@@ -245,6 +245,8 @@ CapCheckStates StateFrontDischarge::Do(){
 
 void StateFrontDischarge::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().ConsCompleteEvent();
@@ -287,6 +289,8 @@ void StateFrontDischarge::Reset(){
 
 CapCheckStates StateFrontDischarge::AbortAction(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().Invalidate(0);
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().ConsCompleteEvent();
