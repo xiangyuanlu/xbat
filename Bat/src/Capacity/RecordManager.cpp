@@ -6,6 +6,11 @@
 #include <unistd.h>
 #include "csv.hpp"
 #include "Capacity/CapacityCheck.h"
+#include <OpenXLSX.hpp>
+#include <UtilTime.h>
+#include <stdlib.h>
+#include <GroupManager.h>
+#include <dirent.h>
 
 //   int group;
 //   int64_t tm_start = 0;
@@ -37,7 +42,15 @@ static const std::string COL_PARAM_V_B = "param_v_bat";
 static const std::string COL_PARAM_TEMP = "param_temp_bat";
 static const std::string COL_PARAM_TM = "param_tm";
 
+static const std::string COL_V_GROUP = "v_group";
+static const std::string COL_V_BUS = "v_bus";
+static const std::string COL_TIME = "time";
+
+static const std::string COL_INDEX = "no";
+static const std::string COL_V_BAT = "v_bat";
+
 using namespace Xbat::Util;
+using namespace OpenXLSX;
 
 namespace Xbat {
 namespace Capacity {
@@ -182,7 +195,25 @@ int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
     record_.group = gno;
     record_.tm_start = tm_s;
     record_.ip = ip;
+    record_.is_legal = true;
     record_.param = CapacityCheck::GetInstance().GetParam(gno);
+
+    std::string tm_str = Util::UtilTime::TimestampToString(tm_s,3);
+    rcd_file_ = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+
+    SPDLOG_INFO("cap_check record file creat:{0}", rcd_file_);
+
+    XLDocument doc;
+    doc.create(rcd_file_);
+    auto wbk = doc.workbook();
+    wbk.cloneSheet("Sheet1","Record");
+    wbk.cloneSheet("Sheet1","Group");
+    wbk.cloneSheet("Sheet1","Bat");
+    wbk.deleteSheet("Sheet1");
+    doc.save();
+    doc.close();
+    thread thd(&RecordManager::SavePoint, this);
+    thd.detach();
     return 0;
 }
 
@@ -196,11 +227,14 @@ int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, fl
 }
 
 int RecordManager::RecordComplete(int64_t tm_end, uint8_t rson){
-    record_.tm_end = tm_end;
-    record_.reason = rson;
-    auto rd = make_shared<Record>(record_);
-    records_.push_back(rd);
-    SaveRecord();
+    if(true == record_.is_legal){
+        record_.tm_end = tm_end;
+        record_.reason = rson;
+        auto rd = make_shared<Record>(record_);
+        records_.push_back(rd);
+        SaveRecordXlsx();
+        record_.is_legal =false;
+    }
     return 0;    
 }
 
@@ -236,67 +270,180 @@ void RecordManager::SaveRecord() {
     }
 }
 
-// void RecordManager::SaveRecord() {
-//     int len = 0;
-//     int record_len = records_.size() * record_.Size() + 1;
-//     SPDLOG_INFO("cap_check record buf_len:{0}", record_len);
-//     char *buffer = new char[record_len];
-//     if(nullptr == buffer){
-//         SPDLOG_ERROR("cap_check record new buffer failed, need len:{0}", record_len);
-//     }
+void RecordManager::SaveRecordXlsx(){
+    //记录开始就要有文件,还要核容过程中的组电压信息
+    if (!FileTool::FileExists(rcd_file_.c_str())) {
+        SPDLOG_ERROR("record file not exist file:{0}",rcd_file_);
+        return;
+    }
+    SPDLOG_INFO("------ save record to file :{0}",rcd_file_);
+    XLDocument doc;
+    doc.open(rcd_file_);
+    auto wks = doc.workbook().worksheet("Record");
+    wks.cell(XLCellReference("A1")).value() = COL_GROUP;
+    wks.cell(XLCellReference("B1")).value() = COL_TM_START;
+    wks.cell(XLCellReference("C1")).value() = COL_TM_END;
+    wks.cell(XLCellReference("D1")).value() = COL_TM_LEN;
+    wks.cell(XLCellReference("E1")).value() = COL_VOLUME;
+    wks.cell(XLCellReference("F1")).value() = COL_IP;
+    wks.cell(XLCellReference("G1")).value() = COL_V_G_STOP;
+    wks.cell(XLCellReference("H1")).value() = COL_V_B_STOP;
+    wks.cell(XLCellReference("I1")).value() = COL_REASON;
+    wks.cell(XLCellReference("J1")).value() = COL_PARAM_I;
+    wks.cell(XLCellReference("K1")).value() = COL_PARAM_VOL;
+    wks.cell(XLCellReference("L1")).value() = COL_PARAM_V_G;
+    wks.cell(XLCellReference("N1")).value() = COL_PARAM_V_B;
+    wks.cell(XLCellReference("O1")).value() = COL_PARAM_TEMP;
+    wks.cell(XLCellReference("P1")).value() = COL_PARAM_TM;
 
-//     for( auto &item : records_){
-//         len += item->InfoToChar(buffer + len);
-//     }
+    wks.row(2).values() = std::vector<double> {record_.group, record_.tm_start, record_.tm_end, record_.tm_len,
+        record_.volume, record_.ip, record_.v_group_stop, record_.v_bat_min_stop, record_.reason, record_.param.i_discharge,
+        record_.param.vol_discharge,record_.param.v_group_thr,record_.param.v_bat_thr, record_.param.t_bat_thr,
+        record_.param.time_discharge};
 
-//     auto& cfg = Config::ConfigSystem::GetInstance();
-//     string file = cfg.GetCapCheckFilePath();
+    wks = doc.workbook().worksheet("Bat");
+    wks.cell(XLCellReference("A1")).value() = COL_INDEX;
+    wks.cell(XLCellReference("B1")).value() = COL_V_BAT;
 
-//     if (!FileTool::PathExists(file.c_str())) {
-//         FileTool::MakeParentPath(file.c_str());
-//     }
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = grp_mgr.GetGroup(record_.group);
+    if(nullptr == group){
+        doc.save();
+        doc.close();
+    }
 
-//     file += "CapcheckData";
-//     // if(FileTool::FileExists(file.c_str())){
-//     //     FileTool::RemoveFile(file.c_str());
-//     // }
+    int b_size = group->GetBatsSize();
+    for(int i = 1; i <= b_size; i++){
+        auto bat = group->GetBattery(i);
+        if(nullptr != bat){
+            auto[vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] =
+            bat->GetMeasureData();
+            wks.row(i+1).values() = std::vector<double> {i, vValue_};
+        }else{
+            SPDLOG_ERROR("get bat nullptr group_no:{0}  bat_no:{1}",record_.group, i);
+        }
+    }
 
-//     auto saveFile = [&] (int len) {
-//         OSFile compress_file;
-//         compress_file.OpenNew(file.c_str());
-//         compress_file.Write(buffer, len);
-//         compress_file.Sync();
-//         compress_file.Close();
-//     };
-//     // saveFile(len);
+    doc.save();
+    doc.close();
+}
 
-//     auto save_fs = [&] (int len) {
-//         std::ofstream outfile(file.c_str());
-//         if(outfile.is_open()){
-//             outfile.write(buffer,len);
-//             outfile.close();
+// std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size, int num,const std::string& lg){
+//     std::list<std::shared_ptr<Record>> rt;
+
+//     int iCount = 0;
+//     int start = (num - 1) * size;
+//     int end = num * size;
+
+//     for(auto& item : records_){
+//         if(item->group == group){
+//             iCount++;
+//             if (iCount <= start || iCount > end) {
+//                 continue;
+//             }
+//             rt.push_back(item);
 //         }
-//     };
-//     save_fs(len);
-//     delete []buffer;
+//     }
+//     return rt;
 // }
+
 
 std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size, int num,const std::string& lg){
     std::list<std::shared_ptr<Record>> rt;
+    std::string r_path = Config::ConfigSystem::GetInstance().GetCapCheckFilePath();
+    XLDocument doc;
 
-    int iCount = 0;
-    int start = (num - 1) * size;
-    int end = num * size;
-
-    for(auto& item : records_){
-        if(item->group == group){
-            iCount++;
-            if (iCount <= start || iCount > end) {
+    std::vector<std::string> files;
+    struct dirent *diread;
+ 
+    DIR* dir= opendir(r_path.c_str());
+    if(dir != nullptr){
+        while((diread = readdir(dir)) != nullptr){
+            string f_n = diread->d_name;
+            if("xlsx" != f_n.substr(f_n.find_last_of(".")+1)){
                 continue;
             }
-            rt.push_back(item);
+            files.push_back(diread->d_name);
         }
+        closedir(dir);
     }
+
+    for(auto& f : files){
+        string f_path =r_path + f;
+        doc.open(f_path);
+        auto wks = doc.workbook().worksheet("Record");
+        int row_count = wks.rowCount();
+        int col_count = wks.columnCount();
+        SPDLOG_INFO("------ get cap_check record file :{0}  row:{1}  col:{2}",f,row_count,col_count);
+        if(row_count <2 || col_count < 15){
+            SPDLOG_ERROR("record file:{0} Record is too short", f_path);
+            continue;
+        }
+        Record record_tmp;
+        auto cell = wks.cell(2, 1);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.group = std::stoi(cell.value().getString());
+        }
+        cell = wks.cell(2, 2);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.tm_start = std::stoll(cell.value().getString());
+        }
+        cell = wks.cell(2, 3);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.tm_end = std::stoll(cell.value().getString());
+        }
+        cell = wks.cell(2, 4);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.tm_len = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 5);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.volume = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 6);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.ip = std::stoll(cell.value().getString());
+        }
+        cell = wks.cell(2, 7);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.v_group_stop = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 8);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.v_bat_min_stop = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 9);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.reason = std::stoi(cell.value().getString());
+        }
+        cell = wks.cell(2, 10);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.i_discharge = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 11);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.vol_discharge = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 12);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.v_group_thr = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 13);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.v_bat_thr = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 14);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.t_bat_thr = std::stof(cell.value().getString());
+        }
+        cell = wks.cell(2, 15);
+        if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+            record_tmp.param.time_discharge = std::stof(cell.value().getString());
+        }
+        auto rd = make_shared<Record>(record_tmp);
+        rt.push_back(rd);
+    }
+
     return rt;
 }
 
@@ -307,6 +454,107 @@ std::shared_ptr<Record> RecordManager::GetLastRecord(){
     return records_.back();
 }
 
+std::string RecordManager::GetRecordFile(){
+    return rcd_file_;
+}
+
+void RecordManager::SavePoint(){
+    auto &ins = CapacityCheck::GetInstance();
+
+    XLDocument doc;
+    doc.open(rcd_file_);
+    auto wks = doc.workbook().worksheet("Group");
+    wks.cell(XLCellReference("A1")).value() = COL_V_GROUP;
+    wks.cell(XLCellReference("B1")).value() = COL_V_BUS;
+    wks.cell(XLCellReference("C1")).value() = COL_TIME;
+    doc.save();
+    doc.close();
+
+    int index = 2;
+    while (record_.is_legal){
+        CapCheckInfo info =  ins.GetCheckInfo(record_.group);
+
+        time_t tm = std::time(nullptr);
+        doc.open(rcd_file_);
+        auto wks = doc.workbook().worksheet("Group");
+        wks.row(index++).values() = std::vector<double> {info.v_group, info.v_bus, (double)tm};
+        doc.save();
+        doc.close();
+        std::this_thread::sleep_for(60000ms); //一分钟一个点
+  }
+}
+
+std::list<std::shared_ptr<VoltagePoint>> RecordManager::GetGroupVPoints(int64_t tm){
+    std::list<std::shared_ptr<VoltagePoint>> list;
+
+    std::string tm_str = Util::UtilTime::TimestampToString(tm,3);
+    string file = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+    if (!FileTool::FileExists(file.c_str())) {
+        SPDLOG_ERROR("get group v, record file not exist file:{0}",file);
+        return list;
+    }
+    XLDocument doc;
+    doc.open(rcd_file_);
+    auto wks = doc.workbook().worksheet("Group");
+    int row_count = wks.rowCount();
+    int col_count = wks.columnCount();
+    for (int r = 2; r <= row_count; r++) {
+
+        float v_group = 0;
+        float v_bus = 0;
+        int64_t tm = 0;
+        auto cell1 = wks.cell(r, 1);//i_sheet->getCell(r, 1);
+        if (cell1.value().type() != OpenXLSX::XLValueType::Empty) {
+            v_group = std::stof(cell1.value().getString());
+        }
+        auto cell2 = wks.cell(r, 2);//i_sheet->getCell(r, 1);
+        if (cell2.value().type() != OpenXLSX::XLValueType::Empty) {
+            v_bus = std::stof(cell2.value().getString());
+        }
+        auto cell3 = wks.cell(r, 3);//i_sheet->getCell(r, 1);
+        if (cell3.value().type() != OpenXLSX::XLValueType::Empty) {
+            tm = strtoll(cell3.value().getString().c_str(),NULL,10);
+        }
+
+        std::shared_ptr<VoltagePoint> ptr = std::make_shared<VoltagePoint>(v_bus,v_group,tm);
+        list.push_back(ptr);
+    }
+    doc.close();
+}
+
+std::list<std::shared_ptr<VoltageBat>> RecordManager::GetBatVPoints(int64_t tm){
+    std::list<std::shared_ptr<VoltageBat>> list;
+
+    std::string tm_str = Util::UtilTime::TimestampToString(tm,3);
+    string file = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+    if (!FileTool::FileExists(file.c_str())) {
+        SPDLOG_ERROR("get bat v,record file not exist file:{0}",file);
+        return list;
+    }
+    XLDocument doc;
+    doc.open(rcd_file_);
+    auto wks = doc.workbook().worksheet("Bat");
+    int row_count = wks.rowCount();
+    int col_count = wks.columnCount();
+    for (int r = 2; r <= row_count ; r++) {
+
+        int no = 0;
+        float v = 0;
+        auto cell1 = wks.cell(r, 1);//i_sheet->getCell(r, 1);
+        if (cell1.value().type() != OpenXLSX::XLValueType::Empty) {
+            no = std::stoi(cell1.value().getString());
+        }
+        auto cell2 = wks.cell(r, 2);//i_sheet->getCell(r, 1);
+        if (cell2.value().type() != OpenXLSX::XLValueType::Empty) {
+            v = std::stof(cell2.value().getString());
+        }
+        std::shared_ptr<VoltageBat> ptr = std::make_shared<VoltageBat>(no,v);
+        list.push_back(ptr);
+    }
+    doc.close();
+}
+
+// VoltagePoint
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象
 }

@@ -19,15 +19,32 @@ public:
   int group;
   int64_t tm_start = 0;
   int64_t tm_end = 0;
-  uint32_t tm_len = 0;
-  uint32_t volume = 0;
+  float tm_len = 0;
+  float volume = 0;
   uint32_t ip = 0;
   float v_group_stop = 0.0f;
   float v_bat_min_stop = 0.0f;
   uint8_t reason = 0;
   string r_str;
+  bool is_legal = false;
   CheckParam param;
 };
+
+struct VoltagePoint{
+  public:
+    VoltagePoint(float vb, float vg, int64_t tt):v_bus(vb), v_group(vg), tm(tt){}
+    float v_bus;
+    float v_group;
+    int64_t tm;
+};
+
+struct VoltageBat{
+  public:
+    VoltageBat(int idx, float v_b):no(idx), v(v_b){}
+    int no;
+    float v;
+};
+
 //业务
 class RecordManager {
   private:
@@ -44,13 +61,20 @@ class RecordManager {
     int RecordComplete(int64_t tm_end, uint8_t rson);
     int DeleteRecord(int group, int64_t startT);
     void SaveRecord();
+    void SaveRecordXlsx();
     std::list<std::shared_ptr<Record>> GetRecords(int group, int size, int num,const std::string& lg = "zh-CN");
     std::shared_ptr<Record> GetLastRecord();
+    std::string GetRecordFile();
+    void SavePoint();
+    std::list<std::shared_ptr<VoltagePoint>> GetGroupVPoints(int64_t tm);
+    std::list<std::shared_ptr<VoltageBat>> GetBatVPoints(int64_t tm);
+
   private:
     std::mutex mtxRecord_;
     Record record_;
     std::list<std::shared_ptr<Record>> records_;
     std::string rcd_file_;
+    bool recording = false;
 };
 }  // namespace Xbat
 //初始化流程：从配置文件中读取组的配置信息，创建组对象
