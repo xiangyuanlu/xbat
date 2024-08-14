@@ -24,7 +24,7 @@ public:
 private:
     HistoryDataManager();
 
-    ~HistoryDataManager();
+    // ~HistoryDataManager();
 
     HistoryDataManager(const HistoryDataManager &) = delete;
 
@@ -48,7 +48,7 @@ private:
     int StorageTime_;//存储数据周期
     int StorageDays_;//存储数据天数
 
-    int BuffLen_;
+    int BuffLen_ = 1024*64;
     char* NormalBuf_;
 
     std::list<std::shared_ptr<InstDataUnit>> DataList_;

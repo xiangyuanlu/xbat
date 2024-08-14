@@ -19,6 +19,7 @@ public:
   float t_max;
   float t_level;
   float r_rate_max;
+  float r_max;
 };
 
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
@@ -79,7 +80,7 @@ class Group : public Transfer::Transaction {
   int GetGroupIndex();
 
   //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压,平均温度,内阻变化率最大值）
-  tuple<float, float, float, float, float, float, float,float, float> GetDataForCapCheck();
+  tuple<float, float, float, float, float, float, float,float, float, float> GetDataForCapCheck();
   Xbat::Config::GroupInfo GetGroupInfo(){return groupInfo_;};
   Xbat::Config::GroupParam GetGroupParam(){return groupParam_;};
   void CollectLimit();

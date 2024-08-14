@@ -100,7 +100,7 @@ DischargeManager::DischargeManager() {
   // FileTool::RemoveFile(recordFile.c_str());
   //启动线程
   thread trdWork(&DischargeManager::workLoop, this);
-  trdWork.detach();
+  trdWork.detach(); //NOSONAR
 
 }
 

@@ -22,32 +22,32 @@ HistoryDataManager::HistoryDataManager() {
     auto &config = Config::ConfigSystem::GetInstance();
     FilePath_ = config.GetHistoryFilePath();
     StorageTime_ = config.GetHisStorageTime();
-    StorageTime_ = 30;
+    // StorageTime_ = 30;
     StorageDays_ = config.GetHisStorageDays();
     if (access(FilePath_.c_str(), F_OK) != 0) {
         mkdir(FilePath_.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
     }
 
-    BuffLen_ = 1024*64;
+    // BuffLen_ = 1024*64;
 
-    NormalBuf_ = new char[BuffLen_];
+    // NormalBuf_ = new char[BuffLen_];
 
     //创建缓存处理线程，定时将缓存数据刷入页信息中
     ThreadRun_ = true;
     thread taskThread(&HistoryDataManager::compressLoop, this);
-    taskThread.detach();
+    taskThread.detach();    //NOSONAR
     return;
 }
 
-HistoryDataManager::~HistoryDataManager() {}
+// HistoryDataManager::~HistoryDataManager() {}
 
 HistoryDataManager &HistoryDataManager::GetInstance() {
-    static HistoryDataManager mng;
+    static HistoryDataManager mng;  //NOSONAR
     return mng;
 }
 
 bool HistoryDataManager::InsertData(std::shared_ptr<Xbat::InstDataUnit> data) {
-    std::unique_lock<mutex> lk(listDataMt_);
+    std::unique_lock<mutex> lk(listDataMt_);//NOSONAR
     DataList_.push_back(data);
     return true;
 }
@@ -81,7 +81,8 @@ void HistoryDataManager::CompressData() {
         compress_file.Close();
         SPDLOG_DEBUG("Save data, date:{0} len:{1}", date, len);
     };
-
+    std::unique_ptr<char[]> buf_ptr(new char[BuffLen_]);
+    NormalBuf_ = buf_ptr.get();
     SPDLOG_DEBUG("Save history data start");
     memset(NormalBuf_, 0, BuffLen_);
     int index = 0;

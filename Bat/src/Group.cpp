@@ -1325,6 +1325,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
+      
       if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
             chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
@@ -1332,7 +1333,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   }else{
         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
   }
-  if(chargeStatus_ !=  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE){
+  if(chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE){
     groupVValueLast_ = groupVValue_;
   }
 
@@ -1814,6 +1815,8 @@ float Group::GetCapVol(float i_load, float temp){
   if (soc_ == nullptr) {
     return 0;
   }
+
+  SPDLOG_DEBUG(" ++++++  before get all volume std_cap:{0}, i_load:{1}, temp:{2}", groupInfo_.std_cap,i_load,temp);
   return soc_->CountAllVol(groupInfo_.std_cap, i_load, temp);
 }
 
@@ -1920,6 +1923,7 @@ void Group::CollectLimit(){
   float v_max = -9999;
   float t_min = 9999;
   float r_rate_max = -9999;
+  float r_max = -9999;
 
   float v_total = 0.0f;
   float t_total = 0.0f;
@@ -1941,6 +1945,9 @@ void Group::CollectLimit(){
       if(t_max < t){
         t_max = t;
       }
+      if(r_max < r){
+        r_max = r;
+      }
       if(t_min > t){
         t_min = t;
       }
@@ -1959,11 +1966,12 @@ void Group::CollectLimit(){
   groupLimit_.t_level = t_total / count;
   groupLimit_.v_level = v_total / count;
   groupLimit_.r_rate_max = r_rate_max;
+  groupLimit_.r_max = r_max;
 }
 
-  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值）
-tuple<float, float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
-  return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min};
+  //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值, 温度最小,内组最大）
+tuple<float, float, float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
+  return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
 }
 
 }  // namespace Xbat
