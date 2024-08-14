@@ -105,7 +105,7 @@ DebugStep();
         time_t tm_now = std::time(NULL);
         float c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
-        float all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis)/3600.0f;
+        float all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);
@@ -161,7 +161,7 @@ DebugStep();
         tm_discharge = tm_now - tm_start;
         c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
-        all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis)/3600.0f;
+        all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);
@@ -175,7 +175,8 @@ DebugStep();
             return CapCheckStates::CAP_CHARGE;
         }
 
-        if(all_dis > c_param.vol_discharge){
+        if(all_dis > c_param.vol_discharge * 3600){
+        // if(all_dis > c_param.vol_discharge ){
             SPDLOG_INFO("discharge volume has been passed dis:{0} plan:{1}", all_dis, c_param.vol_discharge);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::DIS_VOLUME_ARRIVE;
             ActionAfterFailure();
@@ -241,7 +242,7 @@ DebugStep();
         tm_discharge = tm_now - tm_start;
         c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
-        all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis)/3600.0f;
+        all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);

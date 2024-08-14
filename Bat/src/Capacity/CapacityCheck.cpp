@@ -1375,7 +1375,6 @@ void CapacityCheck::UpdateCapCheckBatInfo(int gno){
 
   auto group = GroupManager::GetInstance().GetGroup(groupno);
   if (nullptr != group ){
-      SPDLOG_ERROR("group get nullptr, group no is:{0}", groupno);
       int b_size = group->GetBatsSize();
       for (int i = 0; i < b_size; i++){
         auto bat = group->GetBattery(i+1);
@@ -1387,6 +1386,8 @@ void CapacityCheck::UpdateCapCheckBatInfo(int gno){
         check_info_[groupno].bat_info[i].v = v_bat;
         check_info_[groupno].bat_info[i].t = t_bat;
       }
+    }else{
+      SPDLOG_ERROR("group get nullptr, no is:{0}", groupno);
     }
 }
 
@@ -1502,7 +1503,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
     string id_v_group = "0_18_1_" + std::to_string(groupno+1) + "0011_0";
     string id_v_bus = "0_18_1_" + std::to_string(groupno+1) + "0013_0";
     auto groupvs = Capacity::RecordManager::GetInstance().GetGroupVPoints(check_info_[groupno].time_start);
-
+    int cnt = 0;
     for(auto &r : groupvs){
         json js;
         js["resource_id"] = id_v_group;
@@ -1514,6 +1515,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
         js["value"] = r->v_bus;
         js["timestamp"] = r->tm;
         history.push_back(js);
+        cnt ++;
     }
 
     json conjs;
@@ -1527,12 +1529,13 @@ void CapacityCheck::ConsCompleteEvent(int gno){
     if(1 == groupno){
       res_id = "0_18_2_2001_0";
     }
-  std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
-      "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", conjs.dump()});
-  SPDLOG_INFO("cap_check event construct");
-  SPDLOG_INFO("++++++ cap_check_event:{0}", conjs.dump());
 
-  MetricManager::GetInstance().PushEvent(evt);
+    std::string cont_str = conjs.dump();
+    std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
+      "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", cont_str});
+      SPDLOG_INFO("cap_check event construct");
+      SPDLOG_INFO("++++++ cap_check_event group_cnt:{0}  len:{1}  event_str:{2}",cnt, cont_str.length() , cont_str);
+      MetricManager::GetInstance().PushEvent(evt);
   }else{
     SPDLOG_ERROR("RecordManager get last record return nullptr");
   }

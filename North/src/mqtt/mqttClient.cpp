@@ -259,9 +259,15 @@ void MqttClient::EventPublish() {
             state_pb->set_timestamp_ms(stat->timestamp_ms);
         }
         auto size = event_pb.ByteSize();
-        event_pb.SerializeToArray(event_buffer_, size);
-        publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
         SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
+
+        if (size >= sizeof(event_buffer_)) {
+            SPDLOG_ERROR("mqtt event to big :{0} bytes", size);
+        } else {
+            event_pb.SerializeToArray(event_buffer_, size);
+            publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
+            SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
+        }
     }
 }
 

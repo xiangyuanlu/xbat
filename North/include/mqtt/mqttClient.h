@@ -72,7 +72,7 @@ private:
     std::string token_;
 
     char buffer_[512 * 1024];
-    char event_buffer_[2 * 1024];
+    char event_buffer_[512 * 1024];
 
     bool sendAllTele_;
     int lastNorthTime_;

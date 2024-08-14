@@ -1105,6 +1105,7 @@ bool DcManager::InitDc(){
 
 
 bool DcManager::SwitchRoom(uint8_t v, bool isSync){
+    return true;
     bool rt = true;
     if( 0 == charge_dcdcs_.size()){
         return rt;

@@ -132,8 +132,6 @@ CapCheckStates StateD1::Do(){
                 return CapCheckStates::IDLE;
             }
             float temp = dcm.GetMaxTemp();
-            CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
-            CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_TRACE("after query temp :{0}", temp);
             std::this_thread::sleep_for(4000ms);
         }
@@ -166,6 +164,10 @@ CapCheckStates StateD1::Do(){
             return AbortAction();
         }
         float current_ai = Tool::MeasureCurrentAi(gno);
+
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
+        CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
+        CapacityCheck::GetInstance().Invalidate(0);
 
         if(false == dcm.QueryChargeCurrentOut()){
             ActionAfterFailure();
