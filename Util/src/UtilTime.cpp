@@ -32,7 +32,8 @@ string UtilTime::GetSystemTime() {
 
 bool UtilTime::SetSysTime(const string &cur_time) {
     //设置系统时钟,将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
-    Exec::Run("date -s \"" + cur_time + "\" && hwclock -uw");
+    Exec::Run("date -s \"" + cur_time + "\"");
+    Exec::Run("hwclock -uw");
     return true;
 }
 
@@ -84,6 +85,11 @@ string UtilTime::TimestampToString(time_t t,int nType){
         }
         case 2:{
             strftime(s, 32, "%H:%M:%S", p);
+            strTime = s;
+            break;
+        }
+        case 3:{
+            strftime(s, 32, "%Y%m%d%H%M%S", p);
             strTime = s;
             break;
         }

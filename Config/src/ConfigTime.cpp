@@ -58,9 +58,16 @@ bool ConfigTime::SetTimeZone(int time_zone) {
         int id = tableToml_["timezone"][i]["id"].value_or(0);
         if (id == time_zone) {
             string timezonePath = tableToml_["timezone"][i]["path"].value_or("");
-            string cmd = "sudo ln -sf " + timezonePath + " /etc/localtime";
+            string cmd = "ln -sf " + timezonePath + " /etc/localtime";
+            if(0 == access("/proc/net/can",F_OK)){
+                    cmd = "sudo " + cmd;
+            }
             system(cmd.c_str());
-            system("sudo hwclock -uw");
+            string hwcmd = "hwclock -uw";
+            if(0 == access("/proc/net/can",F_OK)){
+                    hwcmd = "sudo " + hwcmd;
+            }
+            system(hwcmd.c_str());
             return true;
         }
     }

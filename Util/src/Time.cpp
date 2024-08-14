@@ -84,7 +84,8 @@ bool CTime::SetTimeZone(const string &time_zone_file, int time_zone) {
 
 bool CTime::SetSysTime(const string &cur_time) {
   //设置系统时钟,将系统时钟同步到硬件时钟，系统重启后能够使用新的时间
-  Exec::Run("date -s \"" + cur_time + "\" && hwclock -uw");
+  Exec::Run("date -s \"" + cur_time + "\"");
+  Exec::Run("hwclock -uw");
   return true;
 }
 
