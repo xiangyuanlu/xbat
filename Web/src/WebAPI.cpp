@@ -33,7 +33,7 @@ static bool download_check(request &req, response &res){
     return false;
     }
 
-    if (url.find("alarm_threshold.csv") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("alarm_threshold.csv") != string::npos) {
         std::string lg = std::string( req.get_query_value("language"));
         handleExportThreshold(req, res, lg);
     }
@@ -41,18 +41,18 @@ static bool download_check(request &req, response &res){
         std::string lg = std::string( req.get_query_value("language"));
         handleCaliFile(req, res, lg);
     }
-    if (url.find("system_backup.tgz") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("system_backup.tgz") != string::npos) {
         HandleSystemBackup(req, res);
     }
-    if (url.find("history_alarm.csv") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("history_alarm.csv") != string::npos) {
         std::string lg = std::string( req.get_query_value("language"));
         HandleExportAlarm(req, res, lg);
     }
-    if (url.find("history_data.csv") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("history_data.csv") != string::npos) {
         std::string lg = std::string( req.get_query_value("language"));
         HandleExportHistory(req, res, lg);
     }
-    if (url.find("group_param.xlsx") != string::npos && nullptr != req.get_session().lock()) {
+    if (url.find("group_param.xlsx") != string::npos) {
         std::string lg = std::string( req.get_query_value("language"));
         handleExportParam(req, res);
     }

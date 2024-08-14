@@ -494,17 +494,17 @@ void handleExportParam(request& req, response& res) {
     int32_t gId = req.get_query_value<int32_t>("group");
 
     string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
-
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
+
     fileDir += "group_param.xlsx";
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-    if(nullptr == req.get_session().lock()){
-        return ;
-    }
+    // if(nullptr == req.get_session().lock()){
+    //     return ;
+    // }
     if (gId < 0 || gId >= XBAT_MAX_GROUP_NUM) {
         return;
     }
@@ -663,9 +663,9 @@ void handleExportThreshold(request& req, response& res,const std::string&lg) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-    if(nullptr == req.get_session().lock()) {
-        return;
-    }
+    // if(nullptr == req.get_session().lock()) {
+    //     return;
+    // }
     //string content = "组号,组电压上限,组电压下限,浮充电压上限,浮充电压下限,均充电压上限,放电电压下限,电压均衡度门限,温度上限,温度下限,";
     auto &language = ConfigLanguage::GetInstance();
     string content = language.Get(lg, "G_ALARM_THRESHOLD_A");
@@ -1264,9 +1264,9 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     if (access(fileDir.c_str(), F_OK) == 0) {
         remove(fileDir.c_str());
     }
-    if(nullptr == req.get_session().lock()){
-        return;
-    }
+    // if(nullptr == req.get_session().lock()){
+    //     return;
+    // }
     string context = "";
 
     auto &language = ConfigLanguage::GetInstance();
