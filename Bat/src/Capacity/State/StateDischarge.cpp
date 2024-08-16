@@ -105,6 +105,7 @@ DebugStep();
         time_t tm_now = std::time(NULL);
         float c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
         float all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
@@ -162,6 +163,7 @@ DebugStep();
         c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
         all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);
@@ -205,7 +207,7 @@ DebugStep();
                 return CapCheckStates::CAP_CHARGE;
             }
             if(t_max - t_level > 5){
-                SPDLOG_INFO("bat temp too high v_level:{0}  v_min:{1}", v_level, v_min);
+                SPDLOG_INFO("bat temp too high t_max:{0}  t_level:{1}", t_max, t_level);
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_T_ILL;
                 CapacityCheck::GetInstance().Invalidate(0);
                 ActionAfterFailure();
@@ -243,6 +245,8 @@ DebugStep();
         c_dis = (tm_now - tm_cap_last) * current_ai;
         tm_cap_last = tm_now;
         all_dis = CapacityCheck::GetInstance().GetCheckInfo().volume_dis + fabs(c_dis);
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
+
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);

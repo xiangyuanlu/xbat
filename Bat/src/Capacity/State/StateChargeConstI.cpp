@@ -35,6 +35,7 @@ CapCheckStates StateChargeConstI::Do(){
     float std_info_cap = g_info.std_cap;
 //todo 异常,停在该阶段
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
+    CapacityCheck::GetInstance().Invalidate(0);
 
     auto group = grp_mgr.GetGroup(gno);
     if(nullptr == group){
@@ -163,6 +164,9 @@ CapCheckStates StateChargeConstI::Do(){
         float dc_temp = dcm.GetMaxTemp();
 
         float current_ai = Tool::MeasureCurrentAi(gno);
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
+        CapacityCheck::GetInstance().Invalidate(0);
+
         SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可
         if(v_charge_out >= 54 && 0.02 * std_cap >  current_ai){
@@ -241,7 +245,7 @@ void StateChargeConstI::ActionAfterFailure(){
     // dcm.CloseChargeIn();
     // std::this_thread::sleep_for(100ms);
 
-    // CapacityCheck::GetInstance().Invalidate(0);
+    CapacityCheck::GetInstance().Invalidate(0);
 }
 
 CapCheckStates StateChargeConstI::AbortAction(){
