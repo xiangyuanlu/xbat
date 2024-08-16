@@ -310,6 +310,7 @@ void RecordManager::SaveRecordXlsx(){
     if(nullptr == group){
         doc.save();
         doc.close();
+        return;
     }
 
     int b_size = group->GetBatsSize();
