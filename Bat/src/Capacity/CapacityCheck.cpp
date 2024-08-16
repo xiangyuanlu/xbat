@@ -1356,7 +1356,7 @@ void CapacityCheck::InitTelemetry() {
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
     if (mod == 0) {
-      m = tele.second->GetterMetric(0);
+      m = tele.second->GetterMetric(valuePushMax_);
     } else {
       m = tele.second->GetterMetric();
     }
