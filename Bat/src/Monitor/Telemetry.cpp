@@ -38,7 +38,7 @@ Telemetry::Telemetry(string pid, string id, string name, string vType,
 }
 
 string Telemetry::ID() {  //标准id
-  if (pid_ == "project_root") {
+  if (pid_ == "project_root" ||  "orphan" == pid_) {
     return id_;
   }
   return pid_ + "_" + id_;

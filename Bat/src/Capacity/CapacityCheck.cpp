@@ -139,7 +139,7 @@ void CapacityCheck::InitTelemetry() {
                      sign = args;
                      return 0;
     });
-    AddTelemetry(pid, "task_id", "核容task_id", "string", "",
+    AddTelemetry("orphan", "task_id", "核容task_id", "string", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(task_id, 1); },
                  [&](string args) -> int {
                      task_id = args;
@@ -245,9 +245,9 @@ void CapacityCheck::InitTelemetry() {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
                      string ip = "192.168.0.1";
-                     CapCheck(1, ip);
+                     CapCheck(0, ip);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(0);
                    }
                   return 0;
     });
@@ -256,9 +256,9 @@ void CapacityCheck::InitTelemetry() {
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
-                     KdCheck(1);
+                     KdCheck(0);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(0);
                    }
                   return 0;
     });
