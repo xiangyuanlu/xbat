@@ -1490,7 +1490,6 @@ void CapacityCheck::ConsCompleteEvent(int gno){
       int b_size = group->GetBatsSize();
       for (int i = 0; i < b_size; i++){
         string id_bat_v = "0_18_1_" + std::to_string(groupno+1) + "0" + std::to_string(i+1)  + "1_" +std::to_string(i+1) ;
-        SPDLOG_DEBUG("+++++++++++++ id_bat_v:{0}", id_bat_v);
         float v = check_info_[groupno].bat_info[i].v;
         json dh;
         dh["resource_id"] = id_bat_v;
@@ -1645,7 +1644,7 @@ void CapacityCheck::CapCheck(int gno, string &ip){
 
 void CapacityCheck::StopCheck(int gno){
   if(nullptr != state_cur_){
-    state_cur_->Abort();
+    state_dest_idx_ = state_cur_->Abort();
   }
 }
 
