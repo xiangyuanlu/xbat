@@ -60,10 +60,16 @@ bool Network::SetNetwork(const string &ip, const string &mask, const string &gat
         string cur_gw = std::get<2>(GetNetWork());
         UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
         string cmd = "/sbin/ifconfig eth0 " + t_ip + " netmask " + t_mask;
+        if(0 == access("/proc/net/can",F_OK)){
+          cmd += "sudo ";
+        }
         Exec::Run(cmd);
 
         if (cur_gw.compare(t_gw.c_str()) != 0) {
             cmd = "/sbin/route add default gw " + t_gw + " dev eth0";
+        if(0 == access("/proc/net/can",F_OK)){
+          cmd += "sudo ";
+        }
             Exec::Run(cmd);
             cmd = "/sbin/route del default gw " + cur_gw;
             Exec::Run(cmd);
@@ -544,6 +550,10 @@ bool Network::SetBondStatus(int status) {
   auto rebootHandler = [&]() {
     std::this_thread::sleep_for(
         std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
+    string cmd = "reboot";
+    if(0 == access("/proc/net/can",F_OK)){
+      cmd = "sudo " + cmd;
+    }
     system("reboot");
   };
   std::thread rebootThread(rebootHandler);
