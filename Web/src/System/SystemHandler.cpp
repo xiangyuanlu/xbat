@@ -88,13 +88,34 @@ void handleNetWork(request& req, response& res) {
   bool bRet = true;
   if (req.get_method() == "GET") {
     json jsData;
-    auto data = Network::GetNetWork();
-    jsData["name"] = "eth0";
-    jsData["ip"] = std::get<0>(data);
-    jsData["mask"] = std::get<1>(data);
-    jsData["gateway"] = std::get<2>(data);
-    jsData["mac"] = std::get<3>(data);
-    rJson["data"] = jsData;
+    if(0 == access("/proc/net/can",F_OK)){
+      auto GetNetConfig = [&](const string &name) {
+        json ethJs;
+        ethJs["name"] = name;
+        // Network::CheckFile(name.c_str());
+        auto network = Network::GetNetWorkByName(name.c_str());
+        ethJs["ip"] = std::get<0>(network);
+        ethJs["mask"] = std::get<1>(network);
+        ethJs["gateway"] = std::get<2>(network);
+        ethJs["mac"] = std::get<3>(network);
+        jsData.push_back(ethJs);
+      };
+
+      GetNetConfig("bond0");
+      GetNetConfig("eth0");
+      GetNetConfig("eth1");
+      rJson["status"] = Network::GetBondStatus();
+      rJson["data"] = jsData;
+    }else{
+      auto data = Network::GetNetWork();
+      jsData["name"] = "eth0";
+      jsData["ip"] = std::get<0>(data);
+      jsData["mask"] = std::get<1>(data);
+      jsData["gateway"] = std::get<2>(data);
+      jsData["mac"] = std::get<3>(data);
+      rJson["data"] = jsData;
+    }
+
   } else {
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
@@ -106,10 +127,26 @@ void handleNetWork(request& req, response& res) {
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
     try {
-      string ip = js["ip"].get<string>();
-      string mask = js["mask"].get<string>();
-      string gateway = js["gateway"].get<string>();
-      bRet = Network::SetNetwork(ip, mask, gateway);
+        string sInterfaceId = js["name"];
+        string address = js["ip"];
+        string netmask = js["mask"];
+        string gateway = js["gateway"];
+        int status = js["status"];
+        if (sInterfaceId == "" || address == "" || netmask == "") {
+          rJson["error_code"] = "-1";
+          rJson["error_msg"] = "Failed";
+          res.set_status_and_content(status_type::ok, rJson.dump(),
+                                    req_content_type::json);
+          return;
+        }
+        if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
+          rJson["error_code"] = "00";
+          rJson["error_msg"] = "Okay";
+          res.set_status_and_content(status_type::ok, rJson.dump(),
+                                    req_content_type::json);
+          return;
+        }
+
       OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "CONFIG_NET"), r_addr,
                                   language.Get(lg, "CONFIG_NET"), language.Get(lg, "SUCCESS"), "");
     } catch (const std::exception& e) {
