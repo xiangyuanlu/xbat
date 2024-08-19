@@ -169,7 +169,6 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
     if (resultCount == 0) {
         return false;
     }
-    return true;
     int size = resultCount;
     if (size > pageSize) {
         size = pageSize;

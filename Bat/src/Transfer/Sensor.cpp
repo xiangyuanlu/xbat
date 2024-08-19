@@ -789,7 +789,7 @@ updateData_ = false;
     // SPDLOG_DEBUG("Collection V T I port:{0} addr:{1} group:{2}", port_, addr_, group_);
     if (addr_ >= 0x9000) {
         int cmd = 0x16;
-        int gvValue;
+        int gvValue = -9998;
         while (cnt++ < tryCnt) {
         if (Measure(cmd, 500, gvValue, false) == 0) {
             break;
@@ -798,7 +798,7 @@ updateData_ = false;
         gvValue_ = gvValue;
     } else if (addr_ >= 0x8000 && addr_ < 0x9000) {
         int cmd = 0x13;
-        int iValue;
+        int iValue = -9998;
         while (cnt++ < tryCnt) {
           if (Measure(cmd, 500, iValue, false) == 0) {
               break;

@@ -186,6 +186,7 @@ std::list<DischargeInfo> DischargeManager::GetDischarge(int group, int size, int
     }
     ret.push_back(item);
   }
+  return ret;
 }
 
 std::list<DischargeInfo> DischargeManager::GetHistory(int group, int sTime, int eTime, int size, int num){

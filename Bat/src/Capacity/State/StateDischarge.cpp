@@ -271,7 +271,6 @@ DebugStep();
         }
 
         auto soh_update = [&](){
-            CapacityCheck::GetInstance().GetCheckInfo().volume_dis ;
             int soh_tmp =(int) (CapacityCheck::GetInstance().GetCheckInfo().volume_dis / CapacityCheck::GetInstance().GetCheckInfo().volume * 100);
             CapacityCheck::GetInstance().GetCheckInfo().soh = soh_tmp;
             auto& configGroup = Config::ConfigGroup::GetInstance();

@@ -189,9 +189,8 @@ namespace Util {
     }
     SocketCanStatus SocketCan::Close()
     {
-
         close(m_socket);
-
+        return STATUS_OK;
     }
     const std::string & SocketCan::InterfaceName() const
     {

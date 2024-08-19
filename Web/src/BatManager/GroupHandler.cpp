@@ -266,7 +266,7 @@ void handleAddGroup(request& req, response& res) {
         }
         if (!isFind) delVct.push_back({tp, ta});
     }
-    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {//为了不影响遍历，此处等遍历完后再进行删除
+    for (; vctIndex < delVct.size(); vctIndex++) {//为了不影响遍历，此处等遍历完后再进行删除
         configGroup.DelGroupISensor(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
 
@@ -285,7 +285,7 @@ void handleAddGroup(request& req, response& res) {
         }
         if (!isFind) delVct.push_back({tp, ta});
     }
-    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {
+    for (; vctIndex < delVct.size(); vctIndex++) {
         configGroup.DelGroupVSensor(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
 

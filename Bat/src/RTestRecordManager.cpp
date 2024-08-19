@@ -86,7 +86,7 @@ RTestRecordManager::RTestRecordManager() {
       records_.push_back(info);
     }
     records_.sort(sortStartTime);
-    delete buf;
+    delete []buf;
   }
   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
   //不能删,删除后重启,就没数据了.
@@ -111,6 +111,7 @@ int RTestRecordManager::InsertRecord(const RTestRecode &info){
   //触发落盘
   lastSaveTime_ = 0;
   records_.sort(sortStartTime);
+  return 0;
 }
 
 int RTestRecordManager::DeleteRecord(int group, int64_t startTime){
@@ -225,7 +226,7 @@ void RTestRecordManager::workLoop() {
           out.write(buf, len);
           out.close();
         }
-        delete buf;
+        delete []buf;
         buf = nullptr;
       }
       len = 0;

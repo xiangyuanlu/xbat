@@ -71,7 +71,7 @@ Record::Record(const char* buf, int& index){
   index += sizeof(float);
   memcpy(&v_bat_min_stop, buf + index, sizeof(float));
   index += sizeof(float);
-  memcpy(&reason, buf + index, sizeof(1));
+  memcpy(&reason, buf + index, sizeof(uint8_t));
   index += 1;
 }
 

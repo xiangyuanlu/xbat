@@ -165,7 +165,7 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
         char *pFileBase = new char[file_size];
         if (!(osFile.Read(pFileBase, file_size))) {
             SPDLOG_ERROR("Read error.path:{0} size:{1}", filepath.c_str(), file_size);
-            delete pFileBase;
+            delete []pFileBase;
             continue;
         }
 
@@ -280,7 +280,7 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
             }
             file_offset += dLen;
         }
-        delete pFileBase;
+        delete []pFileBase;
     }
     jsonStr += R"(]}})";
     SPDLOG_DEBUG("SearchRecData end");
@@ -337,7 +337,7 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
         char *pFileBase = new char[file_size];
         if (!(osFile.Read(pFileBase, file_size))) {
             SPDLOG_ERROR("Read error.path:{0} size:{1}", filepath.c_str(), file_size);
-            delete pFileBase;
+            delete []pFileBase;
             continue;
         }
 
@@ -420,7 +420,7 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
             }
             file_offset += dLen;
         }
-        delete pFileBase;
+        delete []pFileBase;
     }
 
     SPDLOG_DEBUG("SearchRecData end");

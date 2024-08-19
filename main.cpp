@@ -79,12 +79,12 @@ int watchdog() {
     std::string lockName = cur_path + "watchdog.lock";
     lockfd = open(lockName.c_str() , O_WRONLY | O_CREAT | O_TRUNC, 0666);
     if (-1 == lockfd) {
-        fprintf(stderr, "Error opening lock file %s\n", lockName);
+        fprintf(stderr, "Error opening lock file %s\n", lockName.c_str());
         return EXIT_FAILURE;
     }
 
     if (flock(lockfd, LOCK_EX | LOCK_NB) != 0) {
-        fprintf(stderr, "Error locking file %s\n", lockName);
+        fprintf(stderr, "Error locking file %s\n", lockName.c_str());
         ::close(lockfd);
         return EXIT_FAILURE;
     }

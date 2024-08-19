@@ -877,31 +877,31 @@ bool DcManager::QueryChargeCurrentOut(){
 bool DcManager::QueryTemp(bool isSync){
     //beat heart quer temp, so no need to query
     return true;
-    bool rt = true;
-    {
-        std::lock_guard<std::mutex> lk(mtx_chs_);
-        for(auto &item : charge_dcdcs_){
-            auto ret_op = item.second->QueryTemp();
-            if(DcOpError::OP_SUCCESS != ret_op){
-            SPDLOG_ERROR("QueryTemp ch error ret :{0}", ret_op);
-                rt = false;
-                return rt;
-            }
-        }
-    }
-    {
-        std::lock_guard<std::mutex> lk(mtx_dischs_);
-        for(auto &item : discharge_dcdcs_){
-            auto ret_op = item.second->QueryTemp();
-            if(DcOpError::OP_SUCCESS != ret_op){
-            SPDLOG_ERROR("QueryTemp dis error ret :{0}", ret_op);
-                rt = false;
-                return rt;
-            }
-        }
-    }
+    // bool rt = true;
+    // {
+    //     std::lock_guard<std::mutex> lk(mtx_chs_);
+    //     for(auto &item : charge_dcdcs_){
+    //         auto ret_op = item.second->QueryTemp();
+    //         if(DcOpError::OP_SUCCESS != ret_op){
+    //         SPDLOG_ERROR("QueryTemp ch error ret :{0}", ret_op);
+    //             rt = false;
+    //             return rt;
+    //         }
+    //     }
+    // }
+    // {
+    //     std::lock_guard<std::mutex> lk(mtx_dischs_);
+    //     for(auto &item : discharge_dcdcs_){
+    //         auto ret_op = item.second->QueryTemp();
+    //         if(DcOpError::OP_SUCCESS != ret_op){
+    //         SPDLOG_ERROR("QueryTemp dis error ret :{0}", ret_op);
+    //             rt = false;
+    //             return rt;
+    //         }
+    //     }
+    // }
 
-    return rt;
+    // return rt;
 }
 
 float DcManager::GetMaxTemp(){
@@ -1106,21 +1106,21 @@ bool DcManager::InitDc(){
 
 bool DcManager::SwitchRoom(uint8_t v, bool isSync){
     return true;
-    bool rt = true;
-    if( 0 == charge_dcdcs_.size()){
-        return rt;
-    }
-    std::lock_guard<std::mutex> lk(mtx_chs_);
-    for(auto &item : charge_dcdcs_){
-        item.second->SwitchRoom(v);
-        break;
-        // if(DcOpError::OP_SUCCESS != item.second->SwitchRoom(v)){
-        //     rt = false;
-        //     return rt;
-        // }
-    }
-    std::this_thread::sleep_for(5000ms);
-    return rt;
+    // bool rt = true;
+    // if( 0 == charge_dcdcs_.size()){
+    //     return rt;
+    // }
+    // std::lock_guard<std::mutex> lk(mtx_chs_);
+    // for(auto &item : charge_dcdcs_){
+    //     item.second->SwitchRoom(v);
+    //     break;
+    //     // if(DcOpError::OP_SUCCESS != item.second->SwitchRoom(v)){
+    //     //     rt = false;
+    //     //     return rt;
+    //     // }
+    // }
+    // std::this_thread::sleep_for(5000ms);
+    // return rt;
 }
 
 tuple<int,int> DcManager::GetDcCount(){
