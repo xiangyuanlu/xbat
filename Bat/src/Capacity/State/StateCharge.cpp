@@ -27,19 +27,14 @@ CapCheckStates StateCharge::Do(){
     SPDLOG_INFO("+++ close discharge out");
     bool ret = dcm.CloseDischargeOut();
     if(false == ret){
-        ActionAfterFailure();
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL close discharge out return false");
-        return CapCheckStates::CHARGE_SMALL;
+        return ActionAfterFailure();
     }
-
-
-
 
     auto group = GroupManager::GetInstance().GetGroup(gno);
     if(nullptr == group){
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL group get nullptr");
-        ActionAfterFailure();
-        return CapCheckStates::CHARGE_SMALL;
+        return ActionAfterFailure();
     }
     float v_bat_min = 9999;
     //等待温度
@@ -60,9 +55,8 @@ CapCheckStates StateCharge::Do(){
     ret = dcm.QueryVoltageInCharge();
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
-        ActionAfterFailure();
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge in vol return false");
-        return CapCheckStates::CHARGE_SMALL;
+        return ActionAfterFailure();
     }
     float v_bus = dcm.GetChargeVolIn();
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
@@ -74,9 +68,8 @@ CapCheckStates StateCharge::Do(){
     ret = dcm.QueryVoltageOutCharge();
     if(false == ret){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
-        ActionAfterFailure();
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge out vol return false");
-        return CapCheckStates::CHARGE_SMALL;
+        return ActionAfterFailure();
     }
     float v_charge_out = dcm.GetChargeVolOut();
     //todo invalidate
@@ -93,13 +86,12 @@ CapCheckStates StateCharge::Do(){
         SPDLOG_INFO("------------------------>  state switch to CHARGE_CONST_I");
     }
 
-    ActionAfterFailure();
-    return CapCheckStates::IDLE;
+    return ActionAfterFailure();
 }
 
 CapCheckStates StateCharge::Abort(){
     abort_ = true;
-    return CapCheckStates::IDLE;
+    return CapCheckStates::CHARGE_SMALL;
 }
 
 CapCheckStates StateCharge::GetState(){
@@ -118,7 +110,7 @@ void StateCharge::Reset(){
     // return CapCheckStates::IDLE;
 }
 
-void StateCharge::ActionAfterFailure(){
+CapCheckStates StateCharge::ActionAfterFailure(){
     // CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     // Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
     // std::this_thread::sleep_for(5ms);
@@ -129,10 +121,12 @@ void StateCharge::ActionAfterFailure(){
     // auto &dcm = DcManager::GetInstance();
     // dcm.CloseDischargeIn();
     // dcm.CloseDischargeOut();
+    return CapCheckStates::CHARGE_SMALL;
 }
 
 CapCheckStates StateCharge::AbortAction(){
-    return CapCheckStates::IDLE;
+    abort_ = false;
+    return CapCheckStates::CHARGE_SMALL;
 }
 
 }

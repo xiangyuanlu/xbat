@@ -15,8 +15,9 @@ public:
 
     void Clear() override;
     void Reset() override;
-    void ActionAfterFailure();
+    CapCheckStates ActionAfterFailure();
     CapCheckStates AbortAction() override;
+    void ExitAction();
 
 private:
     std::weak_ptr<CapacityCheck> capcheck_;

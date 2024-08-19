@@ -15,7 +15,7 @@ public:
     void SetCapCheck(std::shared_ptr<CapacityCheck> cc) override;
     void Clear() override;
     void Reset() override;
-    void ActionAfterFailure();
+    CapCheckStates ActionAfterFailure();
     CapCheckStates AbortAction() override;
 
 private:

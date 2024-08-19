@@ -375,7 +375,7 @@ CapCheckStates StateK::Do(){
 
 //return the dst state
 CapCheckStates StateK::Abort(){
-    SPDLOG_INFO("------ set abort");
+    SPDLOG_INFO("++++++ recv abort");
     abort_ = true;
     return CapCheckStates::IDLE;
 }
@@ -397,34 +397,33 @@ void StateK::Reset(){
 }
 
 CapCheckStates StateK::ActionAfterFailure(){
+    SPDLOG_INFO("------------------> K1K2 -> IDLE check failed");
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
     CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-    int64_t tm = time(NULL);
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = tm;
-    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
-    RecordManager::GetInstance().RecordComplete(tm, CapCheckFailed::SELF_CHECK_FAILED);
-    SPDLOG_ERROR("++++++ after record complete");
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
-    SPDLOG_ERROR("++++++ after record Invalidate");
-    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     CapacityCheck::GetInstance().ConsCompleteEvent();
-    SPDLOG_ERROR("++++++ after record ConsCompleteEvent");
     return CapCheckStates::IDLE;
 }
 
 CapCheckStates StateK::AbortAction(){
-    return ActionAfterFailure();
-    // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    // RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
-    // SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
-    // CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
-    // CapacityCheck::GetInstance().Invalidate(0);
-    // abort_ = false;
-    // CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
-    // CapacityCheck::GetInstance().ConsCompleteEvent();
-    // return CapCheckStates::CAP_CHARGE;
+    SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    CapacityCheck::GetInstance().Invalidate(0);
+    CapacityCheck::GetInstance().ConsCompleteEvent();
+    abort_ = false;
+    return CapCheckStates::IDLE;
 }
+
+void StateK::ExitAction(){
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
+}
+
 
 }
 }
