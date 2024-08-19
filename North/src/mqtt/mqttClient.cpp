@@ -205,6 +205,7 @@ void MqttClient::MetricPublish() {
             vp->set_timestamp(m->Time());
             vp->set_status(m->State());
             vp->set_value(m->ValueTxt());
+            // SPDLOG_DEBUG(" ++++++ mqtt_push id:{0}  value:{1}", m->ID(), m->ValueTxt());
             num++;
             if (num > 1000) {
                 auto size = vb.ByteSize();
