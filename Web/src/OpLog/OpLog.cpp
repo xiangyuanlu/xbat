@@ -73,6 +73,7 @@ void OpLog::WriteOpLog(S_OpLog &op) {
 }
 
 void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
+    return;
     auto opLogFunc = [&]() {
         S_OpLog op;
         struct tm now_st;
