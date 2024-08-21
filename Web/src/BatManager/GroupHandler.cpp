@@ -1427,8 +1427,8 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
                             language.Get(lg, "EXPORT"), language.Get(lg, "FAILED"), "");
             return;
     }
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
-                            language.Get(lg, "EXPORT"), language.Get(lg, "SUCCESS"), "");
+    // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
+    //                         language.Get(lg, "EXPORT"), language.Get(lg, "SUCCESS"), "");
 }
 
 void handleCaliFile(request& req, response& res, const std::string&lg) {

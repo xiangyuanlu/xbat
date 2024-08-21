@@ -74,31 +74,30 @@ void OpLog::WriteOpLog(S_OpLog &op) {
 
 void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
     return;
-    auto opLogFunc = [&]() {
-        S_OpLog op;
-        struct tm now_st;
-        op.user = user;
-        op.module_name = module_n;
-        op.type = type;
-        time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
-        std::stringstream ss;
-        localtime_r(&now, &now_st);
-        ss <<put_time(&now_st, "%F %T");
-        op.time = ss.str();
-        op.desc = desc;
-        op.result = result;
-        op.ip = ip;
-        op.args = args;
-        int pos = ip.find_first_of(":");
-        if (pos != string::npos){
-            op.ip = ip.substr(pos + 1);
-        }
-
-        WriteOpLog(op);
-    };
-    thread t(opLogFunc);
-    t.detach();
-    return;
+    // auto opLogFunc = [&]() {
+    //     S_OpLog op;
+    //     struct tm now_st;
+    //     op.user = user;
+    //     op.module_name = module_n;
+    //     op.type = type;
+    //     time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
+    //     std::stringstream ss;
+    //     localtime_r(&now, &now_st);
+    //     ss <<put_time(&now_st, "%F %T");
+    //     op.time = ss.str();
+    //     op.desc = desc;
+    //     op.result = result;
+    //     op.ip = ip;
+    //     op.args = args;
+    //     int pos = ip.find_first_of(":");
+    //     if (pos != string::npos){
+    //         op.ip = ip.substr(pos + 1);
+    //     }
+    //     WriteOpLog(op);
+    // };
+    // thread t(opLogFunc);
+    // t.detach();
+    // return;
 }
 
 bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
