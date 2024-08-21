@@ -300,7 +300,7 @@ int ConfigGroup::AddGroup(int groupId) {
   group.insert_or_assign("groupVSensor", std::forward<toml::array>(groupVSensor));
 
   auto pos = groupArr->begin();
-  for (pos; pos != groupArr->end(); pos++) {
+  for (; pos != groupArr->end(); pos++) {
     if ((*(pos->as_table()))["id"].value_or(0) > groupId) {
       break;
     }
@@ -327,7 +327,7 @@ int ConfigGroup::DelGroup(int groupId) {
   }
 
   auto pos = groupArr->begin();
-  for (pos; pos != groupArr->end(); pos++) {
+  for (; pos != groupArr->end(); pos++) {
     if ((*(pos->as_table()))["id"].value_or(0) == groupId) {
       groupArr->erase(pos);
       break;
@@ -355,7 +355,7 @@ int ConfigGroup::AddGroupBattery(int groupId, int port, int addr) {
   bat.is_inline(true);
 
   auto pos = batArr->begin();
-  for (pos; pos != batArr->end(); pos++) {
+  for (; pos != batArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port) {
@@ -389,7 +389,7 @@ int ConfigGroup::DelGroupBattery(int groupId, int port, int addr) {
   }
 
   auto pos = batArr->begin();
-  for (pos; pos != batArr->end(); pos++) {
+  for (; pos != batArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port && ta == addr) {
@@ -417,7 +417,7 @@ int ConfigGroup::AddGroupISensor(int groupId, int port, int addr) {
   sensor.is_inline(true);
 
   auto pos = sensorArr->begin();
-  for (pos; pos != sensorArr->end(); pos++) {
+  for (; pos != sensorArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port) {
@@ -451,7 +451,7 @@ int ConfigGroup::DelGroupISensor(int groupId, int port, int addr) {
   }
 
   auto pos = sensorArr->begin();
-  for (pos; pos != sensorArr->end(); pos++) {
+  for (; pos != sensorArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port && ta == addr) {
@@ -479,7 +479,7 @@ int ConfigGroup::AddGroupVSensor(int groupId, int port, int addr) {
   sensor.is_inline(true);
 
   auto pos = sensorArr->begin();
-  for (pos; pos != sensorArr->end(); pos++) {
+  for (; pos != sensorArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port) {
@@ -513,7 +513,7 @@ int ConfigGroup::DelGroupVSensor(int groupId, int port, int addr) {
   }
 
   auto pos = sensorArr->begin();
-  for (pos; pos != sensorArr->end(); pos++) {
+  for (; pos != sensorArr->end(); pos++) {
     int tp = (*(pos->as_table()))["port"].value_or(0);
     int ta = (*(pos->as_table()))["addr"].value_or(0);
     if (tp == port && ta == addr) {

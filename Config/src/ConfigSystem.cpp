@@ -86,7 +86,7 @@ int ConfigSystem::AddWhiteList(string start_ip, string end_ip) {
     }
 
     auto w = arr->begin();
-    for (w; w != arr->end(); w++) {
+    for (; w != arr->end(); w++) {
         string s_ip = (*(w->as_table()))["start_ip"].value_or("");
         string e_ip = (*(w->as_table()))["end_ip"].value_or("");
         if (s_ip == start_ip && e_ip == end_ip) {
@@ -111,7 +111,7 @@ int ConfigSystem::ModWhiteList(string new_sIp, string new_eIp, string old_sIp, s
     }
 
     auto wIp = arr->begin();
-    for (wIp; wIp != arr->end(); wIp++) {
+    for (; wIp != arr->end(); wIp++) {
         string s_ip = (*(wIp->as_table()))["start_ip"].value_or("");
         string e_ip = (*(wIp->as_table()))["end_ip"].value_or("");
         if (s_ip == old_sIp && e_ip == old_eIp) {
@@ -135,7 +135,7 @@ int ConfigSystem::DelWhiteList(string start_ip, string end_ip) {
     }
 
     auto wIp = arr->begin();
-    for (wIp; wIp != arr->end(); wIp++) {
+    for (; wIp != arr->end(); wIp++) {
         string s_ip = (*(wIp->as_table()))["start_ip"].value_or("");
         string e_ip = (*(wIp->as_table()))["end_ip"].value_or("");
         if (s_ip == start_ip && e_ip == end_ip) {

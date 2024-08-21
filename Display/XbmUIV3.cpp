@@ -945,6 +945,7 @@ XbmUIV3::XbmUIV3()
                 dgAlarmDG->AddItem(line1,line2);
             }
             }
+            return "dummy";
         });
     winAlarmDG->AddWidget(dgAlarmDG);
 
@@ -1035,6 +1036,7 @@ XbmUIV3::XbmUIV3()
             }
             return SUCCESS;
         }
+        return "dummy";
     });
     dgGroupInfo->SetMaxXY(3,-1);
     winGroupInfo->AddWidget(dgGroupInfo);

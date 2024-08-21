@@ -130,7 +130,7 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
     }
 
     list<SocParam>::iterator iter = m_socParam.begin();
-    for (iter; iter != m_socParam.end(); iter++) {
+    for (; iter != m_socParam.end(); iter++) {
         int i = 0, j = 0;
         bool isFind = false;
         for (; i < timeVct.size(); i++) {
@@ -271,7 +271,7 @@ float ConfigSOC::CountAllVol(float vol_std, float i_load, float env_t) {
     SocParam hParam;
     SocParam mParam;
     list<SocParam>::iterator iter = m_socParam.begin();
-    for (iter; iter != m_socParam.end(); iter++) {
+    for (; iter != m_socParam.end(); iter++) {
         if (iter->I > i_load && iter->I < hParam.I) {
             hParam = *iter;
         }
@@ -335,7 +335,7 @@ float ConfigSOC::GetStopV(float i_load) {
     SocParam hParam;
     SocParam mParam;
     list<SocParam>::iterator iter = m_socParam.begin();
-    for (iter; iter != m_socParam.end(); iter++) {
+    for (; iter != m_socParam.end(); iter++) {
         if (iter->I > i_load && iter->I < hParam.I) {
             hParam = *iter;
         }

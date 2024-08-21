@@ -51,7 +51,7 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
   }
   arr = tableToml_["friend"].as_array();
   auto pos = arr->begin();
-  for (pos; pos != arr->end(); pos++) {
+  for (; pos != arr->end(); pos++) {
     auto ftb = (pos->as_table());
     if(nullptr != ftb){
       string tip = (*ftb)["ip"].value_or("");
@@ -90,7 +90,7 @@ int ConfigFriend::DelFriend(const FriendInfo &f){
   }
 
   auto pos = arr->begin();
-  for (pos; pos != arr->end(); pos++) {
+  for (; pos != arr->end(); pos++) {
     auto ftb = *(pos->as_table());
     string tip = ftb["ip"].value_or("");
     if(tip == f.ip){
@@ -103,6 +103,7 @@ int ConfigFriend::DelFriend(const FriendInfo &f){
 
 int ConfigFriend::UpdateName(const string& n){
   tableToml_.insert_or_assign("name", n);
+  return 0;
 }
 string ConfigFriend::GetName(){
     return tableToml_["name"].value_or("-");
