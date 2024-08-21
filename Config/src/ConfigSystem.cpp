@@ -78,7 +78,7 @@ int ConfigSystem::AddWhiteList(string start_ip, string end_ip) {
     toml::array* arr = tableToml_["whitelist"].as_array();
     if (!arr) {
         toml::array at;
-        tableToml_.insert_or_assign("whitelist", std::forward<toml::array>(at));
+        tableToml_.insert_or_assign("whitelist", std::move(at));
         arr = tableToml_["whitelist"].as_array();
         if (!arr) {
             return -1;
@@ -168,7 +168,7 @@ int ConfigSystem::CheckHostIp(string ip) {
     }
 
     auto wIp = arr->begin();
-    for (wIp; wIp != arr->end(); wIp++) {
+    for (; wIp != arr->end(); wIp++) {
         string s_ip = (*(wIp->as_table()))["start_ip"].value_or("");
         string e_ip = (*(wIp->as_table()))["end_ip"].value_or("");
         if (e_ip.size() == 0) {
