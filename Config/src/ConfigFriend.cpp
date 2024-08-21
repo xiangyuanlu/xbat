@@ -47,7 +47,7 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
   toml::array* arr = tableToml_["friend"].as_array();
   if (!arr) {
     toml::array frnd;
-    tableToml_.insert_or_assign("friend", std::forward<toml::array>(frnd));  
+    tableToml_.insert_or_assign("friend", std::move(frnd));  
   }
   arr = tableToml_["friend"].as_array();
   auto pos = arr->begin();
