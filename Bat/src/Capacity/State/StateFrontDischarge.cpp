@@ -11,16 +11,11 @@ CapCheckStates StateFrontDischarge::Do(){
     SPDLOG_TRACE("root switch to 3");
     int gno = CapacityCheck::GetInstance().GetGroupNo();
 
-    //???k1默认是开开始关
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);    //k1 闭合
-    SPDLOG_INFO("+++ set DO1_OUT to 1");
-    std::this_thread::sleep_for(3000ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 1);    //k1 闭合
-    SPDLOG_INFO("+++ set DO2_OUT to 1");
-    std::this_thread::sleep_for(1000ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
+    Config::IoBody do1{"DO1_OUT",1};
+    Config::IoBody do2{"DO2_OUT",1};
+    vector<Config::IoBody> dos{do1, do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
 
     //close
     // SPDLOG_INFO("+++ discharge in & out");
@@ -263,15 +258,11 @@ void StateFrontDischarge::ExitAction(){
     dcm.CloseDischargeIn();
     std::this_thread::sleep_for(100ms);
     dcm.CloseDischargeOut();
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
-    SPDLOG_INFO("+++ set DO2_OUT to 0");
-    std::this_thread::sleep_for(1000ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
-    SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
+    Config::IoBody do1{"DO1_OUT",0};
+    Config::IoBody do2{"DO2_OUT",0};
+    vector<Config::IoBody> dos{do1, do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;

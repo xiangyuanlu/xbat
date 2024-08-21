@@ -15,16 +15,12 @@ CapCheckStates StateD1::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHECK;
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "断开";
     //???k1默认是开开始关
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 1);
-    SPDLOG_INFO("+++ set DO1_OUT to 1");
-    std::this_thread::sleep_for(1000ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);    //k1 闭合
+    Config::IoBody do1{"DO1_OUT",1};
+    Config::IoBody do2{"DO2_OUT",0};
+    vector<Config::IoBody> dos{do1, do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
+    SPDLOG_INFO("+++ set DO1_OUT to 0");
     SPDLOG_INFO("+++ set DO2_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-
 
     bool ret_5 = dcm.QueryTemp();
     if(false == ret_5){
@@ -223,13 +219,11 @@ CapCheckStates StateD1::Do(){
     DcManager::GetInstance().CloseChargeOut();
     std::this_thread::sleep_for(100ms);
 
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);    //k1 闭合
+    Config::IoBody do11{"DO1_OUT",0};
+    vector<Config::IoBody> dos1{do11};
+    Config::ConfigGpio::GetInstance().Set(dos1);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-    // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+
     SPDLOG_INFO("------------------------> state switch to CAP_PRE_DISCHARGE");
 
     return CapCheckStates::CAP_PRE_DISCHARGE;
@@ -272,12 +266,11 @@ void StateD1::ExitAction(){
     std::this_thread::sleep_for(100ms);
     DcManager::GetInstance().CloseChargeOut();
 
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+    Config::IoBody do1{"DO1_OUT",0};
+    vector<Config::IoBody> dos{do1};
+    Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();

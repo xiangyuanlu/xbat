@@ -89,12 +89,10 @@ CapCheckStates StateChargeConstV::Do(){
 
                 if(v_charge_out  > 53.2 && v_charge_out < 53.8){
 
-                    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-                    std::this_thread::sleep_for(5ms);
-                    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+                    Config::IoBody do1{"DO1_OUT",0};
+                    vector<Config::IoBody> dos{do1};
+                    Config::ConfigGpio::GetInstance().Set(dos);
                     SPDLOG_INFO("+++ set DO1_OUT to 0");
-                    std::this_thread::sleep_for(5ms);
-                    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
                     return CapCheckStates::IDLE;
                 }
@@ -132,12 +130,12 @@ void StateChargeConstV::Reset(){
 
 void StateChargeConstV::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+
+    Config::IoBody do1{"DO1_OUT",0};
+    vector<Config::IoBody> dos{do1};
+    Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
     auto &dcm = DcManager::GetInstance();
     dcm.CloseChargeIn();
     dcm.CloseChargeOut();

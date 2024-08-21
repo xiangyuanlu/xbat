@@ -199,16 +199,12 @@ CapCheckStates StateK::Do(){
     dcm.SwitchRoom(1);
     SPDLOG_TRACE("root switch to 1");
 
-    //???k1默认是开开始关
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);    //k1 闭合
+    Config::IoBody do1{"DO1_OUT",0};
+    Config::IoBody do2{"DO2_OUT",0};
+    vector<Config::IoBody> dos{do1, do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);    //k1 闭合
     SPDLOG_INFO("+++ set DO2_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
 
     //close
     // bool ret_1 = dcm.CloseChargeIn();

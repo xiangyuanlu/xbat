@@ -1,5 +1,6 @@
 #include "ConfigGpio.h"
 #include <unistd.h>
+#include <thread>
 
 namespace Xbat {
 
@@ -54,6 +55,23 @@ int ConfigGpio::OUT(const string& io, int val) {
         return gpios[io]->OUT(val);
     }
     return -10;
+}
+
+int ConfigGpio::Set(std::vector<IoBody> &ios){
+    std::lock_guard<std::mutex> lk(mtx);
+    int ret = 0;
+    for(auto & item:ios) {
+        int tmp = OUT(item.name,item.value);
+        if (-10 == tmp) {
+            ret = tmp;
+        }
+    }
+
+    std::this_thread::sleep_for(10ms);
+    OUT("DO_LE", 1);
+    std::this_thread::sleep_for(10ms);
+    OUT("DO_LE", 0);
+    return ret;
 }
 
 }

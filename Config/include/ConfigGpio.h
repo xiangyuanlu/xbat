@@ -7,6 +7,11 @@ namespace Xbat {
 
 namespace Config {
 
+struct IoBody{
+    string name;
+    int value;
+};
+
 class ConfigGpio : public Config {
 public:
     static ConfigGpio& GetInstance();
@@ -14,9 +19,11 @@ public:
 public:
     int IN(const string& io);
     int OUT(const string& io, int val);
+    int Set(std::vector<IoBody> &ios);
 
 private:
     std::map<string, shared_ptr<Util::Gpio>> gpios;
+    std::mutex mtx;
 
 private:
     ConfigGpio();

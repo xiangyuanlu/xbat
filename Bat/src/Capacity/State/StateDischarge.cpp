@@ -92,7 +92,7 @@ CapCheckStates StateDischarge::Do(){
     while (true){
         //after set 100
         if(true == abort_){
-            SPDLOG_INFO("abort receive");
+            SPDLOG_INFO(" ++++++ abort receive");
             return AbortAction(); 
         }
 DebugStep();
@@ -247,12 +247,12 @@ DebugStep();
             dcm.CloseDischargeOut();
             std::this_thread::sleep_for(100ms);
             dcm.CloseDischargeIn();
-            Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-            std::this_thread::sleep_for(5ms);
-            Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
             SPDLOG_INFO("+++ set DO1_OUT to 0");
-            std::this_thread::sleep_for(5ms);
-            Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
             return CapCheckStates::IDLE;
             //退回在线放电
         }
@@ -271,7 +271,8 @@ DebugStep();
         }
 
         auto soh_update = [&](){
-            int soh_tmp =(int) (CapacityCheck::GetInstance().GetCheckInfo().volume_dis / CapacityCheck::GetInstance().GetCheckInfo().volume * 100);
+            float dis_ah = CapacityCheck::GetInstance().GetCheckInfo().volume_dis / 3600.0f;
+            int soh_tmp =(int) (dis_ah / CapacityCheck::GetInstance().GetCheckInfo().volume * 100); //soh save in int, but act is float
             CapacityCheck::GetInstance().GetCheckInfo().soh = soh_tmp;
             auto& configGroup = Config::ConfigGroup::GetInstance();
             configGroup.SetCapSoh(gno, soh_tmp);
@@ -385,6 +386,8 @@ CapCheckStates StateDischarge::ActionAfterFailure(){
 CapCheckStates StateDischarge::AbortAction(){
     ExitAction();
     abort_ = false;
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().ConsCompleteEvent();
@@ -398,12 +401,13 @@ void StateDischarge::ExitAction(){
     std::this_thread::sleep_for(100ms);
     dcm.CloseDischargeIn();
     std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-    std::this_thread::sleep_for(5ms);
-    Config::ConfigGpio::GetInstance().OUT("DO2_OUT", 0);
+
+
+    Config::IoBody do2{"DO2_OUT",0};
+    vector<Config::IoBody> dos{do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO2_OUT to 0");
-    std::this_thread::sleep_for(100ms);
-    Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
+
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
 }

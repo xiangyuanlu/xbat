@@ -191,12 +191,11 @@ CapCheckStates StateChargeConstI::Do(){
             dcm.CloseChargeIn();
             std::this_thread::sleep_for(100ms);
 
-            Config::ConfigGpio::GetInstance().OUT("DO_LE", 1);
-            std::this_thread::sleep_for(5ms);
-            Config::ConfigGpio::GetInstance().OUT("DO1_OUT", 0);
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
             SPDLOG_INFO("+++ set DO1_OUT to 0");
-            Config::ConfigGpio::GetInstance().OUT("DO_LE", 0);
-            std::this_thread::sleep_for(100ms);
+
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
             CapacityCheck::GetInstance().ConsCompleteEvent();
             // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
