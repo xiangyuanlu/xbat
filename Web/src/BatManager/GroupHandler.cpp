@@ -24,6 +24,8 @@
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
+#include <math.h>
+#include "fmt/format.h"
 
 CMRC_DECLARE(csv);
 
@@ -1867,15 +1869,13 @@ void handleCapCheckParam(request& req, response& res) {
             groupid = req.get_query_value<int32_t>("group");
         }
         Capacity::CheckParam param = cap_mgr.GetParam(groupid);
-
         rJson["group"] = param.group ;
-        rJson["i_discharge"] = std::to_string(param.i_discharge);
-        rJson["vol_discharge"] = std::to_string(param.vol_discharge);
-        rJson["v_group_thr"] = std::to_string(param.v_group_thr);
-        rJson["v_bat_thr"] = std::to_string(param.v_bat_thr);
-        rJson["t_bat_thr"] = std::to_string(param.t_bat_thr);
-        rJson["time_discharge"] = std::to_string(param.time_discharge);
-
+        rJson["i_discharge"] = fmt::format("{:.3f}", param.i_discharge);
+        rJson["vol_discharge"] = fmt::format("{:.3f}", param.vol_discharge);
+        rJson["v_group_thr"] = fmt::format("{:.3f}", param.v_group_thr);
+        rJson["v_bat_thr"] = fmt::format("{:.3f}", param.v_bat_thr);
+        rJson["t_bat_thr"] = fmt::format("{:.3f}", param.t_bat_thr);
+        rJson["time_discharge"] = fmt::format("{:.3f}", param.time_discharge);
     } else {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
@@ -1932,7 +1932,7 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["v_bat_min"] = info.v_bat_min;
             groupJson["t_bat_max"] = info.t_bat_max;
             groupJson["v_bus"] = info.v_bus;
-            groupJson["soh"] = info.soh;
+            groupJson["soh"] =  fmt::format("{:.2f}", info.soh);
             groupJson["i_load"] = info.i_load;
             groupJson["error"] = info.check_failed_str;
 
@@ -2080,18 +2080,19 @@ void handleCapCheckRecordList(request& req, response& res) {
             record["time_start"] = r->tm_start;
             record["time_stop"] = r->tm_end;
             record["time_len"] = r->tm_len;
-            record["volume"] = r->volume;
+            record["volume"] =fmt::format("{:.3f}", r->volume);
             record["ip"] = Util::UtilString::IpToStr(r->ip);
-            record["v_group_stop"] = r->v_group_stop;
-            record["v_bat_stop"] = r->v_bat_min_stop;
+            record["v_group_stop"] = fmt::format("{:.3f}", r->v_group_stop );
+            record["v_bat_stop"] = fmt::format("{:.3f}", r->v_bat_min_stop );
             record["reason"] = r->reason;
             json param;
-            param["i_discharge"] = std::to_string(r->param.i_discharge);
-            param["vol_discharge"] = std::to_string(r->param.vol_discharge);
-            param["v_group_thr"] = std::to_string(r->param.v_group_thr);
-            param["v_bat_thr"] = std::to_string(r->param.v_bat_thr);
-            param["t_bat_thr"] = std::to_string(r->param.t_bat_thr);
-            param["time_discharge"] = std::to_string(r->param.time_discharge);
+            param["i_discharge"] = fmt::format("{:.3f}", r->param.i_discharge);
+            param["vol_discharge"] = fmt::format("{:.3f}", r->param.vol_discharge);
+            param["v_group_thr"] = fmt::format("{:.3f}", r->param.v_group_thr);
+            param["v_bat_thr"] = fmt::format("{:.3f}", r->param.v_bat_thr);
+            param["t_bat_thr"] = fmt::format("{:.3f}", r->param.t_bat_thr);
+            param["time_discharge"] = fmt::format("{:.3f}", r->param.time_discharge);
+
             js["record"] = record;
             js["param"] = param;
             jsList.push_back(js);

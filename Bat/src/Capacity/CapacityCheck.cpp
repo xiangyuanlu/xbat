@@ -1582,9 +1582,9 @@ int CapacityCheck::SetParam(const CheckParam& param){
       group_no_ = param.group;
       memcpy(&(check_param_[group_no_]),&param,sizeof(CheckParam));
       auto& configGroup = Config::ConfigGroup::GetInstance();
-      configGroup.SetCapCheckParam (group_no_, roundf(param.i_discharge * 100)/ 100,roundf(param.vol_discharge * 100)/100,
-      roundf(param.v_group_thr * 100) / 100, roundf(param.v_bat_thr * 100)/ 100,
-      roundf(param.t_bat_thr * 100)/ 100, roundf(param.time_discharge *100)/ 100);
+      configGroup.SetCapCheckParam (group_no_, param.i_discharge,param.vol_discharge ,
+      param.v_group_thr, param.v_bat_thr ,
+      param.t_bat_thr, param.time_discharge );
       configGroup.FileChange();
       configGroup.Save();
       return 0;
@@ -1597,12 +1597,12 @@ void CapacityCheck::InitParam(){
     auto& configGroup = Config::ConfigGroup::GetInstance();
     for (int i = 0; i < 2;i++){
       auto [i_d, v_d, v_g, v_b, t_b, tm_dis] = configGroup.GetCapCheckParam(i);
-      check_param_[i].i_discharge = roundf(i_d * 100) / 100;
-      check_param_[i].vol_discharge = roundf(v_d * 100) / 100;
-      check_param_[i].v_group_thr = roundf(v_g * 100) / 100;
-      check_param_[i].v_bat_thr = roundf(v_b * 100)/ 100;
-      check_param_[i].t_bat_thr = roundf(t_b * 100) / 100;
-      check_param_[i].time_discharge = roundf(tm_dis * 100) / 100;
+      check_param_[i].i_discharge = i_d ;
+      check_param_[i].vol_discharge = v_d;
+      check_param_[i].v_group_thr = v_g;
+      check_param_[i].v_bat_thr = v_b;
+      check_param_[i].t_bat_thr = t_b;
+      check_param_[i].time_discharge = tm_dis;
     }
 }
 
@@ -1633,6 +1633,7 @@ void CapacityCheck::CapCheck(int gno, string &ip){
       // CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);
     int64_t tm = time(NULL);
     check_info_[gno].time_start = tm;
+    check_info_[gno].time_stop = 0;
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;
