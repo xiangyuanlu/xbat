@@ -1932,7 +1932,7 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["v_bat_min"] = info.v_bat_min;
             groupJson["t_bat_max"] = info.t_bat_max;
             groupJson["v_bus"] = info.v_bus;
-            groupJson["soh"] =  fmt::format("{:.2f}", info.soh);
+            groupJson["soh"] =  fmt::format("{:.2f}", info.soh / 1000.0f);
             groupJson["i_load"] = info.i_load;
             groupJson["error"] = info.check_failed_str;
 
