@@ -28,7 +28,7 @@ namespace Capacity {
         BAT_V_ILL,V_BOTTOM, BAT_T_ILL ,BAT_R_ILL ,EVN_TEMP_ILL,V_BUS_ILL, I_WAVE};
     const std::string CapCheckFailedName[26] = {"-","dc回包错误","放电时长达到阈值","放电容量达到阈值","DC模块温度异常","自检失败","用户停止",
         "紧急停止", "预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","南向通信异常",
-        "单体电池电压异常","电压达到截至电压", "单体电池温度异常","单体电池内阻异常", "环境温度异常","母线电压异常", "恒流失败"};
+        "单体电池电压异常","电压达到截止电压", "单体电池温度异常","单体电池内阻异常", "环境温度异常","母线电压异常", "恒流失败"};
 
     enum DcOpError {OP_SUCCESS, OP_BUS_NULL, OP_RSP_NULL, OP_TIME_OUT, OP_DATA_ERROR };
     const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR"};
