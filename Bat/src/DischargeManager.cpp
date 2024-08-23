@@ -9,13 +9,19 @@
 #include <ConfigLanguage.h>
 #include "fmt/format.h"
 #include <UtilTime.h>
-
+#include "csv.hpp"
 #include <thread>
 
 using namespace Xbat::Config;
 using namespace Xbat::Transfer;
 using namespace Xbat::Util;
 using namespace std;
+
+static const std::string COL_GROUP = "group";
+static const std::string COL_TM_START = "tm_start";
+static const std::string COL_TM_END = "tm_end";
+static const std::string COL_TM_LEN = "sustain";
+static const std::string COL_DEPTH = "depth";
 
 namespace Xbat {
 
@@ -69,41 +75,80 @@ std::string DischargeInfo::GetKey(){
 }
 
 //start del only start
+// DischargeManager::DischargeManager() {
+//   auto& config = ConfigSystem::GetInstance();
+
+//   saveInterval_ = config.GetDischargeSaveTime();
+//   lastSaveTime_ = UtilTime::GetSystemTimeCount();
+
+//   OSFile file;
+//   string recordFile = config.GetDischargeFilePath() + "DischargeData";
+//   bool f_op = file.OpenNormal(recordFile.c_str(), true);
+
+//   SPDLOG_ERROR(" ++++++ record file 0:{0}  size:{1}  op:{2}",recordFile,file.FileSize(), f_op);
+
+//   if (file.IsOpen() && file.FileSize() > 0) {
+//     int dataLen = file.FileSize();
+//     char* buf = new char[dataLen];
+//     // file.Read(buf_ptr.get(), dataLen);
+//     int index = 0;
+//     while (index < dataLen) {
+//       auto info = DischargeInfo(buf, index);
+//       int group = info.group_;
+//       if(group >= XBAT_MAX_GROUP_NUM){
+//         continue;
+//       }
+//       discharges_[group].push_back(info);
+//       discharges_[group].sort(sortStartTime);
+//     }
+//     delete []buf;
+//   }
+
+//   SPDLOG_ERROR(" ++++++ get discharge size 0:{0}  1:{1}",discharges_[0].size(),discharges_[1].size());
+
+//   file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
+//   // FileTool::RemoveFile(recordFile.c_str());
+//   //启动线程
+//   // thread trdWork(&DischargeManager::workLoop, this);
+//   // trdWork.detach(); //NOSONAR
+
+// }
+
+
 DischargeManager::DischargeManager() {
-  auto& config = ConfigSystem::GetInstance();
-
-  saveInterval_ = config.GetDischargeSaveTime();
-  lastSaveTime_ = UtilTime::GetSystemTimeCount();
-
-  OSFile file;
-  string recordFile = config.GetDischargeFilePath() + "DischargeData";
-  file.OpenNormal(recordFile.c_str(), true);
-
-  if (file.IsOpen() && file.FileSize() > 0) {
-    int dataLen = file.FileSize();
-    std::unique_ptr<char[]> buf_ptr(new char[dataLen]);
-    // char* buf = new char[dataLen];
-    file.Read(buf_ptr.get(), dataLen);
-    int index = 0;
-    while (index < dataLen) {
-      auto info = DischargeInfo(buf_ptr.get(), index);
-      int group = info.group_;
-      if(group >= XBAT_MAX_GROUP_NUM){
-        continue;
-      }
-      discharges_[group].push_back(info);
-      discharges_[group].sort(sortStartTime);
+    auto& config = Config::ConfigSystem::GetInstance();
+    //从文件读取实时告警
+    string file = config.GetDischargeFilePath() + "DischargeData.csv";
+    if(!FileTool::FileExists(file.c_str())){
+        return;
     }
-    // delete []buf;
-  }
-  file.Close();  //先关闭，后删除文件。其余地方会根据OSFile 析构自动关闭句柄
-  // FileTool::RemoveFile(recordFile.c_str());
-  //启动线程
-  thread trdWork(&DischargeManager::workLoop, this);
-  trdWork.detach(); //NOSONAR
+    csv::CSVReader reader(file);
 
+    for(auto& row : reader) {
+        DischargeInfo record_tmp;
+        if(row[COL_GROUP].is_int()){
+            record_tmp.group_ = row[COL_GROUP].get<int>();
+        }
+         if(row[COL_TM_START].is_int()){
+            record_tmp.startTime_ = row[COL_TM_START].get<int64_t>();
+        }
+        if(row[COL_TM_END].is_int()){
+            record_tmp.stopTime_ = row[COL_TM_END].get<int64_t>();
+        }
+        if(row[COL_TM_LEN].is_int()){
+            record_tmp.sustain_ = row[COL_TM_LEN].get<int>();
+        }
+        if(row[COL_DEPTH].is_int()){
+            record_tmp.disDepth_ = row[COL_DEPTH].get<int>();
+        }
+        discharges_[record_tmp.group_].push_back(std::move(record_tmp));
+    }
+    // for(int i = 0; i < 16; i++){
+    //   if(discharges_[i].size() > 0){
+    //       discharges_[i].sort(sortStartTime);
+    //   }
+    // }
 }
-
 
 DischargeManager& DischargeManager::GetInstance() {
   static DischargeManager inst;
@@ -121,8 +166,9 @@ int DischargeManager::dischargeStart( int group, int depth){
   }
   std::unique_lock<mutex> lk(mtx_);
   discharges_[group].push_back(DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth));
-  discharges_[group].sort(sortStartTime);
+  // discharges_[group].sort(sortStartTime);
   lastSaveTime_ = 0;
+  SPDLOG_ERROR(" ++++++ discharge start gno:{0}  size:{1}",group, discharges_[group].size());
   return 0;
 }
 
@@ -134,11 +180,13 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, int depth){
   if(discharges_[group].empty()){
     return -2;
   }
+  SPDLOG_ERROR(" ++++++ discharge stop gno:{0}  size:{1} depth:{2} stopT:{3}",group, discharges_[group].size(), depth, stopT);
 
   discharges_[group].back().disDepth_ = depth;
   if(0 != stopT){
     discharges_[group].back().stopTime_ = stopT;
     discharges_[group].back().sustain_ = stopT - discharges_[group].back().startTime_;
+    SaveRecord();
   }
   lastSaveTime_ = 0;
   //at(key) return ref
@@ -286,6 +334,25 @@ int DischargeManager::DelDischarge(int group, int64_t sTime){
   }
   return 0;
 }
+
+void DischargeManager::SaveRecord() {
+    auto& cfg = Config::ConfigSystem::GetInstance();
+    string file = cfg.GetDischargeFilePath();
+
+    if (!FileTool::PathExists(file.c_str())) {
+        FileTool::MakeParentPath(file.c_str());
+    }
+    file += "DischargeData.csv";
+    std::ofstream outfile(file.c_str());
+    auto writter = csv::make_csv_writer(outfile);
+    writter << std::vector<std::string>({COL_GROUP, COL_TM_START, COL_TM_END, COL_TM_LEN, COL_DEPTH});
+    for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
+      for( auto &item : discharges_[i]){
+        writter << std::make_tuple(item.group_, item.startTime_, item.stopTime_, item.sustain_,item.disDepth_);
+      }
+    }
+}
+
 
 void DischargeManager::workLoop() {
   std::this_thread::sleep_for(2000ms);

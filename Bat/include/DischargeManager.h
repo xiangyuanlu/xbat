@@ -17,7 +17,7 @@ class DischargeInfo {
   std::string GetKey();
   int InfoToChar(char* buf);
   static int size();
-
+  DischargeInfo(){};
  public:
   int group_;                   //组号
   int64_t startTime_ = 0;       //告警时间
@@ -43,7 +43,7 @@ class DischargeManager {
   bool hasHalfDischarge(int group);
   void SaveDischarge();
   int DelDischarge(int group, int64_t sTime);
-
+  void SaveRecord();
   std::list<DischargeInfo> GetAll(int group);
   std::list<DischargeInfo> GetDischarge(int group, int size, int num);
   std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num);
