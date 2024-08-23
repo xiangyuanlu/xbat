@@ -6,6 +6,8 @@
 #include <vector>
 #include "concurrentqueue.h"
 #include <queue>
+#include <atomic>
+#include <thread>
 
 namespace Xbat {
 namespace Capacity {
@@ -48,6 +50,8 @@ private:
     std::queue<std::weak_ptr<DcRequest>> prio_low_;
     std::mutex mutex_hig_;
     std::queue<std::weak_ptr<DcRequest>> prio_hig_;
+    std::atomic<bool> running = true;
+    std::vector<std::thread> threads_;
 };
 
 }

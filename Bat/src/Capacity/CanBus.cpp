@@ -8,7 +8,17 @@ namespace Capacity {
 CanBus::CanBus(std::string &nm){
     can_name = nm;
 }
-CanBus::~CanBus(){;}
+CanBus::~CanBus(){
+    running = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+    threads_.clear();
+    SPDLOG_INFO("canbus exit success");
+
+}
 
 Util::SocketCanStatus CanBus::Open(){
     socket_can_ = std::make_shared<Util::SocketCan>();
@@ -19,12 +29,11 @@ Util::SocketCanStatus CanBus::Open(){
     }else{
         SPDLOG_ERROR("can0 open success");
         thread sendThread(&CanBus::SendLoop, this);
-        sendThread.detach();
         thread recvThread(&CanBus::RecvLoop, this);
-        recvThread.detach();
         thread processThread(&CanBus::ProcessRsp, this);
-        processThread.detach();
-
+        threads_.push_back(std::move(sendThread));
+        threads_.push_back(std::move(recvThread));
+        threads_.push_back(std::move(processThread));
         return can_open;
     }
 }
@@ -68,7 +77,7 @@ std::shared_ptr<DcRequest> CanBus::QueryAsync(uint16_t dc_type, uint8_t s_id, ui
 
 
 void CanBus::SendLoop() {
-    while (true){
+    while (running) {
         std::shared_ptr<DcRequest> req = nullptr;
         {
             std::lock_guard<std::mutex> lk(mutex_hig_);
@@ -113,7 +122,7 @@ void CanBus::SendLoop() {
 void CanBus::RecvLoop(){
     Util::CanFrameSocket sock_frm;
     memset(&sock_frm, 0, sizeof(Util::CanFrameSocket));
-    while (true){
+    while (running){
         if(nullptr != socket_can_){
             auto rt_read = socket_can_->Read(sock_frm);
             if(Util::SocketCanStatus::STATUS_OK == rt_read){
@@ -135,7 +144,7 @@ void CanBus::RecvLoop(){
 // }
 void CanBus::ProcessRsp(){
     std::shared_ptr<DcResponse> frm = nullptr;
-    while (true){
+    while (running){
         frm = nullptr;
         bool has_frm = rsp_frms_.try_dequeue(frm);
         if(has_frm && frm && frm->IsPtp()){
