@@ -536,12 +536,26 @@ DcManager::DcManager(){
     HeartBeat();
 }
 
+DcManager::~DcManager(){
+    running_ = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+
+    threads_.clear();
+    SPDLOG_INFO("DcManager exit success");
+}
+
+
 void DcManager::DcDetect() {
-    SPDLOG_INFO("-------------------------------- start detect");
+    SPDLOG_INFO("-------------------- start detect");
     thread detThread(&DcManager::StartDetect, this);
-    detThread.detach();
     thread loopThread(&DcManager::CalcLoop, this);
-    loopThread.detach();
+    threads_.push_back(std::move( detThread));
+    threads_.push_back(std::move( loopThread));
+
 }
 
 void DcManager::StartDetect(){
@@ -559,6 +573,7 @@ void DcManager::StartDetect(){
     if(Util::STATUS_OK != rt_open){
         return;
     }
+
     std::this_thread::sleep_for(10000ms);       //dcdc need 9s to address
     for(int add = 0; add < 3; add++){
         for(int j = 0; j < 2;j++){
@@ -566,6 +581,7 @@ void DcManager::StartDetect(){
             uint16_t type = DC_TYPE[j];
             std::shared_ptr<CanDCDC> dc = std::make_shared<CanDCDC>(add, type, can_bus);
             DcOpError rt = dc->QueryVersion();
+
             if(DcOpError::OP_SUCCESS == rt){
                 if(DC_CHARGE_TYPE == type){
                     std::lock_guard<std::mutex> lk(mtx_chs_);
@@ -576,16 +592,16 @@ void DcManager::StartDetect(){
                     SPDLOG_INFO("discharge dcdc, add:{0} type:{1}", add, type);
                     discharge_dcdcs_[add] = dc;
                 }
+            }else{
+                return;
             }
         }
     }
     InitDc();
 }
 
-
-
 void DcManager::CalcLoop(){
-    while(true){
+    while(running_){
     float f = FLOAT_MIN;
     float ret  = FLOAT_MIN;
     //query first temp need collect realtime
@@ -593,6 +609,7 @@ void DcManager::CalcLoop(){
     //     return ret;
     // }
     // QueryTemp();
+    if(0 != charge_dcdcs_.size())
     {
         std::lock_guard<std::mutex> lk(mtx_chs_);
         for(auto &item : charge_dcdcs_){
@@ -602,6 +619,7 @@ void DcManager::CalcLoop(){
             }
         }
     }
+    if(0 != discharge_dcdcs_.size())
     {
         std::lock_guard<std::mutex> lk(mtx_dischs_);
         for(auto &item : discharge_dcdcs_){
@@ -611,7 +629,7 @@ void DcManager::CalcLoop(){
             }
         }
     }
-    t_max = roundf(ret*100) / 100;
+    t_max = ret;
     // SPDLOG_ERROR("------ after calc ttemp:{0}", t_max);
     std::this_thread::sleep_for(1000ms);
     }
@@ -620,11 +638,11 @@ void DcManager::CalcLoop(){
 
 void DcManager::HeartBeat(){
     thread hbThread(&DcManager::HeartBeatFun, this);
-    hbThread.detach();
+    threads_.push_back(std::move( hbThread));
 }
 void DcManager::HeartBeatFun(){
-    while(true){
-        if( 0 == charge_dcdcs_.size() && 0 == discharge_dcdcs_.size()){
+    while(running_){
+        if(0 == discharge_dcdcs_.size()){
             std::this_thread::sleep_for(2000ms);
             continue;
         }
@@ -1054,11 +1072,12 @@ bool DcManager::SetDischargeCurrentOutDefault(float v){
 }
 
 bool DcManager::InitDc(){
-    SPDLOG_INFO("-------------------------------- init dc set default");
-    bool rt = true;
+    SPDLOG_INFO("---------------------- init dc set default");
+    bool rt = false;
     if( 0 == charge_dcdcs_.size()){
         return rt;
     }
+    rt = true;
     {
         std::lock_guard<std::mutex> lk(mtx_chs_);
         for(auto &item : charge_dcdcs_){

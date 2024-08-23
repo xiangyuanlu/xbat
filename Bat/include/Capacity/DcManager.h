@@ -146,7 +146,7 @@ private:
     float target_stable_i;
     float t_max;        //dc模块最高温
     DcManager();
-    ~DcManager(){};
+    ~DcManager();
     DcManager(const DcManager &) = delete;
     DcManager &operator=(const DcManager &) = delete;
 
@@ -154,6 +154,8 @@ private:
     std::mutex mtx_dischs_;
     std::unordered_map<int, shared_ptr<CanDCDC>> charge_dcdcs_;
     std::unordered_map<int, shared_ptr<CanDCDC>> discharge_dcdcs_;
+    std::atomic<bool> running_ = true;
+    std::vector<std::thread> threads_;
 };
 }
 }
