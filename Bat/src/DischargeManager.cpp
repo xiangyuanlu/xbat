@@ -186,7 +186,7 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, int depth){
   if(0 != stopT){
     discharges_[group].back().stopTime_ = stopT;
     discharges_[group].back().sustain_ = stopT - discharges_[group].back().startTime_;
-    SaveRecord();
+    SaveRecord(discharges_[group].back());
   }
   lastSaveTime_ = 0;
   //at(key) return ref
@@ -335,7 +335,8 @@ int DischargeManager::DelDischarge(int group, int64_t sTime){
   return 0;
 }
 
-void DischargeManager::SaveRecord() {
+void DischargeManager::SaveRecord(DischargeInfo &item) {
+    bool hd = false;
     auto& cfg = Config::ConfigSystem::GetInstance();
     string file = cfg.GetDischargeFilePath();
 
@@ -343,14 +344,16 @@ void DischargeManager::SaveRecord() {
         FileTool::MakeParentPath(file.c_str());
     }
     file += "DischargeData.csv";
-    std::ofstream outfile(file.c_str());
-    auto writter = csv::make_csv_writer(outfile);
-    writter << std::vector<std::string>({COL_GROUP, COL_TM_START, COL_TM_END, COL_TM_LEN, COL_DEPTH});
-    for(int i=0 ; i< XBAT_MAX_GROUP_NUM; i++){
-      for( auto &item : discharges_[i]){
-        writter << std::make_tuple(item.group_, item.startTime_, item.stopTime_, item.sustain_,item.disDepth_);
-      }
+    if(!FileTool::FileExists(file.c_str())){
+      hd = true;
     }
+    std::ofstream outfile(file.c_str(),ios::out | ios::app);
+    auto writter = csv::make_csv_writer(outfile);
+    if(hd)
+    {
+      writter << std::vector<std::string>({COL_GROUP, COL_TM_START, COL_TM_END, COL_TM_LEN, COL_DEPTH});
+    }
+    writter << std::make_tuple(item.group_, item.startTime_, item.stopTime_, item.sustain_,item.disDepth_);
 }
 
 

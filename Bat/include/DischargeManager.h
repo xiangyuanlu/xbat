@@ -43,7 +43,7 @@ class DischargeManager {
   bool hasHalfDischarge(int group);
   void SaveDischarge();
   int DelDischarge(int group, int64_t sTime);
-  void SaveRecord();
+  void SaveRecord(DischargeInfo &dInfo);
   std::list<DischargeInfo> GetAll(int group);
   std::list<DischargeInfo> GetDischarge(int group, int size, int num);
   std::list<DischargeInfo> GetHistory(int group, int sTime, int eTime, int size, int num);
