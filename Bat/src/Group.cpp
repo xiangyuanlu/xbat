@@ -1304,7 +1304,6 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   int cycle = 0;
   cycle = groupParam_.c_cycle;
   auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
-
   if(0 == collectRStatus_){
     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
       cycle = groupParam_.c_cycle;
@@ -1349,13 +1348,13 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 
   //test charge discharge switch
   // static int last_time = 0;
-  // if(curTime != last_time && curTime %3600 == 0){
+  // if(curTime != last_time && curTime % 30 == 0){
   //   if(GROUP_FULLCHARGE == chargeStatus_){
   //     chargeStatus_ = GROUP_DISCHARGE;
-  //     SPDLOG_DEBUG("--- charge -> discharge");
+  //     SPDLOG_DEBUG("---group:{0} charge_switch charge -> discharge", groupIndex_);
   //     }else{
   //       chargeStatus_ = GROUP_FULLCHARGE;
-  //       SPDLOG_DEBUG("--- discharge -> charge");
+  //       SPDLOG_DEBUG("---group:{0} charge_switch discharge -> charge", groupIndex_);
   //     }
   //     last_time = curTime;
   // }
@@ -1407,9 +1406,11 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
     }
   }
+  static int last_depth = -1;
   int depth = nullptr == soc_ ? remainVolume_ : 100 - remainVolume_;
 
-  if(true == mgr.hasHalfDischarge(groupIndex_)){
+  if(true == mgr.hasHalfDischarge(groupIndex_) && last_depth != depth) {
+      last_depth = depth;
       mgr.dischargeUpdate(groupIndex_, 0, depth);
   }
 //dischargeStatus
@@ -1420,6 +1421,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       //discharge start
     }else{
         mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
+        last_depth = -1;
       //discharge end
     }
     chargeStatusLast_ = chargeStatus_;
