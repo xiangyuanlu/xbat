@@ -55,6 +55,11 @@ using namespace OpenXLSX;
 namespace Xbat {
 namespace Capacity {
 
+bool sortStartTime(std::shared_ptr<Record> d1,
+                   std::shared_ptr<Record> d2) {
+  return d1->tm_start > d2->tm_start;
+}
+
 Record::Record(const char* buf, int& index){
   group = buf[index++];
   memcpy(&tm_start, buf + index, sizeof(int64_t));
@@ -375,7 +380,6 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
         auto wks = doc.workbook().worksheet("Record");
         int row_count = wks.rowCount();
         int col_count = wks.columnCount();
-        SPDLOG_INFO("------ get cap_check record file :{0}  row:{1}  col:{2}",f,row_count,col_count);
         if(row_count <2 || col_count < 15){
             SPDLOG_ERROR("record file:{0} Record is too short", f_path);
             continue;
@@ -444,6 +448,7 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
         auto rd = make_shared<Record>(record_tmp);
         rt.push_back(rd);
     }
+    rt.sort(sortStartTime);
 
     return rt;
 }
@@ -495,7 +500,7 @@ std::list<std::shared_ptr<VoltagePoint>> RecordManager::GetGroupVPoints(int64_t 
         return list;
     }
     XLDocument doc;
-    doc.open(rcd_file_);
+    doc.open(file);
     auto wks = doc.workbook().worksheet("Group");
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
@@ -533,7 +538,7 @@ std::list<std::shared_ptr<VoltageBat>> RecordManager::GetBatVPoints(int64_t tm){
         return list;
     }
     XLDocument doc;
-    doc.open(rcd_file_);
+    doc.open(file);
     auto wks = doc.workbook().worksheet("Bat");
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
