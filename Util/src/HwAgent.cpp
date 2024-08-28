@@ -99,10 +99,9 @@ int HwAgent::E2promRead(unsigned int addr, unsigned char *buffer, int length) {
     if (fd < 0) return -1;
 
     int num = length / MAX_BYTES;
-    int rc;
+    int rc = 0;
     for (int i = 0; i < num; i++) {
-        rc =
-                eeprom_read(fd, addr, i * MAX_BYTES, buffer + i * MAX_BYTES, MAX_BYTES);
+        rc = eeprom_read(fd, addr, i * MAX_BYTES, buffer + i * MAX_BYTES, MAX_BYTES);
         if (rc) {
             break;
         }

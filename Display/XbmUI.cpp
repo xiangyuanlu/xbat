@@ -951,7 +951,7 @@ void XbmUI::OnInputFinished(Widget *w, char *txt)
     }else if(w==teGateway){
         gateway=string(txt);
         int r=setNetConfig();
-        if(r==0){
+        if(0 == r){
             lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
             lNetSetResult->SetText(set_ok.c_str());     //设置失败

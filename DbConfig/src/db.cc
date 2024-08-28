@@ -134,7 +134,7 @@ void ReadDbConfigToGroup() {
                                 configGroup.SetRSensorDischargeInfo(groupId, batIndx-1, fAllVolume, iAllDischargeTime);
                             }
                             batIndx++;
-                            break;
+                            // break;
                         }
                     } catch (exception &e) {
                         cout<<"TableRModInfo GetRByGroupAndIndex error:"<< e.what()<<endl;

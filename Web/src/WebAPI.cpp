@@ -21,8 +21,6 @@ namespace Xbat {
 namespace Web {
 
 static bool download_check(request &req, response &res){
-    res.redirect("/download/cap_check_record.xlsx");
-    return true;
     string host = req.get_conn<cinatra::SSL>()->remote_address();
     //检查白名单
     host = host.substr(0, host.find(":"));
