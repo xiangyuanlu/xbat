@@ -274,7 +274,7 @@ int ConfigGroup::AddGroup(int groupId) {
   toml::array* groupArr = tableToml_["bat_group"].as_array();
   if (!groupArr) {
     toml::array arr;
-    tableToml_.insert_or_assign("bat_group", std::forward<toml::array>(arr));
+    tableToml_.insert_or_assign("bat_group", std::move(arr));
     groupArr = tableToml_["bat_group"].as_array();
     if (!groupArr) {
       return -1;
@@ -291,13 +291,13 @@ int ConfigGroup::AddGroup(int groupId) {
   group.insert_or_assign("id", groupId);
 
   toml::array battery;
-  group.insert_or_assign("battery", std::forward<toml::array>(battery));
+  group.insert_or_assign("battery", std::move(battery));
 
   toml::array groupISensor;
-  group.insert_or_assign("groupISensor", std::forward<toml::array>(groupISensor));
+  group.insert_or_assign("groupISensor", std::move(groupISensor));
 
   toml::array groupVSensor;
-  group.insert_or_assign("groupVSensor", std::forward<toml::array>(groupVSensor));
+  group.insert_or_assign("groupVSensor", std::move(groupVSensor));
 
   auto pos = groupArr->begin();
   for (; pos != groupArr->end(); pos++) {

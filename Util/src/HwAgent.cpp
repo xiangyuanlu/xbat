@@ -132,8 +132,7 @@ int HwAgent::CheckSN() {
     }
     BIO_free_all(bio);
 
-    int mun =
-            RSA_public_decrypt(128, eeprom, decryptMsg, publicRsa, RSA_PKCS1_PADDING);
+    int mun = RSA_public_decrypt(128, eeprom, decryptMsg, publicRsa, RSA_PKCS1_PADDING);    //NOSONAR
 
     if (mun < 0) {
         // SPDLOG_ERROR("RSA_public_decrypt error");

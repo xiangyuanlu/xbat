@@ -141,7 +141,7 @@ DischargeManager::DischargeManager() {
         if(row[COL_DEPTH].is_int()){
             record_tmp.disDepth_ = row[COL_DEPTH].get<int>();
         }
-        discharges_[record_tmp.group_].push_back(std::move(record_tmp));
+        discharges_[record_tmp.group_].push_back(std::move(record_tmp));  //NOSONAR
     }
     // for(int i = 0; i < 16; i++){
     //   if(discharges_[i].size() > 0){

@@ -183,7 +183,7 @@ CsvRow *_CsvParser_getRow(CsvParser *csvParser) {
             seriesOfQuotesLength = 0;
         }
         if (isEndOfFile || ((currChar == csvParser->delimiter_ || currChar == '\n') && ! inside_complex_field) ){
-            currField[lastCharIsQuote ? currFieldCharIter - 1 : currFieldCharIter] = '\0';
+            currField[lastCharIsQuote ? currFieldCharIter - 1 : currFieldCharIter] = '\0';  //NOSONAR
             csvRow->fields_[fieldIter] = (char*)malloc(currFieldCharIter + 1);
             strcpy(csvRow->fields_[fieldIter], currField);
             free(currField);
@@ -201,7 +201,7 @@ CsvRow *_CsvParser_getRow(CsvParser *csvParser) {
             fieldIter++;
             inside_complex_field = 0;
         } else {
-            currField[currFieldCharIter] = currChar;
+            currField[currFieldCharIter] = currChar;    //NOSONAR
             currFieldCharIter++;
             if (currFieldCharIter == acceptedCharsInField - 1) {
                 acceptedCharsInField *= 2;

@@ -309,7 +309,7 @@ void handleSensorIndex(request& req, response& res) {
         num = std::get<2>(data) + 0x9000;
         addr = 0x9001;
     }
-    for (addr; addr <= num; addr++) {
+    for (; addr <= num; addr++) {
         auto sensor = xbus->GetSensor(addr);
         if (sensor && sensor->GetGroup() == group) {
             jsList.push_back(addr & 0x00ff);

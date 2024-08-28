@@ -1439,7 +1439,6 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             return;
         }
         SPDLOG_TRACE("------R Test TextEdit port:{0}", iGroup);
-    return;
         auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
         if (group == nullptr) {
             lRTest->SetText(r_test_f.c_str());    //内阻测试失败
@@ -1538,8 +1537,8 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         wNetSetResult->Show();
     }else if(w==teGateway){
         gateway1=string(txt);
-        int r=setNetConfig();
-        if(r==0){
+        int r = setNetConfig();
+        if(0 == r){
             lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
             lNetSetResult->SetText(set_ok.c_str());     //设置失败

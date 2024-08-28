@@ -1072,7 +1072,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                       break;
               }
           }
-          if (tempMax > -100 && tempMax > -100 && tempMax < tempMin) {
+          if (tempMax > -100 && tempMax < tempMin) {
               rsp_length = responseException(&sft, MODBUS_EXCEPTION_ILLEGAL_DATA_VALUE, rsp, TRUE);
           } else {
               Xbat::G3000Manager::GetInstance().SetTempThreshold(tempMax, tempMin);

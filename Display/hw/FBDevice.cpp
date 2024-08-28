@@ -100,7 +100,9 @@ void FBDevice::DrawCaret(int xPos, int yPos, int width, int height)
                 {
                     continue;
                 }
-                int byteIndex = (y << 4) + (x >> 3); //y*16+x/8
+                // int byteIndex = (y << 4) + (x >> 3); //y*16+x/8
+                int byteIndex = (y * 16) + (x / 8); //y*16+x/8
+
                 int bitIndex = (x & 0x7);
                 if (color)
                 {
@@ -385,7 +387,8 @@ void FBDevice::FillRectangle(int xPos, int yPos, int width, int height)
             {
                 continue;
             }
-            int byteIndex = (y << 4) + (x >> 3); //y*16+x/8
+            // int byteIndex = (y << 4) + (x >> 3); //y*16+x/8
+            int byteIndex = (y * 16) + (x / 8); //y*16+x/8
             int bitIndex = (x & 0x7);
             if (color)
             {

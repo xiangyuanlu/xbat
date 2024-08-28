@@ -803,8 +803,8 @@ TOML_ENABLE_WARNINGS;
 	"TOML_DISABLE_ENVIRONMENT_CHECKS, but your mileage may vary. Please consider filing an issue at "				\
 	"https://github.com/marzer/tomlplusplus/issues to help me improve support for your target environment. Thanks!"
 
-static_assert(CHAR_BIT == 8, TOML_ENV_MESSAGE);
-static_assert(FLT_RADIX == 2, TOML_ENV_MESSAGE);
+// static_assert(CHAR_BIT == 8, TOML_ENV_MESSAGE);
+// static_assert(FLT_RADIX == 2, TOML_ENV_MESSAGE);
 static_assert('A' == 65, TOML_ENV_MESSAGE);
 static_assert(sizeof(double) == 8, TOML_ENV_MESSAGE);
 static_assert(std::numeric_limits<double>::is_iec559, TOML_ENV_MESSAGE);

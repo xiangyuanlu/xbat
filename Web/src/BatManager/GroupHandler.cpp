@@ -314,7 +314,7 @@ void handleAddGroup(request& req, response& res) {
         delVct.push_back({sPort, addr});
     }
 
-    for (vctIndex; vctIndex < delVct.size(); vctIndex++) {
+    for (; vctIndex < delVct.size(); vctIndex++) {
         configGroup.DelGroupBattery(groupId, std::get<0>(delVct[vctIndex]), std::get<1>(delVct[vctIndex]));
     }
 

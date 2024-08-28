@@ -494,7 +494,7 @@ void HistoryDataManager::DeleteFilesOutdate() {
         if (per > 90) {
             sub_dirs.clear();
             ScanDir(-1, -1, sub_dirs);
-            for (string &sub_dir : sub_dirs) {
+            for (auto &sub_dir : sub_dirs) {
                 remove(sub_dir.c_str());
                 SPDLOG_ERROR("Remove history file.{0}", sub_dir.c_str());
                 break;
