@@ -64,7 +64,7 @@ class RecordManager {
     void SaveRecordXlsx();
     std::list<std::shared_ptr<Record>> GetRecords(int group, int size, int num,const std::string& lg = "zh-CN");
     std::shared_ptr<Record> GetLastRecord();
-    std::string GetRecordFile();
+    std::string GetRecordFile(int64_t tm = 0);
     void SavePoint();
     std::list<std::shared_ptr<VoltagePoint>> GetGroupVPoints(int64_t tm);
     std::list<std::shared_ptr<VoltageBat>> GetBatVPoints(int64_t tm);

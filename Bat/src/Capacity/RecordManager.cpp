@@ -460,8 +460,13 @@ std::shared_ptr<Record> RecordManager::GetLastRecord(){
     return records_.back();
 }
 
-std::string RecordManager::GetRecordFile(){
-    return rcd_file_;
+std::string RecordManager::GetRecordFile(int64_t tm){
+    std::string rt = rcd_file_;
+    if(0 != tm){
+        std::string tm_str = Util::UtilTime::TimestampToString(tm,3);
+        rt = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+    }
+    return rt;
 }
 
 void RecordManager::SavePoint(){
