@@ -21,6 +21,7 @@ class CapacityCheck{
     CapacityCheck(const CapacityCheck &) = delete;
     CapacityCheck &operator=(const CapacityCheck &) = delete;
     void workLoop();
+    void EmergencyButton();
 
   public:
     void DevDetect();
@@ -71,6 +72,8 @@ class CapacityCheck{
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
                     function<shared_ptr<Metric>()> getter, function<int(string)> setter);
   std::map<std::string, shared_ptr<Telemetry>> mpTelemetry_;
+  std::atomic<bool> running_ = true;
+  std::vector<std::thread> threads_;
 };
 
 }  // namespace Xbat

@@ -3,6 +3,7 @@
 #include "Capacity/RecordManager.h"
 #include "fmt/format.h"
 #include <ConfigGlobal.h>
+#include <ConfigGpio.h>
 #include <math.h>
 #include <UtilString.h>
 #include <OpenXLSX.hpp>
@@ -41,7 +42,9 @@ CapacityCheck::CapacityCheck(){
   auto charge_const_v = std::make_shared<StateChargeConstV>();
   states_[CapCheckStates::CHARGE_CONST_V] = charge_const_v;
   thread workThread(&CapacityCheck::workLoop, this);
-  workThread.detach();
+  thread ebThread(&CapacityCheck::EmergencyButton, this);
+  threads_.push_back(std::move(ebThread));
+  threads_.push_back(std::move(workThread));
   DcManager& dc_mgr = DcManager::GetInstance();
   valuePushMax_ = Config::ConfigGlobal::GetInstance().GetValuePushMax();
   InitTelemetry();
@@ -50,7 +53,15 @@ CapacityCheck::CapacityCheck(){
 }
 
 CapacityCheck::~CapacityCheck(){
+    running_ = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
 
+    threads_.clear();
+    SPDLOG_INFO("DcManager exit success");
 }
 
 CapacityCheck &CapacityCheck::GetInstance() {
@@ -1677,7 +1688,7 @@ void CapacityCheck::StopCheck(int gno){
 
 void CapacityCheck::workLoop(){
   CapCheckStates idx_nxt = CapCheckStates::IDLE;
-  while ((true)){
+  while (running_){
     if(nullptr != state_cur_){
       SPDLOG_ERROR(" ++++++ state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
 
@@ -1706,57 +1717,20 @@ void CapacityCheck::workLoop(){
   }
 }
 
-// void CapacityCheck::workLoop(){
-//   CapCheckStates idx_nxt  = CapCheckStates::IDLE;
-//   while ((true)){
-//     if(nullptr != state_cur_){
-//       SPDLOG_ERROR("state ids :{0}", state_cur_->GetState());
-//       if(true == state_set_){
-//         state_set_ = false;
-//         idx_nxt = state_cur_->Do();
-//       }else{
-//           idx_nxt = state_cur_->Do();
-//           if(state_dest_idx_ == idx_nxt){   //KD测试结束,跳转idle
-//             idx_nxt = CapCheckStates::IDLE;
-//           }
-//           state_cur_ = states_[idx_nxt];
-//           SPDLOG_ERROR("after  cur state idx :{0}  state:{1}",idx_nxt, state_cur_->GetState());
-//       }
-//       SPDLOG_ERROR("state next ids :{0} dst:{1}  set:{2}", idx_nxt, state_dest_idx_, state_set_);
-//     }else{
-//       std::this_thread::sleep_for(1000ms);
-//       continue;
-//     }
-//   }
-// }
-
-// struct CapCheckInfo{
-//   int group;
-//   float r_k1;
-//   float i_k1;
-//   float v_d1;
-//   float i_d1;
-//   std::string k1_status;
-//   std::string k2_k3_status;
-//   std::string status_str;
-//   CapCheckStates check_status;
-//   std::string alarm_k1;
-//   std::string alarm_d1;
-//   float volume;
-//   float volume_dis;
-//   float v_group;         //get时获取最新值即可
-//   float i_group;         //AI被动更新,查询时候
-//   float v_bus;              //
-//   float v_bat_min;      //get时获取最新值即可
-//   float t_bat_max;      //get时获取最新值即可
-//   int64_t time_start;
-//   int64_t time_stop;
-//   float temp_inner; //
-//   float i_load;         //group 的i电流
-//   CapCheckFailed check_failed;
-//   std::string check_failed_str;  //异常终止原因
-// };
-
+void CapacityCheck::EmergencyButton(){
+  int count = 0;
+  while (running_){
+    if( 0 == Config::ConfigGpio::GetInstance().IN("DI0_IN")){
+      count = 0;
+    }
+    count++;
+    if(count > 5){
+      StopCheck(group_no_);
+      count = 0;
+    }
+    std::this_thread::sleep_for(1000ms);
+  }
+}
 
 CapCheckInfo& CapacityCheck::GetCheckInfo(int gno){
   if(0 == gno || 1 ==gno){
