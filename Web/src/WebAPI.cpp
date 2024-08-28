@@ -10,6 +10,7 @@
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
 #include <cmrc/cmrc.hpp>
+#include "Capacity/RecordManager.h"
 
 CMRC_DECLARE(ssl);
 
@@ -20,6 +21,8 @@ namespace Xbat {
 namespace Web {
 
 static bool download_check(request &req, response &res){
+    res.redirect("/download/cap_check_record.xlsx");
+    return true;
     string host = req.get_conn<cinatra::SSL>()->remote_address();
     //检查白名单
     host = host.substr(0, host.find(":"));
@@ -28,6 +31,7 @@ static bool download_check(request &req, response &res){
     }
     //下载文件根据不同url，先生成对应文件
     auto url = string(req.get_url());
+    SPDLOG_TRACE("++++++ in download_check url:{0}", url);
 
     if (url.find("..") != string::npos || url.find("/etc") != string::npos || url.find("passwd") != string::npos) {
     return false;
@@ -123,6 +127,30 @@ WebAPI::WebAPI() {
         server->set_download_check(download_check);
         server->set_http_handler<GET>("/", [](request &req, response &res) { res.redirect("/index.html"); });
         server->set_http_handler<GET>("/and/", [](request &req, response &res) { res.redirect("/and/index.html"); });
+        server->set_http_handler<GET>("/download/cap_check_record.xlsx", [](request &req, response &res) {
+        int64_t tm = req.get_query_value<int64_t>("time_start");
+        std::string rcd_file = Capacity::RecordManager::GetInstance().GetRecordFile(tm);
+        SPDLOG_ERROR("++++++++++++++++ record file:{0}", rcd_file);
+
+        if (access(rcd_file.c_str(), F_OK) != 0) {
+            return;
+        }
+
+        string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
+        if (access(fileDir.c_str(), F_OK) != 0) {
+            mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+        }
+        std::string dst_file = fileDir + "ccr.xlsx";
+        if (access(dst_file.c_str(), F_OK) == 0) {
+            remove(fileDir.c_str());
+        }
+
+        std::ifstream src(rcd_file.c_str() , std::ios::binary);
+        std::ofstream dst(dst_file.c_str(), std::ios::binary);
+        dst << src.rdbuf();
+
+        res.redirect("/download/ccr.xlsx");
+        });
 
         server->set_validate(1024*1024, [](request &req) -> bool{
             auto url = string(req.get_url());
