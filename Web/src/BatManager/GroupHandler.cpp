@@ -1244,6 +1244,38 @@ void handleHistroyData(request& req, response& res) {
     }
 }
 
+void HandleExportCapCheckRecord(request& req, response& res, const std::string&lg) {
+    json rJson;
+
+    int64_t tm = req.get_query_value<int64_t>("time_start");
+
+    std::string rcd_file = Capacity::RecordManager::GetInstance().GetRecordFile(tm);
+    SPDLOG_ERROR("++++++++++++++++ record file:{0}", rcd_file);
+
+    if (access(rcd_file.c_str(), F_OK) != 0) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = "record file does not exit";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+
+    string fileDir = ConfigSystem::GetInstance().CurrentDir() + "www/download/";
+    if (access(fileDir.c_str(), F_OK) != 0) {
+        mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
+    }
+    std::string dst_file = fileDir + "cap_check_record.xlsx";
+    if (access(dst_file.c_str(), F_OK) == 0) {
+        remove(fileDir.c_str());
+    }
+
+    std::ifstream src(rcd_file.c_str() , std::ios::binary);
+    std::ofstream dst(dst_file.c_str(), std::ios::binary);
+    dst << src.rdbuf();
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "success";
+    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
 
 void HandleExportHistory(request& req, response& res, const std::string&lg) {
     json rJson;
