@@ -5,6 +5,7 @@
 
 namespace Xbat {
 namespace Capacity {
+static float v_measrue = 0.0f;
 
 float Tool::MeasureCurrentAi(int gno){
     float f = FLOAT_MAX;
@@ -28,12 +29,12 @@ float Tool::MeasureCurrentAi(int gno){
 
     in_total = in_total / times;
     //采样值
-    float v_in = (in_total * 1.8 /4096) / 0.178;
-    if(v_in < 0.5){
-        v_in = 0.5;
+    v_measrue = (in_total * 1.8 /4096) / 0.178;
+    if(v_measrue < 0.5){
+        v_measrue = 0.5;
     }
-    if(v_in > 4.5){
-        v_in = 4.5;
+    if(v_measrue > 4.5){
+        v_measrue = 4.5;
     }
     GroupManager& grp_mgr = GroupManager::GetInstance();
     auto group = GroupManager::GetInstance().GetGroup(gno);
@@ -46,9 +47,13 @@ float Tool::MeasureCurrentAi(int gno){
 
     // float range = 200;
     //模拟为3   采样 1024 电压 2.53
-    f = (v_in - 2.5) *(range / 2);
+    f = (v_measrue - 2.5) *(range / 2);
     f = f * k + b;
     return f;
+}
+
+float Tool::GetMeasureV(){
+    return v_measrue;
 }
 
 }

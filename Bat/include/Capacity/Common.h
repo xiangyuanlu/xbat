@@ -158,6 +158,7 @@ struct CapCheckInfo{
 class Tool{
     public:
         static float MeasureCurrentAi(int gno);
+        static float GetMeasureV();
 };
 
 struct EventState {
