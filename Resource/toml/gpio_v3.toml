@@ -72,3 +72,18 @@ dir = "out"
 name = "DO_LE"
 num = 202
 dir = "out"
+
+[[gpios]]
+name = "DI0_IN"
+num = 118
+dir = "in"
+
+[[gpios]]
+name = "DI1_IN"
+num = 117
+dir = "in"
+
+[[gpios]]
+name = "BL_EN"
+num = 138
+dir = "out"

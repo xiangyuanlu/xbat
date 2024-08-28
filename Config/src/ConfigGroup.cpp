@@ -701,7 +701,7 @@ int ConfigGroup::GetCapSoh(int groupId){
   if (!group) {
     return 0;
   }
-  int soh = (*group)["capinfo"]["soh"].value_or(0);
+  int soh = (*group)["capinfo"]["soh"].value_or(100);
   return soh;
 }
 
