@@ -397,6 +397,10 @@ CapCheckStates StateK::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
     CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+    time_t now = time(NULL);
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();
@@ -407,7 +411,11 @@ CapCheckStates StateK::AbortAction(){
     SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
     CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
-    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    time_t now = time(NULL);
+    CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
+    CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
+    CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
+    RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();
     abort_ = false;
