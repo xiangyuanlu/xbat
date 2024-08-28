@@ -14,6 +14,8 @@
 
 #include <cinatra/nlohmann_json.hpp>
 #include <OpLog/OpLog.h>
+#include "Capacity/Common.h"
+#include <ConfigGpio.h>
 
 using namespace nlohmann;
 using namespace Xbat;
@@ -663,6 +665,8 @@ void handleEnvData(request& req, response& res) {
   json rJson;
   auto& gMng = G3000Manager::GetInstance();
   auto [t1, t2, rs] = gMng.GetEnvData();
+
+
   json jsData;
   json nul;
   if (t1 > -99998) {
@@ -675,6 +679,27 @@ void handleEnvData(request& req, response& res) {
   } else {
     jsData["t2"] = nul;
   }
+
+  if(0 == access("/proc/net/can",F_OK)){
+    int bl_en = ConfigGpio::GetInstance().IN("BL_EN");
+    float ai1 = Capacity::Tool::GetMeasureV();
+    jsData["ai1"] = nul;
+    jsData["ai2"] = nul;
+    if(ai1 > -99998) {
+      if(0 == bl_en){
+        jsData["ai1"] = ai1;
+      }else{
+        jsData["ai2"] = ai1;
+      }
+    }
+    jsData["do1"] = ConfigGpio::GetInstance().IN("DO1_OUT");
+    jsData["do2"] = ConfigGpio::GetInstance().IN("DO2_OUT");
+    //lifeng PORT 号
+    jsData["di1"] = ConfigGpio::GetInstance().IN("DI0_IN");
+    jsData["di2"] = ConfigGpio::GetInstance().IN("DI1_IN");
+    //enb ai1 or ai2
+  }
+
   jsData["relay_status"] = rs;
   jsData["xbus_status"] = NorthManager::GetInstance().GetSleepStatus();
 
