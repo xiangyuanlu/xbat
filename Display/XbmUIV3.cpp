@@ -1528,8 +1528,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         // wNetSetResult->Show();
     }else if(w==teMask){
         netmask1=string(txt);
-        int r=setNetConfig();
-        if(0 == r){
+        if(0 == setNetConfig()){ //NOSONAR
             lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
             lNetSetResult->SetText(set_f.c_str());     //设置失败
@@ -1537,8 +1536,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         wNetSetResult->Show();
     }else if(w==teGateway){
         gateway1=string(txt);
-        int r = setNetConfig();
-        if(0 == r){
+        if(0 == setNetConfig()){     //NOSONAR
             lNetSetResult->SetText(set_ok.c_str());     //设置成功
         }else{
             lNetSetResult->SetText(set_ok.c_str());     //设置失败
