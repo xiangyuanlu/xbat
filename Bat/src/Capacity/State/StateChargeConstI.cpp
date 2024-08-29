@@ -242,5 +242,9 @@ CapCheckStates StateChargeConstI::AbortAction(){
     return CapCheckStates::CHARGE_CONST_I;
 }
 
+void StateChargeConstI::SetGroupNo(int gno){
+;
+}
+
 }
 }

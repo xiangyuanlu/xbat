@@ -280,5 +280,9 @@ void StateFrontDischarge::Clear(){
 void StateFrontDischarge::Reset(){
 }
 
+void StateFrontDischarge::SetGroupNo(int gno){
+;
+}
+
 }
 }

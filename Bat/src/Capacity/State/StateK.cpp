@@ -427,7 +427,9 @@ void StateK::ExitAction(){
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
 }
-
+void StateK::SetGroupNo(int gno){
+;
+}
 
 }
 }

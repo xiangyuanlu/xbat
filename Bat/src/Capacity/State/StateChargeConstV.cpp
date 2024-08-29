@@ -145,5 +145,9 @@ CapCheckStates StateChargeConstV::AbortAction(){
     return CapCheckStates::IDLE;
 }
 
+void StateChargeConstV::SetGroupNo(int gno){
+;
+}
+
 }
 }

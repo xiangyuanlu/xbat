@@ -16,11 +16,14 @@ public:
     void Clear() override;
     void Reset() override;
     CapCheckStates AbortAction() override;
+    CapCheckStates ActionAfterFailure();
+    void SetGroupNo(int gno) override;
 
 private:
     std::weak_ptr<CapacityCheck> capcheck_;
     CapCheckStates state_; // enum
     bool abort_ = false;
+    int group_no_;
 };
 
 }

@@ -285,5 +285,9 @@ void StateD1::Clear(){
 void StateD1::Reset(){
 }
 
+void StateD1::SetGroupNo(int gno){
+;
+}
+
 }
 }

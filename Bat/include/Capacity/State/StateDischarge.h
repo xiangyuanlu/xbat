@@ -20,6 +20,7 @@ public:
     CapCheckStates AbortAction() override;
     void ExitAction();
     bool ThresCheck();
+    void SetGroupNo(int gno) override;
 
 private:
     std::weak_ptr<CapacityCheck> capcheck_;

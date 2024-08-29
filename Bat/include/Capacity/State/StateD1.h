@@ -18,6 +18,7 @@ public:
     CapCheckStates ActionAfterFailure();
     CapCheckStates AbortAction() override;
     void ExitAction();
+    void SetGroupNo(int gno) override;
 
 private:
     CapCheckStates state_;      //对外的接口是BizState,要获取实际的具体状态,还需要GetStat()

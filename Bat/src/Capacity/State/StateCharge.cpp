@@ -128,5 +128,9 @@ CapCheckStates StateCharge::AbortAction(){
     return CapCheckStates::CHARGE_SMALL;
 }
 
+void StateCharge::SetGroupNo(int gno){
+;
+}
+
 }
 }

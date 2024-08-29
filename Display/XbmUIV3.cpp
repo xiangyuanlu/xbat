@@ -1580,7 +1580,7 @@ void XbmUIV3::runLoop()
         RloadLanguage();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
-            string str1 = running ;   //运行
+            string str1 = dev_state+":" ;   //运行
             int size = AlarmManager::GetInstance().GetAlarmSize();
             if (size) {
                 str1 += alarm_str ; //告警

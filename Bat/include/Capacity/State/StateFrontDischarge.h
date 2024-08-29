@@ -18,6 +18,7 @@ public:
     CapCheckStates ActionAfterFailure();
     CapCheckStates AbortAction() override;
     void ExitAction();
+    void SetGroupNo(int gno) override;
 
 private:
     std::weak_ptr<CapacityCheck> capcheck_;

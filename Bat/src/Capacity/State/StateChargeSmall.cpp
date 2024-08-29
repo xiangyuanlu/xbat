@@ -196,5 +196,9 @@ CapCheckStates StateChargeSmall::AbortAction(){
     return CapCheckStates::IDLE;
 }
 
+void StateChargeSmall::SetGroupNo(int gno){
+;
+}
+
 }
 }

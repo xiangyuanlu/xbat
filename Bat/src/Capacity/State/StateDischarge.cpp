@@ -432,8 +432,9 @@ void StateDischarge::Clear(){
 void StateDischarge::Reset(){
 }
 
-
-
+void StateDischarge::SetGroupNo(int gno){
+;
+}
 
 }
 }

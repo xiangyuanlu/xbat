@@ -32,7 +32,7 @@ public:
     //回滚DI DO
     virtual void Reset() = 0;
     virtual CapCheckStates AbortAction() = 0;
-
+    virtual void SetGroupNo(int gno) = 0;
     virtual float MeasureCurrentAi_old(int gno);
     virtual void DebugStep();
 };

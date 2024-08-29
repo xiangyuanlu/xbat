@@ -30,5 +30,9 @@ CapCheckStates StateChargeWait::AbortAction(){
     return CapCheckStates::IDLE;
 }
 
+void StateChargeWait::SetGroupNo(int gno){
+;
+}
+
 }
 }
