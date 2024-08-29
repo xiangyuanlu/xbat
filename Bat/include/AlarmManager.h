@@ -4,6 +4,8 @@
 #include <list>
 #include <map>
 #include <mutex>
+#include <atomic>
+#include <thread>
 using json = nlohmann::json;
 
 namespace Xbat {
@@ -126,6 +128,8 @@ class AlarmManager {
 
   int saveAlarmTime_;  //定时存储告警数据时间间隔
   int lastSaveTime_;   //上一次存储时间
+    std::atomic<bool> running_ = true;
+    std::vector<std::thread> threads_;
 };
 
 }  // namespace Xbat

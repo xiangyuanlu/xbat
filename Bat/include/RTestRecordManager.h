@@ -4,6 +4,8 @@
 #include <list>
 #include <map>
 #include <mutex>
+#include <thread>
+#include <atomic>
 using json = nlohmann::json;
 
 namespace Xbat {
@@ -51,6 +53,8 @@ class RTestRecordManager {
   std::list<RTestRecode> records_;
   int saveInterval_;  //定时存储数据时间间隔
   int lastSaveTime_;   //上一次存储时间
+  std::atomic<bool> running_ = true;
+  std::vector<std::thread> threads_;
 };
 
 }  // namespace Xbat

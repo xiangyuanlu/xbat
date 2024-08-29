@@ -93,11 +93,20 @@ RTestRecordManager::RTestRecordManager() {
   // FileTool::RemoveFile(recordFile.c_str());
   //启动线程
   thread trdWork(&RTestRecordManager::workLoop, this);
-  trdWork.detach();
-
+  threads_.push_back(std::move(trdWork));
 }
 
-RTestRecordManager::~RTestRecordManager() {}
+RTestRecordManager::~RTestRecordManager() {
+    running_ = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+
+    threads_.clear();
+    SPDLOG_INFO("G3000Manager exit success");
+}
 
 RTestRecordManager& RTestRecordManager::GetInstance() {
   static RTestRecordManager inst;
@@ -199,7 +208,7 @@ json RTestRecordManager::GetJson(int group, int size, int page){
 
 void RTestRecordManager::workLoop() {
   std::this_thread::sleep_for(2000ms);
-  while (true) {
+  while (running_) {
     std::this_thread::sleep_for(500ms);
     //定时将告警存储到文件
     if (UtilTime::GetSystemTimeCount() - lastSaveTime_ > saveInterval_) {

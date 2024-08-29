@@ -498,10 +498,20 @@ AlarmManager::AlarmManager() {
   FileTool::RemoveFile(realAlarmFile.c_str());
   //启动线程
   thread trdWork(&AlarmManager::workLoop, this);
-  trdWork.detach();
+  threads_.push_back(std::move(trdWork));
 }
 
-AlarmManager::~AlarmManager() {}
+AlarmManager::~AlarmManager() {
+    running_ = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+
+    threads_.clear();
+    SPDLOG_INFO("G3000Manager exit success");
+}
 
 std::mutex AlarmManager::mgrMutex_;
 
@@ -1001,7 +1011,7 @@ int AlarmManager::GetAlarmSize(int port, int addr, Xbat::AlarmType type) {
 
 void AlarmManager::workLoop() {
   std::this_thread::sleep_for(2000ms);
-  while (true) {
+  while (running_) {
     std::this_thread::sleep_for(500ms);
 
     //处理告警灭灯

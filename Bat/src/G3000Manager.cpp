@@ -44,10 +44,20 @@ G3000Manager::G3000Manager() {
     InitTelemetry();
     //启动采集线程
     thread trdWork(&G3000Manager::workLoop, this);
-    trdWork.detach();
+    threads_.push_back(std::move(trdWork));
 }
 
-G3000Manager::~G3000Manager() {}
+G3000Manager::~G3000Manager() {
+    running_ = false;
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+
+    threads_.clear();
+    SPDLOG_INFO("G3000Manager exit success");
+}
 
 G3000Manager &G3000Manager::GetInstance() {
     static G3000Manager mng;
@@ -181,7 +191,7 @@ tuple<float, float, int> G3000Manager::GetEnvData() {
 }
 
 void G3000Manager::workLoop() {
-    while (true) {
+    while (running_) {
         MeasureT();
         SyncTime();
 

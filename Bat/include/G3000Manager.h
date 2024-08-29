@@ -2,6 +2,7 @@
 #include "Monitor/Telemetry.h"
 #include <cinatra/nlohmann_json.hpp>
 #include <thread>
+#include <atomic>
 
 using json = nlohmann::json;
 using namespace std;
@@ -78,6 +79,8 @@ private:
     int valuePushMax_;//周期推送时间
     string fw_version_  = "";
     string os_version_ = "";
+    std::atomic<bool> running_ = true;
+    std::vector<std::thread> threads_;
 };
 
 }
