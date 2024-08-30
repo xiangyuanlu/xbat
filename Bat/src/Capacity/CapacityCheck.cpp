@@ -1403,6 +1403,9 @@ void CapacityCheck::UpdateCapCheckBatInfo(int gno){
 }
 
 
+CapCheckStates CapacityCheck::GetDestState(int gno){
+  return state_dest_idx_;
+}
 
 //CONSTRUCT
 void CapacityCheck::ConsCompleteEvent(int gno){

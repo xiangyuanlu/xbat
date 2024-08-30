@@ -1964,7 +1964,7 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["v_bat_min"] = info.v_bat_min;
             groupJson["t_bat_max"] = info.t_bat_max;
             groupJson["v_bus"] = info.v_bus;
-            groupJson["soh"] =  fmt::format("{:.2f}", info.soh / 1000.0f);
+            groupJson["soh"] =  info.soh;
             groupJson["i_load"] = info.i_load;
             groupJson["error"] = info.check_failed_str;
 
@@ -2111,7 +2111,7 @@ void handleCapCheckRecordList(request& req, response& res) {
             record["group"] = r->group;
             record["time_start"] = r->tm_start;
             record["time_stop"] = r->tm_end;
-            record["time_len"] = r->tm_len;
+            record["time_len"] = fmt::format("{:.3f}", r->tm_len);
             record["volume"] =fmt::format("{:.3f}", r->volume);
             record["ip"] = Util::UtilString::IpToStr(r->ip);
             record["v_group_stop"] = fmt::format("{:.3f}", r->v_group_stop );
