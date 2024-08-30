@@ -60,6 +60,12 @@ void DataGrid::SetMod(char m){
     this->mod = m;
 }
 
+void DataGrid::Reset(){
+    xNum = 0;
+    yNum = 0;
+    mod = 'x';
+}
+
 void DataGrid::ClearItems()
 {
     for(int i=0;i<this->itemNum;i++){

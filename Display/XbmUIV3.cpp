@@ -344,8 +344,7 @@ XbmUIV3::XbmUIV3()
     winAlarmDG=wm->CreateWindow("AlarmDataGrid");
     winAlarmDG->SetParent(this->wLV1);
 
-    winDetail=wm->CreateWindow("BatDetailDataGrid");
-    winDetail->SetParent(this->wLV1);
+
     //fill winDG at end of the file
     //菜单选中实时告警 - 输入组号 - 告警信息显示
     //2 菜单
@@ -358,10 +357,12 @@ XbmUIV3::XbmUIV3()
     this->lbLV2->AddEventHandler(this);
     this->wLV2->AddWidget(this->lbLV2);
 
+
+
     this->wBatGrp = wm->CreateWindow("BatGroup");
     this->wBatGrp->SetParent(this->wLV2);
     this->teBatGrp = new TextEditV3(this->wBatGrp, 0, 0, 128, 16);
-    this->teBatGrp->SetTipMessage((char*)group_no.c_str());     //电池组号
+    this->teBatGrp->SetTipMessage((char*)input_g_num.c_str());     //电池组号
     this->teBatGrp->SetMaxInputLength(2);
     this->teBatGrp->AddEventHandler(this);
 
@@ -380,6 +381,8 @@ XbmUIV3::XbmUIV3()
     this->wBatNum->AddWidget(this->teBatNum);
     this->wBatNum->AddWidget(this->lBatNum);
 
+    winDetail=wm->CreateWindow("BatDetailDataGrid");
+    winDetail->SetParent(this->wBatNum);   //如果esc,退回到输入电池号的windows页面
 
     this->wLV2_1 = wm->CreateWindow("LV2_1");
     this->wLV2_1->SetParent(this->wLV2);
@@ -850,100 +853,83 @@ XbmUIV3::XbmUIV3()
         });
     winDetail->AddWidget(dgDetail);
     //mod only x in alarm
-    dgAlarmDG = new DataGrid(this->wLV2_1, 0, 0, 128, 16, true,1,
-        [&](int mod, int batNum, int field)->std::string{
-            //mod batNum field do not use in alarm
+    dgAlarmDG = new DataGrid(this->winAlarmDG, 0, 0, 128, 16, true,1,
+        [&](int mod, int alarm_no, int field)->std::string{
             int grpNum = m_iGroupIndex;
-            // if(grpNum < 0 || grpNum > XBAT_MAX_GROUP_NUM){
-            //     this->lTip->SetText((input_illegal + " :-(").c_str());    //输入非法 :-(
-            //     return FAILED;
-            // }
             auto& aMng = AlarmManager::GetInstance();
-            std::list<std::shared_ptr<Xbat::AlarmInfo>> alarmList;
-            //组号为0，查询环境温度告警及端口通讯故障告警
-            //查询单个组  注 输入从1开始  取数据从0开始
+            auto[alarm_ptr, alarm_c] = aMng.GetSpecificRealTimeAlarm(grpNum, alarm_no);
+            dgAlarmDG->SetMaxXY(alarm_c, -1);
+            SPDLOG_TRACE("------ alarm getter mod:{0} alarm_no:{1} field:{2} alarm_c:{3}", mod,alarm_no,field, alarm_c);
 
-            SPDLOG_TRACE("------ 00 group num:{0}", grpNum);
+            if(nullptr != alarm_ptr){
+                dgAlarmDG->ClearItems();
+                auto[sName, sContent] = alarm_ptr->GetAlarmModuleAndMsg();
+                if (sName != "" || sContent != "") {
+                    //分生2行显示
+                    char line1[80];
+                    int line1Len=0;
+                    int cNum1=0;
+                    int cNum2=0;
+                    char line2[80];
+                    int line2Len=0;
+                    memset(line1,0, 80);
+                    memset(line2,0, 80);
+                    char *c1=(char*)sName.c_str();
+                    char *c2=(char*)sContent.c_str();
 
-            aMng.GetRealTimeAlarm(grpNum, alarmList);
-            // lTip do not belong DataGrid
-            // if (alarmList.empty()) {
-            //     SPDLOG_TRACE("------ alarmList empty ");
-
-            //     this->lTip->SetText(no_data.c_str());  //无数据
-            //     return FAILED;
-            // }
-            SPDLOG_TRACE("------ alarmList size:{0}", alarmList.size());
-            dgAlarmDG->ClearItems();
-
-            for (auto &alarm : alarmList) {
-            auto[sName, sContent] = alarm->GetAlarmModuleAndMsg();
-            if (sName != "" || sContent != "") {
-                //分生2行显示
-                char line1[80];
-                int line1Len=0;
-                int cNum1=0;
-                int cNum2=0;
-                char line2[80];
-                int line2Len=0;
-                memset(line1,0, 80);
-                memset(line2,0, 80);
-                char *c1=(char*)sName.c_str();
-                char *c2=(char*)sContent.c_str();
-
-                while(*c1!='\0'){
-                    if(((*c1) &0x80)==0){ //单字节
-                        line1[line1Len]=*c1;
-                        line1Len++;
-                        c1++;
-                        cNum1++;
-                    }else if( ((*c1) &0xe0) ==0xc0) { //双字节
-                        line1[line1Len]=*c1;
-                        c1++;
-                        line1[line1Len+1]=*c1;
-                        c1++;
-                        line1Len+=2;
-                        cNum1+=2;
-                    }else if(((*c1) &0xf0) ==0xe0){ //三字节
-                        line1[line1Len]=*c1;
-                        c1++;
-                        line1[line1Len+1]=*c1;
-                        c1++;
-                        line1[line1Len+2]=*c1;
-                        c1++;
-                        line1Len+=3;
-                        cNum1+=2;
+                    while(*c1!='\0'){
+                        if(((*c1) &0x80)==0){ //单字节
+                            line1[line1Len]=*c1;
+                            line1Len++;
+                            c1++;
+                            cNum1++;
+                        }else if( ((*c1) &0xe0) ==0xc0) { //双字节
+                            line1[line1Len]=*c1;
+                            c1++;
+                            line1[line1Len+1]=*c1;
+                            c1++;
+                            line1Len+=2;
+                            cNum1+=2;
+                        }else if(((*c1) &0xf0) ==0xe0){ //三字节
+                            line1[line1Len]=*c1;
+                            c1++;
+                            line1[line1Len+1]=*c1;
+                            c1++;
+                            line1[line1Len+2]=*c1;
+                            c1++;
+                            line1Len+=3;
+                            cNum1+=2;
+                        }
                     }
-                }
 
-                while(*c2!='\0'){
-                    if(((*c2) &0x80)==0){ //单字节
-                        line2[line2Len]=*c2;
-                        line2Len++;
-                        c2++;
-                        cNum2++;
-                    }else if( ((*c2) &0xe0) ==0xc0) { //双字节
-                        line2[line2Len]=*c2;
-                        c2++;
-                        line2[line2Len+1]=*c2;
-                        c2++;
-                        line2Len+=2;
-                        cNum2+=2;
-                    }else if(((*c2) &0xf0) ==0xe0){ //三字节
-                        line2[line2Len]=*c2;
-                        c2++;
-                        line2[line2Len+1]=*c2;
-                        c2++;
-                        line2[line2Len+2]=*c2;
-                        c2++;
-                        line2Len+=3;
-                        cNum2+=2;
+                    while(*c2!='\0'){
+                        if(((*c2) &0x80)==0){ //单字节
+                            line2[line2Len]=*c2;
+                            line2Len++;
+                            c2++;
+                            cNum2++;
+                        }else if( ((*c2) &0xe0) ==0xc0) { //双字节
+                            line2[line2Len]=*c2;
+                            c2++;
+                            line2[line2Len+1]=*c2;
+                            c2++;
+                            line2Len+=2;
+                            cNum2+=2;
+                        }else if(((*c2) &0xf0) ==0xe0){ //三字节
+                            line2[line2Len]=*c2;
+                            c2++;
+                            line2[line2Len+1]=*c2;
+                            c2++;
+                            line2[line2Len+2]=*c2;
+                            c2++;
+                            line2Len+=3;
+                            cNum2+=2;
+                        }
                     }
-                }
 
-                SPDLOG_TRACE("------ alarm line1:{0}  line2:{1}", line1, line2);
-                dgAlarmDG->AddItem(line1,line2);
-            }
+                    SPDLOG_TRACE("------ alarm line1:{0}  line2:{1}", line1, line2);
+                    dgAlarmDG->AddItem(line1,line2);
+                }
             }
             return "dummy";
         });
@@ -953,6 +939,7 @@ XbmUIV3::XbmUIV3()
         [&](int mod, int batNum, int field)->std::string{
         SPDLOG_TRACE("------ in env temp getter");
             //mod batNum field do not use in alarm
+            dgEnvTemp->SetMaxXY(1, -1);
             dgEnvTemp->ClearItems();
             auto data = G3000Manager::GetInstance().GetEnvData();
             float fT1 = std::get<0>(data);
@@ -1002,7 +989,11 @@ XbmUIV3::XbmUIV3()
                 break;
             case 1:
                 dgGroupInfo->ClearItems();
-                dgGroupInfo->AddItem(vv.c_str(), UtilString::FloatToString(fV, 1).c_str());
+                if (fV <= ERROR_DATA_VALUE) {
+                    dgGroupInfo->AddItem(vv.c_str(),"NA"); //电流A
+                }else{
+                    dgGroupInfo->AddItem(vv.c_str(), UtilString::FloatToString(fV, 1).c_str());
+                }
                 if (fI <= ERROR_DATA_VALUE) {
                     dgGroupInfo->AddItem(aa.c_str(),"NA"); //电流A
                 } else {
@@ -1391,6 +1382,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             return;
         }
         batNumSet = true;
+        this->dgDetail->Reset();
         this->winDetail->Show();
     }else if(w==tePortSel){
         int port=parseInt(txt);

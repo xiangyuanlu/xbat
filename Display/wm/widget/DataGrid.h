@@ -52,6 +52,7 @@ public:
     void SetMod(char m);
     void ClearItems();
     void SetMaxXY(int mx,int my);
+    void Reset();
 };
 } // namespace widget
 
