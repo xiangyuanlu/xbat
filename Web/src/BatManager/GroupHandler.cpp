@@ -1956,7 +1956,7 @@ void handleCapCheckDetail(request& req, response& res) {
             // Capacity::CapCheckInfo info;
             groupJson["time_start"] = info.time_start;
             groupJson["time_stop"] = info.time_stop;
-            groupJson["time_len"] = info.time_stop >  info.time_start ? (info.time_stop - info.time_start) / 3600.0 : 0;
+            groupJson["time_len"] = info.tm_dis / 3600.0;
             groupJson["volume_total"] = info.volume;
             groupJson["volume_dis"] = info.volume_dis / 3600;
             groupJson["v_group"] = info.v_group;
