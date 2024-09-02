@@ -223,7 +223,7 @@ int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
 }
 
 int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, float v_bat){
-    record_.tm_len = tm_len;
+    record_.tm_len = tm_len / 3600.0;
     record_.volume = vol / 3600.0;
     record_.v_group_stop = v_group;
     record_.v_bat_min_stop = v_bat;
@@ -233,7 +233,6 @@ int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, fl
 int RecordManager::RecordComplete(int64_t tm_end, uint8_t rson){
     if(true == record_.is_legal){
         record_.tm_end = tm_end;
-        record_.tm_len = (tm_end - record_.tm_start) / 3600.0;
         record_.reason = rson;
         auto rd = make_shared<Record>(record_);
         records_.push_back(rd);

@@ -267,6 +267,16 @@ void StateFrontDischarge::ExitAction(){
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
+    int gno = CapacityCheck::GetInstance().GetGroupNo();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr != group){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+    }else{
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+    }
 }
 
 

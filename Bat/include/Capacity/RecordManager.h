@@ -57,7 +57,7 @@ class RecordManager {
   //状态机,业务状态机.
     static RecordManager &GetInstance();
     int RecordStart(int gno, int64_t tm_s, uint32_t ip);
-    int RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, float v_bat, uint8_t rs);
+    int RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, float v_bat);
     int RecordComplete(int64_t tm_end, uint8_t rson);
     int DeleteRecord(int group, int64_t startT);
     void SaveRecord();

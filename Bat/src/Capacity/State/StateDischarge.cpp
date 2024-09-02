@@ -242,6 +242,7 @@ DebugStep();
         if(1 >= fabs(i_2 - i_3) && (((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+            RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
             CapacityCheck::GetInstance().Invalidate(0);
             dcm.CloseDischargeOut();
@@ -410,6 +411,18 @@ void StateDischarge::ExitAction(){
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
+
+
+    int gno = CapacityCheck::GetInstance().GetGroupNo();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr != group){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+    }else{
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+    }
 }
 
 
