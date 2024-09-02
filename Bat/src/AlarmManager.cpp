@@ -783,6 +783,23 @@ void AlarmManager::GetRealTimeAlarm(
   }
 }
 
+ std::tuple<std::shared_ptr<AlarmInfo>, int> AlarmManager::GetSpecificRealTimeAlarm(int group, int n){
+  int count = 0;
+  std::shared_ptr<AlarmInfo> ret = nullptr;
+
+  std::unique_lock<mutex> lk(mtxRealAlarm_);
+  realAlarmList_.sort(sortAlarmTime);
+  for (auto alarm : realAlarmList_) {
+    if (group == alarm->group_) {  // 16:查询网关的,与分组告警无关.
+      if(count == n){
+        ret = alarm;
+      }
+      count++;
+    }
+  }
+  return {ret,count};
+}
+
 json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
                                    int num, const std::string& lg) {
   json jsData;

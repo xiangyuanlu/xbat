@@ -86,8 +86,10 @@ class AlarmManager {
   //获取实时告警数据，返回json
   json GetRealTimeAlarm(int group, int size, int num,const std::string& lg = "zh-CN");
   //获取实时数据，返回结构体，用于LED显示
-  void GetRealTimeAlarm(int group,
-                        std::list<std::shared_ptr<AlarmInfo>>& alarmList);
+  void GetRealTimeAlarm(int group, std::list<std::shared_ptr<AlarmInfo>>& alarmList);
+
+  //return alarm_ptr and alarm_size
+  std::tuple<std::shared_ptr<AlarmInfo>, int> GetSpecificRealTimeAlarm(int group, int n);
   //获取历史告警数据，返回json
   json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num, const std::string& lg = "zh-CN");
   //导出历史告警数据
