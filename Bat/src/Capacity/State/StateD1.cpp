@@ -226,6 +226,10 @@ CapCheckStates StateD1::Do(){
 
     SPDLOG_INFO("------------------------> state switch to CAP_PRE_DISCHARGE");
 
+    if(CapCheckStates::CAP_PRE_DISCHARGE == CapacityCheck::GetInstance().GetDestState()){
+        CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
+    }
+
     return CapCheckStates::CAP_PRE_DISCHARGE;
 }
 
