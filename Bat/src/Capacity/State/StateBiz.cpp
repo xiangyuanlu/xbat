@@ -3,6 +3,8 @@
 namespace Xbat {
 namespace Capacity {
 
+StateBiz::~StateBiz(){;};
+
 
 void StateBiz::DebugStep(){
     // while(true){

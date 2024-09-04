@@ -23,6 +23,7 @@ class StateBiz{
 public:
 //success failed abort();
 //do dcMgr
+    virtual ~StateBiz();
     virtual CapCheckStates Do() = 0;
     virtual CapCheckStates Abort() = 0;
     virtual CapCheckStates GetState() = 0;

@@ -150,7 +150,6 @@ CapCheckStates StateK::PreCheck(){
     return CapCheckStates::K1K2;
 }
 
-
 CapCheckStates StateK::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_FAILED;
     if( CapCheckStates::IDLE == PreCheck()){
@@ -224,6 +223,10 @@ CapCheckStates StateK::Do(){
     float v_charge_out = dcm.GetChargeVolOut();
     SPDLOG_TRACE("after query charge dc out vol:{0}", v_charge_out);
 
+    if(true == abort_){
+        return AbortAction();
+    }
+
     ret = dcm.QueryVoltageInCharge();
     if(false == ret){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge in vol rsp null");
@@ -237,6 +240,10 @@ CapCheckStates StateK::Do(){
 
     float current_ai = Tool::MeasureCurrentAi(gno);
 
+    if(true == abort_){
+        return AbortAction();
+    }
+
     SPDLOG_TRACE("+++ set charge out v_bus+1 vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
     if(false == ret){
@@ -245,6 +252,9 @@ CapCheckStates StateK::Do(){
     }
     std::this_thread::sleep_for(100ms);
 
+    if(true == abort_){
+        return AbortAction();
+    }
 
     SPDLOG_TRACE("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
@@ -312,7 +322,11 @@ CapCheckStates StateK::Do(){
             return ActionAfterFailure();
         }
         v_bus = dcm.GetChargeVolIn();
-    
+
+        if(true == abort_){
+            return AbortAction();
+        }
+
         bool ret_5 = dcm.QueryTemp();
         ret = dcm.QueryVoltageOutCharge();
         if(false == ret || false == ret_5){
@@ -330,6 +344,11 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
         CapacityCheck::GetInstance().Invalidate(0);
 
+
+        if(true == abort_){
+            return AbortAction();
+        }
+
         if(i_diff < 19 || i_diff > 21){
             //通过k1的电流为20A
             SPDLOG_TRACE("+++ set charge out 20+ai to:{0}", 20+current_ai);
@@ -338,10 +357,18 @@ CapCheckStates StateK::Do(){
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge i out rsp null");
                 return ActionAfterFailure();
             }
+
+            if(true == abort_){
+                return AbortAction();
+            }
             std::this_thread::sleep_for(1000ms);
         }else{
             break;
         }
+    }
+
+    if(true == abort_){
+        return AbortAction();
     }
 
     std::this_thread::sleep_for(1000ms);
