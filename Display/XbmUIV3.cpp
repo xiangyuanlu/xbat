@@ -757,7 +757,117 @@ XbmUIV3::XbmUIV3()
     timeCount = UtilTime::GetSystemTimeCount();
     //because
     //mod x or y. mod用于设置父子关系.
-    dgDetail = new DataGrid(this->winDetail, 0, 0, 128, 16, true,2,
+    // dgDetail = new DataGrid(this->winDetail, 0, 0, 128, 16, true,2,
+    //     [&](char mod, int field, int batNum)->std::string{
+    //         SPDLOG_TRACE("------00 in detail getter mod:{0} x_field:{1} batNum:{2}", mod,field,batNum);
+
+    //         std::string ret = "FAILED";
+    //         std::string batNumStr = this->teBatNum->GetText();
+    //         int batNumIput = parseInt(batNumStr.c_str());
+    //         int dstBatNum = batNum;
+
+    //         auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex -1);
+    //         if (nullptr == group ){
+    //             return "GROUP NOT FOUND";
+    //         }
+    //         //first in Detail win
+    //         int batCount = 0;
+    //         if(true == batNumSet){
+    //             dstBatNum = batNumIput;
+    //             batNumSet = false;
+    //             batCount = group->GetBatsSize();
+    //             dgDetail->SetMaxXY(3,batCount);
+    //         }else{
+    //             dstBatNum +=1;  //group need [1...n]
+    //         }
+    //         //special char ＜  ＞ △ ∧  ∨
+    //         SPDLOG_TRACE("------01 in detail getter mod:{0} x_field:{1} y_bat:{2} bC:{3}", mod,field,dstBatNum, batCount);
+
+    //         auto bat = group->GetBattery(dstBatNum);
+    //         if(nullptr == bat){
+    //             return "BAT NOT FOUND";
+    //         }
+    //         auto bmd = bat->GetMeasureData();
+    //         float v = std::get<0>(bmd);
+    //         float t = std::get<1>(bmd);
+    //         float r = std::get<2>(bmd);
+    //         float tR = std::get<6>(bmd);
+    //         auto bcd = bat->GetCalcData();
+    //         float vE = std::get<0>(bcd);
+    //         float rR = std::get<2>(bcd);
+    //         // 0:v 1:t 2:r
+    //         int pos_1 = 28;
+    //         int pos_2 = 74;
+    //         int pos_3 = 118;
+           
+    //         switch (field)
+    //         {
+    //         case 0:{
+    //             dgDetail->ClearItems();
+    //             if('x' == mod){
+    //                 dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(),0 );     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+    //             }
+    //             string v_str = "NA";
+    //             if(v > -99998){
+    //                 v_str = UtilString::FloatToString(v, 3);
+    //             }
+    //             string ve_str = "NA";
+    //             if(vE > -99998){
+    //                 ve_str = UtilString::FloatToString(vE, 3);
+    //             }
+    //             v_str = "13.12";
+    //             ve_str = "-2.12";
+    //             dgDetail->AddItem("V(v)", v_str.c_str(),pos_1);     //第二列
+    //             dgDetail->AddItem("△V(v)", ve_str.c_str(),pos_2);     //第三列
+    //             if('x' == mod){
+    //                 dgDetail->AddItem(">", " ", pos_3);     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("v", " ", pos_3);     //电压V
+    //             }
+    //             break;}
+    //         case 1:
+    //             dgDetail->ClearItems();
+    //             if('x' == mod){
+    //                 dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+    //             }
+    //             dgDetail->AddItem("T(℃)",UtilString::FloatToString(t, 3).c_str(), pos_1);
+    //             dgDetail->AddItem("△T(℃/S)", UtilString::FloatToString(vE, 3).c_str(), 64);     //电压均衡度
+
+    //             if('x' == mod){
+    //                 dgDetail->AddItem(">", " ", pos_3);     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("v", " ", pos_3);     //电压V
+    //             }
+    //             // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+    //             break;
+    //         case 2:
+    //             dgDetail->ClearItems();
+    //             if('x' == mod){
+    //                 dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+    //             }
+    //             dgDetail->AddItem("R(mΩ)",UtilString::FloatToString(t, 3).c_str(),pos_1);
+    //             dgDetail->AddItem("△R(%)", UtilString::FloatToString(rR, 3).c_str(), 64);     //电压均衡度                if('x' == mod){
+    //             if('x' == mod){
+    //                 dgDetail->AddItem(">", " ", pos_3);     //电压V
+    //             }else{
+    //                 dgDetail->AddItem("v", " ", pos_3);     //电压V
+    //             }
+    //             // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
+    //             break;
+    //         default:
+    //             break;
+    //         }
+    //     return SUCCESS;
+    //     });
+    // winDetail->AddWidget(dgDetail);
+//new dg
+    dgv2Detail = new DataGridV2(this->winDetail, 0, 0, 128, 16, true,2,
         [&](char mod, int field, int batNum)->std::string{
             SPDLOG_TRACE("------00 in detail getter mod:{0} x_field:{1} batNum:{2}", mod,field,batNum);
 
@@ -776,12 +886,12 @@ XbmUIV3::XbmUIV3()
                 dstBatNum = batNumIput;
                 batNumSet = false;
                 batCount = group->GetBatsSize();
-                dgDetail->SetMaxXY(3,batCount);
+                dgv2Detail->SetMaxXY(3,batCount);
             }else{
                 dstBatNum +=1;  //group need [1...n]
             }
             //special char ＜  ＞ △ ∧  ∨
-            SPDLOG_TRACE("------in detail getter mod:{0} x_field:{1} y_bat:{2} bC:{3}", mod,field,dstBatNum, batCount);
+            SPDLOG_TRACE("------01 in detail getter mod:{0} x_field:{1} y_bat:{2} bC:{3}", mod,field,dstBatNum, batCount);
 
             auto bat = group->GetBattery(dstBatNum);
             if(nullptr == bat){
@@ -795,63 +905,86 @@ XbmUIV3::XbmUIV3()
             auto bcd = bat->GetCalcData();
             float vE = std::get<0>(bcd);
             float rR = std::get<2>(bcd);
-            // 0:v 1:t 2:r
+            // 0:v 1:t 2:r           
             switch (field)
             {
             case 0:
-                dgDetail->ClearItems();
-                if('x' == mod){
-                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(),0 );     //电压V
-                }else{
-                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+            {
+                dgv2Detail->ClearItems();
+                string v_str = "NA";
+                if(v > -99998){
+                    v_str = UtilString::FloatToString(v, 2);
                 }
-                dgDetail->AddItem("V(v)", UtilString::FloatToString(v, 3).c_str(),10);     //电压V
-                dgDetail->AddItem("△V(v)", UtilString::FloatToString(vE, 3).c_str(),64);     //电压均衡度
-                if('x' == mod){
-                    dgDetail->AddItem(">", " ", 118);     //电压V
-                }else{
-                    dgDetail->AddItem("v", " ", 118);     //电压V
+                string ve_str = "NA";
+                if(vE > -99998){
+                    ve_str = UtilString::FloatToString(vE, 2);
                 }
+                std::vector<std::string> values_1 = {"<","V(v)","△V(v)",">"};
+                std::vector<int> poses_1 = {0, 20, 66, 120};
+                std::vector<std::string> values_2 = {UtilString::IntToFString(dstBatNum, 3), v_str, ve_str};
+                std::vector<int> poses_2 = {0, 28, 88};
+                if('y' == mod){
+                    values_1 = {"^","V(v)","△V(v)","v"};
+                }
+                dgv2Detail->AddItem(values_1, poses_1);
+                dgv2Detail->AddItem(values_2, poses_2);
                 break;
+            }
             case 1:
-                dgDetail->ClearItems();
-                if('x' == mod){
-                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
-                }else{
-                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
-                }
-                dgDetail->AddItem("T(℃)",UtilString::FloatToString(t, 3).c_str(), 10);
-                dgDetail->AddItem("△T(℃/S)", UtilString::FloatToString(vE, 3).c_str(), 64);     //电压均衡度
+            {
+                dgv2Detail->ClearItems();
 
-                if('x' == mod){
-                    dgDetail->AddItem(">", " ", 118);     //电压V
-                }else{
-                    dgDetail->AddItem("v", " ", 118);     //电压V
+                string v_str = "NA";
+                if(t > -99998){
+                    v_str = UtilString::FloatToString(t, 2);
                 }
-                // tScroll->AddItem((temp+"℃").c_str() ,UtilString::FloatToString(t, 1).c_str());  //温度℃
+                string ve_str = "NA";
+                if(tR > -99998){
+                    ve_str = UtilString::FloatToString(tR, 2);
+                }
+                std::vector<std::string> values_1 = {"<","T(℃)","△T(℃/S)",">"};
+                std::vector<int> poses_1 = {0, 10, 50, 120};
+                std::vector<std::string> values_2 = {UtilString::IntToFString(dstBatNum, 3), v_str, ve_str};
+                std::vector<int> poses_2 = {0, 28, 88};
+                if('y' == mod){
+                    values_1 = {"^","T(℃)","△T(℃/S)","v"};
+                }
+                dgv2Detail->AddItem(values_1, poses_1);
+                dgv2Detail->AddItem(values_2, poses_2);
                 break;
+            }
             case 2:
-                dgDetail->ClearItems();
+            {
+                dgv2Detail->ClearItems();
                 if('x' == mod){
-                    dgDetail->AddItem("<", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
-                }else{
-                    dgDetail->AddItem("^", UtilString::IntToFString(dstBatNum, 3).c_str(), 0);     //电压V
+
+                    string v_str = "NA";
+                    if(t > -99998){
+                        v_str = UtilString::FloatToString(r, 2);
+                    }
+                    string ve_str = "NA";
+                    if(rR > -99998){
+                        ve_str = UtilString::FloatToString(rR, 2);
+                    }
+                    std::vector<std::string> values_1 = {"<","R(mΩ)","△R(%)",">"};
+                    std::vector<int> poses_1 = {0, 16, 66, 120};
+                    std::vector<std::string> values_2 = {UtilString::IntToFString(dstBatNum, 3), v_str, ve_str};
+                    std::vector<int> poses_2 = {0, 28, 88};
+                    if('y' == mod){
+                        values_1 = {"^","R(mΩ)","△R(%)","v"};
+                    }
+                    dgv2Detail->AddItem(values_1, poses_1);
+                    dgv2Detail->AddItem(values_2, poses_2);
                 }
-                dgDetail->AddItem("R(mΩ)",UtilString::FloatToString(t, 3).c_str(),10);
-                dgDetail->AddItem("△R(%)", UtilString::FloatToString(rR, 3).c_str(), 64);     //电压均衡度                if('x' == mod){
-                if('x' == mod){
-                    dgDetail->AddItem(">", " ", 118);     //电压V
-                }else{
-                    dgDetail->AddItem("v", " ", 118);     //电压V
-                }
-                // tScroll->AddItem((r_str+"mΩ").c_str(),UtilString::FloatToString(r, 2).c_str());     //内阻mΩ
                 break;
+            }
             default:
                 break;
             }
         return SUCCESS;
         });
-    winDetail->AddWidget(dgDetail);
+    winDetail->AddWidget(dgv2Detail);
+
     //mod only x in alarm
     dgAlarmDG = new DataGrid(this->winAlarmDG, 0, 0, 128, 16, true,1,
         [&](int mod, int alarm_no, int field)->std::string{
@@ -1382,7 +1515,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             return;
         }
         batNumSet = true;
-        this->dgDetail->Reset();
+        this->dgv2Detail->Reset();
         this->winDetail->Show();
     }else if(w==tePortSel){
         int port=parseInt(txt);

@@ -12,6 +12,7 @@
 #include "./wm/widget/ListAutoScroll.h"
 #include "./wm/widget/DataGrid.h"
 #include "./wm/widget/IPEditV3.h"
+#include "./wm/widget/DataGridV2.h"
 
 #include <iostream>
 
@@ -96,6 +97,7 @@ private:
     // bat info
     Window *winDetail;
     DataGrid *dgDetail;
+    DataGridV2 *dgv2Detail;
 
     Window *winAlarmDG;
     DataGrid *dgAlarmDG;
