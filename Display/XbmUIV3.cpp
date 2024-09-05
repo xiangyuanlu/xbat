@@ -497,8 +497,8 @@ XbmUIV3::XbmUIV3()
     this->teNorthModbusRTU->SetDefaultText(defAddr);
     this->teNorthModbusRTU->AddEventHandler(this);
     this->wNorthModbusRTU->AddWidget(this->teNorthModbusRTU);
-    // this->lNorthModbusRTU=new widget::Label(this->wNorthModbusRTU, 0, 16, 128, 16);
-    // this->wNorthModbusRTU->AddWidget(this->lNorthModbusRTU);
+    this->lNorthModbusRTU=new widget::Label(this->wNorthModbusRTU, 0, 16, 128, 16);
+    this->wNorthModbusRTU->AddWidget(this->lNorthModbusRTU);
 
     this->wNorthModbusRTUS = wm->CreateWindow("NORTH_MODBUS_RTU_S");
     this->wNorthModbusRTUS->SetParent(this->wNorthSet);
@@ -1422,19 +1422,23 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         switch (index)
         {
         case 0:     //网络设置
-            {
-            auto& nConfig = ConfigNorth::GetInstance();
-            auto [cur_port, model] = nConfig.GetModbusTcpInfo();
+        {
+            auto [cur_port, model] = ConfigNorth::GetInstance().GetModbusTcpInfo();
             this->teNorthModbusTcp->SetDefaultText(fmt::format("{0:0>5}", cur_port));
             teNorthModbusTcp->ClearText();
             lNorthModbusTcp->SetText("");
             this->wNorthModbusTcp->Show();
             break;
-            }
+        }
         case 1:
+        {
+            auto [slave_addr, baudrate, data_format, com, byteModel] = ConfigNorth::GetInstance().GetModbusRtuInfo();
+            teNorthModbusRTU->SetDefaultText(fmt::format("{0:0>2}", slave_addr));
             this->teNorthModbusRTU->ClearText();
+            lNorthModbusRTU->SetText("");
             this->wNorthModbusRTU->Show();
             break;
+        }
         case 2:
             this->teNorthModbusRTUS->ClearText();
             this->wNorthModbusRTUS->Show();
@@ -1738,6 +1742,24 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         }
         lNorthModbusTcp->SetText("设置成功");
         wNorthModbusTcp->Show();
+    }else if(w == teNorthModbusRTU){
+        int addr = 1;
+        if(nullptr != txt){
+            addr = std::atoi(txt);
+        }
+
+        auto& nConfig = ConfigNorth::GetInstance();
+        SPDLOG_INFO("lcd north set modbus-rtu add:{0}  baud:9600", addr);
+        // if(cur_port != port)
+        {
+            nConfig.SetCurProtocol(N_Modbus_RTU);
+            nConfig.SetModbusRtuInfo(addr, 9600);
+            nConfig.FileChange();
+            nConfig.Save();
+            XNorth::NorthManager::GetInstance().StartNorth(N_Modbus_RTU);
+        }
+        lNorthModbusRTU->SetText("设置成功");
+        wNorthModbusRTU->Show();
     }
 }
 
