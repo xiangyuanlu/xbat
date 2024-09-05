@@ -471,7 +471,7 @@ XbmUIV3::XbmUIV3()
     this->lbNorthSet->AddItem("ModbusTCP");    //modbus-tcp
     this->lbNorthSet->AddItem("ModbusRTU");       //modbus-rtu
     this->lbNorthSet->AddItem("ModbusRTU-S"); //modbus-rtu-s
-    this->lbNorthSet->AddItem("SNMP"); //snmp
+    // this->lbNorthSet->AddItem("SNMP"); //snmp
     this->lbNorthSet->AddEventHandler(this);
     this->wNorthSet->AddWidget(this->lbNorthSet);
 
@@ -511,13 +511,13 @@ XbmUIV3::XbmUIV3()
     this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
     this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
 
-    this->wNorthSnmp = wm->CreateWindow("NORTH_SNMP");
-    this->wNorthSnmp->SetParent(this->wNorthSet);
-    this->teNorthSnmp = new TextEditV3(this->wNorthSnmp, 0, 0, 128, 16);
-    this->teNorthSnmp->SetTipMessage((char *)north_port_num.c_str());
-    this->teNorthSnmp->SetMaxInputLength(4);
-    this->teNorthSnmp->AddEventHandler(this);
-    this->wNorthSnmp->AddWidget(this->teNorthSnmp);
+    // this->wNorthSnmp = wm->CreateWindow("NORTH_SNMP");
+    // this->wNorthSnmp->SetParent(this->wNorthSet);
+    // this->teNorthSnmp = new TextEditV3(this->wNorthSnmp, 0, 0, 128, 16);
+    // this->teNorthSnmp->SetTipMessage((char *)north_port_num.c_str());
+    // this->teNorthSnmp->SetMaxInputLength(4);
+    // this->teNorthSnmp->AddEventHandler(this);
+    // this->wNorthSnmp->AddWidget(this->teNorthSnmp);
     // this->lNorthSnmp=new widget::Label(this->wNorthSnmp, 0, 16, 128, 16);
     // this->wNorthSnmp->AddWidget(this->lNorthSnmp);
 
@@ -1451,10 +1451,11 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wNorthModbusRTUS->Show();
             break;
         }
-        case 3:
-            this->teNorthSnmp->ClearText();
-            this->wNorthSnmp->Show();
-            break;
+        //no need snmp
+        // case 3:
+        //     this->teNorthSnmp->ClearText();
+        //     this->wNorthSnmp->Show();
+        //     break;
         default:
             break;
         }
