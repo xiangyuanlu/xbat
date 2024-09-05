@@ -503,13 +503,13 @@ XbmUIV3::XbmUIV3()
     this->wNorthModbusRTUS = wm->CreateWindow("NORTH_MODBUS_RTU_S");
     this->wNorthModbusRTUS->SetParent(this->wNorthSet);
     this->teNorthModbusRTUS = new TextEditV3(this->wNorthModbusRTUS, 0, 0, 128, 16);
-    this->teNorthModbusRTU->SetTipMessage((char *)north_dev_addr.c_str());
+    this->teNorthModbusRTUS->SetTipMessage((char *)north_dev_addr.c_str());
     this->teNorthModbusRTUS->SetMaxInputLength(2);
-    this->teNorthModbusRTUS->SetDefaultText(defAddr);
+    // this->teNorthModbusRTUS->SetDefaultText(defAddr);
     this->teNorthModbusRTUS->AddEventHandler(this);
     this->wNorthModbusRTUS->AddWidget(this->teNorthModbusRTUS);
-    // this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
-    // this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
+    this->lNorthModbusRTUS=new widget::Label(this->wNorthModbusRTUS, 0, 16, 128, 16);
+    this->wNorthModbusRTUS->AddWidget(this->lNorthModbusRTUS);
 
     this->wNorthSnmp = wm->CreateWindow("NORTH_SNMP");
     this->wNorthSnmp->SetParent(this->wNorthSet);
@@ -1440,9 +1440,17 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
         case 2:
+        {
+            auto [slave_addr, baudrate, data_format, com, byteModel] = ConfigNorth::GetInstance().GetModbusRtuSInfo();
+            teNorthModbusRTUS->SetDefaultText(fmt::format("{0:0>2}", slave_addr));
+            SPDLOG_DEBUG("-- 11 after te set default");
             this->teNorthModbusRTUS->ClearText();
+            SPDLOG_DEBUG("-- 12 after te clear");
+            lNorthModbusRTUS->SetText("");
+            SPDLOG_DEBUG("-- 12 after l clear");
             this->wNorthModbusRTUS->Show();
             break;
+        }
         case 3:
             this->teNorthSnmp->ClearText();
             this->wNorthSnmp->Show();
@@ -1760,6 +1768,25 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         }
         lNorthModbusRTU->SetText("设置成功");
         wNorthModbusRTU->Show();
+    }else if(w == teNorthModbusRTUS){
+        int addr = 1;
+        if(nullptr != txt){
+            addr = std::atoi(txt);
+            SPDLOG_INFO("lcd north set modbus-rtu-s add edit null ,use default addr:1");
+        }
+
+        auto& nConfig = ConfigNorth::GetInstance();
+        SPDLOG_INFO("lcd north set modbus-rtu-s add:{0}  baud:9600", addr);
+        // if(cur_port != port)
+        {
+            nConfig.SetCurProtocol(N_Modbus_RTU_S);
+            nConfig.SetModbusRtuSInfo(addr, 9600);
+            nConfig.FileChange();
+            nConfig.Save();
+            XNorth::NorthManager::GetInstance().StartNorth(N_Modbus_RTU_S);
+        }
+        lNorthModbusRTUS->SetText("设置成功");
+        wNorthModbusRTUS->Show();
     }
 }
 
