@@ -13,6 +13,9 @@
 #include <ConfigAuth.h>
 #include "Capacity/DcManager.h"
 #include "Capacity/CapacityCheck.h"
+#include <ConfigNorth.h>
+#include <NorthManager.h>
+#include "fmt/format.h"
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -476,15 +479,14 @@ XbmUIV3::XbmUIV3()
     this->wNorthModbusTcp->SetParent(this->wNorthSet);
     this->teNorthModbusTcp = new TextEditV3(this->wNorthModbusTcp, 0, 0, 128, 16);
     this->teNorthModbusTcp->SetTipMessage((char *)north_port_num.c_str());
-    this->teNorthModbusTcp->SetMaxInputLength(4);
-    std::string defPort = "0502";
+    this->teNorthModbusTcp->SetMaxInputLength(5);
+    std::string defPort = "00502";
     this->teNorthModbusTcp->SetDefaultText(defPort);
     this->teNorthModbusTcp->AddEventHandler(this);
     this->wNorthModbusTcp->AddWidget(this->teNorthModbusTcp);
     //add label can work well, but no need now
-    // this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
-    // this->lNorthModbusTcp->SetText("lport:");
-    // this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
+    this->lNorthModbusTcp=new widget::Label(this->wNorthModbusTcp, 0, 16, 128, 16);
+    this->wNorthModbusTcp->AddWidget(this->lNorthModbusTcp);
 
     this->wNorthModbusRTU = wm->CreateWindow("NORTH_MODBUS_RTU");
     this->wNorthModbusRTU->SetParent(this->wNorthSet);
@@ -1417,13 +1419,18 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }else if (w == this->lbNorthSet){
-        SPDLOG_TRACE("------ before lbNorthSet select index:{0}", index);
         switch (index)
         {
         case 0:     //网络设置
-            this->teNorthModbusTcp->ClearText();
+            {
+            auto& nConfig = ConfigNorth::GetInstance();
+            auto [cur_port, model] = nConfig.GetModbusTcpInfo();
+            this->teNorthModbusTcp->SetDefaultText(fmt::format("{0:0>5}", cur_port));
+            teNorthModbusTcp->ClearText();
+            lNorthModbusTcp->SetText("");
             this->wNorthModbusTcp->Show();
             break;
+            }
         case 1:
             this->teNorthModbusRTU->ClearText();
             this->wNorthModbusRTU->Show();
@@ -1712,6 +1719,25 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         ConfigAuth::GetInstance().SetLcdPasswd(passwdStore_);
         lChangePasswdResult->SetText("密码修改成功");
         wChangePasswdResult->Show();
+    }else if(w == teNorthModbusTcp){
+        int port = 502;
+        if(nullptr != txt){
+            port = std::atoi(txt);
+        }
+
+        auto& nConfig = ConfigNorth::GetInstance();
+        auto [cur_port, model] = nConfig.GetModbusTcpInfo();
+        SPDLOG_INFO("lcd north set modbus-tcp port:{0}  old_port:{1}", port, cur_port);
+        // if(cur_port != port)
+        {
+            nConfig.SetCurProtocol(N_Modbus_TCP);
+            nConfig.SetModbusTcpInfo(port);
+            nConfig.FileChange();
+            nConfig.Save();
+            XNorth::NorthManager::GetInstance().StartNorth(N_Modbus_TCP);
+        }
+        lNorthModbusTcp->SetText("设置成功");
+        wNorthModbusTcp->Show();
     }
 }
 
