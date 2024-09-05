@@ -117,9 +117,11 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
             this->win->Redraw();
             break;
         case KEY_ENTER:
-            this->textPasswd[textLen] = '*';
-            this->textLen += 1;
-            if ((this->textLen >= this->maxInputLen) && (nullptr != this->eventHandler))
+            if(textLen < maxInputLen){
+                this->textPasswd[textLen] = '*';
+                this->textLen += 1;
+            }
+            if ((this->textLen == maxInputLen) && (nullptr != this->eventHandler))
             {
                 this->eventHandler->OnInputFinished(this, this->text);
             }

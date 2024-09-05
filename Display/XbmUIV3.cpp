@@ -11,6 +11,8 @@
 #include <ConfigLanguage.h>
 #include <spdlog/spdlog.h>
 #include <ConfigAuth.h>
+#include "Capacity/DcManager.h"
+#include "Capacity/CapacityCheck.h"
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -202,6 +204,18 @@ static string bond_close =  "-";
 static string restore =  "-";
 static string sure_rfactory =  "-";
 static string restarting =  "-";
+static string monitor =  "-";
+static string work_mod =  "-";
+static string st_full_charge =  "-";
+static string st_charge =  "-";
+static string st_discharge = "-";
+static string st_bat_offline =  "-";
+static string st_r_test =  "-";
+static string st_cap_check =  "-";
+static string st_cap_discharge = "-";
+static string st_cap_wait =  "-";
+static string st_cap_charge =  "-";
+static string cap_check = "-";
 
 static void RloadLanguage(){
     auto &language = ConfigLanguage::GetInstance();
@@ -297,6 +311,18 @@ static void RloadLanguage(){
     restore =  language.Get("RESTORE");
     sure_rfactory =  language.Get("SURE_R_FACTORY");
     restarting =  language.Get("RESTARTING");
+    monitor =  language.Get("MONITOR");
+    work_mod =  language.Get("WORK_MOD");
+    st_full_charge =  language.Get("ST_FULL_CHARGE");
+    st_charge =  language.Get("ST_CHARGE");
+    st_discharge =  language.Get("ST_DISCHARGE");
+    st_bat_offline =  language.Get("ST_OFFLINE");
+    st_r_test =  language.Get("ST_R_TEST");
+    st_cap_check =  language.Get("ST_CAP_CHECK");
+    st_cap_discharge =  language.Get("ST_CAP_DISCHARGE");
+    st_cap_wait =  language.Get("ST_CAP_WAIT");
+    st_cap_charge =  language.Get("ST_CAP_CHARGE");
+    st_cap_charge =  language.Get("CAP_CHECK");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -799,7 +825,6 @@ XbmUIV3::XbmUIV3()
     //         int pos_1 = 28;
     //         int pos_2 = 74;
     //         int pos_3 = 118;
-           
     //         switch (field)
     //         {
     //         case 0:{
@@ -878,6 +903,7 @@ XbmUIV3::XbmUIV3()
 
             auto group = GroupManager::GetInstance().GetGroup(m_iGroupIndex -1);
             if (nullptr == group ){
+                SPDLOG_ERROR("group not found, gno:{0}", m_iGroupIndex);
                 return "GROUP NOT FOUND";
             }
             //first in Detail win
@@ -895,6 +921,7 @@ XbmUIV3::XbmUIV3()
 
             auto bat = group->GetBattery(dstBatNum);
             if(nullptr == bat){
+                SPDLOG_ERROR("group not found, gno:{0} batno:{1}", m_iGroupIndex, dstBatNum);
                 return "BAT NOT FOUND";
             }
             auto bmd = bat->GetMeasureData();
@@ -905,7 +932,9 @@ XbmUIV3::XbmUIV3()
             auto bcd = bat->GetCalcData();
             float vE = std::get<0>(bcd);
             float rR = std::get<2>(bcd);
-            // 0:v 1:t 2:r           
+            SPDLOG_ERROR("------ttt after bat get data v:{0} t:{1} r:{2} ve:{3} rr:{4}", v,t,r,vE,rR);
+
+            // 0:v 1:t 2:r
             switch (field)
             {
             case 0:
@@ -956,26 +985,24 @@ XbmUIV3::XbmUIV3()
             case 2:
             {
                 dgv2Detail->ClearItems();
-                if('x' == mod){
 
-                    string v_str = "NA";
-                    if(t > -99998){
-                        v_str = UtilString::FloatToString(r, 2);
-                    }
-                    string ve_str = "NA";
-                    if(rR > -99998){
-                        ve_str = UtilString::FloatToString(rR, 2);
-                    }
-                    std::vector<std::string> values_1 = {"<","R(mΩ)","△R(%)",">"};
-                    std::vector<int> poses_1 = {0, 16, 66, 120};
-                    std::vector<std::string> values_2 = {UtilString::IntToFString(dstBatNum, 3), v_str, ve_str};
-                    std::vector<int> poses_2 = {0, 28, 88};
-                    if('y' == mod){
-                        values_1 = {"^","R(mΩ)","△R(%)","v"};
-                    }
-                    dgv2Detail->AddItem(values_1, poses_1);
-                    dgv2Detail->AddItem(values_2, poses_2);
+                string v_str = "NA";
+                if(t > -99998){
+                    v_str = UtilString::FloatToString(r, 2);
                 }
+                string ve_str = "NA";
+                if(rR > -99998){
+                    ve_str = UtilString::FloatToString(rR, 2);
+                }
+                std::vector<std::string> values_1 = {"<","R(mΩ)","△R(%)",">"};
+                std::vector<int> poses_1 = {0, 16, 66, 120};
+                std::vector<std::string> values_2 = {UtilString::IntToFString(dstBatNum, 3), v_str, ve_str};
+                std::vector<int> poses_2 = {0, 28, 88};
+                if('y' == mod){
+                    values_1 = {"^","R(mΩ)","△R(%)","v"};
+                }
+                dgv2Detail->AddItem(values_1, poses_1);
+                dgv2Detail->AddItem(values_2, poses_2);
                 break;
             }
             default:
@@ -1703,6 +1730,7 @@ void XbmUIV3::runLoop()
     while (true)
     {
         RloadLanguage();
+        auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
             string str1 = dev_state+":" ;   //运行
@@ -1713,7 +1741,38 @@ void XbmUIV3::runLoop()
                 str1 += normal; //正常
             }
             string str2 = alarm_info+ ":" + to_string(size);    //告警信息:
-
+            if(c1 >0 || c2 > 0){
+                str2 = str1;
+                str1 = work_mod + ":";
+                auto cap_check_s = Capacity::CapacityCheck::GetInstance().GetChargeStatus();
+                switch(cap_check_s){
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                        str1 += monitor;
+                    break;
+                    case 5:
+                        str1 += cap_check;
+                        str2 = dev_state + ":" + st_cap_check;
+                    break;
+                    case 6:
+                        str1 += cap_check;
+                        str2 = dev_state + ":" + st_cap_discharge;
+                    break;
+                    case 7:
+                        str1 += cap_check;
+                        str2 = dev_state + ":" + st_cap_wait;
+                    break;
+                    case 8:
+                        str1 += cap_check;
+                        str2 = dev_state + ":" + st_cap_charge;
+                    break;
+                    default:
+                    break;
+                }
+            }
             this->lbSystem->SetItem(0, (char*)str1.c_str());
             this->lbSystem->SetItem(1, (char*)str2.c_str());
             this->wSystem->Show();
