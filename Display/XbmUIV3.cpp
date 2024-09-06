@@ -16,6 +16,7 @@
 #include <ConfigNorth.h>
 #include <NorthManager.h>
 #include "fmt/format.h"
+#include <Network.h>
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -1293,10 +1294,17 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }else if (w == this->lbMultiIpSet){
+//         int sts = Network::GetBondStatus();
+
+
+
+//   GetNetConfig("bond0");
+//   GetNetConfig("eth0");
+//   GetNetConfig("eth1");
         switch (index)
         {
-        case 0: //设置IP,设置IP1
-            //获取当前地址,设置IP
+        case 0:
+        //get network
             this->teIP1->SetIP("192.168.005.249");
             this->wIP1->Show();
             break;
@@ -1421,7 +1429,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
     }else if (w == this->lbNorthSet){
         switch (index)
         {
-        case 0:     //网络设置
+        case 0:
         {
             auto [cur_port, model] = ConfigNorth::GetInstance().GetModbusTcpInfo();
             this->teNorthModbusTcp->SetDefaultText(fmt::format("{0:0>5}", cur_port));
