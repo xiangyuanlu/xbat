@@ -98,15 +98,15 @@ void DataGrid::OnDraw()
 
     for (int i = 0; i < this->itemNum; i++)
     {
-        disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
-        disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
-        // if(-1 != this->itemXPos[i]){
-        //     disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
-        //     disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
-        // }else{
-        //     disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
-        //     disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
-        // }
+        // disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
+        // disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
+        if(-1 != this->itemXPos[i]){
+            disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
+            disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
+        }else{
+            disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
+            disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
+        }
     }
 }
 
