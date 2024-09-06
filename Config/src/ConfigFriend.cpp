@@ -38,7 +38,7 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
     bool on = tableToml_["friend"][i]["online"].value_or(false);
     int ac = tableToml_["friend"][i]["alarm_count"].value_or(0);
 
-    ret.push_back(FriendInfo(ip,na,on, ac));
+    ret.push_back(FriendInfo(ip,1,na,on, ac));
   }
   return ret;
 }
@@ -78,7 +78,13 @@ int ConfigFriend::UpdateFriend(const FriendInfo &f){
 
 int ConfigFriend::UpdateFriend(const std::vector<FriendInfo> &f){
   for(auto &item :f){
-    UpdateFriend(item);
+   SPDLOG_ERROR("+++ update friend ip:{0} act:{11}", item.ip, item.act);
+
+    if(1 == item.act){
+      UpdateFriend(item);
+    }else{
+      DelFriend(item);
+    }
   }
   return 0;
 }
@@ -100,6 +106,16 @@ int ConfigFriend::DelFriend(const FriendInfo &f){
   }
   return -2;
 }
+
+int ConfigFriend::ClearFriend(){
+  toml::array* arr = tableToml_["friend"].as_array();
+  if (!arr) {
+    return -1;
+  }
+  arr->clear();
+  return 0;
+}
+
 
 int ConfigFriend::UpdateName(const string& n){
   tableToml_.insert_or_assign("name", n);

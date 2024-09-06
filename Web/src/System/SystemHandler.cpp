@@ -1001,53 +1001,63 @@ void handleSystemOnline(request& req, response& res) {
   host = host.substr(0, host.find(":"));
   if (req.get_method() == "POST")
   {
-
     std::vector<FriendInfo> f_vec;
     std::vector<string> ip_vec;
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
+    bool del_self = false;
     try{
         jsReq = js["data"];
         int total = jsReq["total"].get<int>();
         string act = jsReq["action"];
         json list = jsReq["list"];
+        SPDLOG_ERROR("------ in handleSystemOnline act:{0}", act);
         if("build" == act){
           bool has_localhost = false;
           int i = 0;
-
           for(; i < list.size(); i++){
               json js_gate;
               tuple<string, bool, int>rst = {"-", true, 0};
               json js = list[i];
               string ip = js["ip"].get<string>();
+              //act -1 del    act 1 add
+              int act = 1;
+              act = js["action"].get<int>();
+              SPDLOG_ERROR("++++++ friend ip:{0} action:{1}", ip, act);
 
               js_gate["index"] = i+1;
               js_gate["ip"] = ip;
+              js_gate["act"] = act;
               if(ip == host){ //混有本机ip,pass
                 has_localhost = true;
                 js_gate["name"] = ConfigFriend::GetInstance().GetName();
                 js_gate["online"] = true;
                 js_gate["self"] = true;
                 js_gate["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
+                if(-1 == act){
+                  del_self = true;
+                }
               }else{
-                rst = CheckOnline(ip);
-                js_gate["name"] = std::get<0>(rst);
-                js_gate["online"] = std::get<1>(rst);
-                js_gate["alarm_count"] = std::get<2>(rst);
-                js_gate["self"] = false;
+                if(1 == act){
+                  rst = CheckOnline(ip);
+                  js_gate["name"] = std::get<0>(rst);
+                  js_gate["online"] = std::get<1>(rst);
+                  js_gate["alarm_count"] = std::get<2>(rst);
+                  js_gate["self"] = false;
+                }else{
+                  js_gate["name"] = "delet";
+                  js_gate["online"] = false;
+                  js_gate["alarm_count"] = 0;
+                  js_gate["self"] = false;
+                }
                 ip_vec.push_back(ip);
-                f_vec.push_back(FriendInfo(ip,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
+                f_vec.push_back(FriendInfo(ip,act,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
               }
               jsList.push_back(js_gate);
-              if(false == std::get<1>(rst)){
-                rJson["error_code"] = "99";
-                rJson["error_msg"] = "CheckOnline false : " + ip;
-                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                return;
-              }
+              ConfigFriend::GetInstance().UpdateFriend(f_vec);
           }
-
+        //加上本机,同步到其他机器.
           if(false == has_localhost){
               json js_gate;
               js_gate["index"] = i+1;
@@ -1079,15 +1089,21 @@ void handleSystemOnline(request& req, response& res) {
               json js = list[i];
               string ip = js["ip"].get<string>();
               if(host == ip){
-                continue;
+                del_self = true;
+                break;
               }
               string nm = js["name"].get<string>();
               bool onl = js["online"].get<bool>();
               int ac = js["alarm_count"].get<int>();
-              f_vec.push_back(FriendInfo(ip,nm,onl,ac));
-          }
+              int act = js["act"].get<int>();
+              f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
+            }
+            if(true == del_self){
+              ConfigFriend::GetInstance().ClearFriend();
+            }else{
+              ConfigFriend::GetInstance().UpdateFriend(f_vec);
+            }
         }
-        ConfigFriend::GetInstance().UpdateFriend(f_vec);
         ConfigFriend::GetInstance().FileChange();
         ConfigFriend::GetInstance().Save();
     }
