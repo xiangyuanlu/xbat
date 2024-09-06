@@ -982,6 +982,7 @@ bool SyncFriends(const string& ip, const json& fred){
 
   string bodyStr = string(body.begin(), body.end());
   string rst = "";
+  client->close();
   try{
     json js = json::parse(bodyStr.c_str());
     rst = js["error_code"].get<string>();
@@ -1179,6 +1180,7 @@ void setNetwork(request &req, response &res) {
     string netmask = body["mask"];
     string gateway = body["gateway"];
     int status = body["status"];
+
     if (sInterfaceId == "" || address == "" || netmask == "") {
       rJs["error_code"] = "-1";
       rJs["error_msg"] = "Failed";
@@ -1299,6 +1301,26 @@ void handleRoute(request& req, response& res) {
   } else {
     setRoute(req, res);
   }
+}
+
+void handleHostName(request& req, response& res) {
+  json rJs;
+  if (req.get_method() == "GET") {
+    rJs["name"] = ConfigFriend::GetInstance().GetName();
+    rJs["error_code"] = "00";
+    rJs["error_msg"] = "Okay";
+  } else {
+    std::string nm = std::string(req.get_query_value("name"));
+    if(nm.empty()){
+      rJs["error_code"] = "99";
+      rJs["error_msg"] = "name empty";
+    }else{
+      rJs["error_code"] = "00";
+      rJs["error_msg"] = "Okay";
+      ConfigFriend::GetInstance().UpdateName(nm);
+    }
+  }
+  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
 static void checkFriendHandler() {
@@ -1454,34 +1476,8 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
   server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
+  server->set_http_handler<GET, POST>("/api/v4/system/host_name", handleHostName,log_user{});  //白名单功能
 
-  // auto checkFriendHandler = [&]() {
-  //   auto& cfg = ConfigFriend::GetInstance();
-  //   while (true)
-  //   {
-  //     auto freds = cfg.GetAllFriends();
-  //     for(int i=0;i<freds.size();i++){
-  //       auto fred = freds[i];
-  //       auto rst_ck = CheckOnline(fred.ip);
-  //       string cur_na = std::get<0>(rst_ck);
-  //       auto cur_on = std::get<1>(rst_ck);
-  //       int cur_ac = std::get<2>(rst_ck);
-
-  //       if(fred.online != cur_on || fred.name != cur_na || fred.alarm_count != cur_ac){
-  //         fred.online = cur_on;
-  //         if(true == cur_on){
-  //           fred.name = cur_na;
-  //           fred.alarm_count = cur_ac;
-  //         }
-  //         cfg.UpdateFriend(fred);
-  //         cfg.FileChange();
-  //         cfg.Save();
-  //       }
-  //       std::this_thread::sleep_for(std::chrono::seconds(2));
-  //     }
-  //     std::this_thread::sleep_for(std::chrono::seconds(2));
-  //   }
-  // };
   std::thread checkThread(checkFriendHandler);
   checkThread.detach();
 }
