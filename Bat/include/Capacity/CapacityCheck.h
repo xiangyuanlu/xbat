@@ -45,7 +45,7 @@ class CapacityCheck{
     void ConsCompleteEvent(int gno = -1);
     void UpdateCapCheckBatInfo(int gno = -1);
     CapCheckStates GetDestState(int gno = -1);
-
+    ChargeStatus GetChargeStatus(int gno = -1);
   private:
   //store State, key is CapCheckStates
     unordered_map<CapCheckStates, shared_ptr<StateBiz>,EnumClassHash > states_;
