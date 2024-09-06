@@ -1642,6 +1642,8 @@ CheckParam CapacityCheck::GetParam(int gno){
 
 void CapacityCheck::KdCheck(int gno){
     std::lock_guard<std::mutex> lk(mtx_state_);
+    check_info_[gno].alarm_k1 = "-";
+    check_info_[gno].alarm_d1 = "-";
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::CAP_PRE_DISCHARGE;
@@ -1657,6 +1659,8 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     int64_t tm = time(NULL);
     check_info_[gno].time_start = tm;
     check_info_[gno].time_stop = 0;
+    check_info_[gno].alarm_k1 = "-";
+    check_info_[gno].alarm_d1 = "-";
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;
