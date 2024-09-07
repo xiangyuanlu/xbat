@@ -180,7 +180,9 @@ CapCheckStates StateK::Do(){
         auto [rv, rt, soh] = bat_ptr->GetRemainData();
         soh_last = soh;
     }
-
+    if(true == abort_){
+        return AbortAction();
+    }
     CapacityCheck::GetInstance().GetCheckInfo().soh = soh_last;
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::K1K2;
     CapacityCheck::GetInstance().GetCheckInfo().status_str = CapCheckStatusName[CapCheckStates::K1K2];
@@ -204,7 +206,9 @@ CapCheckStates StateK::Do(){
     Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
     SPDLOG_INFO("+++ set DO2_OUT to 0");
-
+    if(true == abort_){
+        return AbortAction();
+    }
     //close
     // bool ret_1 = dcm.CloseChargeIn();
     // bool ret_2 = dcm.CloseDischargeIn();
@@ -237,7 +241,9 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("after query charge vol in as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     CapacityCheck::GetInstance().Invalidate(0);
-
+    if(true == abort_){
+        return AbortAction();
+    }
     float current_ai = Tool::MeasureCurrentAi(gno);
 
     if(true == abort_){
@@ -439,7 +445,9 @@ CapCheckStates StateK::AbortAction(){
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
     CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
     time_t now = time(NULL);
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
+    if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
+        CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
+    }
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
