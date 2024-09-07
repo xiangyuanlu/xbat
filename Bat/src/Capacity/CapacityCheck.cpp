@@ -50,6 +50,7 @@ CapacityCheck::CapacityCheck(){
   InitTelemetry();
   InitParam();
   RecordManager::GetInstance();
+  state_cur_ = states_[CapCheckStates::IDLE];
 }
 
 CapacityCheck::~CapacityCheck(){
@@ -1645,6 +1646,12 @@ void CapacityCheck::KdCheck(int gno){
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].time_start = 0;
+    check_info_[gno].time_stop = 0;
+    check_info_[gno].r_k1 = -99999;
+    check_info_[gno].i_k1 = -99999;
+    check_info_[gno].v_d1 = -99999;
+    check_info_[gno].i_d1 = -99999;
+
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::CAP_PRE_DISCHARGE;
@@ -1662,6 +1669,10 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     check_info_[gno].time_stop = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
+    check_info_[gno].r_k1 = -99999;
+    check_info_[gno].i_k1 = -99999;
+    check_info_[gno].v_d1 = -99999;
+    check_info_[gno].i_d1 = -99999;
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;
