@@ -53,10 +53,10 @@ struct CapCheckBatInfo{
 };
 struct CapCheckInfo{
   int group;
-  float r_k1;
-  float i_k1;
-  float v_d1;
-  float i_d1;
+  float r_k1 = -99999;
+  float i_k1 = -99999;
+  float v_d1 = -99999;
+  float i_d1 = -99999;
   std::string k1_status;
   std::string k2_k3_status;
   std::string status_str;
