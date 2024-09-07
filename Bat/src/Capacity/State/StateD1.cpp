@@ -276,7 +276,7 @@ void StateD1::ExitAction(){
     SPDLOG_INFO("+++ set DO1_OUT to 0");
 
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
-    if(CapacityCheck::GetInstance().GetCheckInfo().time_stop > 0){
+    if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
     }
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
