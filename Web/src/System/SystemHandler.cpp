@@ -1076,12 +1076,12 @@ void handleSystemOnline(request& req, response& res) {
           //all reachable so next is sync
           for(int i=0;i<ip_vec.size();i++){
             bool rt_sync = SyncFriends(ip_vec[i], rJson.dump());
-            if (false == rt_sync){
-                rJson["error_code"] = "99";
-                rJson["error_msg"] = "sync friend false : " + ip_vec[i];
-                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                return;
-            }
+            // if (false == rt_sync){
+            //     rJson["error_code"] = "99";
+            //     rJson["error_msg"] = "sync friend false : " + ip_vec[i];
+            //     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            //     return;
+            // }
           }
         }else{//sync only save
           for(int i = 0; i < list.size(); i++){
