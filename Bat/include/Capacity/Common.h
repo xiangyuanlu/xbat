@@ -26,7 +26,7 @@ namespace Capacity {
     enum CapCheckFailed {NO_FAILED, NO_RSP,DIS_TIME_ARRIVE, DIS_VOLUME_ARRIVE,TEMP_OVERFLOW,SELF_CHECK_FAILED,USER_STOP,
         EMERGENT_STOP,FRONT_DIS_FAILED, DIS_FAILED, V_THRES_TOUCH, BAT_WEAK, CAP_I_WEAK, POWER_LOSS,LOAD_ILL ,SOUTH_ERROR,
         BAT_V_ILL,V_BOTTOM, BAT_T_ILL ,BAT_R_ILL ,EVN_TEMP_ILL,V_BUS_ILL, I_WAVE};
-    const std::string CapCheckFailedName[26] = {"核容成功","dc回包错误","放电时长达到阈值","放电容量达到阈值","DC模块温度异常","自检失败","手动停止",
+    const std::string CapCheckFailedName[26] = {"-","dc回包错误","放电时长达到阈值","放电容量达到阈值","DC模块温度异常","自检失败","手动停止",
         "紧急停止", "预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","南向通信异常",
         "单体电池电压异常","电压达到截止电压", "单体电池温度异常","单体电池内阻异常", "环境温度异常","母线电压异常", "恒流失败"};
 
