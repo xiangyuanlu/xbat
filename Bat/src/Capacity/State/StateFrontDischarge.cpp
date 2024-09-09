@@ -16,13 +16,14 @@ CapCheckStates StateFrontDischarge::Do(){
     Config::IoBody do2{"DO2_OUT",1};
     vector<Config::IoBody> dos{do1, do2};
     Config::ConfigGpio::GetInstance().Set(dos);
+    CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::CAP_PRE_DISCHARGE;
 
     //close
     // SPDLOG_INFO("+++ discharge in & out");
     // bool ret_2 = dcm.CloseDischargeIn();
     // bool ret_4 = dcm.CloseDischargeOut();
     bool ret_5 = dcm.QueryTemp();
-    if(false == ret_5){
+    if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
     // if(false == ret_5){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
         return ActionAfterFailure();
@@ -37,7 +38,7 @@ CapCheckStates StateFrontDischarge::Do(){
     //20A恒流输出
     SPDLOG_INFO("+++ set discharge out i:{0}", 30);
     bool ret = dcm.SetDischargeCurrentOut(30);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set discharge out i rsp null");
         return ActionAfterFailure();
     }
@@ -52,7 +53,7 @@ CapCheckStates StateFrontDischarge::Do(){
         return AbortAction();
     }
     ret = dcm.QueryVoltageOutDischarge();
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis vol out rsp null");
         return ActionAfterFailure();
     }
@@ -65,7 +66,7 @@ CapCheckStates StateFrontDischarge::Do(){
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis vol out rsp null");
         return ActionAfterFailure();
     }
@@ -83,7 +84,7 @@ CapCheckStates StateFrontDischarge::Do(){
     // CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
 
     SPDLOG_INFO("+++ open discharge in & out");
-    if(false == dcm.OpenDischargeIn() || false == dcm.OpenDischargeOut()){
+    if(false == dcm.OpenDischargeIn() || false == dcm.OpenDischargeOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE open dis in&out rsp null");
         return ActionAfterFailure();
     }
@@ -99,7 +100,7 @@ CapCheckStates StateFrontDischarge::Do(){
     float i_out_dest = 25;
     SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
     ret = dcm.SetDischargeCurrentOut(i_out_dest);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
         return ActionAfterFailure();
     }
@@ -114,7 +115,7 @@ CapCheckStates StateFrontDischarge::Do(){
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out vol rsp null");
         return ActionAfterFailure();
     }
@@ -122,7 +123,7 @@ CapCheckStates StateFrontDischarge::Do(){
 //    std::this_thread::sleep_for(20000ms);
     for (int i = 0; i < 5; i++){
         bool ret_5 = dcm.QueryTemp();
-        if(false == ret_5){
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
             return ActionAfterFailure();
         }
@@ -137,7 +138,7 @@ CapCheckStates StateFrontDischarge::Do(){
     }
 
     ret = dcm.QueryVoltageOutDischarge();
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis out vol rsp null");
         return ActionAfterFailure();
     }
@@ -149,7 +150,7 @@ CapCheckStates StateFrontDischarge::Do(){
     std::this_thread::sleep_for(100ms);
 
     ret = dcm.QueryVoltageInDischarge();
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis in vol rsp null");
         return ActionAfterFailure();
     }
@@ -174,7 +175,7 @@ CapCheckStates StateFrontDischarge::Do(){
             i_out_dest = i_out_dest + 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
-            if(false == ret){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
                 return ActionAfterFailure();
             }
@@ -183,7 +184,7 @@ CapCheckStates StateFrontDischarge::Do(){
             i_out_dest = i_out_dest - 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
-            if(false == ret){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
                 return ActionAfterFailure();
             }
@@ -195,7 +196,7 @@ CapCheckStates StateFrontDischarge::Do(){
         }
 
         ret_5 = dcm.QueryTemp();
-        if(false == ret_5){
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
             return ActionAfterFailure();
         }
@@ -214,7 +215,7 @@ CapCheckStates StateFrontDischarge::Do(){
     if(true == abort_){
         return AbortAction();
     }
-    if( fabs(current_ai) < 29 || fabs(current_ai) > 31 ){
+    if( fabs(current_ai) < 29 || fabs(current_ai) > 31){
         SPDLOG_INFO("------------------> FRONT_DISCHARGE -> IDLE current_ai illegal value:{0} range[29,31]",current_ai);
         return ActionAfterFailure();
     }
@@ -263,6 +264,7 @@ void StateFrontDischarge::ExitAction(){
     Config::IoBody do2{"DO2_OUT",0};
     vector<Config::IoBody> dos{do1, do2};
     Config::ConfigGpio::GetInstance().Set(dos);
+    CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::IDLE;
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;

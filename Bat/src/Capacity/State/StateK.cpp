@@ -175,15 +175,15 @@ CapCheckStates StateK::Do(){
     float t_env = (t1_v + t2_v) / 2;
     float cap_vol = group->GetCapVol(i_dis, t_env);
 
-    int soh_last = Config::ConfigGroup::GetInstance().GetCapSoh(gno);
-    if(0 == soh_last){
-        auto [rv, rt, soh] = bat_ptr->GetRemainData();
-        soh_last = soh;
-    }
-    if(true == abort_){
-        return AbortAction();
-    }
-    CapacityCheck::GetInstance().GetCheckInfo().soh = soh_last;
+    // int soh_last = Config::ConfigGroup::GetInstance().GetCapSoh(gno);
+    // if(0 == soh_last){
+    //     auto [rv, rt, soh] = bat_ptr->GetRemainData();
+    //     soh_last = soh;
+    // }
+    // if(true == abort_){
+    //     return AbortAction();
+    // }
+    // CapacityCheck::GetInstance().GetCheckInfo().soh = soh_last;
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::K1K2;
     CapacityCheck::GetInstance().GetCheckInfo().status_str = CapCheckStatusName[CapCheckStates::K1K2];
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
@@ -220,7 +220,7 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("after query dc temp max:{0}", temp);
 
     bool ret = dcm.QueryVoltageOutCharge();
-    if(false == ret){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE  query charge out vol rsp null");
         return ActionAfterFailure();
     }
@@ -232,7 +232,7 @@ CapCheckStates StateK::Do(){
     }
 
     ret = dcm.QueryVoltageInCharge();
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge in vol rsp null");
         return ActionAfterFailure();
     }
@@ -252,7 +252,7 @@ CapCheckStates StateK::Do(){
 
     SPDLOG_TRACE("+++ set charge out v_bus+1 vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
         return ActionAfterFailure();
     }
@@ -264,7 +264,7 @@ CapCheckStates StateK::Do(){
 
     SPDLOG_TRACE("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out current rsp null");
         return ActionAfterFailure();
     }
@@ -275,7 +275,7 @@ CapCheckStates StateK::Do(){
 
     // IN 350   OUT 30
     SPDLOG_TRACE("+++ open charge in & out");
-    if(false == dcm.OpenChargeIn() || false == dcm.OpenChargeOut()){
+    if(false == dcm.OpenChargeIn() || false == dcm.OpenChargeOut()|| 0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE open charge in and out rsp null");
         return ActionAfterFailure();
     }
@@ -287,7 +287,7 @@ CapCheckStates StateK::Do(){
 
     SPDLOG_TRACE("+++ set charge out v_bus+1 vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
         return ActionAfterFailure();
     }
@@ -295,7 +295,7 @@ CapCheckStates StateK::Do(){
 
     SPDLOG_TRACE("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out vol rsp null");
         return ActionAfterFailure();
     }
@@ -313,7 +313,7 @@ CapCheckStates StateK::Do(){
         tm_end = std::time(nullptr);
         current_ai = Tool::MeasureCurrentAi(gno);
 
-        if(false == dcm.QueryChargeCurrentOut()){
+        if(false == dcm.QueryChargeCurrentOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge out current rsp null");
             return ActionAfterFailure();
         }
@@ -323,7 +323,7 @@ CapCheckStates StateK::Do(){
         i_diff = i_dc_out - current_ai;
 
         ret = dcm.QueryVoltageInCharge();
-        if(false == ret){
+        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge in vol rsp null");
             return ActionAfterFailure();
         }
@@ -335,7 +335,7 @@ CapCheckStates StateK::Do(){
 
         bool ret_5 = dcm.QueryTemp();
         ret = dcm.QueryVoltageOutCharge();
-        if(false == ret || false == ret_5){
+        if(false == ret || false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> K1K2 -> IDLE query temp or charge out vol rsp null");
             return ActionAfterFailure();
         }
@@ -359,7 +359,7 @@ CapCheckStates StateK::Do(){
             //通过k1的电流为20A
             SPDLOG_TRACE("+++ set charge out 20+ai to:{0}", 20+current_ai);
             ret = dcm.SetChargeCurrentOut(20 + current_ai);
-            if(false == ret){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge i out rsp null");
                 return ActionAfterFailure();
             }
@@ -385,7 +385,7 @@ CapCheckStates StateK::Do(){
 
     CapacityCheck::GetInstance().GetCheckInfo().r_k1 =fabs((v_bus - v_charge_out) / i_diff);
     SPDLOG_TRACE("measure i:{0}  v_bus:{1}  v_charge_out:{2}", current_ai, v_bus, v_charge_out);
-    if(fabs(v_bus - v_charge_out) > 0.1){
+    if(fabs(v_bus - v_charge_out) > 0.1||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE because of v_bus:{0} - v_charge_out:{1} > 0.1");
         return ActionAfterFailure();
     }else{
@@ -394,7 +394,7 @@ CapCheckStates StateK::Do(){
     }
     SPDLOG_TRACE("+++ close charge in");
     ret = dcm.CloseChargeIn();
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> K1K2 -> IDLE close charge in rsp null");
         return ActionAfterFailure();
     }
@@ -434,6 +434,16 @@ CapCheckStates StateK::ActionAfterFailure(){
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
+    int gno = CapacityCheck::GetInstance().GetGroupNo();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr != group){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+    }else{
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+    }
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();
@@ -450,6 +460,16 @@ CapCheckStates StateK::AbortAction(){
     }
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
+    int gno = CapacityCheck::GetInstance().GetGroupNo();
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr != group){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+    }else{
+        RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+    }
     RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();

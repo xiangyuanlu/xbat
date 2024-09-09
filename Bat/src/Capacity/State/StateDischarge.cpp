@@ -27,7 +27,7 @@ CapCheckStates StateDischarge::Do(){
     SPDLOG_INFO("discharge_begin tm_start:{0}  tm_discharge:{1}", tm_start, tm_discharge);
 
     auto group = GroupManager::GetInstance().GetGroup(gno);
-    if(nullptr == group){
+    if(nullptr == group||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_ERROR("group get nullptr group_no:{0}", gno);
         return ActionAfterFailure();
@@ -46,7 +46,7 @@ CapCheckStates StateDischarge::Do(){
     DebugStep();
     SPDLOG_INFO("+++ set discharge out i:{0}", i_next);
     bool ret = dcm.SetDischargeCurrentOut(i_next);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> Discharge -> charge set charge out i rsp null");
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         return ActionAfterFailure();
@@ -55,7 +55,7 @@ CapCheckStates StateDischarge::Do(){
     std::this_thread::sleep_for(1000ms);
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_INFO("set discharge out vol return false jump to charge wait");
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         return ActionAfterFailure();
@@ -63,7 +63,7 @@ CapCheckStates StateDischarge::Do(){
     // std::this_thread::sleep_for(20000ms);
     for (int i = 0; i < 5; i++){ 
         bool ret_5 = dcm.QueryTemp();
-        if(false == ret_5){
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             return ActionAfterFailure();
@@ -113,7 +113,7 @@ DebugStep();
 
         //电流不足
         if( current_ai > -i_dis +1){
-            if(tm_i_e - tm_i_b > 30){
+            if(tm_i_e - tm_i_b > 30 ){
                 SPDLOG_INFO("current_ai > -i_dis +1 more than 30 seconds");
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::I_WAVE;
                 return ActionAfterFailure();
@@ -121,7 +121,7 @@ DebugStep();
             i_next = i_next + 1;
             SPDLOG_INFO("+++ set discharge out because i_dest:{0} i_nxt:{1} current_ai:{3}",i_dis, i_next, current_ai);
             ret = dcm.SetDischargeCurrentOut(i_next);
-            if(false == ret){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to charge wait");
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 return ActionAfterFailure();
@@ -136,7 +136,7 @@ DebugStep();
             i_next = i_next - 1;
             SPDLOG_INFO("+++ set discharge out because i_dest:{0} i_nxt:{1} current_ai:{3}",i_dis, i_next, current_ai);
             ret = dcm.SetDischargeCurrentOut(i_next);
-            if(false == ret){
+            if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_INFO("set SetDischargeCurrentOut out return false jump to dile");
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 return ActionAfterFailure();
@@ -176,7 +176,7 @@ DebugStep();
         }
 
         bool ret_5 = dcm.QueryTemp();
-        if(false == ret_5){
+        if(false == ret_5 ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_INFO("+++ query temp return false, jump to idle");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             return ActionAfterFailure();
@@ -214,7 +214,7 @@ DebugStep();
             }
 
             ret_5 = dcm.QueryDischargeCurrentOut();
-            if(false == ret_5){
+            if(false == ret_5 ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 SPDLOG_INFO("+++ query temp return false, jump to idle");
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 return ActionAfterFailure();
@@ -266,7 +266,7 @@ DebugStep();
         }
 
         bool ret = dcm.QueryVoltageInDischarge();
-        if(false == ret){
+        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_INFO("query discharge i in return null jump to idle");
             return ActionAfterFailure();
         }
@@ -322,7 +322,7 @@ DebugStep();
 DebugStep();
 
         ret_5 = dcm.QueryTemp();
-        if(false == ret_5){
+        if(false == ret_5 ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_INFO("+++ query temp return false, jump to CAP_CHARGE");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             return ActionAfterFailure();
@@ -344,7 +344,7 @@ DebugStep();
 
         SPDLOG_INFO("+++ query discharge vol out");
         ret = dcm.QueryVoltageOutDischarge();
-        if(false == ret){
+        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_INFO("query discharge vol out return null");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             return ActionAfterFailure();

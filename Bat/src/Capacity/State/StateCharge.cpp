@@ -25,7 +25,7 @@ CapCheckStates StateCharge::Do(){
 
     SPDLOG_INFO("+++ close discharge out");
     bool ret = dcm.CloseDischargeOut();
-    if(false == ret){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL close discharge out return false");
         return ActionAfterFailure();
     }
@@ -52,7 +52,7 @@ CapCheckStates StateCharge::Do(){
     }
 
     ret = dcm.QueryVoltageInCharge();
-    if(false == ret){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge in vol return false");
         return ActionAfterFailure();
@@ -65,7 +65,7 @@ CapCheckStates StateCharge::Do(){
 
 
     ret = dcm.QueryVoltageOutCharge();
-    if(false == ret){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL query charge out vol return false");
         return ActionAfterFailure();
