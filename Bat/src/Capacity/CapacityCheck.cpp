@@ -1413,9 +1413,16 @@ ChargeStatus CapacityCheck::GetChargeStatus(int gno){
   if(-1 == gno || gno > 1){
     groupno = group_no_;
   }
-  return check_info_[gno].charge_status;
+  return check_info_[groupno].charge_status;
 }
 
+CapCheckStates CapacityCheck::GetCheckStatus(int gno){
+  int groupno = gno;
+  if(-1 == gno || gno > 1){
+    groupno = group_no_;
+  }
+  return check_info_[groupno].check_status;
+}
 
 //CONSTRUCT
 void CapacityCheck::ConsCompleteEvent(int gno){
