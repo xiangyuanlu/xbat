@@ -166,7 +166,7 @@ void handleAddGroup(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = msg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,msg, language.Get(lg, "FAILED"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,msg, "FAILED", "",lg);
             return;
         }
 
@@ -174,7 +174,7 @@ void handleAddGroup(request& req, response& res) {
         json rJson;
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Add failed, param error";
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,language.Get(lg, "PARAM_ERROR"),language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"PARAM_ERROR","FAILED", "",lg);
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
     }
@@ -190,12 +190,12 @@ void handleAddGroup(request& req, response& res) {
             do {
                 //0--解析出参数和参数文件
                 if (access(filePath.c_str(), F_OK) != 0) {
-                    errMsg = language.Get(lg, "LACK_DISCHARGE_PARAM_FILE");
+                    errMsg = "LACK_DISCHARGE_PARAM_FILE";
                     break;
                 }
 
                 if (info.std_vol <= 0 || info.load_cur <= 0) {
-                    errMsg = language.Get(lg, "LACK_CAP_OR_I");
+                    errMsg = "LACK_CAP_OR_I";
                     break;
                 }
 
@@ -215,13 +215,13 @@ void handleAddGroup(request& req, response& res) {
                 //计算放电容量
                 float fCe = soc.CountAllVol(info.std_vol, info.load_cur, fT);
                 if (fCe <= 0.000001) {
-                    errMsg = language.Get(lg, "CHECK_FAILED_CANNOT_CALC_DISCHARGE_CAP");
+                    errMsg = "CHECK_FAILED_CANNOT_CALC_DISCHARGE_CAP";
                     break;
                 }
 
                 if ((fabs(info.std_cap - fCe) / info.std_cap) > 0.3) {
                     // errMsg = "校验失败，放电容量与标准容量相差超出30%";
-                    errMsg = language.Get(lg, "CHECK_FAILED_CAP_DISTANCE_BIG");
+                    errMsg = "CHECK_FAILED_CAP_DISTANCE_BIG";
                     break;
                 }
             } while (false);
@@ -229,9 +229,9 @@ void handleAddGroup(request& req, response& res) {
             if (errMsg != "") {
                 json rJson;
                 rJson["error_code"] = "99";
-                rJson["error_msg"] = errMsg;
+                rJson["error_msg"] = language.Get(lg,errMsg);
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,errMsg, language.Get(lg, "FAILED"), "");
+                OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,errMsg, "FAILED", "",lg);
                 return;
             }
 
@@ -340,7 +340,7 @@ void handleAddGroup(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,language.Get(lg, "EDIT_GROUP"),language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"EDIT_GROUP","SUCCESS", "",lg);
 }
 
 void handleGroup(request& req, response& res) {
@@ -381,7 +381,7 @@ void handleGroup(request& req, response& res) {
 
         string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,language.Get(lg, "DEL_GROUP"),language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_GROUP", r_addr,"DEL_GROUP","SUCCESS", "",lg);
     }
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
@@ -418,8 +418,7 @@ void handleImportParam(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != xlsx or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "FILE_NOT_XLSX"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"GROUP_PARAM_IMPORT", "FILE_NOT_XLSX", "",lg);
             return;
         }
         rename( file.get_file_path().c_str(), filePath.c_str());
@@ -429,8 +428,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = language.Get(lg, "LACK_STDV_LOAD");
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "LACK_STDV_LOAD"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"GROUP_PARAM_IMPORT", "LACK_STDV_LOAD", "",lg);
         return;
     }
     float fV = atof(vol_std.c_str());//标称容量
@@ -440,8 +438,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = language.Get(lg, "LACK_STDV_LOAD");
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "LACK_STDV_LOAD"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "DISCHARGE_PARAM", r_addr, "GROUP_PARAM_IMPORT", "LACK_STDV_LOAD", "",lg);
         return;
     }
 
@@ -459,8 +456,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = eStr;
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "FAILED"), "");
+            OpLog::GetInstance().WriteOpLog("admin",  "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"GROUP_PARAM_IMPORT", "FAILED", "",lg);
         return;
     }
 
@@ -470,8 +466,7 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = language.Get(lg, "FAILED_CALC_DISCHARGE_V");
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "FAILED_CALC_DISCHARGE_V"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr, "GROUP_PARAM_IMPORT", "FAILED_CALC_DISCHARGE_V", "",lg);
         return;
     }
 
@@ -479,16 +474,14 @@ void handleImportParam(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = language.Get(lg, "DISCHARGE_STD_V_GAP_LARGER");
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "GROUP_PARAM_IMPORT"), language.Get(lg, "DISCHARGE_STD_V_GAP_LARGER"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"GROUP_PARAM_IMPORT", "DISCHARGE_STD_V_GAP_LARGER", "",lg);
         return;
     }
 
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "DISCHARGE_PARAM"), r_addr,
-                                  language.Get(lg, "PARAM_IMPORT"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"PARAM_IMPORT", "SUCCESS", "",lg);
 }
 
 //参数导出
@@ -539,8 +532,7 @@ void handleExportParam(request& req, response& res) {
     auto &language = ConfigLanguage::GetInstance();
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                                    language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"SOC_PARAM_EXPORT", "SUCCESS", "",lg);
 }
 
 //获取端口下有哪些组ID
@@ -600,8 +592,7 @@ void handleGroupCollectR(request& req, response& res) {
         auto &language = ConfigLanguage::GetInstance();
         string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                                    language.Get(lg, "SOC_PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_GROUP", r_addr,"SOC_PARAM_EXPORT", "SUCCESS", "",lg);
     }
 
     rJson["error_code"] = "00";
@@ -644,8 +635,7 @@ void handleGroupCollectH(request& req, response& res) {
 
         string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
         std::string r_addr = r_host.substr(0, r_host.find(":"));
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "ADVANCE_SET"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_GROUP", r_addr, "ADVANCE_SET", "SUCCESS", "",lg);
     }
 
     rJson["error_code"] = "00";
@@ -695,8 +685,7 @@ void handleExportThreshold(request& req, response& res,const std::string&lg) {
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
 
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                            language.Get(lg, "PARAM_EXPORT"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"PARAM_EXPORT", "SUCCESS", "",lg);
 }
 
 void handleGroupThreshold(request& req, response& res) {
@@ -822,8 +811,7 @@ void handleImportThreshold(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "upgrade file do not exist";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                                  language.Get(lg, "ALARM_PARAM_IMPORT"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "ALARM_SET", r_addr,"ALARM_PARAM_IMPORT",  "FAILED", "",lg);
         return;
     }
 
@@ -839,8 +827,8 @@ void handleImportThreshold(request& req, response& res) {
             rJson["error_msg"] = "upgrade file type != csv or file size bigger than 1M";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             ::remove(full_file.c_str());
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                                  language.Get(lg, "ALARM_PARAM_IMPORT"), language.Get(lg, "FAILED"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "ALARM_SET", r_addr,
+                                  "ALARM_PARAM_IMPORT", "FAILED", "",lg);
             return;
         }
 
@@ -917,18 +905,17 @@ void handleImportThreshold(request& req, response& res) {
 
         CsvParser_destroy(csvparser);
     } while (false);
-    std::string opStr = language.Get(lg, "SUCCESS");
+    std::string opStr = "SUCCESS";
     if(false == file_legal){
         rJson["error_code"] = "99";
         rJson["error_msg"] = "csv file is not legal";
-        opStr = language.Get(lg, "FAILED");
+        opStr = "FAILED";
     }else{
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
     }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                                    language.Get(lg, "PARAM_IMPORT"), opStr, "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "ALARM_SET", r_addr,"PARAM_IMPORT", opStr, "",lg);
 }
 
 //获取全部组的实时数据概览
@@ -1135,8 +1122,7 @@ void handleGroupRTest(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "COLLECT_PARAM_SET"), r_addr,
-                                    language.Get(lg, "MANUAL_XBUS_RTEST"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin",  "BAT_MANAGE", "COLLECT_PARAM_SET", r_addr, "MANUAL_XBUS_RTEST", "SUCCESS", "",lg);
 }
 
 void handleGroupBatList(request& req, response& res) {
@@ -1326,8 +1312,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "Param group_list error";
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
-                                    language.Get(lg, "EXPORT"), language.Get(lg, "FAILED"), "");
+                OpLog::GetInstance().WriteOpLog("admin", "HISTORY_DATA", "HISTORY_DATA", r_addr,"EXPORT",  "FAILED", "",lg);
                 return;
             }
             vector <string> vStr;
@@ -1385,8 +1370,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "Param bat_list error";
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-                OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
-                                    language.Get(lg, "EXPORT"), language.Get(lg, "FAILED"), "");
+                OpLog::GetInstance().WriteOpLog("admin", "HISTORY_DATA", "HISTORY_DATA", r_addr,"EXPORT", "FAILED", "",lg);
                 return;
             }
 
@@ -1455,8 +1439,7 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = "Param error";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
-                            language.Get(lg, "EXPORT"), language.Get(lg, "FAILED"), "");
+            OpLog::GetInstance().WriteOpLog("admin",  "HISTORY_DATA", "HISTORY_DATA", r_addr,"EXPORT", "FAILED", "",lg);
             return;
     }
     // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "HISTORY_DATA"), language.Get(lg, "HISTORY_DATA"), r_addr,
@@ -1967,7 +1950,7 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["soh"] =  info.soh;
             groupJson["i_load"] = info.i_load;
             groupJson["error"] = info.check_failed_str;
-
+            //
             int g_c_s = group->GetGroupChargeStatus();
             switch (g_c_s){
                 case 0:

@@ -80,8 +80,7 @@ void handleWhitelist(request& req, response& res) {
   auto lgv = req.get_header_value("Accept-language");
   std::string lg = {lgv.begin(), lgv.end()};
   auto& language = ConfigLanguage::GetInstance();
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "IP_WHITE"), r_addr,
-                                  language.Get(lg, "IP_WHITE_CONFIG"), op_rst, "");
+  OpLog::GetInstance().WriteOpLog("admin", "NET_CONFIG", "IP_WHITE", r_addr,"IP_WHITE_CONFIG", op_rst, "",lg);
 }
 
 void handleNetWork(request& req, response& res) {
@@ -149,15 +148,13 @@ void handleNetWork(request& req, response& res) {
           return;
         }
 
-      OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "CONFIG_NET"), r_addr,
-                                  language.Get(lg, "CONFIG_NET"), language.Get(lg, "SUCCESS"), "");
+      OpLog::GetInstance().WriteOpLog("admin",  "NET_CONFIG",  "CONFIG_NET", r_addr, "CONFIG_NET", "SUCCESS", "",lg);
     } catch (const std::exception& e) {
       json rJson;
       rJson["error_code"] = "99";
       rJson["error_msg"] = "Add failed, param error";
       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-      OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "NET_CONFIG"), language.Get(lg, "CONFIG_NET"), r_addr,
-                                  language.Get(lg, "CONFIG_NET"), language.Get(lg, "FAILED"), "");
+      OpLog::GetInstance().WriteOpLog("admin",  "NET_CONFIG", "CONFIG_NET", r_addr, "CONFIG_NET",  "FAILED", "",lg);
 
       return;
     }
@@ -190,8 +187,7 @@ void handleTempThreshold(request& req, response& res) {
   if (t_min >= t_max) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                      language.Get(lg, "SET_ENV_TEMP_THRESHOLD"), language.Get(lg, "FAILED"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD",  "FAILED", "",lg);
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
     return;
   }
@@ -202,11 +198,9 @@ void handleTempThreshold(request& req, response& res) {
 
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "ALARM_SET"), r_addr,
-                      language.Get(lg, "SET_ENV_TEMP_THRESHOLD"), language.Get(lg, "SUCCESS"), "");
+  OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD", "SUCCESS", "",lg);
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
-
 
 void handleNorth(request& req, response& res) {
   json rJson;
@@ -335,14 +329,9 @@ void handleNorth(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SOUTH_NORTH_CONFIG"), language.Get(lg, "NORTH_COMM"), r_addr,
-                                  language.Get(lg, "SETTING"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "SOUTH_NORTH_CONFIG", "NORTH_COMM", r_addr, "SETTING", "SUCCESS", "",lg);
   }
 }
-
-
-
-
 
 void handleOperation(request& req, response& res) {
   json rJson;
@@ -367,8 +356,7 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SYS_REBOOT"), r_addr,
-                                  language.Get(lg, "REBOOT"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin","SYS_MANAGE", "SYS_REBOOT", r_addr,"REBOOT", "SUCCESS", "",lg);
   } else {
     auto rebootHandler = [&]() {
       // 等待1000ms，足够回复resp给网页的时间
@@ -403,8 +391,7 @@ void handleOperation(request& req, response& res) {
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
-                                  language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "RECOVERY", r_addr, "SYS_RECOVERY", "SUCCESS", "",lg);
   }
 
   rJson["error_code"] = "00";
@@ -441,8 +428,7 @@ void handleUpdateFile(request& req, response& res) {
       if("tgz" != file_type || s_info.st_size >= 20*1024*1024){
         rJs["error_code"] = "99";
         rJs["error_msg"] = "Failed file type not tgz or too large";
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
-                                  "upgrade.tgz", language.Get(lg, "FAILED_UPGRADE_LARGE_NOT_TGZ"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "UPGRADE", r_addr, "upgrade.tgz",  "FAILED_UPGRADE_LARGE_NOT_TGZ", "",lg);
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
         ::remove(full_file.c_str());
         return;
@@ -464,8 +450,7 @@ void handleUpdateFile(request& req, response& res) {
     rJs["error_msg"] = "Failed";
     op_res = "FAILED";
   }
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
-                                  "upgrade.tgz", op_res, "");
+  OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "UPGRADE", r_addr, "upgrade.tgz", op_res, "", lg);
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -554,15 +539,13 @@ void handleSystemUpdate(request& req, response& res) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
-                                  language.Get(lg, "SYS_MANAGE"), language.Get(lg, "FAILED"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "UPGRADE", r_addr, "SYS_MANAGE",  "FAILED", "",lg);
     return;
   }
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Okay";
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "UPGRADE"), r_addr,
-                                  language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SUCCESS"), "");
+  OpLog::GetInstance().WriteOpLog("admin",  "SYS_MANAGE",  "UPGRADE", r_addr, "SYS_MANAGE",  "SUCCESS", "",lg);
 }
 
 void handleTime(request& req, response& res) {
@@ -589,10 +572,8 @@ void handleTime(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "PROJECT_CONFIG"), language.Get(lg, "SETTING"), r_addr,
-                                    language.Get(lg, "SET_SYS_TIME"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "PROJECT_CONFIG", "SETTING", r_addr, "SET_SYS_TIME",  "SUCCESS", "",lg);
   }
-
 }
 
 void handleSystemInfo(request& req, response& res) {
@@ -632,9 +613,7 @@ void handleTimeSync(request& req, response& res) {
   std::string r_addr = r_host.substr(0, r_host.find(":"));
   auto lgv = req.get_header_value("Accept-language");
   std::string lg = {lgv.begin(), lgv.end()};
-  auto& language = ConfigLanguage::GetInstance();
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "PROJECT_CONFIG"), language.Get(lg, "SETTING"), r_addr,
-                                    language.Get(lg, "SYS_TIME_SYNC"), op_res, "");
+  OpLog::GetInstance().WriteOpLog("admin", "PROJECT_CONFIG", "SETTING", r_addr, "SYS_TIME_SYNC", op_res, "", lg);
 }
 
 void handleRelay(request& req, response& res) {
@@ -653,7 +632,9 @@ void handleRelay(request& req, response& res) {
     gMng.SetRelayStatus(relay);
     string r_host = req.get_conn<cinatra::SSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
-    OpLog::GetInstance().WriteOpLog("admin", "蓄电池管理", "采集模块测试", r_addr, "继电器常开触点状态设置", "成功", "");
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    OpLog::GetInstance().WriteOpLog("admin", "MAMAGE", "R_TEST", r_addr, "ON_OFF_SET", "SUCCESS", "", lg);
   }
 
   rJson["error_code"] = "00";
@@ -742,8 +723,8 @@ void handleSleepConfig(request& req, response& res) {
     if (0 == status) {
       std::string op_str = language.Get(lg, "SLEEP_MOD_OPEN");
     }
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "COLLECT_PARAM_SET"), r_addr,
-                      op_str, language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "COLLECT_PARAM_SET", r_addr,
+                      "SLEEP_MOD_OPEN", "SUCCESS", "",lg);
   }
 
   rJson["error_code"] = "00";
@@ -821,8 +802,7 @@ void HandleSystemBackup(request& req, response& res) {
   auto lgv = req.get_header_value("Accept-language");
   std::string lg = {lgv.begin(), lgv.end()};
   auto& language = ConfigLanguage::GetInstance();
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "BACKUP"), r_addr,
-                                    language.Get(lg, "BACKUP_DOWNLOAD"), "成功", "");
+  OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "BACKUP", r_addr, "BACKUP_DOWNLOAD", "成功", "",lg);
 
 }
 
@@ -854,8 +834,7 @@ void handleSystemImport(request& req, response& res) {
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         remove(full_file.c_str());
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
-                                    language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE",  "RECOVERY", r_addr,"SYS_RECOVERY", "FAILED", "",lg);
         return;
       }
     rename(file.get_file_path().c_str(), filePath.c_str());
@@ -896,8 +875,7 @@ void handleSystemImport(request& req, response& res) {
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-  OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "RECOVERY"), r_addr,
-                                    language.Get(lg, "SYS_RECOVERY"), language.Get(lg, "SUCCESS"), "");
+  OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "RECOVERY", r_addr,"SYS_RECOVERY", "SUCCESS", "",lg);
 }
 
 void handleSystemCancel(request& req, response& res) {
@@ -942,8 +920,7 @@ void handleLcdLanguage(request& req, response& res) {
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
     std::string set_rt = false == rt ? "FAILED" : "SUCCESS";
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_MANAGE"), language.Get(lg, "SYS_MANAGE"), r_addr,
-                                    language.Get(lg, "LCD_LANGUAGE"), set_rt, "");
+    OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE",  "SYS_MANAGE", r_addr, "LCD_LANGUAGE", set_rt, "",lg);
   }
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
@@ -1378,74 +1355,34 @@ void handleStorageInfo(request& req, response& res) {
 
 void handleSystemOpRecord(request& req, response& res) {
   json rJson;
-  auto body = req.body();
-  string bodyStr = string(body.begin(), body.end());
-  json js = json::parse(bodyStr.c_str());
-  auto js_page = js["page"];
-  int page_number = js_page["number"];
-  int page_size = js_page["size"];
-
-  std::string where_desc = "";
-  std::string where_t_gt = "";
-  std::string where_t_lt = "";
-  std::string where_user = "";
-
-  json js_where_terms = js["where"][0]["terms"];
-  int where_term_c = js_where_terms.size();
-  for(int i = 0; i< where_term_c; i++){
-    std::string field_v = js_where_terms[i]["field"];
-    std::string op_v = js_where_terms[i]["operator"];
-    std::string value_v = js_where_terms[i]["value"];
-
-    if (field_v == "desc") {
-            where_desc = value_v;
-    } else if (field_v == "time") {
-        if (op_v == "gt") {
-            where_t_gt = value_v;
-        } else if (op_v == "lt") {
-            where_t_lt = value_v;
-        }
-    } else if (field_v == "user") {
-        where_user = value_v;
-    } else {
-        continue;
-    }
+  int64_t time_start = req.get_query_value<int32_t>("time_start");
+  int64_t time_end = req.get_query_value<int32_t>("time_end");
+  if (time_start >= time_end) {
+      rJson["error_code"] = "99";
+      rJson["error_msg"] = "time param error";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
   }
 
-  std::string sort_field = js["sorts"][0]["field"];
-  std::string sort_type = js["sorts"][0]["type"];
+  auto& language = ConfigLanguage::GetInstance();
 
-  SPDLOG_TRACE(" handle op log number:{0} size:{1} gt:{2} lt:{3} field:{4} type:{5}", page_number, page_size, where_t_gt, where_t_lt, sort_field, sort_type);
-
-  S_OpLogResult log_result;
-  int res_count = 0;
-  OpLog::GetInstance().GetOpLog(log_result, where_user, where_t_gt, where_t_lt, where_desc, sort_field, sort_type, page_number, page_size, res_count);
-  int log_count = log_result.id.size();
-  json js_data;
-  auto res_arr = json::array();
-
-  SPDLOG_TRACE(" log_return:{0} log_count:{1}",res_count,log_count);
-  for(int i=0; i<log_count; i++){
+  json res_arr = json::array();
+  auto oplogs = OpLog::GetInstance().GetOpLog(time_start, time_end);
+  for (auto &oplog : oplogs){
     json js_obj;
-    js_obj["id"] = log_result.id[i];
-    js_obj["user"] = log_result.user[i];
-    js_obj["module"] = log_result.module_name[i];
-    js_obj["type"] = log_result.type[i];
-    js_obj["ip"] = log_result.ip[i];
-    js_obj["desc"] = log_result.desc[i];
-    js_obj["result"] = log_result.result[i];
-    js_obj["time"] = log_result.time[i];
+
+    js_obj["id"] = oplog.id;
+    js_obj["user"] = oplog.user;
+    js_obj["module"] = language.Get(oplog.language, oplog.module_name);
+    js_obj["type"] = language.Get(oplog.language, oplog.type);
+    js_obj["ip"] = oplog.ip;
+    js_obj["desc"] = language.Get(oplog.language, oplog.desc);
+    js_obj["result"] = language.Get(oplog.language, oplog.result);
+    js_obj["time"] = oplog.time;
     res_arr.push_back(js_obj);
   }
 
-  js_data["records"] = res_arr;
-  json rsp_page;
-  rsp_page["size"] = 20;
-  rsp_page["number"] = page_number;
-  rsp_page["total"] = res_count;
-  js_data["page"] = rsp_page;
-
-  rJson["data"] = js_data;
+  rJson["records"] = res_arr;
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
@@ -1490,7 +1427,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
-  server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
+  server->set_http_handler<GET>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
   server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/host_name", handleHostName,log_user{});  //白名单功能
 
@@ -1537,7 +1474,7 @@ void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET>("/api/v4/system/gateway/online", handleGatewayOnline, check_host{});      //为内部网关之间判断在线的接口
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
-  server->set_http_handler<POST>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
+  server->set_http_handler<GET>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
   server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
   std::thread checkThread(checkFriendHandler);
   checkThread.detach();

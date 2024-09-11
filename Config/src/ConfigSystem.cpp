@@ -281,6 +281,20 @@ string ConfigSystem::GetCapCheckFilePath() {
     return path;
 }
 
+string ConfigSystem::GetOpLogFilePath() {
+    string path = tableToml_["oplog"]["filePtah"].value_or("");
+    if (path == "") {
+        path = CurrentDir() + "Data/OpLog/";
+    }
+
+    if (access(path.c_str(), F_OK) != 0) {
+        string cmd = "mkdir -p " + path;
+        system(cmd.c_str());
+    }
+
+    return path;
+}
+
 
 string ConfigSystem::GetRTestRecordFilePath() {
     string path = tableToml_["rtestrecord"]["filePtah"].value_or("");

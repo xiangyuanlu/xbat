@@ -54,6 +54,7 @@ string ConfigLanguage::Get(const string &key){
         return tableToml_[selected][key].value_or(key);
     }
 
+//lcd get from web config, or should assign language
 string ConfigLanguage::Get(const string &language, const string &key){
         if("lcd" == language){
             return Get(key);

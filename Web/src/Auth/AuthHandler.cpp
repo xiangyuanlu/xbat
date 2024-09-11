@@ -6,7 +6,6 @@
 #include <ConfigLanguage.h>
 #include <regex>
 #include <OpLog/OpLog.h>
-#include <OpLog/OpLog.h>
 
 using namespace nlohmann;
 using namespace Xbat::Config;
@@ -25,6 +24,7 @@ void handleLogin(request& req, response& res) {
     std::string r_addr = r_host.substr(0, r_host.find(":"));
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
+    SPDLOG_DEBUG("-----language is :{0}", lg);
     auto& language = ConfigLanguage::GetInstance();
 
     int confRet = -1;
@@ -56,12 +56,9 @@ void handleLogin(request& req, response& res) {
         rJs["data"] = data;
         res.set_status_and_content(status_type::ok, rJs.dump(),
                                    req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "LOGIN"), r_addr,
-                    language.Get(lg, "SYS_LOGIN"), language.Get(lg, "SUCCESS"), "");
-        S_OpLogResult op_rs;
-        int op_counters = 0;
-        OpLog::GetInstance().GetOpLog(op_rs, "", "", "", "", "", "", 0, 0, op_counters);
-        SPDLOG_TRACE("oplog after get log count:{0}", op_counters);
+        // OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "LOGIN"), r_addr,
+        //             language.Get(lg, "SYS_LOGIN"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "LOGIN", r_addr,"SYS_LOGIN",  "SUCCESS", "",lg);
         return;
     } while (false);
 
@@ -69,14 +66,12 @@ void handleLogin(request& req, response& res) {
         rJs["error_code"] = "98";
         rJs["error_msg"] = language.Get(lg, "LOGIN_F_TOO_MUCH");
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "LOGIN"), r_addr,
-                                  language.Get(lg, "LOGIN_F_ERR_TOO_MUCH"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "LOGIN", r_addr,"LOGIN_F_ERR_TOO_MUCH",  "SUCCESS", "",lg);
     }else{
         rJs["error_code"] = "99";
         rJs["error_msg"] = language.Get(lg, "LOGIN_F");
         res.set_status_and_content(status_type::ok, rJs.dump(),req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "LOGIN"), r_addr,
-                                  language.Get(lg, "LOGIN_F"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "LOGIN", r_addr,"LOGIN_F", "SUCCESS", "", lg);
     }
 }
 
@@ -110,8 +105,7 @@ void handleLogout(request& req, response& res) {
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
 
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "LOGOUT"), r_addr,
-                                  language.Get(lg, "USER_LOGOUT_SUCCESS"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "LOGOUT", r_addr,"USER_LOGOUT_SUCCESS",  "SUCCESS", "",lg);
 }
 
 void handleChangePassword(request& req, response& res) {
@@ -143,8 +137,7 @@ void handleChangePassword(request& req, response& res) {
         rJs["error_msg"] = language.Get(lg, "PASSWD_WEAK");
         res.set_status_and_content(status_type::unauthorized, rJs.dump(),
                                  req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "CHANGE"), r_addr,
-                                  language.Get(lg, "PASSWD_WEAK"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "CHANGE", r_addr,"PASSWD_WEAK", "FAILED", "",lg);
         return;
     }
 
@@ -153,8 +146,7 @@ void handleChangePassword(request& req, response& res) {
         rJs["error_msg"] = language.Get(lg, "PASSWD_SAME");
         res.set_status_and_content(status_type::unauthorized, rJs.dump(),
                                  req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "CHANGE"),r_addr,
-                                  language.Get(lg, "PASSWD_SAME"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "CHANGE",r_addr,"PASSWD_SAME", "FAILED", "",lg);
         return;
     }
 
@@ -166,15 +158,13 @@ void handleChangePassword(request& req, response& res) {
         rJs["error_msg"] = "unauthorized";
         res.set_status_and_content(status_type::unauthorized, rJs.dump(),
                                  req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "CHANGE"), r_addr,
-                                  language.Get(lg, "PASSWD_ERR_TOO_MUCH"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "CHANGE", r_addr,"PASSWD_ERR_TOO_MUCH", "FAILED", "",lg);
         return;
     }else if(-1 == ch_ret){
         rJs["error_code"] = "99";
         rJs["error_msg"] = "原密码错误";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "SYS_CONFIG"), language.Get(lg, "CHANGE"), r_addr,
-                                  language.Get(lg, "PASSWD_OLD_ERROR"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "SYS_CONFIG", "CHANGE", r_addr,"PASSWD_OLD_ERROR", "FAILED", "",lg);
         return;
     }
     rJs["error_code"] = "00";

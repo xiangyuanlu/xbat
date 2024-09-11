@@ -64,8 +64,7 @@ void handleAutoAddr(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = r_testing;     //"内阻测试中";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_R_TESTING"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_GROUP", r_addr,"RE_ADDRESS", "FAILED_ADDRESS_R_TESTING", "",lg);
             return;
         }
     }
@@ -74,8 +73,8 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = m_sleeping;        //"休眠状态下，无法编址";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_SLEEPING"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,
+                            "RE_ADDRESS", "FAILED_ADDRESS_SLEEPING", "",lg);
         return;
     }
 
@@ -86,8 +85,7 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port invalid";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "FAILED_ADDRESS_PORT_ILLEGAL"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"RE_ADDRESS", "FAILED_ADDRESS_PORT_ILLEGAL", "",lg);
         return;
     }
     int rc = xbus->ExcAutoAddress();
@@ -115,8 +113,7 @@ void handleAutoAddr(request& req, response& res) {
         rJson["error_code"] = "00";
         rJson["error_msg"] = "Succeed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "RE_ADDRESS"), language.Get(lg, "SUCCESS"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"RE_ADDRESS", "SUCCESS", "",lg);
         return;
     }
 
@@ -127,8 +124,7 @@ void handleAutoAddr(request& req, response& res) {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = msg;
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_GROUP"), r_addr,
-                            language.Get(lg, "RE_ADDRESS"),language.Get(lg, "FAILED_ADDRESS_XBUS_BUSY"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"RE_ADDRESS","FAILED_ADDRESS_XBUS_BUSY", "",lg);
     return;
     //编址中，无法再进行编址  内阻测试中，无法进行编址  波特率设置中，无法进行编址 端口忙，无法进行编址
     //直接编址并先返回已经启动自动编址
@@ -408,8 +404,7 @@ void handleTest(request& req, response& res) {
 
         }
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                            language.Get(lg, "MANUAL_TEST"), r_test_f, "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_TEST", r_addr,"MANUAL_TEST", "T_TOO_HIGH_OR_FREQUENTLY", "",lg);
         return;
     }
 
@@ -418,8 +413,7 @@ void handleTest(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                            language.Get(lg, "MANUAL_TEST"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_TEST", r_addr,"MANUAL_TEST",  "SUCCESS", "",lg);
 }
 
 void handleClearAlarm(request& req, response& res) {
@@ -448,8 +442,7 @@ void handleClearAlarm(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
     auto& language = ConfigLanguage::GetInstance();
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                    language.Get(lg, "CLEAR_SENSOR_ALARM"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_TEST", r_addr,"CLEAR_SENSOR_ALARM", "SUCCESS", "",lg);
 
 }
 
@@ -486,8 +479,7 @@ void handleSetSensor(request& req, response& res) {
             rJson["error_code"] = "00";
             rJson["error_msg"] = "Set port index sleep or weak Succeed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                    language.Get(lg, "MOD_SLEEP_UPDATE"), language.Get(lg, "SUCCESS"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_TEST", r_addr,"MOD_SLEEP_UPDATE", "SUCCESS", "",lg);
         }
         return;
     }
@@ -498,8 +490,7 @@ void handleSetSensor(request& req, response& res) {
             rJson["error_code"] = "00";
             rJson["error_msg"] = "Succeed";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                        language.Get(lg, "MOD_INFO_UPDATE"), language.Get(lg, "SUCCESS"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_TEST", r_addr,"MOD_INFO_UPDATE", "SUCCESS", "",lg);
             return;
         }
     }
@@ -507,8 +498,7 @@ void handleSetSensor(request& req, response& res) {
     rJson["error_code"] = to_string(rc);
     rJson["error_msg"] = "Failed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_TEST"), r_addr,
-                language.Get(lg, "MOD_INFO_UPDATE"), language.Get(lg, "FAILED"), "");
+    OpLog::GetInstance().WriteOpLog("admin","BAT_MANAGE", "MOD_TEST", r_addr, "MOD_INFO_UPDATE", "FAILED", "",lg);
 }
 
 void handleFirmware(request &req, response &res) {
@@ -540,8 +530,7 @@ void handleFirmware(request &req, response &res) {
                 rJs["error_msg"] = "upgrade file type != bin or size > 1M";
                 res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
                 ::remove(full_file.c_str());
-                OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                  "firmware.bin", language.Get(lg, "FAILED_UPGRADE_LARGE_NOT_BIN"), "");
+                OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr,"firmware.bin", "FAILED_UPGRADE_LARGE_NOT_BIN", "",lg);
                 return;
             }
             rename( file.get_file_path().c_str(), filePath.c_str());
@@ -551,8 +540,7 @@ void handleFirmware(request &req, response &res) {
             rJs["error_code"] = "99";
             rJs["error_msg"] = "upgrade file cannot access";
             res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                  "firmware.bin", language.Get(lg, "FAILED_UPGRADE_NOT_READ"), "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr,"firmware.bin", "FAILED_UPGRADE_NOT_READ", "",lg);
             return;
         }
 
@@ -573,8 +561,7 @@ void handleFirmware(request &req, response &res) {
     }
 
     res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                  "firmware.bin", op_str, "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr,"firmware.bin", op_str, "",lg);
 }
 
 void handleUpgrade(request& req, response& res) {
@@ -599,8 +586,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Port error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_PORT_ERR"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr, "UPGRADE", "FAILED_PORT_ERR", "",lg);
         return;
     }
 
@@ -609,8 +595,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Protocol < 2, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_PROTOCOL_LOW"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr,"UPGRADE", "FAILED_PROTOCOL_LOW", "",lg);
         return;
     }
 
@@ -619,8 +604,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Xbus BUSY, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                                language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_XBUS_BUSY"), "");
+        OpLog::GetInstance().WriteOpLog("admin","BAT_MANAGE", "MOD_UPGRADE", r_addr,"UPGRADE", "FAILED_XBUS_BUSY", "",lg);
         return;
     }
 
@@ -637,8 +621,7 @@ void handleUpgrade(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "addr error, upgrade failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"), r_addr,
-                            language.Get(lg, "UPGRADE"), language.Get(lg, "FAILED_ADDRESS_ERROR"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE", r_addr,"UPGRADE",  "FAILED_ADDRESS_ERROR", "",lg);
         return;
     }
 
@@ -684,8 +667,7 @@ void handleUpgrade(request& req, response& res) {
 //        std::this_thread::sleep_for(1000ms);
 //    }
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_UPGRADE"),r_addr,
-                language.Get(lg, "UPGRADE"), op_str, "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_UPGRADE",r_addr, "UPGRADE", op_str, "",lg);
 }
 
 void handleResult(request& req, response& res) {
@@ -896,8 +878,7 @@ void handleSensorCali(request& req, response& res) {
         rJson["error_code"] = "99";
         rJson["error_msg"] = "Failed";
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                        language.Get(lg, "CALIBRATE"), language.Get(lg, "FAILED"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_CALI", r_addr, "CALIBRATE", "FAILED", "",lg);
     }
 
     string errMsg = "";
@@ -932,8 +913,7 @@ void handleSensorCali(request& req, response& res) {
             rJson["error_code"] = "99";
             rJson["error_msg"] = errMsg;
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-            OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                        language.Get(lg, "CALIBRATE"), errMsg, "");
+            OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_CALI", r_addr,"CALIBRATE", "FAILED", "",lg);
             return;
         }
     }
@@ -1052,8 +1032,7 @@ void handleSensorCali(request& req, response& res) {
         }
         rJson["error_code"] = to_string(rc);
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-        OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                language.Get(lg, "CALIBRATE"), language.Get(lg, "INTERVAL_SHORT_OR_TMP_HIGH_TYR_LATER"), "");
+        OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_CALI", r_addr,"CALIBRATE", "INTERVAL_SHORT_OR_TMP_HIGH_TYR_LATER", "",lg);
 
         return;
     }
@@ -1075,8 +1054,7 @@ void handleSensorCali(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
-    OpLog::GetInstance().WriteOpLog("admin", language.Get(lg, "BAT_MANAGE"), language.Get(lg, "MOD_CALI"), r_addr,
-                language.Get(lg, "CALIBRATE"), language.Get(lg, "SUCCESS"), "");
+    OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "MOD_CALI", r_addr,"CALIBRATE", "SUCCESS", "",lg);
 }
 
 void handleTestStatus(request& req, response& res) {

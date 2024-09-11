@@ -5,6 +5,13 @@
 #include <time.h>
 #include <iomanip>
 #include <sstream>
+#include "csv.hpp"
+#include <spdlog/spdlog.h>
+#include <ConfigSystem.h>
+#include <UtilFile.h>
+#include <UtilTime.h>
+#include <dirent.h>
+
 using namespace std;
 OpLog::OpLog():stmt_update_(nullptr), stmt_get_list_(nullptr) {}
 
@@ -72,33 +79,120 @@ void OpLog::WriteOpLog(S_OpLog &op) {
     }
 }
 
-void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args) {
-    return;
-    // auto opLogFunc = [&]() {
-    //     S_OpLog op;
-    //     struct tm now_st;
-    //     op.user = user;
-    //     op.module_name = module_n;
-    //     op.type = type;
-    //     time_t now = chrono::system_clock::to_time_t(chrono::system_clock::now());
-    //     std::stringstream ss;
-    //     localtime_r(&now, &now_st);
-    //     ss <<put_time(&now_st, "%F %T");
-    //     op.time = ss.str();
-    //     op.desc = desc;
-    //     op.result = result;
-    //     op.ip = ip;
-    //     op.args = args;
-    //     int pos = ip.find_first_of(":");
-    //     if (pos != string::npos){
-    //         op.ip = ip.substr(pos + 1);
+    // if (!FileTool::FileExists(rcd_file_.c_str())) {
+    //     SPDLOG_ERROR("record file not exist file:{0}",rcd_file_);
+    //     return;
+    // }
+
+    // std::string r_path = Config::ConfigSystem::GetInstance().GetCapCheckFilePath();
+    // XLDocument doc;
+
+    // std::vector<std::string> files;
+    // struct dirent *diread;
+
+    // DIR* dir= opendir(r_path.c_str());
+    // if(dir != nullptr){
+    //     while((diread = readdir(dir)) != nullptr){
+    //         string f_n = diread->d_name;
+    //         if("xlsx" != f_n.substr(f_n.find_last_of(".")+1)){
+    //             continue;
+    //         }
+    //         files.push_back(diread->d_name);
     //     }
-    //     WriteOpLog(op);
-    // };
-    // thread t(opLogFunc);
-    // t.detach();
-    // return;
+    //     closedir(dir);
+    // }
+
+
+void OpLog::WriteOpLog(const string &user, const string &module_n, const string &type, const string &ip, const string &desc, const string &result, const string &args, const string &lg) {
+    std::string rcd_path = Xbat::Config::ConfigSystem::GetInstance().GetOpLogFilePath();
+    if (!Xbat::Util::FileTool::PathExists(rcd_path.c_str())) {
+        Xbat::Util::FileTool::MakeParentPath(rcd_path.c_str());
+    }
+    bool has_header = true;
+
+    int64_t tm_s = std::time(NULL);
+    SPDLOG_DEBUG("------------ write_log time:{0}", tm_s);
+    std::string tm_file = Xbat::Util::UtilTime::TimestampToString(tm_s, 1);
+
+
+    std::string rcd_file_ = Xbat::Config::ConfigSystem::GetInstance().GetOpLogFilePath() + tm_file + ".csv";
+    if (!Xbat::Util::FileTool::FileExists(rcd_file_.c_str())) {
+        has_header = false;
+    }
+    std::ofstream outfile(rcd_file_.c_str(), ios::out | ios::app);
+    if (false == has_header) {
+        outfile << "\xEF\xBB\xBF";
+    }
+    auto writter = csv::make_csv_writer(outfile);
+
+    if (false == has_header) {
+        SPDLOG_INFO("creat new oplog file:{0}",rcd_file_);
+        writter << std::vector<std::string>({"user", "module", "type", "ip", "desc", "result","args","time","language"});
+    }
+    writter << std::make_tuple(user, module_n,type, ip, desc, result,args, Xbat::Util::UtilTime::TimestampToString(tm_s,0), lg);
 }
+
+
+std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt){
+    std::list<S_OpLog> rt_list;
+    std::string time_begin =  Xbat::Util::UtilTime::TimestampToString(timeGt,0);
+    std::string time_end =  Xbat::Util::UtilTime::TimestampToString(timeLt,0);
+
+    int pos = 0;
+    pos = time_begin.find_first_of(" ");
+    std::string date_begin = time_begin.substr(0,pos);
+    pos = time_end.find_last_of(" ");
+    std::string date_end = time_end.substr(0, pos);
+
+    std::string r_path = Xbat::Config::ConfigSystem::GetInstance().GetOpLogFilePath();
+
+    std::vector<std::string> files;
+    struct dirent *diread;
+
+    DIR* dir= opendir(r_path.c_str());
+    if(dir != nullptr){
+        while((diread = readdir(dir)) != nullptr){
+            string f_n = diread->d_name;
+            string name_only = f_n.substr(0, f_n.find_last_of("."));
+            string type_only = f_n.substr(f_n.find_last_of(".") + 1);
+            SPDLOG_DEBUG(" ++++++++++++++ file name:{0}  type:{1}", name_only, type_only);
+            if(("csv" != type_only) ||(name_only < date_begin) || (name_only > date_end)){
+                SPDLOG_DEBUG(" ++++++++++++++ skip");
+                continue;
+            }
+            files.push_back(diread->d_name);
+        }
+        closedir(dir);
+    }
+    int idx = 1;
+    for(auto& f : files){
+        string f_path =r_path + f;
+        csv::CSVReader reader(f_path);
+        SPDLOG_DEBUG(" +++ bytes order module:{0}", reader.utf8_bom());
+        for(auto& row : reader) {
+            S_OpLog olog;
+            olog.time = row["time"].get<std::string>();
+            SPDLOG_DEBUG(" ++++++++++++++ log get time:{0}  tm_begin:{1}  tm_end:{2}", olog.time, time_begin, time_end);
+
+            if(olog.time < time_begin || olog.time > time_end){
+                continue;
+            }
+            olog.id = idx ++;
+            olog.language = row["language"].get<std::string>();
+            olog.user = row["user"].get<std::string>();
+            olog.module_name = row["module"].get<std::string>();
+            olog.type = row["type"].get<std::string>();
+            olog.ip = row["ip"].get<std::string>();
+            olog.desc = row["desc"].get<std::string>();
+            olog.result = row["result"].get<std::string>();
+            olog.args = row["args"].get<std::string>();
+            SPDLOG_DEBUG(" ++++++++++++++ log get time:{0} module:{1} type:{2}", olog.time, olog.module_name, olog.type);
+            rt_list.push_back(olog);
+        }
+    }
+    return rt_list;
+}
+
 
 bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
     if (pageSize <= 0) {
@@ -205,6 +299,7 @@ bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &ti
     }
     return true;
 }
+
 
 // bool OpLog::GetOpLog(S_OpLogResult &result, const string &user, const string &timeGt, const string &timeLt, const string &desc, const string &orderField, const string &orderType, int pageStart, int pageSize, int &resultCount) {
 //     if (pageSize <= 0) {

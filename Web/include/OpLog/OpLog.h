@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <sqlite3.h>
+#include <list>
 
 #include <cinatra/nlohmann_json.hpp>
 
@@ -18,6 +19,7 @@ typedef struct OpLogUnit {
     std::string desc;
     std::string result;
     std::string args;
+    std::string language;
 } S_OpLog;
 
 typedef struct OpLogResult {
@@ -41,10 +43,13 @@ public:
     bool Init(const std::string& db_path);
 
     void WriteOpLog(S_OpLog &op);
-    void WriteOpLog(const std::string &user = "", const std::string &module_name = "", const std::string &type = "", const std::string &ip = "", const std::string &desc = "", const std::string &result = "成功", const std::string &args = "");
+    void WriteOpLog(const std::string &user = "", const std::string &module_name = "", const std::string &type = "", const std::string &ip = "", const std::string &desc = "", const std::string &result = "成功", const std::string &args = "", const std::string &lg="zh-CN");
 
     bool search(json &dataObj);
     bool GetOpLog(S_OpLogResult &result, const std::string &user, const std::string &timeGt, const std::string &timeLt, const std::string &desc, const std::string &orderField, const std::string &orderType, int pageStart, int pageSize, int &resultCount);
+
+    std::list<S_OpLog> GetOpLog(int64_t timeGt, int64_t timeLt);
+
 
 private:
     sqlite3* db_;  // Sqlite数据库

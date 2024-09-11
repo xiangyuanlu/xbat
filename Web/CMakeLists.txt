@@ -8,6 +8,8 @@ include(cinatra)
 include(fmt)
 include(openssl)
 include(sqlite3)
+include(csvparser)
+
 
 target_include_directories(
         ${TARGET_NAME}
@@ -28,6 +30,7 @@ target_link_libraries(
         ssl
         cinatra
         fmt
+        csv
         pthread
         -lstdc++fs
         -latomic)
