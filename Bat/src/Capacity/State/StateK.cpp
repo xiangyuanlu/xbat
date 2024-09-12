@@ -110,7 +110,7 @@ CapCheckStates StateK::PreCheck(){
         return CapCheckStates::IDLE;
     }
 
-    if((t_max > t_env_level + 15) ||(t_min < t_env_level - 15)){
+    if((t_max > t_env_level + 5) ||(t_min < t_env_level - 5)){
         // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
         // CapacityCheck::GetInstance().Invalidate(0);
         action_failed();
