@@ -609,10 +609,15 @@ std::string Network::ExecCmd(const string &cmd){
 }
 
 std::string Network::ExecCmdReturn1lineOfStderr(const string &cmd){
+  string cmd_t = cmd;
+  if(0 == access("/proc/net/can",F_OK)){
+    cmd_t += "sudo ";
+  }
+
     string ret = "";
     char buffer[128];
 
-    FILE *pipe = popen(cmd.c_str(), "r");
+    FILE *pipe = popen(cmd_t.c_str(), "r");
     if(!pipe){
         return ret;
     }
@@ -663,6 +668,7 @@ void Network::SaveRoutesCfg(){
             content += cmd + "\n";
         }
     }
+    Exec::Run("touch /etc/init.d/S99routes");
     Exec::Run("echo \"" + content + "\" > " + "/etc/init.d/S99routes");
     Exec::Run("chmod 755 /etc/init.d/S99routes");
 }
@@ -671,29 +677,25 @@ std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
     string ret = "";
     string cmd = "";
     auto cur_routes = GetRoutes();
-
     for (auto &rinfo : r_vec){
         //del
         if(2 == rinfo.action){
             for(auto &cur_info : cur_routes){
                 if(cur_info == rinfo){
-                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-                    ret = ExecCmdReturn1lineOfStderr(cmd);
+                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                    ret = Exec::Run(cmd);
                 }
             }
         }else{
             for(auto &cur_info : cur_routes){
                 //del first
                 if(cur_info == rinfo){
-                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1",ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-                    ret = ExecCmdReturn1lineOfStderr(cmd);
-                    if (ret.length() > 0){
-                        return ret;
-                    }
+                    cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+                    ret = Exec::Run(cmd);
                 }
             }
-            cmd = fmt::format("{0} {1} netmask {2} gw {3} {4} 2>&1",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
-            ret = ExecCmdReturn1lineOfStderr(cmd);
+            cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            ret = Exec::Run(cmd);
         }
     }
     SaveRoutesCfg();
