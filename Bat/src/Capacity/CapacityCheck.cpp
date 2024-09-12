@@ -1674,6 +1674,7 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     int64_t tm = time(NULL);
     check_info_[gno].time_start = tm;
     check_info_[gno].time_stop = 0;
+    check_info_[gno].time_len = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].r_k1 = -99999;
