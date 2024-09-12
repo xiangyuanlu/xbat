@@ -520,7 +520,7 @@ json G3000Manager::GetStorageInfo() {
                 jsarray.push_back(js);
             }
 
-            if (tempV[5].find("/media/mmcblk") != string::npos) {
+            if (tempV[5].find("/media") != string::npos) {
                 json js;
                 js["name"] = "mnt";
                 js["description"] = "TF Card";
@@ -533,6 +533,33 @@ json G3000Manager::GetStorageInfo() {
     }
     js["blocks"] = jsarray;
     return js;
+}
+
+
+string G3000Manager::StorageFormat() {
+    // unmount
+    string umount_cmd = "umount /dev/mmcblk*";
+    string result = Xbat::Util::Exec::Run(umount_cmd);
+    if(!result.empty()){
+        return result;
+    }
+
+    string mkfs_cmd = "mkfs.ext4 /dev/mmcblk*";
+    result = Xbat::Util::Exec::Run(mkfs_cmd);
+    if(string::npos != result.find("uperblocks and filesystem accounting information: done")){
+        return result;
+    }
+
+    string mkdir_cmd = "mkdir -p /media/mmcblk0";
+    result = Xbat::Util::Exec::Run(mkdir_cmd);
+
+    string mount_cmd = "mount /dev/mmcblk0 /media/mmcblk0";
+    result = Xbat::Util::Exec::Run(mount_cmd);
+     if(!result.empty()){
+        return result;
+    }
+
+    return result;
 }
 
 }

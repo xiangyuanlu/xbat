@@ -49,6 +49,7 @@ public:
     //os + sw
     tuple<string , string> GetVersion();
     json GetStorageInfo();
+    string StorageFormat();
 
 private:
     void OpenDevFile();

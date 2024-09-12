@@ -1231,8 +1231,8 @@ void getRoute(request &req, response &res) {
   for (auto &r : routes) {
     json js;
     js["Destination"] = r.dest;
-    js["Gateway"] = r.mask;
-    js["Genmask"] = r.gway;
+    js["Gateway"] = r.gway;
+    js["Genmask"] = r.mask;
     js["Iface"] = r.intf;
     js["action"] = r.action;
     jsList.push_back(js);
@@ -1257,9 +1257,7 @@ void setRoute(request &req, response &res) {
   try {
     std::vector<RouteInfo> req_route;
     json data = body["data"];
-    int total = data["total"].get<int>();
     json list = data["list"];
-    SPDLOG_ERROR("+++ in setRoute list_size:{0} total:{1}", list.size(), total);
 
     for(int i=0; i < list.size(); i++){
         json js = list[i];
@@ -1353,6 +1351,79 @@ void handleStorageInfo(request& req, response& res) {
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+void handleStorageFormat(request& req, response& res) {
+  json rJson;
+  auto& gMng = G3000Manager::GetInstance();
+  std::string result = gMng.StorageFormat();
+
+  if(result.empty()) {
+    rJson["error_code"] = "00";
+    rJson["error_msg"] = "Succeed";
+  }else{
+    rJson["error_code"] = "99";
+    rJson["error_msg"] = result;
+  }
+
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+static string pos1 = "Disk";
+static int cyc1 = 0;
+
+static string pos2 = "TF";
+static int cyc2 = 0;
+
+void handleStorageSetting(request& req, response& res) {
+  json rJson;
+  if (req.get_method() == "POST"){
+    auto sv = req.body();
+    string bodyStr = string(sv.begin(), sv.end());
+    json body = nlohmann::json::parse(bodyStr.c_str());
+    try{
+      if(body.end() !=  body.find("set")){
+        json body_set = body["set"];
+        if(body_set.end() !=  body_set.find("discharge")){
+          json param = body_set["discharge"];
+          string pos_dis = param["pos"].get<string>();
+          int cycle_dis = param["cycle"].get<int>();
+          pos1 = pos_dis;
+          cyc1 = cycle_dis;
+        }
+
+        if(body_set.end() != body_set.find("no_discharge")){
+          json param = body_set["no_discharge"];
+          string pos_no_dis = param["pos"].get<string>();
+          int cycle_no_dis = param["cycle"].get<int>();
+        pos2 = pos_no_dis;
+        cyc2 = cycle_no_dis;
+        }
+      }
+    }catch (const std::exception& e) {
+      json rJson;
+      rJson["error_code"] = "99";
+      rJson["error_msg"] = "Set failed, param error";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
+    }
+  }else{
+      json setjs;
+      json param1;
+      param1["pos"] = pos1;
+      param1["cycle"] = cyc1;
+      setjs["discharge"] = param1;
+
+      json param2;
+      param2["pos"] = pos2;
+      param2["cycle"] = cyc2;
+      setjs["no_discharge"] = param2;
+      rJson["set"] = setjs;
+  }
+
+  rJson["error_code"] = "0";
+  rJson["error_msg"] = "Succeed";
+
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
 void handleSystemOpRecord(request& req, response& res) {
   json rJson;
   int64_t time_start = req.get_query_value<int32_t>("time_start");
@@ -1393,33 +1464,22 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
       SPDLOG_ERROR("init server null");
       return;
   }
+
   is_ssl = false;
-  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
-                                           log_user{});  //白名单功能
+  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
   server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
-  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
-                                      log_user{});  //北向处理
-
-  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},
-                                 log_user{});  //重启or重置系统
-  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},
-                                 log_user{});  //系统升级文件上传
-  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},
-                                      log_user{});  //执行系统升级
-  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},
-                                log_user{});  //取消系统升级
-  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{},
-                                      log_user{});  //获取or设置系统时间
+  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},log_user{});  //北向处理
+  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},log_user{});  //重启or重置系统
+  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},log_user{});  //系统升级文件上传
+  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},log_user{});  //执行系统升级
+  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},log_user{});  //取消系统升级
+  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{}, log_user{});  //获取or设置系统时间
   server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});  //设置时间同步
   server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, check_host{});  //获取系统信息
-  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},
-                                      log_user{});  //获取设置继电器开闭
-
+  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},log_user{});  //获取设置继电器开闭
   server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData, check_host{});  //获取环境数据
-
-  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},
-                                      log_user{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},log_user{});                                                        //睡眠设置
   server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
@@ -1428,7 +1488,9 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   server->set_http_handler<GET>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
-  server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
+  server->set_http_handler<GET>("/api/v4/system/storage/info", handleStorageInfo, check_host{}, log_user{});
+  server->set_http_handler<POST>("/api/v4/system/storage/format", handleStorageFormat, check_host{}, log_user{});
+  server->set_http_handler<GET, POST>("/api/v4/system/storage/set", handleStorageSetting, check_host{}, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/host_name", handleHostName,log_user{});  //白名单功能
 
   std::thread checkThread(checkFriendHandler);
@@ -1440,33 +1502,22 @@ void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
       SPDLOG_ERROR("init server null");
       return;
   }
+
   is_ssl = true;
-  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},
-                                           log_user{});  //白名单功能
+  server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
   server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
-  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},
-                                      log_user{});  //北向处理
-
-  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},
-                                 log_user{});  //重启or重置系统
-  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},
-                                 log_user{});  //系统升级文件上传
-  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{},
-                                      log_user{});  //执行系统升级
-  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},
-                                log_user{});  //取消系统升级
-  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{},
-                                      log_user{});  //获取or设置系统时间
+  server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},log_user{});  //北向处理
+  server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},log_user{});  //重启or重置系统
+  server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},log_user{});  //系统升级文件上传
+  server->set_http_handler<GET, POST>("/api/v3/system/upgrade", handleSystemUpdate, check_host{}, log_user{});  //执行系统升级
+  server->set_http_handler<GET>("/api/v3/system/cancel_upgrade", handleSystemCancel, check_host{},log_user{});  //取消系统升级
+  server->set_http_handler<GET, POST>("/api/v3/system/time", handleTime, check_host{} ,log_user{});  //获取or设置系统时间
   server->set_http_handler<POST>("/api/v3/system/time_sync", handleTimeSync, check_host{}, log_user{});  //设置时间同步
   server->set_http_handler<GET>("/api/v3/system/system_info", handleSystemInfo, check_host{});  //获取系统信息
-  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{},
-                                      log_user{});  //获取设置继电器开闭
-
+  server->set_http_handler<GET, POST>("/api/v3/bat/test/relay", handleRelay, check_host{}, log_user{});  //获取设置继电器开闭
   server->set_http_handler<GET>("/api/v3/bat/data/env/status", handleEnvData, check_host{});  //获取环境数据
-
-  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},
-                                      log_user{});                                                        //睡眠设置
+  server->set_http_handler<GET, POST>("/api/v3/bat/param/sleep", handleSleepConfig, check_host{},log_user{});                                                        //睡眠设置
   server->set_http_handler<GET, POST>("/api/v3/bat/log", handleLog, check_host{}, log_user{});            //日志等级
   server->set_http_handler<POST>("/api/v3/system/import", handleSystemImport, check_host{}, log_user{});  //系统备份导入
   server->set_http_handler<GET, POST>("/api/v3/system/lcd_language", handleLcdLanguage, check_host{});
@@ -1475,7 +1526,10 @@ void InitSystemHandlerSsl(std::shared_ptr<cinatra::http_ssl_server> server) {
   server->set_http_handler<GET, PUT, POST>("/api/v4/system/network/lan", handleNetworkWithBond, log_user{});
   server->set_http_handler<GET, POST>("/api/v4/system/network/route", handleRoute,log_user{});  //白名单功能
   server->set_http_handler<GET>("/api/v3/system/op_record", handleSystemOpRecord, check_host{}, log_user{});  //日志审计
-  server->set_http_handler<GET>("/api/v4/system/storage/information", handleStorageInfo, check_host{}, log_user{});
+  server->set_http_handler<GET>("/api/v4/system/storage/info", handleStorageInfo, check_host{}, log_user{});
+  server->set_http_handler<POST>("/api/v4/system/storage/format", handleStorageFormat, check_host{}, log_user{});
+  server->set_http_handler<GET, POST>("/api/v4/system/storage/set", handleStorageSetting, check_host{}, log_user{});
+  server->set_http_handler<GET, POST>("/api/v4/system/host_name", handleHostName,log_user{});  //白名单功能
   std::thread checkThread(checkFriendHandler);
   checkThread.detach();
 }
