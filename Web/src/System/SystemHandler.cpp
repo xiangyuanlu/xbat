@@ -983,13 +983,13 @@ void handleSystemOnline(request& req, response& res) {
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
+
     bool del_self = false;
     try{
         jsReq = js["data"];
         int total = jsReq["total"].get<int>();
         string act = jsReq["action"];
         json list = jsReq["list"];
-        SPDLOG_ERROR("------ in handleSystemOnline act:{0}", act);
         if("build" == act){
           bool has_localhost = false;
           int i = 0;
@@ -1001,7 +1001,6 @@ void handleSystemOnline(request& req, response& res) {
               //act -1 del    act 1 add
               int act = 1;
               act = js["action"].get<int>();
-              SPDLOG_ERROR("++++++ friend ip:{0} action:{1}", ip, act);
 
               js_gate["index"] = i+1;
               js_gate["ip"] = ip;
@@ -1032,7 +1031,7 @@ void handleSystemOnline(request& req, response& res) {
                 f_vec.push_back(FriendInfo(ip,act,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
               }
               jsList.push_back(js_gate);
-              ConfigFriend::GetInstance().UpdateFriend(f_vec);
+              // ConfigFriend::GetInstance().UpdateFriend(f_vec);
           }
         //加上本机,同步到其他机器.
           if(false == has_localhost){
@@ -1042,6 +1041,7 @@ void handleSystemOnline(request& req, response& res) {
               js_gate["name"] = ConfigFriend::GetInstance().GetName();
               js_gate["online"] = true;
               js_gate["self"] = true;
+              js_gate["act"] = true == del_self ? -1 : 1;
               js_gate["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
               jsList.push_back(js_gate);
           }
@@ -1065,21 +1065,25 @@ void handleSystemOnline(request& req, response& res) {
               json js_gate;
               json js = list[i];
               string ip = js["ip"].get<string>();
-              if(host == ip){
-                del_self = true;
-                break;
-              }
               string nm = js["name"].get<string>();
               bool onl = js["online"].get<bool>();
               int ac = js["alarm_count"].get<int>();
               int act = js["act"].get<int>();
+              if(host == ip){
+                if(act == -1){
+                  del_self = true;
+                  break;
+                }else{
+                  continue;
+                }
+              }
               f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
             }
-            if(true == del_self){
-              ConfigFriend::GetInstance().ClearFriend();
-            }else{
-              ConfigFriend::GetInstance().UpdateFriend(f_vec);
-            }
+        }
+        if(true == del_self){
+          ConfigFriend::GetInstance().ClearFriend();
+        }else{
+          ConfigFriend::GetInstance().UpdateFriend(f_vec);
         }
         ConfigFriend::GetInstance().FileChange();
         ConfigFriend::GetInstance().Save();
@@ -1368,8 +1372,6 @@ void handleStorageFormat(request& req, response& res) {
 }
 static string pos1 = "Disk";
 static int cyc1 = 0;
-
-static string pos2 = "TF";
 static int cyc2 = 0;
 
 void handleStorageSetting(request& req, response& res) {
@@ -1380,22 +1382,13 @@ void handleStorageSetting(request& req, response& res) {
     json body = nlohmann::json::parse(bodyStr.c_str());
     try{
       if(body.end() !=  body.find("set")){
-        json body_set = body["set"];
-        if(body_set.end() !=  body_set.find("discharge")){
-          json param = body_set["discharge"];
-          string pos_dis = param["pos"].get<string>();
-          int cycle_dis = param["cycle"].get<int>();
+          json body_set = body["set"];
+          string pos_dis = body_set["pos"].get<string>();
+          int cycle_dis = body_set["cycle_d"].get<int>();
+          int cycle_no_dis = body_set["cycle_c"].get<int>();
           pos1 = pos_dis;
           cyc1 = cycle_dis;
-        }
-
-        if(body_set.end() != body_set.find("no_discharge")){
-          json param = body_set["no_discharge"];
-          string pos_no_dis = param["pos"].get<string>();
-          int cycle_no_dis = param["cycle"].get<int>();
-        pos2 = pos_no_dis;
-        cyc2 = cycle_no_dis;
-        }
+          cyc2 = cycle_no_dis;
       }
     }catch (const std::exception& e) {
       json rJson;
@@ -1406,15 +1399,9 @@ void handleStorageSetting(request& req, response& res) {
     }
   }else{
       json setjs;
-      json param1;
-      param1["pos"] = pos1;
-      param1["cycle"] = cyc1;
-      setjs["discharge"] = param1;
-
-      json param2;
-      param2["pos"] = pos2;
-      param2["cycle"] = cyc2;
-      setjs["no_discharge"] = param2;
+      setjs["pos"] = pos1;
+      setjs["cycle_d"] = cyc1;
+      setjs["cycle_c"] = cyc2;
       rJson["set"] = setjs;
   }
 
