@@ -1714,12 +1714,12 @@ void handleDischarge(request& req, response& res) {
     int32_t group = req.get_query_value<int32_t>("group");
 
     int64_t start_time = 0;
-    if (!req.get_query_value("start_time").empty()) {
-        start_time = req.get_query_value<int64_t>("start_time");
+    if (!req.get_query_value("time_start").empty()) {
+        start_time = req.get_query_value<int64_t>("time_start");
     }
     int64_t end_time = 0;
-    if (!req.get_query_value("end_time").empty()) {
-        end_time = req.get_query_value<int64_t>("end_time");
+    if (!req.get_query_value("time_end").empty()) {
+        end_time = req.get_query_value<int64_t>("time_end");
     }
 
     auto lgv = req.get_header_value("Accept-language");
