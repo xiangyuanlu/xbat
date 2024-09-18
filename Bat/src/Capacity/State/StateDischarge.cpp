@@ -93,7 +93,7 @@ CapCheckStates StateDischarge::Do(){
         //after set 100
         if(true == abort_){
             SPDLOG_INFO(" ++++++ abort receive");
-            return AbortAction(); 
+            return AbortAction();
         }
 DebugStep();
         float current_ai = Tool::MeasureCurrentAi(gno);
@@ -238,8 +238,8 @@ DebugStep();
         tm_i_drop_e = time(NULL);
         SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3} ", i_2, i_3,current_ai, i_dis);
 
-        //市电掉电, 3A/s
-        if(1 >= fabs(i_2 - i_3) && (((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
+        //市电掉电, i2==i3 && i2 大于预设的和荣电流 3A/s
+        if((1 >= fabs(i_2 - i_3) && i_2 > i_dis) || (((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
             RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
@@ -264,7 +264,7 @@ DebugStep();
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}", i_2, i_3, current_ai, last_ai);
             return CapCheckStates::CAP_CHARGE;
         }
-
+        //TODO 表格7-5
         bool ret = dcm.QueryVoltageInDischarge();
         if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
             SPDLOG_INFO("query discharge i in return null jump to idle");
@@ -288,10 +288,10 @@ DebugStep();
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
             return ActionAfterFailure();
         }
-
+        //如下标准
         tm_now = std::time(NULL);
-        if(fabs (current_ai ) < i_dis * 0.9){
-            if((tm_now - tm_i_less_last) > 60){
+        if(fabs (current_ai ) < i_dis * 0.98){
+            if((tm_now - tm_i_less_last) > 10){
                 SPDLOG_INFO("i too low i:{0}  i_dis:{1}", current_ai, i_dis);
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::CAP_I_WEAK;
                 return ActionAfterFailure();
