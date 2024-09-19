@@ -43,10 +43,11 @@ CapCheckStates StateCharge::Do(){
         float t_env = (t1_v + t2_v) / 2;
         v_bat_min = v_min;
         if(t_max > t_env + 1 ){
-            SPDLOG_INFO("charge wait because temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
+            SPDLOG_TRACE("charge wait because temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
             std::this_thread::sleep_for(1000ms);
             continue;
         }else{
+            SPDLOG_INFO("CHARGE_WAIT to CHARGE temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
             break;
         }
     }

@@ -168,7 +168,7 @@ int DischargeManager::dischargeStart( int group, int depth){
   discharges_[group].push_back(DischargeInfo(group, UtilTime::GetSystemTimeCount(), 0,depth));
   // discharges_[group].sort(sortStartTime);
   lastSaveTime_ = 0;
-  SPDLOG_ERROR(" ++++++ discharge start gno:{0}  size:{1}",group, discharges_[group].size());
+  SPDLOG_INFO(" ++++++ discharge start gno:{0}  size:{1}",group, discharges_[group].size());
   return 0;
 }
 
@@ -180,7 +180,7 @@ int DischargeManager::dischargeUpdate( int group, int64_t stopT, int depth){
   if(discharges_[group].empty()){
     return -2;
   }
-  SPDLOG_ERROR(" ++++++ discharge stop gno:{0}  size:{1} depth:{2} stopT:{3}",group, discharges_[group].size(), depth, stopT);
+  SPDLOG_INFO(" ++++++ discharge stop gno:{0}  size:{1} depth:{2} stopT:{3}",group, discharges_[group].size(), depth, stopT);
 
   discharges_[group].back().disDepth_ = depth;
   if(0 != stopT){
@@ -289,29 +289,28 @@ json DischargeManager::GetJson(int group, int size, int num, int64_t sTime, int6
   int index = 0;
   int start = (num - 1) * size;
   int end = num * size;
-  for (auto &item : discharges_[group]) {
-    if ((sTime > 0 && item.startTime_ < sTime) ||
-        (eTime > 0 && item.stopTime_ > eTime)) {
-      continue;
+  if(eTime > sTime){
+    for (auto &item : discharges_[group]) {
+      if ((sTime > 0 && item.stopTime_ < sTime) ||
+          (eTime > 0 && item.startTime_ > eTime)) {
+        continue;
+      }
+      iCount++;
+      if (iCount <= start || iCount > end) {
+        continue;
+      }
+      json js;
+      js["id"] = index++;
+      js["group"] = item.group_;
+      js["start_time"] = item.startTime_;
+      js["stop_time"] = item.stopTime_;
+      js["sustain"] = item.sustain_;
+      js["depth"] = item.disDepth_;
+      jsList.push_back(js);
     }
-    iCount++;
-    if (iCount <= start || iCount > end) {
-      continue;
-    }
-
-    json js;
-    js["id"] = index++;
-    js["group"] = item.group_;
-    js["start_time"] = item.startTime_;
-    js["stop_time"] = item.stopTime_;
-    js["sustain"] = item.sustain_;
-    js["depth"] = item.disDepth_;
-    jsList.push_back(js);
-
   }
-
   js["list"] = jsList;
-  js["total"] = iCount;
+  js["total"] = index;
   return js;
 }
 
