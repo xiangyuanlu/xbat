@@ -333,6 +333,7 @@ static void RloadLanguage(){
 
 XbmUIV3::XbmUIV3()
 {
+    RloadLanguage();
     WindowManager *wm = WindowManager::GetInstance();
 
     this->wSystem = wm->CreateWindow("SystemWindow");
@@ -532,7 +533,7 @@ XbmUIV3::XbmUIV3()
     this->lbIpSet->AddEventHandler(this);    //
     this->wIpSet->AddWidget(this->lbIpSet);
 
-    this->wMuitiIpSet = wm->CreateWindow("WIN_TOP_IP_SET");
+    this->wMuitiIpSet = wm->CreateWindow("WIN_MULTI_TOP_IP_SET");
     this->wMuitiIpSet->SetParent(this->wIpSet);
     this->lbMultiIpSet = new ListBox(this->wMuitiIpSet, 0, 0, 128, 32, true);
     this->lbMultiIpSet->AddItem((char*)ip_addr_1_1.c_str());   //[1]ip1
@@ -569,21 +570,19 @@ XbmUIV3::XbmUIV3()
 
     this->wIP1 = wm->CreateWindow("WIM_IP_SET_1");
     this->wIP1->SetParent(this->wMuitiIpSet);
-    this->teIP1 = new IPEditV3(this->wIP1, 0, 15, 128, 16);
+    this->teIP1 = new IPEditV3(this->wIP1, 0, 16, 128, 16);
     this->teIP1->AddEventHandler(this);
     this->wIP1->AddWidget(this->teIP1);
     this->lIP1 = new widget::Label(this->wIP1, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
     this->lIP1->SetText(input_ip.c_str());
     this->wIP1->AddWidget(this->lIP1);
 
     this->wIP2 = wm->CreateWindow("WIM_IP_SET_2");
     this->wIP2->SetParent(this->wMuitiIpSet);
-    this->teIP2 = new IPEditV3(this->wIP2, 0, 15, 128, 16);
+    this->teIP2 = new IPEditV3(this->wIP2, 0, 16, 128, 16);
     this->teIP2->AddEventHandler(this);
     this->wIP2->AddWidget(this->teIP2);
     this->lIP2 = new widget::Label(this->wIP2, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
     this->lIP2->SetText(input_ip.c_str());
     this->wIP2->AddWidget(this->lIP1);
 
@@ -597,22 +596,20 @@ XbmUIV3::XbmUIV3()
 
     this->wMask1 = wm->CreateWindow("WIM_MASK_SET_1");
     this->wMask1->SetParent(this->wMuitiMaskSet);
-    this->teMask1 = new IPEditV3(this->wMask1, 0, 15, 128, 16);
+    this->teMask1 = new IPEditV3(this->wMask1, 0, 16, 128, 16);
     this->teMask1->AddEventHandler(this);
     this->wMask1->AddWidget(this->teMask1);
     this->lMask1 = new widget::Label(this->wMask1, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
-    this->lMask1->SetText(input_ip.c_str());
+    this->lMask1->SetText(input_netmask.c_str());
     this->wMask1->AddWidget(this->lMask1);
 
     this->wMask2 = wm->CreateWindow("WIM_MASK _SET_2");
     this->wMask2->SetParent(this->wMuitiMaskSet);
-    this->teMask2 = new IPEditV3(this->wMask2, 0, 15, 128, 16);
+    this->teMask2 = new IPEditV3(this->wMask2, 0, 16, 128, 16);
     this->teMask2->AddEventHandler(this);
     this->wMask2->AddWidget(this->teMask2);
     this->lMask2 = new widget::Label(this->wMask2, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
-    this->lMask2->SetText(input_ip.c_str());
+    this->lMask2->SetText(input_netmask.c_str());
     this->wMask2->AddWidget(this->lMask2);
 
     //gateway
@@ -626,22 +623,20 @@ XbmUIV3::XbmUIV3()
 
     this->wGate1 = wm->CreateWindow("WIM_GATE_SET_1");
     this->wGate1->SetParent(this->wMuitiGateSet);
-    this->teGate1 = new IPEditV3(this->wGate1, 0, 15, 128, 16);
+    this->teGate1 = new IPEditV3(this->wGate1, 0, 16, 128, 16);
     this->teGate1->AddEventHandler(this);
     this->wGate1->AddWidget(this->teGate1);
     this->lGate1 = new widget::Label(this->wGate1, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
-    this->lGate1->SetText(input_ip.c_str());
+    this->lGate1->SetText(input_gw.c_str());
     this->wGate1->AddWidget(this->lGate1);
 
     this->wGate2 = wm->CreateWindow("WIM_GATE _SET_2");
     this->wGate2->SetParent(this->wMuitiGateSet);
-    this->teGate2 = new IPEditV3(this->wGate2, 0, 15, 128, 16);
+    this->teGate2 = new IPEditV3(this->wGate2, 0, 16, 128, 16);
     this->teGate2->AddEventHandler(this);
     this->wGate2->AddWidget(this->teGate2);
     this->lGate2 = new widget::Label(this->wGate2, 0, 0, 128, 16);
-    // this->lIP1->SetText("输入IP:");
-    this->lGate2->SetText(input_ip.c_str());
+    this->lGate2->SetText(input_gw.c_str());
     this->wGate2->AddWidget(this->lGate2);
 
     ///////自动编组
@@ -1294,53 +1289,91 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }else if (w == this->lbMultiIpSet){
-//         int sts = Network::GetBondStatus();
-
-
-
-//   GetNetConfig("bond0");
-//   GetNetConfig("eth0");
-//   GetNetConfig("eth1");
+        int b_status = Network::GetBondStatus();
         switch (index)
         {
         case 0:
-        //get network
-            this->teIP1->SetIP("192.168.005.249");
-            this->wIP1->Show();
-            break;
+            {
+                string card = b_status == 1? "bond0" : "eth0";
+                auto network = Network::GetNetWorkByName(card.c_str());
+                string ip  = std::get<0>(network);
+                string ip_f = Network::IpFormat(ip);
+                this->teIP1->SetIP(ip_f.c_str());
+                this->wIP1->Show();
+                break;
+            }
         case 1: //设置掩码
-            this->teIP2->SetIP("192.168.005.249");
-            this->wIP2->Show();
-            break;
+            {
+                string ip = "";
+                if(0 == b_status){
+                    auto network = Network::GetNetWorkByName("eth1");
+                    string tmp  = std::get<0>(network);
+                    ip = Network::IpFormat(tmp);
+                }
+                this->teIP2->SetIP(ip.c_str());
+                this->wIP2->Show();
+                break;
+            }
         default:
             break;
         }
     }else if (w == this->lbMultiMaskSet){
+        int b_status = Network::GetBondStatus();
+        SPDLOG_TRACE("------------------ select mask set index:{0}", index);
+
         switch (index)
         {
-        case 0: //设置IP,设置IP1
-            //获取当前地址,设置IP
-            this->teMask1->SetIP("255.255.255.000");
-            this->wMask1->Show();
-            break;
-        case 1: //设置掩码
-            this->teMask2->SetIP("255.255.255.000");
-            this->wMask2->Show();
-            break;
+        case 0:
+            {
+                string card = b_status == 1? "bond0" : "eth0";
+                auto network = Network::GetNetWorkByName(card.c_str());
+                string mask_o  = std::get<1>(network);
+                string mask = Network::IpFormat(mask_o);
+                this->teMask1->SetIP(mask.c_str());
+                this->wMask1->Show();
+                break;
+            }
+        case 1:
+            {
+                string mask = "";
+                if(0 == b_status){
+                    auto network = Network::GetNetWorkByName("eth1");
+                    string mask_o  = std::get<1>(network);
+                    mask = Network::IpFormat(mask_o);
+                }
+                this->teMask2->SetIP(mask.c_str());
+                this->wMask2->Show();
+                break;
+            }
         default:
             break;
         }
     }else if (w == this->lbMultiGateSet){
+        int b_status = Network::GetBondStatus();
         switch (index)
         {
-        case 0: //设置IP,设置IP1
-            this->teGate1->SetIP("192.168.005.001");
-            this->wGate1->Show();
-            break;
-        case 1: //设置掩码
-            this->teGate2->SetIP("192.168.005.001");
+        case 0:
+            {
+                string card = b_status == 1? "bond0" : "eth0";
+                auto network = Network::GetNetWorkByName(card.c_str());
+                string gw_o  = std::get<2>(network);
+                string gw = Network::IpFormat(gw_o);
+                this->teGate1->SetIP(gw.c_str());
+                this->wGate1->Show();
+                break;
+            }
+        case 1:
+        {
+            string mask = "";
+            if(0 == b_status){
+                auto network = Network::GetNetWorkByName("eth1");
+                string mask_o  = std::get<2>(network);
+                mask = Network::IpFormat(mask_o);
+            }
+            this->teGate2->SetIP(mask.c_str());
             this->wGate2->Show();
             break;
+        }
         default:
             break;
         }
@@ -1813,7 +1846,7 @@ void XbmUIV3::runLoop()
     auto &language = ConfigLanguage::GetInstance();
     while (true)
     {
-        RloadLanguage();
+        // RloadLanguage();
         auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
