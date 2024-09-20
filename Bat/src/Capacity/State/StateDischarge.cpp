@@ -198,6 +198,13 @@ DebugStep();
                 CapacityCheck::GetInstance().Invalidate(0);
                 return ActionAfterFailure();
             }
+            // if(gv < c_param.v_group_thr || gv < 43.2){
+            //     SPDLOG_INFO("group v too low group_v:{0}  v_thr:{1}", gv, c_param.v_group_thr);
+            //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_GROUP_BOTTOM;
+            //     CapacityCheck::GetInstance().Invalidate(0);
+            //     return ActionAfterFailure();
+            // }
+
             //xbus 通信告警
             auto &am = AlarmManager::GetInstance();
             if(0 != am.GetAlarmSize(AlarmType::ALARM_BAT_COMMUNICATION_EXCEPTION) ||
@@ -281,13 +288,19 @@ DebugStep();
 
         float v_dis_in = dcm.GetDischargeVolIn();
         SPDLOG_INFO("+++ after query discharge vol in v_discharge_in:{}", v_dis_in);
-        if(v_dis_in < 43.2){
-            SPDLOG_INFO("v_bus too low v_bus:{0}", v_bus);
-            //todo "组电压达到截止电压"
+        if(v_dis_in < c_param.v_group_thr || v_dis_in < 43.2){
+            SPDLOG_INFO("group v too low group_v:{0}  v_thr:{1}", v_dis_in, c_param.v_group_thr);
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_GROUP_BOTTOM;
+            CapacityCheck::GetInstance().Invalidate(0);
             soh_update();
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
             return ActionAfterFailure();
         }
+        // if(v_dis_in < 43.2){
+        //     SPDLOG_INFO("v_bus too low v_bus:{0}", v_bus);
+        //     //todo "组电压达到截止电压"
+        //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
+        //     return ActionAfterFailure();
+        // }
         //如下标准
         tm_now = std::time(NULL);
         if(fabs (current_ai ) < i_dis * 0.98){
@@ -354,7 +367,7 @@ DebugStep();
         SPDLOG_INFO("+++ after query discharge vol out as v_bus:{0}", v_bus);
         CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
         CapacityCheck::GetInstance().Invalidate(0);
-        if(v_bus < 43.2){
+        if(v_bus < 43.2 || v_bus < c_param.v_group_thr){
             SPDLOG_INFO("v_bus too low v_bus:{0}", v_bus);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BUS_ILL;
             return ActionAfterFailure();

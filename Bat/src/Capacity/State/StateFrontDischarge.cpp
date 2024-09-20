@@ -170,6 +170,7 @@ CapCheckStates StateFrontDischarge::Do(){
         tm_emd = std::time(nullptr);
         current_ai = Tool::MeasureCurrentAi(gno);   //负
         SPDLOG_INFO("query current_ai:{0}", current_ai);
+        CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
 
         if(current_ai > -29){
             i_out_dest = i_out_dest + 1;
