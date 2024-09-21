@@ -29,7 +29,6 @@ static bool download_check(request &req, response &res){
     }
     //下载文件根据不同url，先生成对应文件
     auto url = string(req.get_url());
-    SPDLOG_TRACE("++++++ in download_check url:{0}", url);
 
     if (url.find("..") != string::npos || url.find("/etc") != string::npos || url.find("passwd") != string::npos) {
     return false;
