@@ -292,7 +292,9 @@ DebugStep();
             SPDLOG_INFO("group v too low group_v:{0}  v_thr:{1}", v_dis_in, c_param.v_group_thr);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_GROUP_BOTTOM;
             CapacityCheck::GetInstance().Invalidate(0);
-            soh_update();
+            if(v_dis_in < 43.2){
+                soh_update();
+            }
             return ActionAfterFailure();
         }
         // if(v_dis_in < 43.2){
@@ -316,7 +318,9 @@ DebugStep();
             float v_bottom = v_std > 6 ? 10.8 : 1.8;
             //todo 添加12v
             if(v_min < v_bottom ||v_min < c_param.v_bat_thr){
-                soh_update();
+                if(v_min < v_bottom){
+                    soh_update();
+                }
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_BOTTOM;
                 SPDLOG_INFO(" --> CAP_CHARGE bat v_min too small v_min:{0}  thr:{1}  bottom:{2}", v_min, c_param.v_bat_thr, v_bottom);
                 return ActionAfterFailure();
