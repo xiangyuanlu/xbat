@@ -369,6 +369,8 @@ tuple<string, string, string, string> Network::GetNetWorkByName(
 }
 
 bool Network::SetNetwork(const string &name, const string &ip,  const string &mask, const string &gateway, int status) {
+
+SPDLOG_DEBUG("+++++++++++++network in network set name:{0} ip:{1} mask:{2} gw:{3} status:{4}", name, ip, mask, gateway,status);
   if ((name == "bond0" && status != 1) || (name != "bond0" && status == 1)) {
     return false;
   }
@@ -488,39 +490,56 @@ bool Network::SetNetwork(const string &name, const string &ip,  const string &ma
     }
   }
 
-  if (status == GetBondStatus()) {  //不切换绑定状态，直接修改ip
-    string result = Exec::Run("ifconfig " + name);
-    if (result.find("Device not found") != string::npos) {
-      return false;
+  SPDLOG_DEBUG("+++++++++++++network status:{0}  get_status:{1}", status, GetBondStatus());
+
+  // if (status == GetBondStatus()) {  //不切换绑定状态，直接修改ip
+  //   string result = Exec::Run("ifconfig " + name);
+  //   if (result.find("Device not found") != string::npos) {
+  //     return false;
+  //   }
+
+  //   auto setnetworkHandler = [=](string t_name, string t_ip, string t_mask,
+  //                                string t_gw) {
+  //     string cur_gw = std::get<2>(GetNetWorkByName(t_name));
+  //     UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
+  //     string cmd =
+  //         "/sbin/ifconfig " + t_name + " " + t_ip + " netmask " + t_mask;
+  //     Exec::Run(cmd);
+
+  //     if (cur_gw.compare(t_gw.c_str()) != 0) {
+  //       cmd = "/sbin/route del default gw " + cur_gw;
+  //       Exec::Run(cmd);
+  //       cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
+  //       Exec::Run(cmd);
+  //     } else {
+  //       cmd = "[ x`/sbin/route -n | grep " + t_gw +
+  //             " | awk '{print $1}'` != x ] || /sbin/route add default gw " +
+  //             t_gw + " dev " + t_name;
+  //       Exec::Run(cmd);
+  //     }
+  //   };
+  //   std::thread tThread(setnetworkHandler, name, ip, mask, gateway);
+  //   tThread.detach();
+
+  //   return true;
+  // } else {
+  //   SetBondStatus(status);
+  // }
+
+  SetBondStatus(status);
+  //等待超时再重启
+  auto rebootHandler = [&]() {
+    std::this_thread::sleep_for(
+        std::chrono::seconds(20));  // 等待2s，足够回复resp给网页的时间
+    string cmd = "reboot";
+    if(0 == access("/proc/net/can",F_OK)){
+      cmd = "sudo " + cmd;
     }
-
-    auto setnetworkHandler = [=](string t_name, string t_ip, string t_mask,
-                                 string t_gw) {
-      string cur_gw = std::get<2>(GetNetWorkByName(t_name));
-      UtilTime::msleep(2000);  // 等待2000ms，足够回复resp给网页的时间
-      string cmd =
-          "/sbin/ifconfig " + t_name + " " + t_ip + " netmask " + t_mask;
-      Exec::Run(cmd);
-
-      if (cur_gw.compare(t_gw.c_str()) != 0) {
-        cmd = "/sbin/route del default gw " + cur_gw;
-        Exec::Run(cmd);
-        cmd = "/sbin/route add default gw " + t_gw + " dev " + t_name;
-        Exec::Run(cmd);
-      } else {
-        cmd = "[ x`/sbin/route -n | grep " + t_gw +
-              " | awk '{print $1}'` != x ] || /sbin/route add default gw " +
-              t_gw + " dev " + t_name;
-        Exec::Run(cmd);
-      }
-    };
-    std::thread tThread(setnetworkHandler, name, ip, mask, gateway);
-    tThread.detach();
-
-    return true;
-  } else {
-    SetBondStatus(status);
-  }
+    system(cmd.c_str());
+  };
+  SPDLOG_DEBUG("++++++++++++++ network before reboot");
+  std::thread rebootThread(rebootHandler);
+  rebootThread.detach();
   return true;
 }
 
@@ -561,18 +580,6 @@ bool Network::SetBondStatus(int status) {
     Exec::Run("ln -sf /etc/network/interfaces_normal /etc/network/interfaces");
   }
 
-  //等待超时再重启
-  auto rebootHandler = [&]() {
-    std::this_thread::sleep_for(
-        std::chrono::seconds(20));  // 等待2s，足够回复resp给网页的时间
-    string cmd = "reboot";
-    if(0 == access("/proc/net/can",F_OK)){
-      cmd = "sudo " + cmd;
-    }
-    system(cmd.c_str());
-  };
-  std::thread rebootThread(rebootHandler);
-  rebootThread.detach();
   return true;
 }
 
