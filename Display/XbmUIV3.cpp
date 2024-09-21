@@ -545,8 +545,9 @@ XbmUIV3::XbmUIV3()
     this->wIpBondSet = wm->CreateWindow("WIN_IP_BOND");
     this->wIpBondSet->SetParent(this->wIpSet);
     this->lbIpBondSet = new ListBox(this->wIpBondSet, 0, 0, 128, 32, true);
-    this->lbIpBondSet->AddItem((char*)bond_open.c_str());   //[1]ip1
-    this->lbIpBondSet->AddItem((char*)bond_close.c_str());  //[2]ip2
+    //顺序与bondsttus一致
+    this->lbIpBondSet->AddItem((char*)bond_close.c_str());
+    this->lbIpBondSet->AddItem((char*)bond_open.c_str());
     this->lbIpBondSet->AddEventHandler(this);    //
     this->wIpBondSet->AddWidget(this->lbIpBondSet);
 
@@ -1281,10 +1282,13 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         case 2: //设置网关
             this->wMuitiGateSet->Show();
             break;
-        case 3: //ip bond
-            lbIpBondSet->SetSelectIndex(0);
+        case 3:
+        {
+            int b_status = Network::GetBondStatus();
+            lbIpBondSet->SetSelectIndex(b_status);
             this->wIpBondSet->Show();
             break;
+        }
         default:
             break;
         }
@@ -1372,6 +1376,45 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             }
             this->teGate2->SetIP(mask.c_str());
             this->wGate2->Show();
+            break;
+        }
+        default:
+            break;
+        }
+    }else if (w == this->lbIpBondSet)
+    {
+        int b_status = Network::GetBondStatus();
+        //no change, do nothing
+        if(index == b_status){
+            wNetSetResult->SetParent(wIpBondSet);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+            return;
+        }
+        switch (index)
+        {
+        case 0://bond close, bond0 -> eth0
+        {
+            auto network = Network::GetNetWorkByName("bond0");
+            string ip = std::get<0>(network);
+            string mask  = std::get<1>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd bond close ip:{0} mask:{1} gw:{2}", ip, mask, gw);
+            Network::SetNetwork("eth0", ip, mask, gw, 0);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+            break;
+        }
+        case 1: //设置掩码
+        {
+            auto network = Network::GetNetWorkByName("eth0");
+            string ip = std::get<0>(network);
+            string mask  = std::get<1>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd bond open ip:{0} mask:{1} gw:{2}", ip, mask, gw);
+            Network::SetNetwork("bond0", ip, mask, gw, 1);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
             break;
         }
         default:
@@ -1680,65 +1723,107 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         std::thread th(rTestHandler, iGroup - 1);
         th.detach();
     }else if(w==teIP1){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ ip1 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wIP1);
+        if(false == Network::CheckIp(set_val)){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            int b_status = Network::GetBondStatus();
+            string card = b_status == 1? "bond0" : "eth0";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string mask  = std::get<1>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd ip_set card:{0} ip:{1}  mask:{2} gw:{3}", card, set_val, mask, gw);
+            Network::SetNetwork(card, set_val, mask, gw, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teIP2){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ ip2 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wIP2);
+        int b_status = Network::GetBondStatus();
+        if(false == Network::CheckIp(set_val) || 1 == b_status){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            string card = "eth1";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string mask  = std::get<1>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd ip_set card:{0} ip:{1}  mask:{2} gw:{3}", card, set_val, mask, gw);
+            Network::SetNetwork(card, set_val, mask, gw, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teMask1){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ mask1 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wMask1);
+        if(false == Network::CheckIp(set_val)){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            int b_status = Network::GetBondStatus();
+            string card = b_status == 1? "bond0" : "eth0";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string ip  = std::get<0>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd mask_set card:{0} ip:{1}  mask:{2} gw:{3}", card,ip, set_val, gw);
+            Network::SetNetwork(card, ip, set_val, gw, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teMask2){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ mask2 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wMask2);
+        int b_status = Network::GetBondStatus();
+        if(false == Network::CheckIp(set_val) || 1 == b_status){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            string card = "eth1";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string ip  = std::get<0>(network);
+            string gw = std::get<2>(network);
+            SPDLOG_INFO("lcd mask_set card:{0} ip:{1}  mask:{2} gw:{3}", card,ip, set_val, gw);
+            Network::SetNetwork(card, ip,set_val, gw, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teGate1){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ gate1 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wGate1);
+        if(false == Network::CheckIp(set_val)){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            int b_status = Network::GetBondStatus();
+            string card = b_status == 1? "bond0" : "eth0";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string ip  = std::get<0>(network);
+            string mask = std::get<1>(network);
+            SPDLOG_INFO("lcd gateway_set card:{0} ip:{1}  mask:{2} gw:{3}", card, ip, mask, set_val);
+            Network::SetNetwork(card, ip, mask, set_val, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teGate2){
-        ipaddress1=string(txt);
-        SPDLOG_TRACE("------ gate2 edit finish ip:{0}", ipaddress1);
-        // int r=setNetConfig();
-        // if(r == 0){
-        //     lNetSetResult->SetText(set_ok.c_str());     //设置成功
-        // }else{
-        //     lNetSetResult->SetText(set_f.c_str());      //设置失败
-        // }
-        // wNetSetResult->Show();
+        string set_val = string(txt);
+        wNetSetResult->SetParent(wGate2);
+        int b_status = Network::GetBondStatus();
+        if(false == Network::CheckIp(set_val) || 1 == b_status){
+            lNetSetResult->SetText( input_illegal.c_str());
+            wNetSetResult->Show();
+        }else{
+            string card = "eth1";
+            auto network = Network::GetNetWorkByName(card.c_str());
+            string ip  = std::get<0>(network);
+            string mask = std::get<1>(network);
+            SPDLOG_INFO("lcd gateway_set card:{0} ip:{1}  mask:{2} gw:{3}", card, ip, mask, set_val);
+            Network::SetNetwork(card, ip,mask, set_val, b_status);
+            lNetSetResult->SetText( set_ok.c_str());
+            wNetSetResult->Show();
+        }
     }else if(w==teMask){
         netmask1=string(txt);
         if(0 == setNetConfig()){ //NOSONAR
