@@ -1422,6 +1422,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         }
     }else if (w == this->lbWhiteListet){
         ConfigSystem::GetInstance().DelAllWhiteList();
+        wNetSetResult->SetParent(wWhiteListSet);
         lNetSetResult->SetText( wl_reset_ok.c_str());   //白名单重置成功
         wNetSetResult->Show();
     }else if (w == this->lbRestore){
