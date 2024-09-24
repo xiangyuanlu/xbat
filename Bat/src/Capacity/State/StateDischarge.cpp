@@ -187,7 +187,9 @@ DebugStep();
 
             auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
             //电池电压异常跌落
-            if(v_level - v_min > 0.5){
+            float v_bat_diff_ths = v_std > 6 ? 0.6 : 0.1;
+
+            if(v_level - v_min > v_bat_diff_ths){
                 SPDLOG_INFO("bat v too less v_level:{0}  v_min:{1}", v_level, v_min);
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_V_ILL;
                 return ActionAfterFailure();
@@ -288,8 +290,8 @@ DebugStep();
 
         float v_dis_in = dcm.GetDischargeVolIn();
         SPDLOG_INFO("+++ after query discharge vol in v_discharge_in:{}", v_dis_in);
-        if(v_dis_in < c_param.v_group_thr || v_dis_in < 43.2){
-            SPDLOG_INFO("group v too low group_v:{0}  v_thr:{1}", v_dis_in, c_param.v_group_thr);
+        if(gv < c_param.v_group_thr || gv < 43.2){
+            SPDLOG_INFO("group v gv too low gv:{0}  v_thr:{1}", gv, c_param.v_group_thr);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::V_GROUP_BOTTOM;
             CapacityCheck::GetInstance().Invalidate(0);
             if(v_dis_in < 43.2){
@@ -305,8 +307,8 @@ DebugStep();
         // }
         //如下标准
         tm_now = std::time(NULL);
-        if(fabs (current_ai ) < i_dis * 0.98){
-            if((tm_now - tm_i_less_last) > 10){
+        if(fabs (current_ai ) < i_dis * 0.95){
+            if((tm_now - tm_i_less_last) > 30){
                 SPDLOG_INFO("i too low i:{0}  i_dis:{1}", current_ai, i_dis);
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::CAP_I_WEAK;
                 return ActionAfterFailure();
