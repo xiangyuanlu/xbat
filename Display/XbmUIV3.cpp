@@ -128,9 +128,14 @@ static string real_time_alarm =  "-";
 static string real_time_data =  "-";
 static string auto_address =  "-";
 static string r_test =  "-";
+static string r_manual_test =  "-";
+static string r_auto_test =  "-";
 static string network_set =  "-";
-
 static string input_g_num =  "-";
+static string input_time =  "-";
+static string input_cycle =  "-";
+static string input_time_colon =  "-";
+static string input_cycle_colon =  "-";
 static string input_passwd =  "-";
 static string input_new_passwd =  "-";
 static string input_ip =  "-";
@@ -235,8 +240,13 @@ static void RloadLanguage(){
     real_time_data =  language.Get("REAL_TIME_DATA");
     auto_address =  language.Get("AUTO_ADDRESS");
     r_test =  language.Get("R_TEST");
+    r_manual_test =  language.Get("R_MANUAL_TEST");
+    r_auto_test =  language.Get("R_AUTO_TEST");
     network_set =  language.Get("NETWORK_SET");
-
+    input_time =  language.Get("INPUT_TIME");
+    input_cycle =  language.Get("INPUT_CYCLE");
+    input_time_colon =  language.Get("INPUT_TIME_COLON");
+    input_cycle_colon =  language.Get("INPUT_CYCLE_COLON");
     input_g_num =  language.Get("INPUT_G_NUM");
     input_passwd =  language.Get("INPUT_PASSWD");
     change_passwd =  language.Get("CHANGE_PASSWD");
@@ -654,22 +664,59 @@ XbmUIV3::XbmUIV3()
     this->wPortSel->AddWidget(this->tePortSel);
     this->wPortSel->AddWidget(this->lPortSel);
 
-    ///内阻测试
+    ///内阻测试,手动 + 自动
     this->wRTest = wm->CreateWindow("RTest");
-    this->wRTest->SetParent(this->wMain);
-    this->teRTest = new TextEditV3(this->wRTest, 0, 0, 128, 16);
-    // this->teRTest->SetTipMessage((char*)"输入组号:");
-    this->teRTest->SetTipMessage((char*)input_g_num.c_str());
-    this->teRTest->SetMaxInputLength(2);
-    std::string defGrpNo = "1";
-    this->teRTest->SetDefaultText(defGrpNo);
-    this->teRTest->AddEventHandler(this);
+    this->wRTest->SetParent(this->wProjectSet);
+    this->lbRTest = new ListBox(this->wRTest, 0, 0, 128, 32, true);
+    this->lbRTest->AddItem((char*)r_manual_test.c_str());   //[1]ip地址
+    this->lbRTest->AddItem((char*)r_auto_test.c_str());  //[2]子网掩码
+    this->lbRTest->AddEventHandler(this);    //
+    this->wRTest->AddWidget(this->lbRTest);
 
-    this->lRTest=new widget::Label(this->wRTest, 0, 16, 128, 16);
-    this->wRTest->AddWidget(this->teRTest);
-    this->wRTest->AddWidget(this->lRTest);
+//this win will be used as wingno
+    this->wRManualTest = wm->CreateWindow("RManualTest");
+    this->wRManualTest->SetParent(this->wRTest);
+    this->teRManualTest = new TextEditV3(this->wRManualTest, 0, 0, 128, 16);
+    this->teRManualTest->SetTipMessage((char*)input_g_num.c_str());
+    this->teRManualTest->SetMaxInputLength(2);
+    this->teRManualTest->SetDefaultText("01");
+    this->teRManualTest->AddEventHandler(this);
+    this->wRManualTest->AddWidget(this->teRManualTest);
+    this->lRManualTest=new widget::Label(this->wRManualTest, 0, 16, 128, 16);
+    this->wRManualTest->AddWidget(this->lRManualTest);
 
+//auto test need input gno first, so parent should be wingno
+    this->wRAutoTest = wm->CreateWindow("RAutoTest");
+    this->wRAutoTest->SetParent(this->wRManualTest);
+    this->lbRAutoTest = new ListBox(this->wRAutoTest, 0, 0, 128, 32, true);
+    this->lbRAutoTest->AddItem((char*)input_cycle.c_str());
+    this->lbRAutoTest->AddItem((char*)input_time.c_str());
+    this->lbRAutoTest->AddEventHandler(this);    //
+    this->wRAutoTest->AddWidget(this->lbRAutoTest);
 
+    this->wRAutoTestCycle = wm->CreateWindow("RAutoTestCycle");
+    this->wRAutoTestCycle->SetParent(this->wRAutoTest);
+    this->teRAutoTestCycle = new TextEditV3(this->wRAutoTestCycle, 0, 0, 128, 16);
+    this->teRAutoTestCycle->SetTipMessage((char *)input_cycle_colon.c_str());
+    this->teRAutoTestCycle->SetMaxInputLength(2);
+    this->teRAutoTestCycle->SetDefaultText("30");
+    this->teRAutoTestCycle->AddEventHandler(this);
+    this->wRAutoTestCycle->AddWidget(this->teRAutoTestCycle);
+    this->lRAutoTestCycle=new widget::Label(this->wRAutoTestCycle, 0, 16, 128, 16);
+    this->wRAutoTestCycle->AddWidget(this->lRAutoTestCycle);
+
+//cycle set
+    this->wRAutoTestTime = wm->CreateWindow("RAutoTestTime");
+    this->wRAutoTestTime->SetParent(this->wRAutoTest);
+    this->teRAutoTestTime = new TextEditV3(this->wRAutoTestTime, 0, 0, 128, 16);
+    this->teRAutoTestTime->SetTipMessage((char*)input_time_colon.c_str());
+    teRAutoTestTime->SwitchTime(true);
+    this->teRAutoTestTime->SetMaxInputLength(5);
+    this->teRAutoTestTime->SetDefaultText("13:00");
+    this->teRAutoTestTime->AddEventHandler(this);
+    this->wRAutoTestTime->AddWidget(this->teRAutoTestTime);
+    this->lRAutoTestTime = new widget::Label(this->wRAutoTestTime, 0, 16, 128, 16);
+    this->wRAutoTestTime->AddWidget(this->lRAutoTestTime);
     //密码输入
     /////////////////////////////////////
     this->wPasswd = wm->CreateWindow("Password");
@@ -764,14 +811,15 @@ XbmUIV3::XbmUIV3()
     this->wWhiteList->AddWidget(this->teWhiteList);
     this->wWhiteList->AddWidget(this->lWhiteList);
 
-
     this->wNetSetResult= wm->CreateWindow("NetSet");
-    // this->wNetSetResult->SetParent(this->wNet);
     this->lNetSetResult = new widget::Label(this->wNetSetResult, 0,8, 128, 16);
     this->wNetSetResult->AddWidget(this->lNetSetResult);
 
+    this->wSetResult= wm->CreateWindow("NetSet");
+    this->lSetResult = new widget::Label(this->wSetResult, 0,8, 128, 16);
+    this->wSetResult->AddWidget(this->lSetResult);
+
     this->wVersion= wm->CreateWindow("VERSION");
-    // this->wNetSetResult->SetParent(this->wNet);
     this->lOsVersion = new widget::Label(this->wVersion, 0,0, 128, 16);
     this->wVersion->AddWidget(this->lOsVersion);
     this->lFwVersion = new widget::Label(this->wVersion, 0,16, 128, 16);
@@ -1472,8 +1520,6 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wPortSel->Show();
             break;
         case 2:     //内阻测试
-            this->lRTest->SetText("");
-            this->teRTest->ClearText();
             this->wRTest->Show();
             break;
         case 3:     //恢复出场
@@ -1544,6 +1590,35 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         default:
             break;
         }
+    }else if (w == this->lbRTest){
+        SPDLOG_TRACE("------ before lbRTest select index:{0}", index);
+        switch (index)
+        {
+        case 0:     //网络设置
+        case 1:
+            teRManualTest->ClearText();
+            this->wRManualTest->Show();
+        break;
+
+        default:
+            break;
+        }
+    }else if (w == this->lbRAutoTest){
+        SPDLOG_TRACE("------ before lbRTest select index:{0}", index);
+        switch (index)
+        {
+        case 0:
+            teRAutoTestCycle->ClearText();
+            wRAutoTestCycle->Show();
+            break;
+        case 1:
+            teRAutoTestTime->ClearText();
+            wRAutoTestTime->Show();
+        break;
+
+        default:
+            break;
+        }
     }
 }
 
@@ -1572,8 +1647,6 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
                 break;
             case 4:
             {
-                this->lRTest->SetText("");
-                this->teRTest->ClearText();
                 wRTest->Show();
                 break;
             }
@@ -1688,41 +1761,55 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
                 lPortSel->SetText(address_f.c_str());  //编址失败
             }
         }
-    }else if(w==teRTest){
-
-        int iGroup = parseInt(txt);
-        if (iGroup <= 0 || iGroup > XBAT_MAX_GROUP_NUM){
-            lRTest->SetText(input_illegal.c_str());    //输入非法
-            return;
-        }
-        SPDLOG_TRACE("------R Test TextEdit port:{0}", iGroup);
-        auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
-        if (group == nullptr) {
-            lRTest->SetText(r_test_f.c_str());    //内阻测试失败
-            return;
-        }
-        string errMsg = "";
-        int rc = group->MeasureAllR(1, errMsg);
-        if (rc != 0) {
-            string s = r_test_f + to_string(rc);  //内阻测试失败
-            lRTest->SetText(s.c_str());
-            return;
-        }
-        lRTest->SetText((r_testing+"...").c_str());    //内阻测试中...
-        auto rTestHandler = [&](int iGroupIndex) {
-            auto g = GroupManager::GetInstance().GetGroup(iGroup-1);
-            if (g) {
-                while (true) {
-                    if (g->GetRCollectStatus() == 0) {
-                        break;
-                    }
-                    std::this_thread::sleep_for(100ms);
-                }
+    }else if(w==teRManualTest){
+        SPDLOG_INFO("------R Test type:{0}", lbRTest->GetSelectIndex());
+        if(0 == lbRTest->GetSelectIndex()){
+            int iGroup = parseInt(txt);
+            if (iGroup <= 0 || iGroup > XBAT_MAX_GROUP_NUM){
+                lRManualTest->SetText(input_illegal.c_str());    //输入非法
+                return;
             }
-            lRTest->SetText(r_test_ok.c_str());    //内阻测试成功
-        };
-        std::thread th(rTestHandler, iGroup - 1);
-        th.detach();
+            auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
+            if (group == nullptr) {
+                lRManualTest->SetText(r_test_f.c_str());    //内阻测试失败
+                return;
+            }
+            string errMsg = "";
+            int rc = group->MeasureAllR(1, errMsg);
+            if (rc != 0) {
+                string s = r_test_f + to_string(rc);  //内阻测试失败
+                lRManualTest->SetText(s.c_str());
+                return;
+            }
+            lRManualTest->SetText((r_testing+"...").c_str());    //内阻测试中...
+            auto rTestHandler = [&](int iGroupIndex) {
+                auto g = GroupManager::GetInstance().GetGroup(iGroup-1);
+                if (g) {
+                    while (true) {
+                        if (g->GetRCollectStatus() == 0) {
+                            break;
+                        }
+                        std::this_thread::sleep_for(100ms);
+                    }
+                }
+                lRManualTest->SetText(r_test_ok.c_str());    //内阻测试成功
+            };
+            std::thread th(rTestHandler, iGroup - 1);
+            th.detach();
+        }else{
+            wRAutoTest->Show();
+        }
+    }else if(w==teRAutoTestCycle){
+        int cycle = parseInt(txt);
+        string gno_str = teRManualTest->GetText();
+        int iGroup = parseInt(gno_str.c_str());
+        SPDLOG_INFO("------R Test set cycle group:{0}  cycle:{1}", iGroup, cycle);
+
+    }else if(w==teRAutoTestTime){
+        string set_val = string(txt);
+        string gno_str = teRManualTest->GetText();
+        int iGroup = parseInt(gno_str.c_str());
+        SPDLOG_INFO("------R Test set time group:{0}  cycle:{1}", iGroup, set_val);
     }else if(w==teIP1){
         string set_val = string(txt);
         wNetSetResult->SetParent(wIP1);

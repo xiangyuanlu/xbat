@@ -18,6 +18,7 @@ class TextEditV3 : public Widget
 {
 
 private:
+    bool is_time;  //time len =5 and txt[2] = ':'
     bool password;
     char text[64];
     char textPasswd[64];
@@ -40,7 +41,7 @@ public:
 
     void SetTipMessage(char *tipMsg);
     void SetPassword(bool passwd);
-
+    void SwitchTime(bool ts);
     void SetMaxInputLength(int length);
     void SetDefaultText(const std::string &txt);
 

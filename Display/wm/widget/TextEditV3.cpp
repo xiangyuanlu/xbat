@@ -28,6 +28,7 @@ TextEditV3::TextEditV3(Window *win, int x, int y, int width, int height)
     this->width = width;
     this->height = height;
     this->passwd = false;
+    is_time = false;
     this->textLen = 0;
     memset(this->text,0, 64);
     this->defaultText.clear();
@@ -44,7 +45,6 @@ void TextEditV3::OnTimer()
 }
 void TextEditV3::OnDraw()
 {
-    SPDLOG_TRACE("---textEditV3 OnDraw default:{0} text:{1}",defaultText, text);
 
     DisplayDevice *disp = this->win->GetDisplay();
 
@@ -95,6 +95,9 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
         switch (keyVal)
         {
         case KEY_DOWN:
+            if(this->textLen == maxInputLen){
+                break;
+            }
             if(0 == this->text[textLen]){
                 this->text[textLen] = '0';
             }else if('0' == this->text[textLen]){
@@ -106,6 +109,9 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
             this->win->Redraw();
             break;
         case KEY_UP:
+            if(this->textLen == maxInputLen){
+                break;
+            }
             if(0 == this->text[textLen]){
                 this->text[textLen] = '0';
             }else if('9' == this->text[textLen]){
@@ -121,16 +127,21 @@ void TextEditV3::ProcessKey(int kMod, int keyVal)
                 this->textPasswd[textLen] = '*';
                 this->textLen += 1;
             }
+            //jump :
+            if(true == is_time && 2 == textLen){
+                textLen += 1;
+            }
+            SPDLOG_TRACE("01 ---------- textLen:{0}  is_time:{1}  text:{2}  max:{3}", this->textLen,is_time, text, maxInputLen);
             if ((this->textLen == maxInputLen) && (nullptr != this->eventHandler))
             {
+                SPDLOG_TRACE(" ---------- finish");
                 this->eventHandler->OnInputFinished(this, this->text);
+                return;
             }
             break;
         default:
             break;
         }
-    SPDLOG_TRACE("------after TextEditV3 ProcessKey, kmod:{0} val:{1} passmod:{2} len:{3} max:{4} text:{5} caret:{6} pass:{7}",
-        kMod, keyVal, this->passwd, this->textLen, this->maxInputLen, this->text[textLen], this->showCaret, this->textPasswd);
     }
 }
 
@@ -141,6 +152,10 @@ void TextEditV3::SetTipMessage(char *tipMsg)
 void TextEditV3::SetPassword(bool passwd)
 {
     this->passwd = passwd;
+}
+
+void TextEditV3::SwitchTime(bool ts){
+    is_time = ts;
 }
 
 void TextEditV3::SetMaxInputLength(int length)
@@ -154,7 +169,6 @@ void TextEditV3::SetDefaultText(const std::string &txt){
 
 void TextEditV3::ClearText()
 {
-    SPDLOG_TRACE("+++ textEditV3 clear text:{0}",defaultText);
     // this->text[0] = 0;
     memset(this->text,0, 64);
     this->textLen = 0;

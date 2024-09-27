@@ -136,8 +136,21 @@ private:
     
     ////内阻测试
     Window *wRTest;
-    TextEditV3 *teRTest;
-    widget::Label *lRTest;
+    ListBox *lbRTest;
+
+    Window *wRManualTest;
+    TextEditV3 *teRManualTest;
+    widget::Label *lRManualTest;
+
+    Window *wRAutoTest;
+    ListBox *lbRAutoTest;
+    Window *wRAutoTestTime;
+    TextEditV3 *teRAutoTestTime;
+    widget::Label *lRAutoTestTime;
+
+    Window *wRAutoTestCycle;
+    TextEditV3 *teRAutoTestCycle;
+    widget::Label *lRAutoTestCycle;
 
     ////leve5 网络设置
     Window *wNet;
@@ -192,6 +205,9 @@ private:
 
     Window *wNetSetResult;
     widget::Label *lNetSetResult;
+
+    Window *wSetResult;
+    widget::Label *lSetResult;
 
 //new password
     Window *wNewPasswd;
