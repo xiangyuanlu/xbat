@@ -26,6 +26,7 @@ public:
     Label(Window *w, int x, int y, int width, int height);
 
     void SetText(const char *txt);
+    void ClearText();
 };
 } // namespace widget
 } // namespace wm

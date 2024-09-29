@@ -124,9 +124,15 @@ json G3000Manager::GetSystemInfo() {
     json js;
     auto& sConfig = ConfigSystem::GetInstance();
     js["model"] = sConfig.GetSystemModel();
-//    js["fw_version"] = sConfig.GetSystemVersion();
+
+    string ver_file = "/opt/hw_ver.log";
+    if(0 == access("/proc/net/can",F_OK)){
+        ver_file = "/etc/type_version.txt";
+    }
+    string cmd = "cat " + ver_file + " | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'";
+
     if (fw_version_ == "") {
-        fw_version_ = Exec::Run("cat /opt/hw_ver.log | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'");  //硬件版本
+        fw_version_ = Exec::Run(cmd.c_str());  //硬件版本
         if (fw_version_.find("v") != string::npos) {
             fw_version_ = fw_version_.substr(fw_version_.find("v"));
         } else {
@@ -444,10 +450,10 @@ void G3000Manager::RestoreFactory() {
 
 tuple<string , string> G3000Manager::GetVersion(){
     //cn
-        string swVer = tag_name;
+    string swVer = tag_name;
     if(0 == access("/proc/net/can",F_OK)){
         if (fw_version_ == "") {
-            fw_version_ = Exec::Run("cat /etc/type_version.log | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'");  //硬件版本
+            fw_version_ = Exec::Run("cat /etc/type_version.txt | grep FileSystemVersion | awk '{print $2}'");  //硬件版本
             if (fw_version_.find("V") != string::npos) {
                 fw_version_ = fw_version_.substr(fw_version_.find("V"));
             } else {

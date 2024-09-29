@@ -39,6 +39,10 @@ void Label::SetText(const char *txt)
     this->win->Redraw();
 }
 
+void Label::ClearText(){
+    memset(text, 0, 32);
+}
+
 } // namespace widget
 
 } // namespace wm
