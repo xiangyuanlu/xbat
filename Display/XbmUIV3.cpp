@@ -571,11 +571,10 @@ XbmUIV3::XbmUIV3()
 
     this->wRestore = wm->CreateWindow("WIN_RESTORE");
     this->wRestore->SetParent(this->wMain);
-    this->lbRestore = new ListBox(this->wRestore, 0, 0, 128, 32, true);
+    this->lbRestore = new ListBox(this->wRestore, 0, 0, 128, 16, true);
     this->lbRestore->AddItem((char*)sure_rfactory.c_str());   //[1]ip1
     this->lbRestore->AddEventHandler(this);    //
     this->wRestore->AddWidget(this->lbRestore);
-
     // Window *wNetSetResult;
     // widget::Label *lNetSetResult;
 
@@ -1307,11 +1306,16 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             this->wPasswd->Show();
             break;
         case 3:     //ver
+        {
             this->menuLevel = 4;
-            lOsVersion->SetText("os_version");
-            lFwVersion->SetText("fw_version");
+            auto data = G3000Manager::GetInstance().GetVersion();
+            string hw = std::get<0>(data);
+            string sw = std::get<1>(data);
+            lOsVersion->SetText("V1.0.3");      //etc/type_version.txt
+            lFwVersion->SetText(sw.c_str());
             this->wVersion->Show();
             break;
+        }
         default:
             break;
         }
@@ -1476,6 +1480,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
     }else if (w == this->lbRestore){
         SPDLOG_TRACE("------ listbox select restore");
         // G3000Manager::GetInstance().RestoreFactory();
+        wNetSetResult->SetParent(wRestore);
         lNetSetResult->SetText( restarting.c_str());
         wNetSetResult->Show();
     }else if (w == this->lbLV2){
@@ -1522,13 +1527,13 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         case 2:     //内阻测试
             this->wRTest->Show();
             break;
-        case 3:     //恢复出场
+        case 3:     //恢复出厂
             this->wRestore->Show();
             break;
-        case 4:    //修改密码
-            this->wNewPasswd->Show();
-            this->teNewPasswd->ClearText();
-            break;
+        // case 4:    //修改密码
+        //     this->wNewPasswd->Show();
+        //     this->teNewPasswd->ClearText();
+        //     break;
         default:
             break;
         }
@@ -1621,11 +1626,13 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         case 0:
             teRAutoTestCycle->SetDefaultText(cyc_str);
             teRAutoTestCycle->ClearText();
+            lRAutoTestCycle->ClearText();
             wRAutoTestCycle->Show();
             break;
         case 1:
             teRAutoTestTime->SetDefaultText(tm_str);
             teRAutoTestTime->ClearText();   //set text to default
+            lRAutoTestTime->ClearText();   //set text to default
             wRAutoTestTime->Show();
         break;
 
