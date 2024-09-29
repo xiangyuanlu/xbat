@@ -1815,19 +1815,35 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lRAutoTestCycle->SetText(input_illegal.c_str());    //内阻测试成功
         }else{
             string gno_str = teRManualTest->GetText();
-            int iGroup = parseInt(gno_str.c_str());
-            auto group = GroupManager::GetInstance().GetGroup(iGroup - 1);
+            int gno = parseInt(gno_str.c_str());
+            auto group = GroupManager::GetInstance().GetGroup(gno - 1);
             auto rinfo = group->GetRCollectParam();
             int tm_s = std::get<1>(rinfo);
             group->SetParam(cycle, tm_s);
             lRAutoTestCycle->SetText(set_ok.c_str());    //内阻测试成功
-            SPDLOG_INFO("--01----R Test set cycle group:{0}  cycle:{1}", iGroup, cycle);
+            SPDLOG_INFO("R Test set cycle group:{0}  cycle:{1}", gno, cycle);
         }
     }else if(w==teRAutoTestTime){
         string set_val = string(txt);
-        string gno_str = teRManualTest->GetText();
-        int iGroup = parseInt(gno_str.c_str());
-        SPDLOG_INFO("------R Test set time group:{0}  cycle:{1}", iGroup, set_val);
+        int pos = set_val.find(":");
+        string h_str = set_val.substr(0,pos);
+        string m_str = set_val.substr(pos+1);
+        int h_int = std::atoi(h_str.c_str());
+        int m_int = std::atoi(m_str.c_str());
+
+        if( h_int > 23 || m_int > 59){
+            lRAutoTestTime->SetText(input_illegal.c_str());    //内阻测试成功
+        }else{
+            int tm = h_int * 3600 + m_int * 60;
+            string gno_str = teRManualTest->GetText();
+            int gno = parseInt(gno_str.c_str());
+            auto group = GroupManager::GetInstance().GetGroup(gno - 1);
+            auto rinfo = group->GetRCollectParam();
+            int cyc_s = std::get<0>(rinfo);
+            group->SetParam(cyc_s, tm);
+            lRAutoTestTime->SetText(set_ok.c_str());    //内阻测试成功
+            SPDLOG_INFO("R Test set time group:{0}  plantime:{1}", gno, tm);
+        }
     }else if(w==teIP1){
         string set_val = string(txt);
         wNetSetResult->SetParent(wIP1);
