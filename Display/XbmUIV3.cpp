@@ -1604,15 +1604,28 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             break;
         }
     }else if (w == this->lbRAutoTest){
-        SPDLOG_TRACE("------ before lbRTest select index:{0}", index);
+        int gno = parseInt(teRManualTest->GetText().c_str());
+        auto group = GroupManager::GetInstance().GetGroup(gno - 1);
+        auto rinfo = group->GetRCollectParam();
+        int cyc = std::get<0>(rinfo);
+        int tm_s = std::get<1>(rinfo);
+        int tm_h = tm_s / 3600;
+        int tm_m = (tm_s % 3600) / 60;
+        SPDLOG_TRACE("------ r_auto_test cycle:{0}  tm_s:{1} tm_h:{2} tm_m:{3}", cyc, tm_s, tm_h, tm_m);
+
+        std::string tm_str = fmt::format("{0:0>2}", tm_h)+ ":" + fmt::format("{0:0>2}", tm_m);
+        string cyc_str = fmt::format("{0:0>2}", cyc);
+
         switch (index)
         {
         case 0:
+            teRAutoTestCycle->SetDefaultText(cyc_str);
             teRAutoTestCycle->ClearText();
             wRAutoTestCycle->Show();
             break;
         case 1:
-            teRAutoTestTime->ClearText();
+            teRAutoTestTime->SetDefaultText(tm_str);
+            teRAutoTestTime->ClearText();   //set text to default
             wRAutoTestTime->Show();
         break;
 
@@ -1765,15 +1778,12 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         SPDLOG_INFO("------R Test type:{0}", lbRTest->GetSelectIndex());
         if(0 == lbRTest->GetSelectIndex()){
             int iGroup = parseInt(txt);
-            if (iGroup <= 0 || iGroup > XBAT_MAX_GROUP_NUM){
+            auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
+            if (nullptr == group){
                 lRManualTest->SetText(input_illegal.c_str());    //输入非法
                 return;
             }
-            auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
-            if (group == nullptr) {
-                lRManualTest->SetText(r_test_f.c_str());    //内阻测试失败
-                return;
-            }
+
             string errMsg = "";
             int rc = group->MeasureAllR(1, errMsg);
             if (rc != 0) {
@@ -1801,10 +1811,18 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         }
     }else if(w==teRAutoTestCycle){
         int cycle = parseInt(txt);
-        string gno_str = teRManualTest->GetText();
-        int iGroup = parseInt(gno_str.c_str());
-        SPDLOG_INFO("------R Test set cycle group:{0}  cycle:{1}", iGroup, cycle);
-
+        if(cycle < 7 || cycle > 60){    //web check condition
+            lRAutoTestCycle->SetText(input_illegal.c_str());    //内阻测试成功
+        }else{
+            string gno_str = teRManualTest->GetText();
+            int iGroup = parseInt(gno_str.c_str());
+            auto group = GroupManager::GetInstance().GetGroup(iGroup - 1);
+            auto rinfo = group->GetRCollectParam();
+            int tm_s = std::get<1>(rinfo);
+            group->SetParam(cycle, tm_s);
+            lRAutoTestCycle->SetText(set_ok.c_str());    //内阻测试成功
+            SPDLOG_INFO("--01----R Test set cycle group:{0}  cycle:{1}", iGroup, cycle);
+        }
     }else if(w==teRAutoTestTime){
         string set_val = string(txt);
         string gno_str = teRManualTest->GetText();

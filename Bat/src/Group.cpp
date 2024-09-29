@@ -558,6 +558,10 @@ int Group::SetParam(int r_cycle, int r_time) {
   return 0;
 }
 
+tuple<int, int> Group::GetRCollectParam(){
+  return{groupParam_.r_cycle, groupParam_.r_time};
+}
+
 int Group::SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle, int try_cnt) {
 //  std::unique_lock<mutex> lk(mtxGroupConfig_);
   groupParam_.c_cur = c_cur;

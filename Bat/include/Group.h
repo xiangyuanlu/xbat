@@ -52,6 +52,7 @@ class Group : public Transfer::Transaction {
   int SetParam(int r_cycle, int r_time);  //设置内阻采集周期和时间
   int SetParam(float c_cur, float dc_cur, int c_cycle, int fc_cycle, int dc_cycle,
                int try_cnt);  //设置充放电采集周期和判断阀值
+  tuple<int, int> GetRCollectParam();
 
   int SetThreshold(Config::GroupThreshold &threshold);  //设置告警阀值
 
