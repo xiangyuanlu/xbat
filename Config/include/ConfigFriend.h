@@ -15,6 +15,9 @@ class FriendInfo {
   bool online = false;     //标称电压
   int alarm_count = 0;
   int act = 1;        //-1:del    1:add
+  bool operator < (const FriendInfo& other) const {
+    return ip < other.ip;
+  }
 };
 
 class ConfigFriend : public Config {

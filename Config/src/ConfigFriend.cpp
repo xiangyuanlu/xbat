@@ -40,6 +40,7 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
 
     ret.push_back(FriendInfo(ip,1,na,on, ac));
   }
+  std::sort(ret.begin(),ret.end());
   return ret;
 }
 
