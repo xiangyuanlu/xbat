@@ -515,7 +515,11 @@ bool SystemUpdate() {
   //等待超时再重启
   auto rebootHandler = [&]() {
     std::chrono::seconds(2);  // 等待2s，足够回复resp给网页的时间
-    system("reboot");
+    if(0 == access("/proc/net/can",F_OK)){
+      system("sudo reboot");
+    }else{
+      system("reboot");
+    }
   };
 
   std::thread rebootThread(rebootHandler);
