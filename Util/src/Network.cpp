@@ -672,7 +672,9 @@ void Network::SaveRoutesCfg(){
             content += cmd + "\n";
         }
     }
+
     Exec::Run("touch /etc/init.d/S99routes");
+    Exec::Run("chmod 777 /etc/init.d/S99routes");
     Exec::Run("echo \"" + content + "\" > " + "/etc/init.d/S99routes");
     Exec::Run("chmod 755 /etc/init.d/S99routes");
 }

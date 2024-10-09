@@ -13,7 +13,7 @@ namespace Util {
 string Exec::Run(const string &command) {
     string cmd = command;
     if(0 == access("/proc/net/can",F_OK)){
-          cmd = "sudo " + cmd;
+          cmd = "sudo " + command;
     }
     std::array<char, 128> buffer;
     std::string result;

@@ -510,7 +510,12 @@ bool SystemUpdate() {
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 
-  system(string(curDir + versionNew + "/xbat --script").c_str());
+  if(0 == access("/proc/net/can",F_OK)){
+    system(string("sudo " + curDir + versionNew + "/xbat --script").c_str());
+  }else{
+    system(string(curDir + versionNew + "/xbat --script").c_str());
+  }
+  SPDLOG_DEBUG("upgrade after script");
 
   //等待超时再重启
   auto rebootHandler = [&]() {
