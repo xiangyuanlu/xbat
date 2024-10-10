@@ -352,7 +352,11 @@ void handleOperation(request& req, response& res) {
       // 等待1000ms，足够回复resp给网页的时间
       std::this_thread::sleep_for(1000ms);
       SPDLOG_ERROR("start reboot");
-      system("reboot");
+      if(0 == access("/proc/net/can",F_OK)){
+        system("sudo reboot");
+      }else{
+        system("reboot");
+      }
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
@@ -387,7 +391,11 @@ void handleOperation(request& req, response& res) {
 //        }
 
       SPDLOG_ERROR("start restore");
-      system("reboot");
+      if(0 == access("/proc/net/can",F_OK)){
+        system("sudo reboot");
+      }else{
+        system("reboot");
+      }
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
@@ -876,7 +884,11 @@ void handleSystemImport(request& req, response& res) {
     // 等待1000ms，足够回复resp给网页的时间
     std::this_thread::sleep_for(2000ms);
     SPDLOG_ERROR("start reboot");
-    system("reboot");
+    if(0 == access("/proc/net/can",F_OK)){
+      system("sudo reboot");
+    }else{
+      system("reboot");
+    }
   };
   std::thread rebootThread(rebootHandler);
   rebootThread.join();
