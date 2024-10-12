@@ -82,13 +82,16 @@ CapCheckStates StateDischarge::Do(){
     auto ginfo = group->GetGroupInfo();
     float v_std = ginfo.std_vol;
     float r_base = ginfo.ir_bm;
+    float cur_range = ginfo.cur_range;
 
 //30s恒流
     time_t tm_i_b = time(NULL);
     time_t tm_i_e = time(NULL);
     //用于判断市电掉电的时间
-    time_t tm_i_drop_b = time(NULL);
+    time_t tm_i_drop_b = 0;
     time_t tm_i_drop_e = time(NULL);
+    float last_ai = 0.0;
+    float i_3_last = 0.0;
     while (true){
         //after set 100
         if(true == abort_){
@@ -105,11 +108,8 @@ DebugStep();
         CapacityCheck::GetInstance().GetCheckInfo().volume_dis = all_dis;
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);
-        float last_ai = current_ai;
 
         float i_3 = group->GetGroupILoad();
-        float i_3_last = i_3;
-        tm_i_drop_b = time(NULL);
 
         //电流不足
         if( current_ai > -i_dis +1){
@@ -231,6 +231,7 @@ DebugStep();
             float i_2 = dcm.GetDischargeCurrentOut();
             i_3 = group->GetGroupILoad();
             current_ai = Tool::MeasureCurrentAi(gno);
+            
 
         tm_now = std::time(NULL);
         tm_discharge = tm_now - tm_start;
@@ -243,17 +244,24 @@ DebugStep();
         CapacityCheck::GetInstance().GetCheckInfo().tm_dis = tm_discharge;
         CapacityCheck::GetInstance().Invalidate(0);
 
-
         tm_i_drop_e = time(NULL);
-        SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3} ", i_2, i_3,current_ai, i_dis);
-
-        //市电掉电, i2==i3 && i2 大于预设的和荣电流 3A/s
-        if((1 >= fabs(i_2 - i_3) && i_2 > i_dis) || (((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
+        if (0.0 == last_ai){
+            last_ai = current_ai;
+        }
+        if(0 == tm_i_drop_b){
+            tm_i_drop_b = tm_i_drop_e - 10;
+        }
+        SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3}  i_range:{4}", i_2, i_3,current_ai, i_dis, cur_range);
+        //市电掉电,
+        if((fabs(fabs(current_ai) - fabs(i_3)) > cur_range * 0.1)   || (fabs((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+            CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
             RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
             CapacityCheck::GetInstance().Invalidate(0);
+            CapacityCheck::GetInstance().ConsCompleteEvent();
             dcm.CloseDischargeOut();
             std::this_thread::sleep_for(100ms);
             dcm.CloseDischargeIn();
@@ -266,6 +274,9 @@ DebugStep();
             return CapCheckStates::IDLE;
             //退回在线放电
         }
+        if(0.0 == i_3_last){
+            i_3_last = i_3;
+        }
         //负载异常 3A/s
         if(((i_3 - i_3_last)/(tm_i_drop_e - tm_i_drop_b)) > 3){ 
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::LOAD_ILL;
@@ -273,6 +284,9 @@ DebugStep();
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}", i_2, i_3, current_ai, last_ai);
             return CapCheckStates::CAP_CHARGE;
         }
+        i_3_last = i_3;
+        last_ai = current_ai;
+        tm_i_drop_b = tm_i_drop_e;
         //TODO 表格7-5
         bool ret = dcm.QueryVoltageInDischarge();
         if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
