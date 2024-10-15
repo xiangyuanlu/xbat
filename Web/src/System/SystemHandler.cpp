@@ -1000,7 +1000,7 @@ void handleSystemOnline(request& req, response& res) {
   if (req.get_method() == "POST")
   {
     std::vector<FriendInfo> f_vec;
-    std::vector<string> ip_vec;
+    std::vector<string> ip_online;
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
@@ -1048,7 +1048,6 @@ void handleSystemOnline(request& req, response& res) {
                   js_gate["alarm_count"] = 0;
                   js_gate["self"] = false;
                 }
-                ip_vec.push_back(ip);
                 f_vec.push_back(FriendInfo(ip,act,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
               }
               jsList.push_back(js_gate);
@@ -1071,18 +1070,19 @@ void handleSystemOnline(request& req, response& res) {
           jsData["action"] = "sync";
           rJson["data"] = jsData;
 
-          if(true == del_self){
-            auto all_f = ConfigFriend::GetInstance().GetAllFriends();
-            for (int i = 0; i < all_f.size(); i++) {
-              auto frd = all_f[i];
-              ip_vec.push_back(frd.ip);
+          auto all_f = ConfigFriend::GetInstance().GetAllFriends();
+          for (int i = 0; i < all_f.size(); i++) {
+            auto frd = all_f[i];
+            if( true == frd.online ) {
+              ip_online.push_back(frd.ip);
             }
           }
           //all reachable so next is sync
-          for(int i=0;i<ip_vec.size();i++){
-            bool rt_sync = SyncFriends(ip_vec[i], rJson.dump());
+          for(int i=0;i<ip_online.size();i++){
+            bool rt_sync = SyncFriends(ip_online[i], rJson.dump());
           }
-        }else{//sync only save
+        }// build _ end
+        else{//sync only save
           for(int i = 0; i < list.size(); i++){
               json js_gate;
               json js = list[i];
@@ -1102,6 +1102,7 @@ void handleSystemOnline(request& req, response& res) {
               f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
             }
         }
+
         if(true == del_self){
           ConfigFriend::GetInstance().ClearFriend();
         }else{
