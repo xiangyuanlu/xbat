@@ -1778,6 +1778,7 @@ CapCheckInfo& CapacityCheck::GetCheckInfo(int gno){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
         check_info_[gno].v_group = gv;
         check_info_[gno].i_load = group->GetGroupILoad();
+        check_info_[gno].i_group = gi;
         // check_info_[gno].volume = std_cap;
         check_info_[gno].v_bat_min = v_min;
         check_info_[gno].t_bat_max = t_max;

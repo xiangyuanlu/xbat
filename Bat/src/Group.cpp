@@ -1138,15 +1138,16 @@ void Group::CalGroupI() {
     }
   }
   auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
-
-  if((c1 + c2 > 0)&&( 0 == groupIndex_ || 1 == groupIndex_ )){
+  // float ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+  // SPDLOG_DEBUG(" ++++++ group_i_test_0 i_group  group:{0}  groupi:{1}  i_sensor:{2} ai:{3}",groupIndex_, groupIValue_, iMsValue, ai);
+  // if((c1 + c2 > 0)&& (false == Capacity::DcManager::GetInstance().GetRspAlarm())&&( 0 == groupIndex_ || 1 == groupIndex_ )){
+  if((c1 + c2 > 0) && ( 0 == groupIndex_ || 1 == groupIndex_ )){
     groupIValue_ = Capacity::Tool::MeasureCurrentAi(groupIndex_);
     groupILoad_ = iMsValue;
-    // SPDLOG_DEBUG(" ++++++ group_i_test i_group  group:{0}  i_ai:{1}  i_sensor:{2}",groupIndex_, groupIValue_, iMsValue);
+    SPDLOG_DEBUG(" ++++++ group_i_test i_group  group:{0}  i_ai:{1}  i_sensor:{2}",groupIndex_, groupIValue_, iMsValue);
   }else{
     groupIValue_ = iMsValue;
   }
-
 }
 
 void Group::CalGroupV() {
