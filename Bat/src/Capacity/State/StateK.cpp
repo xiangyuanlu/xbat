@@ -312,9 +312,15 @@ CapCheckStates StateK::Do(){
 
         tm_end = std::time(nullptr);
         current_ai = Tool::MeasureCurrentAi(gno);
+        float i_3 = group->GetGroupILoad();
+        SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}", i_3, current_ai);
+
+        if(fabs( current_ai) > fabs(i_3)){
+            SPDLOG_ERROR("------------------> K1K2 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            return ActionAfterFailure();
+        }
 
         if(false == dcm.QueryChargeCurrentOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
-            SPDLOG_ERROR("------------------> K1K2 -> IDLE query charge out current rsp null");
             return ActionAfterFailure();
         }
         float i_dc_out = dcm.GetChargeCurrentOut();

@@ -88,6 +88,7 @@ CapCheckStates StateD1::Do(){
     time_t tm_start = time(NULL);
     time_t tm_emd = tm_start;
     //30
+    auto group = GroupManager::GetInstance().GetGroup(gno);
     while (tm_emd -tm_start < 30){
         tm_emd = std::time(nullptr);
 
@@ -112,9 +113,16 @@ CapCheckStates StateD1::Do(){
         // std::this_thread::sleep_for(20000ms);
         // do not sleep 20s one_time
         for(int i=0; i<5;i++){
-        if(true == abort_){
-            return AbortAction();
-        }
+            if(true == abort_){
+                return AbortAction();
+            }
+
+            float current_ai = Tool::MeasureCurrentAi(gno);
+            float i_3 = group->GetGroupILoad();
+            if(fabs( current_ai) > fabs(i_3)){
+                SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+                return ActionAfterFailure();
+            }
 
             bool ret_5 = dcm.QueryTemp();
             if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
@@ -152,7 +160,11 @@ CapCheckStates StateD1::Do(){
             return AbortAction();
         }
         float current_ai = Tool::MeasureCurrentAi(gno);
-
+        float i_3 = group->GetGroupILoad();
+        if(fabs( current_ai) > fabs(i_3)){
+            SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            return ActionAfterFailure();
+        }
         CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
         CapacityCheck::GetInstance().Invalidate(0);

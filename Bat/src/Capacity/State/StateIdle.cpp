@@ -11,6 +11,7 @@ CapCheckStates StateIdle::Do(){
     bool ret = dcm.QueryVoltageInCharge();
     if(false == ret){
         SPDLOG_ERROR("------------------> IDLE -> IDLE query charge in vol rsp null");
+        std::this_thread::sleep_for(2000ms);
         return ActionAfterFailure();
     }
     //采集母线电压,充电模块的输入电压
