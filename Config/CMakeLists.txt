@@ -6,6 +6,7 @@ include(openxlsx)
 include(spdlog)
 
 target_include_directories(${TARGET_NAME} PUBLIC "include")
+target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
 target_sources(${TARGET_NAME} PRIVATE
         "src/Config.cpp"

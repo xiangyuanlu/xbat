@@ -1001,8 +1001,9 @@ void handleSystemOnline(request& req, response& res) {
   if (req.get_method() == "POST")
   {
     std::list<FriendInfo> f_vec;
-    std::vector<string> ip_need_sync;
+    std::set<string> ip_need_sync;
     std::set<string> all_ip;
+    std::set<string> ip_merged;
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
@@ -1022,9 +1023,21 @@ void handleSystemOnline(request& req, response& res) {
           auto frd = all_f[i];
           f_vec.push_back(FriendInfo(frd.ip,1,frd.name,frd.online, frd.alarm_count));
           all_ip.insert(frd.ip);
+          ip_merged.insert(frd.ip);
           if(true == frd.online){
-            ip_need_sync.push_back(frd.ip);
+            ip_need_sync.insert(frd.ip);
           }
+        }
+        for(int i=0; i < list.size(); i++){
+          json js = list[i];
+          ip_merged.insert(js["ip"].get<string>());
+        }
+
+        if(ip_merged.size() > 11){
+          rJson["error_code"] = "98";
+          rJson["error_msg"] = "member counts bigger than 11";
+          res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+          return;
         }
         for(int i=0; i < list.size(); i++){
           tuple<string, bool, int>rst = {"-", true, 0};
@@ -1053,7 +1066,7 @@ void handleSystemOnline(request& req, response& res) {
                     rst = CheckOnline(ip);
                     f_vec.push_back(FriendInfo(ip,1,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
                     if(true == std::get<1>(rst)){
-                      ip_need_sync.push_back(ip);
+                      ip_need_sync.insert(ip);
                   }
                 }
               }
@@ -1089,16 +1102,17 @@ void handleSystemOnline(request& req, response& res) {
           jsData["action"] = "sync";
           rJson["data"] = jsData;
 
-          //all reachable so next is sync
-          for(int i=0;i<ip_need_sync.size();i++){
-            bool rt_sync = SyncFriends(ip_need_sync[i], rJson.dump());
+          SPDLOG_TRACE("friend sync context:{0}", rJson.dump());
+          for(auto & item : ip_need_sync){
+            SPDLOG_TRACE("friend sync send to ip:{0}", item);
+            bool rt_sync = SyncFriends(item, rJson.dump());
           }
         }// build _ end
         else{//sync only save
+          SPDLOG_TRACE("friend sync recv size:{0}", list.size());
           del_self = true;
           f_vec.clear();
           for(int i = 0; i < list.size(); i++){
-              json js_gate;
               json js = list[i];
               string ip = js["ip"].get<string>();
               string nm = js["name"].get<string>();
@@ -1110,8 +1124,10 @@ void handleSystemOnline(request& req, response& res) {
                 continue;
               }
               f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
+            // f_vec.push_back(FriendInfo(frd.ip,1,frd.name,frd.online, frd.alarm_count));
             }
         }
+          SPDLOG_TRACE("friend sync del_self:{0}  f_size:{1}", del_self, f_vec.size());
 
         if(true == del_self){
           ConfigFriend::GetInstance().ClearFriend();
@@ -1122,6 +1138,7 @@ void handleSystemOnline(request& req, response& res) {
         ConfigFriend::GetInstance().Save();
     }
     catch (const std::exception& e) {
+        SPDLOG_ERROR("friend sync Json catch exception:{0}", e.what());
         rJson["error_code"] = "99";
         rJson["error_msg"] = e.what();
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);

@@ -33,8 +33,8 @@ std::vector<FriendInfo> ConfigFriend::GetAllFriends(){
   // SPDLOG_ERROR("+++ config friend size:{0}", iNum);
 
   for (int i = 0; i < iNum; i++) {
-    string ip = tableToml_["friend"][i]["ip"].value_or("");
-    string na = tableToml_["friend"][i]["name"].value_or("");
+    string ip = tableToml_["friend"][i]["ip"].value_or("dummy_ip");
+    string na = tableToml_["friend"][i]["name"].value_or("dummy");
     bool on = tableToml_["friend"][i]["online"].value_or(false);
     int ac = tableToml_["friend"][i]["alarm_count"].value_or(0);
 
@@ -91,7 +91,6 @@ int ConfigFriend::UpdateFriend(const std::vector<FriendInfo> &f){
 }
 
 int ConfigFriend::RefreshFriend(const std::list<FriendInfo>& f){
-
   toml::array* arr = tableToml_["friend"].as_array();
   if (!arr) {
     toml::array frnd;
@@ -99,8 +98,10 @@ int ConfigFriend::RefreshFriend(const std::list<FriendInfo>& f){
     arr = tableToml_["friend"].as_array();
   }
   arr->clear();
-   auto pos = arr->begin();
+  auto pos = arr->end();
   for(auto &item :f){
+    SPDLOG_TRACE("0 config friend refresh ip:{0} name:{1} on:{2} alarm_count:{3}", item.ip, item.name, item.online, item.alarm_count);
+    pos = arr->end();
     toml::table tobj;
     tobj.insert_or_assign("ip", item.ip);
     tobj.insert_or_assign("name", item.name);
@@ -109,7 +110,6 @@ int ConfigFriend::RefreshFriend(const std::list<FriendInfo>& f){
     tobj.is_inline(true);
 
     arr->insert(pos, tobj);
-    pos ++;
   }
   return 0;
 }
