@@ -90,6 +90,30 @@ int ConfigFriend::UpdateFriend(const std::vector<FriendInfo> &f){
   return 0;
 }
 
+int ConfigFriend::RefreshFriend(const std::list<FriendInfo>& f){
+
+  toml::array* arr = tableToml_["friend"].as_array();
+  if (!arr) {
+    toml::array frnd;
+    tableToml_.insert_or_assign("friend", std::move(frnd));
+    arr = tableToml_["friend"].as_array();
+  }
+  arr->clear();
+   auto pos = arr->begin();
+  for(auto &item :f){
+    toml::table tobj;
+    tobj.insert_or_assign("ip", item.ip);
+    tobj.insert_or_assign("name", item.name);
+    tobj.insert_or_assign("online", item.online);
+    tobj.insert_or_assign("alarm_count", item.alarm_count);
+    tobj.is_inline(true);
+
+    arr->insert(pos, tobj);
+    pos ++;
+  }
+  return 0;
+}
+
 int ConfigFriend::DelFriend(const FriendInfo &f){
   toml::array* arr = tableToml_["friend"].as_array();
   if (!arr) {

@@ -3,6 +3,7 @@
 
 #include <map>
 #include <vector>
+#include <list>
 
 namespace Xbat {
 namespace Config {
@@ -26,6 +27,7 @@ class ConfigFriend : public Config {
     std::vector<FriendInfo> GetAllFriends();
     int UpdateFriend(const FriendInfo& f);
     int UpdateFriend(const std::vector<FriendInfo>& f);
+    int RefreshFriend(const std::list<FriendInfo>& f);
     int DelFriend(const FriendInfo& f);
     int UpdateName(const string& n);
     int ClearFriend();

@@ -16,7 +16,7 @@
 #include <OpLog/OpLog.h>
 #include "Capacity/Common.h"
 #include <ConfigGpio.h>
-
+#include <set>
 using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Config;
@@ -990,7 +990,178 @@ bool SyncFriends(const string& ip, const json& fred){
     return "00" == rst;
 }
 
+
 void handleSystemOnline(request& req, response& res) {
+  json rJson;
+  json jsList = json::array();
+  json jsData;
+  json jsReq;
+  string host = req.get_conn<cinatra::SSL>()->local_address();  //ip:port
+  host = host.substr(0, host.find(":"));
+  if (req.get_method() == "POST")
+  {
+    std::list<FriendInfo> f_vec;
+    std::vector<string> ip_need_sync;
+    std::set<string> all_ip;
+    auto body = req.body();
+    string bodyStr = string(body.begin(), body.end());
+    json js = json::parse(bodyStr.c_str());
+
+    bool del_self = false;
+    try{
+        jsReq = js["data"];
+        int total = jsReq["total"].get<int>();
+        string act = jsReq["action"];
+        json list = jsReq["list"];
+        if("build" == act){
+
+        auto& config = ConfigFriend::GetInstance();
+        auto all_f = config.GetAllFriends();
+
+        for (int i = 0; i < all_f.size(); i++) {
+          auto frd = all_f[i];
+          f_vec.push_back(FriendInfo(frd.ip,1,frd.name,frd.online, frd.alarm_count));
+          all_ip.insert(frd.ip);
+          if(true == frd.online){
+            ip_need_sync.push_back(frd.ip);
+          }
+        }
+        for(int i=0; i < list.size(); i++){
+          tuple<string, bool, int>rst = {"-", true, 0};
+          json js = list[i];
+          string ip = js["ip"].get<string>();
+              //act -1 del    act 1 add
+          int act = 1;
+          act = js["action"].get<int>();
+
+          //删除
+          if(-1 == act){
+              if(ip == host){
+                del_self = true;
+              }else{
+                auto pos = f_vec.begin();
+                while(pos != f_vec.end()){
+                  if(pos->ip == ip){
+                    pos = f_vec.erase(pos);
+                  }else{
+                    pos ++;
+                  }
+                }
+              }
+            }else{
+                if(0 == all_ip.count(ip) && ip != host){
+                    rst = CheckOnline(ip);
+                    f_vec.push_back(FriendInfo(ip,1,std::get<0>(rst),std::get<1>(rst), std::get<2>(rst)));
+                    if(true == std::get<1>(rst)){
+                      ip_need_sync.push_back(ip);
+                  }
+                }
+              }
+          }
+
+          int idx = 1;
+        //加上本机,同步到其他机器.
+          json js_gate;
+          js_gate["index"] = idx;
+          js_gate["ip"] = host;
+          js_gate["name"] = ConfigFriend::GetInstance().GetName();
+          js_gate["online"] = true;
+          js_gate["self"] = true;
+          js_gate["act"] = true == del_self ? -1 : 1;
+          js_gate["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
+          jsList.push_back(js_gate);
+          idx ++;
+
+          for(auto &item : f_vec){
+            js_gate["index"] = idx;
+            js_gate["ip"] = item.ip;
+            js_gate["name"] =item.name ;
+            js_gate["online"] = item.online;
+            js_gate["self"] = false;
+            js_gate["act"] = 1;
+            js_gate["alarm_count"] = 0;
+            jsList.push_back(js_gate);
+            idx ++;
+          }
+
+          jsData["total"] = jsList.size();
+          jsData["list"] = jsList;
+          jsData["action"] = "sync";
+          rJson["data"] = jsData;
+
+          //all reachable so next is sync
+          for(int i=0;i<ip_need_sync.size();i++){
+            bool rt_sync = SyncFriends(ip_need_sync[i], rJson.dump());
+          }
+        }// build _ end
+        else{//sync only save
+          del_self = true;
+          f_vec.clear();
+          for(int i = 0; i < list.size(); i++){
+              json js_gate;
+              json js = list[i];
+              string ip = js["ip"].get<string>();
+              string nm = js["name"].get<string>();
+              bool onl = js["online"].get<bool>();
+              int ac = js["alarm_count"].get<int>();
+              int act = js["act"].get<int>();
+              if(host == ip){
+                del_self = false;
+                continue;
+              }
+              f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
+            }
+        }
+
+        if(true == del_self){
+          ConfigFriend::GetInstance().ClearFriend();
+        }else{
+          ConfigFriend::GetInstance().RefreshFriend(f_vec);
+        }
+        ConfigFriend::GetInstance().FileChange();
+        ConfigFriend::GetInstance().Save();
+    }
+    catch (const std::exception& e) {
+        rJson["error_code"] = "99";
+        rJson["error_msg"] = e.what();
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
+  }else{
+    auto& config = ConfigFriend::GetInstance();
+    auto all_f = config.GetAllFriends();
+    json jsList = json::array();
+    json js;
+    js["index"] = 1;
+    js["ip"] = host;
+    js["name"] = config.GetName();
+    js["online"] = true;
+    js["self"] = true;
+    js["alarm_count"] = AlarmManager::GetInstance().GetAlarmSize();
+    jsList.push_back(js);
+    for (int i = 0; i < all_f.size(); i++) {
+      auto frd = all_f[i];
+      json js;
+      js["index"] = i+2;
+      js["ip"] = frd.ip;
+      js["name"] = frd.name;
+      js["online"] = frd.online;
+      js["alarm_count"] = frd.alarm_count;
+      js["self"] = false;
+      jsList.push_back(js);
+    }
+    jsData["total"] = all_f.size();
+    jsData["list"] = jsList;
+    rJson["data"] = jsData;
+  }
+
+  rJson["error_code"] = "00";
+  rJson["error_msg"] = "Succeed";
+  res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+}
+
+void handleSystemOnline_v1(request& req, response& res) {
   json rJson;
   json jsList = json::array();
   json jsData;
