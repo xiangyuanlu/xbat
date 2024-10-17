@@ -1354,23 +1354,38 @@ void handleGatewayOnline(request& req, response& res) {
 void getNetwork(request &req, response &res) {
   json rJs;
   json data;
-  auto GetNetConfig = [&](const string &name) {
-    json ethJs;
-    ethJs["name"] = name;
-    // Network::CheckFile(name.c_str());
-    auto network = Network::GetNetWorkByName(name.c_str());
 
-    ethJs["ip"] = std::get<0>(network);
-    ethJs["mask"] = std::get<1>(network);
-    ethJs["gateway"] = std::get<2>(network);
-    ethJs["mac"] = std::get<3>(network);
-    data.push_back(ethJs);
-  };
+  //国产化
+  if(0 == access("/proc/net/can",F_OK)){
+    auto GetNetConfig = [&](const string &name) {
+      json ethJs;
+      ethJs["name"] = name;
+      // Network::CheckFile(name.c_str());
+      auto network = Network::GetNetWorkByName(name.c_str());
 
-  GetNetConfig("bond0");
-  GetNetConfig("eth0");
-  GetNetConfig("eth1");
-  rJs["status"] = Network::GetBondStatus();
+      ethJs["ip"] = std::get<0>(network);
+      ethJs["mask"] = std::get<1>(network);
+      ethJs["gateway"] = std::get<2>(network);
+      ethJs["mac"] = std::get<3>(network);
+      data.push_back(ethJs);
+    };
+
+    GetNetConfig("bond0");
+    GetNetConfig("eth0");
+    GetNetConfig("eth1");
+    rJs["status"] = Network::GetBondStatus();
+  }else{
+      json ethJs;
+      auto netdata = Network::GetNetWork();
+      ethJs["name"] = "eth0";
+      ethJs["ip"] = std::get<0>(netdata);
+      ethJs["mask"] = std::get<1>(netdata);
+      ethJs["gateway"] = std::get<2>(netdata);
+      ethJs["mac"] = std::get<3>(netdata);
+      data.push_back(ethJs);
+      rJs["status"] = 0;
+  }
+
   rJs["data"] = data;
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Okay";

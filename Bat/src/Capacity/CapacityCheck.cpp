@@ -45,7 +45,7 @@ CapacityCheck::CapacityCheck(){
   thread ebThread(&CapacityCheck::EmergencyButton, this);
   threads_.push_back(std::move(ebThread));
   threads_.push_back(std::move(workThread));
-  DcManager& dc_mgr = DcManager::GetInstance();
+  // DcManager& dc_mgr = DcManager::GetInstance();
   valuePushMax_ = Config::ConfigGlobal::GetInstance().GetValuePushMax();
   InitTelemetry();
   InitParam();

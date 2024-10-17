@@ -686,7 +686,11 @@ std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
     for (auto &rinfo : r_vec){
         //del
         if(2 == rinfo.action){
-            cmd = fmt::format("sudo {0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            if(0 == access("/proc/net/can",F_OK)){
+              cmd = fmt::format("sudo {0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            }else{
+              cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}", ROUTE_DEL, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            }
             ret = ExecCmd(cmd);
             auto cur_routes = GetRoutes();
             //del failed
@@ -699,7 +703,11 @@ std::string Network::UpdateRoutes(const std::vector<RouteInfo> r_vec){
             up_ret = true;
         }else{
             ret = "Error, add failed, please check route info";
-            cmd = fmt::format("sudo {0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            if(0 == access("/proc/net/can",F_OK)){
+              cmd = fmt::format("sudo {0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            }else{
+              cmd = fmt::format("{0} {1} netmask {2} gw {3} {4}",ROUTE_ADD, rinfo.dest, rinfo.mask, rinfo.gway,rinfo.intf);
+            }
 
             string ret1 = ExecCmd(cmd);
             auto cur_routes = GetRoutes();

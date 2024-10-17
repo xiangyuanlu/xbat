@@ -362,10 +362,10 @@ int main(int argc, char** argv) {
     ConfigGlobal& confGbl = ConfigGlobal::GetInstance();
     std::string dumpDir = confGbl.GetDumpPath();
     system(("mkdir -p " + dumpDir).c_str());
-
     // 初始化ExceptionHandler
     google_breakpad::MinidumpDescriptor descriptor( dumpDir);  // minidump文件写入到的目录
     google_breakpad::ExceptionHandler eh(descriptor, NULL, dumpCallback, NULL, true, -1);
+// return 0;
 
     auto logger = spdlog::rotating_logger_mt( "xbat", confGbl.GetLogDir() + "/xbat.log",
                                               confGbl.GetLogSize(), confGbl.GetLogFileNum());
@@ -383,14 +383,20 @@ int main(int argc, char** argv) {
     oplog->set_level(static_cast<spdlog::level::level_enum>(2));
     oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
 
-    SPDLOG_ERROR("system start");
+    SPDLOG_INFO("system start");
     // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //enable first
-    system("sudo find /etc/ -name \"*.conf\" | xargs sudo chmod 640");   //for hw encryption
-    system("sudo chmod 660 /dev/watchdog");
+    if(0 == access("/proc/net/can",F_OK)){
+        system("sudo find /etc/ -name \"*.conf\" | xargs sudo chmod 640");   //for hw encryption
+        system("sudo chmod 660 /dev/watchdog");
+    }else{
+        SPDLOG_INFO("no access cna");
+        system("find /etc/ -name \"*.conf\" | xargs chmod 640");   //for hw encryptio
+        system("chmod 660 /dev/watchdog");
+    }
+
 
     Xbat::AlarmManager::GetInstance();
     XbusManager::GetInstance();
-
     Xbat::GroupManager::GetInstance();
     Xbat::G3000Manager::GetInstance();
     Xbat::DischargeManager::GetInstance();
@@ -398,10 +404,9 @@ int main(int argc, char** argv) {
 
     Xbat::XNorth::NorthManager::GetInstance();
     Xbat::Web::WebAPI::GetInstance();
-    Xbat::Capacity::CapacityCheck::GetInstance();
     // Xbat::Capacity::CapacityCheck::GetInstance().DevDetect();
-
     if(0 == access("/proc/net/can",F_OK)){
+        Xbat::Capacity::CapacityCheck::GetInstance();
         XbmUIV3 *ui = new XbmUIV3();
         ui->Run();
     }

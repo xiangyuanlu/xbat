@@ -1,6 +1,7 @@
 #include "Capacity/DcManager.h"
 #include <spdlog/spdlog.h>
 #include <math.h>
+#include <unistd.h>
 
 const float I_FACTOR_D = 58.0f;
 
@@ -567,6 +568,10 @@ void DcManager::StartDetect(){
     //     SPDLOG_ERROR("can0 open failed, return error code:{0}", can_open);
     //     return ;
     // }
+    if(0 != access("/proc/net/can",F_OK)){
+        SPDLOG_ERROR("/proc/net/can not found, return");
+        return ;
+    }
     std::string can_name = "can0";
     auto can_bus = std::make_shared<CanBus>(can_name);
     auto rt_open  = can_bus->Open();

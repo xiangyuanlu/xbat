@@ -1097,7 +1097,8 @@ int Group::MeasureAllR(int isAuto, string& errMsg, const bool web, const string 
 void Group::CalGroupI() {
   float iMsValue = INIT_DATA_VALUE;
   auto& aMng = AlarmManager::GetInstance();
-
+  int c1 =0;
+  int c2 =0;
   for (auto& item : iSensors_) {
     if (!groupRun_) return;
     int port = std::get<0>(item);
@@ -1137,7 +1138,11 @@ void Group::CalGroupI() {
       }
     }
   }
-  auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
+  if(0 == access("/proc/net/can",F_OK)){
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    c1 = aa;
+    c2 = bb;
+  }
   // float ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
   // SPDLOG_DEBUG(" ++++++ group_i_test_0 i_group  group:{0}  groupi:{1}  i_sensor:{2} ai:{3}",groupIndex_, groupIValue_, iMsValue, ai);
   // if((c1 + c2 > 0)&& (false == Capacity::DcManager::GetInstance().GetRspAlarm())&&( 0 == groupIndex_ || 1 == groupIndex_ )){
@@ -1322,15 +1327,15 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       cycle = groupParam_.dc_cycle;
     }
     
-    float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+    // float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
     float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
     float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
     int b_size = batterys_.size();
     if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
-      
-      if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
+      // if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
+      if ((v_level_last > v_top) &&(v_level < v_button)){
             chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
     }
