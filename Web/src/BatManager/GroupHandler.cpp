@@ -1879,6 +1879,14 @@ void handleCapCheckParam(request& req, response& res) {
     Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
 
     if (req.get_method() == "GET") {
+        auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+        if((aa+bb) == 0){
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "no support";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+
         int32_t groupid = -2;
         if (!req.get_query_value("group").empty()) {
             groupid = req.get_query_value<int32_t>("group");

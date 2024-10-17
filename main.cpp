@@ -253,9 +253,13 @@ int watchdog() {
 
 int ReplaceScript() {
     // system(string("sudo chmod -R 757 /etc/init.d").c_str()); //install use root
-
     string dstPath = "/etc/init.d/S45app";
     string srcPath = "misc/S45app";
+    if(0 == access("/proc/net/can",F_OK)){
+        dstPath = "/etc/init.d/S46app";
+        srcPath = "misc/S46app";
+    }
+
     if (access(dstPath.c_str(), F_OK) == 0) {
         remove(dstPath.c_str());
     }
@@ -319,7 +323,11 @@ int main(int argc, char** argv) {
     }
 
     if (p.exist("uninstall")) {
-        remove("/etc/init.d/S45app");
+        if(0 != access("/proc/net/can",F_OK)){
+            remove("/etc/init.d/S45app");
+        }else{
+            remove("/etc/init.d/S46app");
+        }
         remove("/xbrother/data/log");
         remove("/xbrother/app/xbat");
         cout << "uninstall success, reboot!" << endl;

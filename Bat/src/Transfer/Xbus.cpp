@@ -530,7 +530,7 @@ void Xbus::recvLoop() {
         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
           f_trace_pkg();
-          SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
+          // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
           unsigned char ch = frm[1];
           if (ch == 0xFE) {
