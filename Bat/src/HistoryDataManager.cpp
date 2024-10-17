@@ -39,7 +39,13 @@ HistoryDataManager::HistoryDataManager() {
     return;
 }
 
-// HistoryDataManager::~HistoryDataManager() {}
+void HistoryDataManager::RealoadParam(){
+    FilePath_ = Config::ConfigSystem::GetInstance().GetHistoryFilePath();
+    if (access(FilePath_.c_str(), F_OK) != 0) {
+        mkdir(FilePath_.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+    }
+}
+
 
 HistoryDataManager &HistoryDataManager::GetInstance() {
     static HistoryDataManager mng;  //NOSONAR
@@ -430,6 +436,7 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
 
 bool HistoryDataManager::ScanDir(int startTime, int endTime, std::list<std::string> &files) {
     struct stat s;
+    SPDLOG_ERROR("storage_test path:{0}", FilePath_);
     lstat(FilePath_.c_str(),&s);
     if(!S_ISDIR(s.st_mode)){
         SPDLOG_ERROR("Path is not dir, path={0}", FilePath_.c_str());

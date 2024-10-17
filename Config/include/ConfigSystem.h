@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Config.h>
-
+#include <atomic>
 namespace Xbat {
 namespace Config {
 
@@ -50,7 +50,10 @@ public:
     string GetOpLogFilePath();
 
     tuple<int, int, int> GetHistoryInfo();//历史记录开关，0关闭 1打开   非放电存储周期，放电存周期
-
+    void SetHistoryInfo(int ch_t, int dis_t, string &pos);
+    string GetHistoryPos();        //1 flash  2 tf
+    bool GetHistoryFlag();
+    void SetHistoryFlag(bool flag);
     string GetHistoryFilePath();
     int GetHisStorageTime();
     int GetHisStorageDays();
@@ -63,6 +66,7 @@ private:
     ConfigSystem(const ConfigSystem &) = delete;
 
     ConfigSystem &operator=(const ConfigSystem &) = delete;
+    std::atomic<bool> h_flag = false;
 };
 }
 }

@@ -327,17 +327,44 @@ tuple<int, int, int> ConfigSystem::GetHistoryInfo() {
     return {status, PeriodTime, DCPeriodTime};
 }
 
+void ConfigSystem::SetHistoryInfo(int ch_t, int dis_t, string &p){
+    auto info = tableToml_["history"].as_table();
+    if (info) {
+        info->insert_or_assign("PeriodTime", ch_t);
+        info->insert_or_assign("DCPeriodTime", dis_t);
+        info->insert_or_assign("pos", p);
+        FileChange();
+        Save();
+        h_flag = true;
+    }
+}
+
+string ConfigSystem::GetHistoryPos(){
+    return tableToml_["history"]["pos"].value_or("Disk");
+}
+
+bool ConfigSystem::GetHistoryFlag(){
+    return h_flag;
+}
+void ConfigSystem::SetHistoryFlag(bool flag){
+    h_flag = flag;
+}
+
 string ConfigSystem::GetHistoryFilePath() {
     string path = tableToml_["history"]["path"].value_or("");
+    string path_pre = CurrentDir();
+    if("TF" == GetHistoryPos()){
+        path_pre = "/media/mmcblk0";
+    }
     if (path == "") {
-        path = CurrentDir() + "/Data/HistoryData";
+        path = path_pre + "/Data/HistoryData";
     }
 
     if (access(path.c_str(), F_OK) != 0) {
         string cmd = "mkdir -p " + path;
         system(cmd.c_str());
         chmod(path.c_str(), 0750);
-        chmod((CurrentDir() + "/Data").c_str(), 0750);
+        chmod((path_pre + "/Data").c_str(), 0750);
     }
 
     //旧版本数据路径变更，此处将路径移动到默认路径下

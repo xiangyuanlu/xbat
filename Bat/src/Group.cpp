@@ -1677,8 +1677,8 @@ void Group::HistoryLoop() {
     if (!groupRun_) break;
     this_thread::sleep_for(500ms);
   }
-
-  auto [hisStatus, PeriodTime, DCPeriodTime] = ConfigSystem::GetInstance().GetHistoryInfo();
+  auto &sys_cfg = ConfigSystem::GetInstance();
+  auto [hisStatus, PeriodTime, DCPeriodTime] = sys_cfg.GetHistoryInfo();
   auto& hisMng = HistoryDataManager::GetInstance();
 
   GetBatAllVolumeAndTime();
@@ -1686,6 +1686,14 @@ void Group::HistoryLoop() {
 
   ChargeStatus lastStatus = GROUP_FULLCHARGE;
   while (groupRun_) {
+    if(true == sys_cfg.GetHistoryFlag()){
+      sys_cfg.SetHistoryFlag(false);
+      auto [aa, bb, cc] = sys_cfg.GetHistoryInfo();
+      hisStatus = aa;
+      PeriodTime = bb;
+      DCPeriodTime = cc;
+      SPDLOG_DEBUG("storage_test tm_ch:{0}  tm_dis:{1}",PeriodTime, DCPeriodTime);
+    }
     timeCount = PeriodTime;  //默认15min存储一次数据
     curTime = UtilTime::GetSystemTimeCount();
     if (chargeStatus_ == GROUP_DISCHARGE) {
@@ -1701,6 +1709,10 @@ void Group::HistoryLoop() {
         UpdateRemainVolume();
         updateTime = curTime;
       }
+    }
+
+    if(0 == timeCount){
+      timeCount = 5;    //后续需要给5Si一个语句
     }
 
     if (curTime % timeCount != 0) {

@@ -11,7 +11,7 @@
 #include <UserLog.h>
 #include <spdlog/spdlog.h>
 #include <AlarmManager.h>
-
+#include <HistoryDataManager.h>
 #include <cinatra/nlohmann_json.hpp>
 #include <OpLog/OpLog.h>
 #include "Capacity/Common.h"
@@ -1581,12 +1581,16 @@ void handleStorageFormat(request& req, response& res) {
 
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
-static string pos1 = "Disk";
-static int cyc1 = 0;
-static int cyc2 = 0;
 
 void handleStorageSetting(request& req, response& res) {
   json rJson;
+
+  string pos1 = "Disk";
+  int cyc1 = 0;
+  int cyc2 = 0;
+  auto& sys_cfg = ConfigSystem::GetInstance();
+
+
   if (req.get_method() == "POST"){
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
@@ -1596,10 +1600,9 @@ void handleStorageSetting(request& req, response& res) {
           json body_set = body["set"];
           string pos_dis = body_set["pos"].get<string>();
           int cycle_dis = body_set["cycle_d"].get<int>();
-          int cycle_no_dis = body_set["cycle_c"].get<int>();
-          pos1 = pos_dis;
-          cyc1 = cycle_dis;
-          cyc2 = cycle_no_dis;
+          int cycle_ch = body_set["cycle_c"].get<int>();
+          sys_cfg.SetHistoryInfo(cycle_ch * 60, cycle_dis *60, pos_dis);
+          HistoryDataManager::GetInstance().RealoadParam();
       }
     }catch (const std::exception& e) {
       json rJson;
@@ -1609,10 +1612,11 @@ void handleStorageSetting(request& req, response& res) {
       return;
     }
   }else{
+      auto [hisStatus, PeriodTime, DCPeriodTime] = sys_cfg.GetHistoryInfo();
       json setjs;
-      setjs["pos"] = pos1;
-      setjs["cycle_d"] = cyc1;
-      setjs["cycle_c"] = cyc2;
+      setjs["pos"] = sys_cfg.GetHistoryPos();;
+      setjs["cycle_d"] = DCPeriodTime / 60; //s -> min
+      setjs["cycle_c"] = PeriodTime / 60;
       rJson["set"] = setjs;
   }
 
