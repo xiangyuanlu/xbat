@@ -1726,7 +1726,7 @@ void CapacityCheck::workLoop(){
   CapCheckStates idx_nxt = CapCheckStates::IDLE;
   while (running_){
     if(nullptr != state_cur_){
-      SPDLOG_ERROR(" ++++++ state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
+      // SPDLOG_ERROR(" ++++++ state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
 
       if(true ==  state_set_){
         idx_nxt = state_cur_->Do();
@@ -1745,7 +1745,7 @@ void CapacityCheck::workLoop(){
             state_cur_ = states_[idx_nxt];
           }
         }
-        SPDLOG_ERROR(" 11 state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
+        // SPDLOG_ERROR(" 11 state_cur:{0}  dst:{1}  nxt:{2}  set:{3}", state_cur_->GetState(), state_dest_idx_, idx_nxt, state_set_);
       }
     }else{
         std::this_thread::sleep_for(1000ms);

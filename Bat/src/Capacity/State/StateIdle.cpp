@@ -33,7 +33,7 @@ CapCheckStates StateIdle::Do(){
 
     std::this_thread::sleep_for(2000ms);
 
-    SPDLOG_INFO("------ in idle ---");
+    // SPDLOG_INFO("------ in idle ---");
     return CapCheckStates::IDLE;
 }
 
