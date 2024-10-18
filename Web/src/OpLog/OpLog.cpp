@@ -166,23 +166,24 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
     }
 
     int idx = 0;
+    int count_pass = 0;
     int start = (page - 1) * size;
     int end = page * size;
     int total = 0;
     for(auto& f : files){
         string f_path =r_path + f;
         csv::CSVReader reader(f_path);
-        SPDLOG_DEBUG(" +++ bytes order module:{0}", reader.utf8_bom());
+        // SPDLOG_DEBUG(" +++ bytes order module:{0}", reader.utf8_bom());
         for(auto& row : reader) {
             S_OpLog olog;
             olog.time = row["time"].get<std::string>();
-            SPDLOG_DEBUG(" ++++++++++++++ log get time:{0}  tm_begin:{1}  tm_end:{2}", olog.time, time_begin, time_end);
 
             if(olog.time < time_begin || olog.time > time_end){
                 continue;
             }
             total += 1;
-            if (idx < start || idx >= end) {
+            count_pass += 1;
+            if (count_pass < start || count_pass >= end) {
                 continue;
             }
 
@@ -196,7 +197,7 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
             olog.desc = row["desc"].get<std::string>();
             olog.result = row["result"].get<std::string>();
             olog.args = row["args"].get<std::string>();
-            SPDLOG_DEBUG(" ++++++++++++++ log get time:{0} module:{1} type:{2}", olog.time, olog.module_name, olog.type);
+            // SPDLOG_DEBUG(" ------------ log get time:{0} module:{1} type:{2}", olog.time, olog.module_name, olog.type);
             rt_list.push_back(olog);
         }
     }
