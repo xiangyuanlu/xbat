@@ -931,8 +931,8 @@ void handleLcdLanguage(request& req, response& res) {
       res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
       return;
     }else{
-    nConfig.FileChange();
-    nConfig.Save();
+      nConfig.FileChange();
+      nConfig.Save();
     }
 
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();

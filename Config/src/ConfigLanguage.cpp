@@ -31,17 +31,18 @@ string ConfigLanguage::GetLanguage(){
     return tableToml_["language"]["selected"].value_or("zh-CN");
 }
 
-bool ConfigLanguage:: SetLanguage(const string &l){
+bool ConfigLanguage::SetLanguage(const string &l){
     if(lgAll.count(l) == 0) {
+        SPDLOG_ERROR("language toml alternate do not count cur set:{0}", l);
         return false;
     }
-
+    SPDLOG_TRACE("language set:{0}", l);
     auto info = tableToml_["language"].as_table();
     if (info) {
-        SPDLOG_ERROR("aaa find language table");
+        SPDLOG_TRACE("language find");
         info->insert_or_assign("selected", l);
     } else {
-        SPDLOG_ERROR("aaa create language table");
+        SPDLOG_TRACE("language sec not found");
         toml::table tb;
         tb.insert_or_assign("selected", l);
         tableToml_.insert_or_assign("language", tb);

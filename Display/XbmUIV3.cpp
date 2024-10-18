@@ -120,7 +120,8 @@ static const string SUCCESS = "SUCCESS";
 
 // static  ConfigLanguage &language = ConfigLanguage::GetInstance();
 
-static string last_language = "-";
+
+static string last_language = ConfigLanguage::GetInstance().GetLanguage();
 static string dev_state = "-";
 static string alarm_info = "-";
 
@@ -232,6 +233,7 @@ static void RloadLanguage(){
     if(lg_cfg == last_language){
         return;
     }
+    SPDLOG_TRACE("ui language changed from:{0}  to:{1}", lg_cfg, last_language);
     last_language = lg_cfg;
 
     dev_state = language.Get("DEVICE_STATE");
@@ -2060,7 +2062,7 @@ void XbmUIV3::runLoop()
     auto &language = ConfigLanguage::GetInstance();
     while (true)
     {
-        // RloadLanguage();
+        RloadLanguage();
         auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {

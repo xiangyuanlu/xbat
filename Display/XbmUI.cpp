@@ -76,7 +76,7 @@ using namespace Xbat::Config;
 // static string alarm_str =  language.Get("ALARM");
 // static string normal =  language.Get("NORMAL");
 
-static string last_language = "-";
+static string last_language = ConfigLanguage::GetInstance().GetLanguage();
 static string dev_state = "-";
 static string alarm_info = "-";
 
