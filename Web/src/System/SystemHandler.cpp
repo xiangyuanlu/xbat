@@ -451,15 +451,16 @@ void handleUpdateFile(request& req, response& res) {
       return;
     }
 
-    rJs["error_code"] = "00";
-    rJs["error_msg"] = "Succeed";
-  } else {
-    rJs["error_code"] = "99";
-    rJs["error_msg"] = "Failed";
-    op_res = "FAILED";
+    // rJs["error_code"] = "00";
+    // rJs["error_msg"] = "Succeed";
   }
-  OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "UPGRADE", r_addr, "upgrade.tgz", op_res, "", lg);
-  res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+  // else {
+  //   rJs["error_code"] = "99";
+  //   rJs["error_msg"] = "Failed";
+  //   op_res = "FAILED";
+  // }
+  // OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "UPGRADE", r_addr, "upgrade.tgz", op_res, "", lg);
+  // res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
 bool SystemUpdate() {
