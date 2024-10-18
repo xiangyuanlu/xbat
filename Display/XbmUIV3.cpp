@@ -17,6 +17,7 @@
 #include <NorthManager.h>
 #include "fmt/format.h"
 #include <Network.h>
+#include <ConfigLanguageSel.h>
 
 using namespace Xbat;
 using namespace Xbat::Transfer;
@@ -121,7 +122,7 @@ static const string SUCCESS = "SUCCESS";
 // static  ConfigLanguage &language = ConfigLanguage::GetInstance();
 
 
-static string last_language = ConfigLanguage::GetInstance().GetLanguage();
+static string last_language = "-";
 static string dev_state = "-";
 static string alarm_info = "-";
 
@@ -229,11 +230,11 @@ static string cap_check = "-";
 
 static void RloadLanguage(){
     auto &language = ConfigLanguage::GetInstance();
-    string lg_cfg = language.GetLanguage();
+    string lg_cfg = ConfigLanguageSel::GetInstance().GetLanguage();
     if(lg_cfg == last_language){
         return;
     }
-    SPDLOG_TRACE("ui language changed from:{0}  to:{1}", lg_cfg, last_language);
+    SPDLOG_TRACE("ui language changed from:{0}  to:{1}", last_language, lg_cfg);
     last_language = lg_cfg;
 
     dev_state = language.Get("DEVICE_STATE");

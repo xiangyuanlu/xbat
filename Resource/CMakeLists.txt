@@ -22,6 +22,7 @@ cmrc_add_resource_library(
         "toml/language.toml"
         "toml/friend.toml"
         "toml/fliter.toml"
+        "toml/language_sel.toml"
         )
 
 cmrc_add_resource_library(

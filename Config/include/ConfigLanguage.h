@@ -12,8 +12,6 @@ public:
     static ConfigLanguage &GetInstance();
 
 public:
-    string GetLanguage();
-    bool SetLanguage(const string &l);
     string Get(const string &key);
     string Get(const string &language, const string &key);
 

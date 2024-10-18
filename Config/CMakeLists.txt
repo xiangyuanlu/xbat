@@ -20,6 +20,7 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/ConfigNorth.cpp"
         "src/ConfigSOC.cpp"
         "src/ConfigLanguage.cpp"
+        "src/ConfigLanguageSel.cpp"
         "src/ConfigFriend.cpp"
         "src/ConfigFliter.cpp"
         )

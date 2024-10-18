@@ -1,0 +1,4 @@
+alternate = ["zh-CN", "en"]
+
+[language]
+    selected = "zh-CN"

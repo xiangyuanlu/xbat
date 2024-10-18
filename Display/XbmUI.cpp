@@ -9,6 +9,7 @@
 #include <ConfigSystem.h>
 #include <UtilTime.h>
 #include <ConfigLanguage.h>
+#include <ConfigLanguageSel.h>
 #include <spdlog/spdlog.h>
 
 using namespace Xbat;
@@ -76,7 +77,7 @@ using namespace Xbat::Config;
 // static string alarm_str =  language.Get("ALARM");
 // static string normal =  language.Get("NORMAL");
 
-static string last_language = ConfigLanguage::GetInstance().GetLanguage();
+static string last_language = "-";
 static string dev_state = "-";
 static string alarm_info = "-";
 
@@ -168,10 +169,11 @@ static string restarting =  "-";
 static void RloadLanguage(){
     ConfigLanguage &language = ConfigLanguage::GetInstance();
 
-    string lg_cfg = language.GetLanguage();
+    string lg_cfg = ConfigLanguageSel::GetInstance().GetLanguage();
     if(lg_cfg == last_language){
         return;
     }
+    SPDLOG_TRACE("ui language changed from:{0}  to:{1}", last_language, lg_cfg);
     last_language = lg_cfg;
 
     dev_state = language.Get("DEVICE_STATE");

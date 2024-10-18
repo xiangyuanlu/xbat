@@ -2,6 +2,7 @@
 #include <ConfigNorth.h>
 #include <ConfigSystem.h>
 #include <ConfigLanguage.h>
+#include <ConfigLanguageSel.h>
 #include <ConfigFriend.h>
 #include <Exec.h>
 #include <G3000Manager.h>
@@ -913,7 +914,7 @@ void handleSystemCancel(request& req, response& res) {
 
 void handleLcdLanguage(request& req, response& res) {
   json rJson;
-    auto& nConfig = ConfigLanguage::GetInstance();
+    auto& nConfig = ConfigLanguageSel::GetInstance();
   if (req.get_method() == "GET") {
     auto lg = nConfig.GetLanguage();
     json js;
