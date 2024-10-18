@@ -349,7 +349,7 @@ string Network::GetMacByName(const string &network_name) {
 int Network::GetStatusByName(const string &network_name) {
   json ipInfo = json::parse(Exec::Run("ip -j addr"));
   if (!ipInfo.is_array()) {
-    return -1;
+    return 0;
   }
   for (auto it : ipInfo) {
     if (!it.contains("ifname") ||
@@ -359,7 +359,7 @@ int Network::GetStatusByName(const string &network_name) {
     }
     return it["operstate"].get<string>() == "UP";
   }
-  return -1;
+  return 0;
 }
 
 tuple<string, string, string, string> Network::GetNetWorkByName(
@@ -428,6 +428,10 @@ SPDLOG_DEBUG("+++++++++++++network in network set name:{0} ip:{1} mask:{2} gw:{3
         netName = "eth1";
       }
     } while (false);
+    //最后的保障
+    if (netName.compare("eth") == 0){
+        netName = "eth0";
+    }
 
     //修改对应文件内容
     string interface = "/etc/network/interfaces_normal";
