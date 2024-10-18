@@ -1125,6 +1125,9 @@ void handleSystemOnline(request& req, response& res) {
                 del_self = false;
                 continue;
               }
+              if(-1 == act){
+                continue;
+              }
               f_vec.push_back(FriendInfo(ip,act,nm,onl,ac));
             // f_vec.push_back(FriendInfo(frd.ip,1,frd.name,frd.online, frd.alarm_count));
             }
