@@ -133,7 +133,7 @@ void OpLog::WriteOpLog(const string &user, const string &module_n, const string 
 }
 
 
-std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt){
+std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page, int32_t size, int32_t &ttl){
     std::list<S_OpLog> rt_list;
     std::string time_begin =  Xbat::Util::UtilTime::TimestampToString(timeGt,0);
     std::string time_end =  Xbat::Util::UtilTime::TimestampToString(timeLt,0);
@@ -164,7 +164,11 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt){
         }
         closedir(dir);
     }
-    int idx = 1;
+
+    int idx = 0;
+    int start = (page - 1) * size;
+    int end = page * size;
+    int total = 0;
     for(auto& f : files){
         string f_path =r_path + f;
         csv::CSVReader reader(f_path);
@@ -177,7 +181,13 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt){
             if(olog.time < time_begin || olog.time > time_end){
                 continue;
             }
-            olog.id = idx ++;
+            total += 1;
+            if (idx < start || idx >= end) {
+                continue;
+            }
+
+            olog.id = idx + 1;
+            idx ++;
             olog.language = row["language"].get<std::string>();
             olog.user = row["user"].get<std::string>();
             olog.module_name = row["module"].get<std::string>();
@@ -190,6 +200,7 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt){
             rt_list.push_back(olog);
         }
     }
+    ttl = total;
     return rt_list;
 }
 

@@ -179,6 +179,9 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     tConfig.SetTimeSyncConfig(ip, autoUpdate);
     if(nowUpdate) {
         string strCmd = "/usr/bin/ntpdate -b "+ ip+" && hwclock -uw";
+        if(0 == access("/proc/net/can",F_OK)){
+            strCmd = "/usr/bin/ntpdate -b "+ ip+" && sudo hwclock -uw";
+        }
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
         lastSyncTime_ = std::chrono::steady_clock::now();

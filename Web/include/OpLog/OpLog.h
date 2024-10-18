@@ -48,7 +48,7 @@ public:
     bool search(json &dataObj);
     bool GetOpLog(S_OpLogResult &result, const std::string &user, const std::string &timeGt, const std::string &timeLt, const std::string &desc, const std::string &orderField, const std::string &orderType, int pageStart, int pageSize, int &resultCount);
 
-    std::list<S_OpLog> GetOpLog(int64_t timeGt, int64_t timeLt);
+    std::list<S_OpLog> GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page, int32_t size, int32_t &ttl);
 
 
 private:

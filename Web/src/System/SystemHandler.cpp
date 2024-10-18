@@ -1645,6 +1645,9 @@ void handleSystemOpRecord(request& req, response& res) {
   json rJson;
   int64_t time_start = req.get_query_value<int32_t>("time_start");
   int64_t time_end = req.get_query_value<int32_t>("time_end");
+  int32_t page = req.get_query_value<int32_t>("page");
+  int32_t size = req.get_query_value<int32_t>("size");
+
   if (time_start >= time_end) {
       rJson["error_code"] = "99";
       rJson["error_msg"] = "time param error";
@@ -1655,7 +1658,8 @@ void handleSystemOpRecord(request& req, response& res) {
   auto& language = ConfigLanguage::GetInstance();
 
   json res_arr = json::array();
-  auto oplogs = OpLog::GetInstance().GetOpLog(time_start, time_end);
+  int tt  = 0;
+  auto oplogs = OpLog::GetInstance().GetOpLog(time_start, time_end, page, size, tt);
   for (auto &oplog : oplogs){
     json js_obj;
 
@@ -1671,6 +1675,7 @@ void handleSystemOpRecord(request& req, response& res) {
   }
 
   rJson["records"] = res_arr;
+  rJson["total"] = tt;
   rJson["error_code"] = "00";
   rJson["error_msg"] = "Succeed";
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
