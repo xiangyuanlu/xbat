@@ -1464,6 +1464,9 @@ void getRoute(request &req, response &res) {
 
   auto routes = Network::GetRoutes();
   for (auto &r : routes) {
+    if("0.0.0.0" == r.dest || "0.0.0.0" == r.gway){
+      continue;
+    }
     json js;
     js["Destination"] = r.dest;
     js["Gateway"] = r.gway;
