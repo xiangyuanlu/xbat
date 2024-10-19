@@ -1412,16 +1412,23 @@ void setNetwork(request &req, response &res) {
     if (sInterfaceId == "" || address == "" || netmask == "") {
       rJs["error_code"] = "-1";
       rJs["error_msg"] = "Failed";
-      res.set_status_and_content(status_type::ok, rJs.dump(),
-                                 req_content_type::json);
+      res.set_status_and_content(status_type::ok, rJs.dump(),  req_content_type::json);
       return;
     }
-    if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
-      rJs["error_code"] = "00";
-      rJs["error_msg"] = "Okay";
-      res.set_status_and_content(status_type::ok, rJs.dump(),
-                                 req_content_type::json);
-      return;
+    if(0 == access("/proc/net/can",F_OK)){
+      if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Okay";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+      }
+    }else{
+      if (Network::SetNetwork(address, netmask, gateway)) {
+        rJs["error_code"] = "00";
+        rJs["error_msg"] = "Okay";
+        res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+        return;
+      }
     }
   } catch (const std::exception &e) {
   }
