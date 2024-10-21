@@ -1629,8 +1629,10 @@ void handleStorageSetting(request& req, response& res) {
       if(body.end() !=  body.find("set")){
           json body_set = body["set"];
           string pos_dis = body_set["pos"].get<string>();
-          int cycle_dis = body_set["cycle_d"].get<int>();
-          int cycle_ch = body_set["cycle_c"].get<int>();
+          // int cycle_dis = body_set["cycle_d"].get<int>();
+          // int cycle_ch = body_set["cycle_c"].get<int>();
+          int cycle_dis = body_set["cycle_c"].get<int>();
+          int cycle_ch = body_set["cycle_d"].get<int>();
           sys_cfg.SetHistoryInfo(cycle_ch * 60, cycle_dis *60, pos_dis);
           HistoryDataManager::GetInstance().RealoadParam();
       }
@@ -1645,8 +1647,10 @@ void handleStorageSetting(request& req, response& res) {
       auto [hisStatus, PeriodTime, DCPeriodTime] = sys_cfg.GetHistoryInfo();
       json setjs;
       setjs["pos"] = sys_cfg.GetHistoryPos();;
-      setjs["cycle_d"] = DCPeriodTime / 60; //s -> min
-      setjs["cycle_c"] = PeriodTime / 60;
+      // setjs["cycle_d"] = DCPeriodTime / 60; //s -> min
+      // setjs["cycle_c"] = PeriodTime / 60;
+      setjs["cycle_d"] = PeriodTime / 60; //s -> min
+      setjs["cycle_c"] = DCPeriodTime / 60;
       rJson["set"] = setjs;
   }
 
