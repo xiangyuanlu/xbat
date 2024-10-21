@@ -183,10 +183,13 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
             }
             total += 1;
             count_pass += 1;
-            if (count_pass < start || count_pass >= end) {
+            // if (count_pass < start || count_pass >= end) {
+            //     continue;
+            // }
+
+            if (count_pass < start+1 || count_pass > end) {
                 continue;
             }
-
             olog.id = idx + 1;
             idx ++;
             olog.language = row["language"].get<std::string>();
