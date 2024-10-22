@@ -244,6 +244,7 @@ ST_CAP_CHECK = "核容自检"
 ST_CAP_DISCHARGE = "核容放电"
 ST_CAP_WAIT = "等待补充"
 ST_CAP_CHARGE = "核容充电"
+MANUAL_XBUS_RTEST = "手动测内组"
 
 [en]
 V = "Voltage"
@@ -485,3 +486,4 @@ ST_CAP_CHECK = "cap check"
 ST_CAP_DISCHARGE = "cap discharge"
 ST_CAP_WAIT = "cap wait"
 ST_CAP_CHARGE = "cap charge"
+MANUAL_XBUS_RTEST = "R Test Manual"

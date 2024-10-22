@@ -129,7 +129,11 @@ void OpLog::WriteOpLog(const string &user, const string &module_n, const string 
         SPDLOG_INFO("creat new oplog file:{0}",rcd_file_);
         writter << std::vector<std::string>({"user", "module", "type", "ip", "desc", "result","args","time","language"});
     }
-    writter << std::make_tuple(user, module_n,type, ip, desc, result,args, Xbat::Util::UtilTime::TimestampToString(tm_s,0), lg);
+    string lg_save = lg;
+    if("zh-CN" != lg && "en" != lg){
+        lg_save = "zh-CN";
+    }
+    writter << std::make_tuple(user, module_n,type, ip, desc, result,args, Xbat::Util::UtilTime::TimestampToString(tm_s,0), lg_save);
 }
 
 
@@ -193,6 +197,9 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
             olog.id = idx + 1;
             idx ++;
             olog.language = row["language"].get<std::string>();
+            if("zh-CN" != olog.language && "en" != olog.language){
+                olog.language = "zh-CN";
+            }
             olog.user = row["user"].get<std::string>();
             olog.module_name = row["module"].get<std::string>();
             olog.type = row["type"].get<std::string>();

@@ -30,7 +30,11 @@ string ConfigLanguage::Get(const string &language, const string &key){
         if("lcd" == language){
             return Get(key);
         }else{
-            return tableToml_[language][key].value_or(key);
+            string lg_sel = language;
+            if("en" != lg_sel && "zh-CN" != lg_sel){
+                lg_sel = "zh-CN";
+            }
+            return tableToml_[lg_sel][key].value_or(key);
         }
     }
 }
