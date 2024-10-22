@@ -270,6 +270,31 @@ std::list<DischargeInfo> DischargeManager::GetHistory(int group, int sTime, int 
   return ret;
 }
 
+
+    // int start = (page - 1) * size;
+    // int end = page * size;
+    // int total = 0;
+    // for(auto& f : files){
+    //     string f_path =r_path + f;
+    //     csv::CSVReader reader(f_path);
+    //     // SPDLOG_DEBUG(" +++ bytes order module:{0}", reader.utf8_bom());
+    //     for(auto& row : reader) {
+    //         S_OpLog olog;
+    //         olog.time = row["time"].get<std::string>();
+
+    //         if(olog.time < time_begin || olog.time > time_end){
+    //             continue;
+    //         }
+    //         total += 1;
+    //         count_pass += 1;
+    //         // if (count_pass < start || count_pass >= end) {
+    //         //     continue;
+    //         // }
+
+    //         if (count_pass < start+1 || count_pass > end) {
+    //             continue;
+    //         }
+
 json DischargeManager::GetJson(int group, int size, int num, int64_t sTime, int64_t eTime){
   json js;
   json jsList = json::array();
@@ -285,18 +310,41 @@ json DischargeManager::GetJson(int group, int size, int num, int64_t sTime, int6
     return js;
   }
 
-  int iCount = 0;
+  int total =0;
+  int c_pass = 0;
   int index = 0;
   int start = (num - 1) * size;
   int end = num * size;
-  if(eTime > sTime){
+  // if(eTime > sTime){
+  //   for (auto &item : discharges_[group]) {
+  //     if ((sTime > 0 && item.stopTime_ < sTime) ||
+  //         (eTime > 0 && item.startTime_ > eTime)) {
+  //       continue;
+  //     }
+  //     total += 1;
+  //     c_pass += 1;
+  //     if (c_pass < start +1 || c_pass > end) {
+  //       continue;
+  //     }
+  //     json js;
+  //     js["id"] = index++;
+  //     js["group"] = item.group_;
+  //     js["start_time"] = item.startTime_;
+  //     js["stop_time"] = item.stopTime_;
+  //     js["sustain"] = item.sustain_;
+  //     js["depth"] = item.disDepth_;
+  //     jsList.push_back(js);
+  //   }
+  // }
+  if((sTime > 0) && (eTime > sTime)){
     for (auto &item : discharges_[group]) {
-      if ((sTime > 0 && item.stopTime_ < sTime) ||
-          (eTime > 0 && item.startTime_ > eTime)) {
+      if ((item.stopTime_ < sTime) || (item.stopTime_ > eTime) ||
+          (item.startTime_ < sTime) || (item.startTime_ > eTime)) {
         continue;
       }
-      iCount++;
-      if (iCount <= start || iCount > end) {
+      total += 1;
+      c_pass += 1;
+      if (c_pass < start +1 || c_pass > end) {
         continue;
       }
       json js;
@@ -310,7 +358,7 @@ json DischargeManager::GetJson(int group, int size, int num, int64_t sTime, int6
     }
   }
   js["list"] = jsList;
-  js["total"] = index;
+  js["total"] = total;
   return js;
 }
 
