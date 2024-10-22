@@ -216,8 +216,19 @@ CapCheckStates StateFrontDischarge::Do(){
     if(true == abort_){
         return AbortAction();
     }
-    if( fabs(current_ai) < 29 || fabs(current_ai) > 31){
-        SPDLOG_INFO("------------------> FRONT_DISCHARGE -> IDLE current_ai illegal value:{0} range[29,31]",current_ai);
+
+
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE gno:{0} group get nullptr", gno);
+        return ActionAfterFailure();
+    }
+    auto ginfo = group->GetGroupInfo();
+    float cur_range = ginfo.cur_range;
+
+    float i_dff_allow = 0.01 * cur_range;
+    if( fabs(current_ai) < (30 - i_dff_allow)  || fabs(current_ai) > (30 + i_dff_allow)){
+        SPDLOG_INFO("------------------> FRONT_DISCHARGE -> IDLE current_ai illegal value:{0} range[{1},{2}]",current_ai,30 - i_dff_allow, 30 + i_dff_allow);
         return ActionAfterFailure();
     }
     SPDLOG_INFO("------------> state switch to CAP_DISCHARGE");
