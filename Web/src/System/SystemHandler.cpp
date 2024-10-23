@@ -686,7 +686,7 @@ void handleEnvData(request& req, response& res) {
     jsData["ai1"] = nul;
     jsData["ai2"] = nul;
     if(ai1 > -99998) {
-      if(0 == bl_en){
+      if(1 == bl_en){
         jsData["ai1"] = ai1;
       }else{
         jsData["ai2"] = ai1;
@@ -816,13 +816,12 @@ void HandleSystemBackup(request& req, response& res) {
   cmd = "cd " + downloadPath + " && tar -czf " + fileDir + " Config";
   system(cmd.c_str());
 
-  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
-  std::string r_addr = r_host.substr(0, r_host.find(":"));
-  auto lgv = req.get_header_value("Accept-language");
-  std::string lg = {lgv.begin(), lgv.end()};
-  auto& language = ConfigLanguage::GetInstance();
-  OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "BACKUP", r_addr, "BACKUP_DOWNLOAD", "成功", "",lg);
-
+  // string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+  // std::string r_addr = r_host.substr(0, r_host.find(":"));
+  // auto lgv = req.get_header_value("Accept-language");
+  // std::string lg = {lgv.begin(), lgv.end()};
+  // auto& language = ConfigLanguage::GetInstance();
+  // OpLog::GetInstance().WriteOpLog("admin", "SYS_MANAGE", "BACKUP", r_addr, "BACKUP_DOWNLOAD", "成功", "",lg);
 }
 
 void handleSystemImport(request& req, response& res) {
