@@ -355,6 +355,10 @@ string ConfigSystem::GetHistoryFilePath() {
     string path_pre = CurrentDir();
     if("TF" == GetHistoryPos()){
         path_pre = "/media/mmcblk0";
+        if(0 == access("/proc/net/can",F_OK)){
+            string cmd = "sudo chown xbrother:xbrother /media/mmcblk0";
+            system(cmd.c_str());
+        }
     }
     if (path == "") {
         path = path_pre + "/Data/HistoryData";
