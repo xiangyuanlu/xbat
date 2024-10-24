@@ -568,6 +568,9 @@ string G3000Manager::StorageFormat() {
         return result;
     }
 
+    string chown_cmd = "chown xbrother:xbrother /media/mmcblk0";
+    Xbat::Util::Exec::Run(chown_cmd);
+
     return result;
 }
 
