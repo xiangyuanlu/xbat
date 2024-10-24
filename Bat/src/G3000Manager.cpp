@@ -547,29 +547,33 @@ json G3000Manager::GetStorageInfo() {
 
 string G3000Manager::StorageFormat() {
     // unmount
-    string umount_cmd = "umount /dev/mmcblk*";
-    string result = Xbat::Util::Exec::Run(umount_cmd);
+    string umount_cmd = "umount /dev/mmcblk* 2>&1";
+    string result = Xbat::Util::Exec::RunRet(umount_cmd);
+    SPDLOG_TRACE("format umount /dev/mmcblk* ret:{0}", result);
+
     if(!result.empty()){
         return result;
     }
 
-    string mkfs_cmd = "mkfs.ext4 /dev/mmcblk*";
-    result = Xbat::Util::Exec::Run(mkfs_cmd);
+    string mkfs_cmd = "mkfs.ext4 /dev/mmcblk* 2>&1";
+    result = Xbat::Util::Exec::RunRet(mkfs_cmd);
+    SPDLOG_TRACE("format mkfs.ext4 /dev/mmcblk* ret:{0}", result);
+
     if(string::npos != result.find("uperblocks and filesystem accounting information: done")){
         return result;
     }
 
-    string mkdir_cmd = "mkdir -p /media/mmcblk0";
-    result = Xbat::Util::Exec::Run(mkdir_cmd);
+    string mkdir_cmd = "mkdir -p /media/mmcblk0 2>&1";
+    result = Xbat::Util::Exec::RunRet(mkdir_cmd);
 
-    string mount_cmd = "mount /dev/mmcblk0 /media/mmcblk0";
-    result = Xbat::Util::Exec::Run(mount_cmd);
+    string mount_cmd = "mount /dev/mmcblk0 /media/mmcblk0 2>&1";
+    result = Xbat::Util::Exec::RunRet(mount_cmd);
      if(!result.empty()){
         return result;
     }
 
     string chown_cmd = "chown xbrother:xbrother /media/mmcblk0";
-    Xbat::Util::Exec::Run(chown_cmd);
+    Xbat::Util::Exec::RunRet(chown_cmd);
 
     return result;
 }

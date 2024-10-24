@@ -1600,8 +1600,8 @@ void handleStorageFormat(request& req, response& res) {
   auto& gMng = G3000Manager::GetInstance();
   std::string result = gMng.StorageFormat();
 
-  SPDLOG_INFO("storage format resule:{0}", result);
   if(result.empty()) {
+    HistoryDataManager::GetInstance().RealoadParam();
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
   }else{
