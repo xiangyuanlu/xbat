@@ -391,8 +391,8 @@ CapCheckStates StateK::Do(){
 
     CapacityCheck::GetInstance().GetCheckInfo().r_k1 =fabs((v_bus - v_charge_out) / i_diff);
     SPDLOG_TRACE("measure i:{0}  v_bus:{1}  v_charge_out:{2}", current_ai, v_bus, v_charge_out);
-    if(fabs(v_bus - v_charge_out) > 0.1||  0 != AlarmManager::GetInstance().GetAlarmSize()){
-        SPDLOG_ERROR("------------------> K1K2 -> IDLE because of v_bus:{0} - v_charge_out:{1} > 0.1");
+    if(fabs(v_bus - v_charge_out) > 0.2||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        SPDLOG_ERROR("------------------> K1K2 -> IDLE because of v_bus:{0} - v_charge_out:{1} > 0.2", v_bus, v_charge_out);
         return ActionAfterFailure();
     }else{
         CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "正常";
