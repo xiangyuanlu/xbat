@@ -1761,6 +1761,7 @@ void CapacityCheck::EmergencyButton(){
     }
     count++;
     if(count > 5){
+      SPDLOG_INFO("EmergencyButton StopCheck gno:{0}", group_no_);
       StopCheck(group_no_);
       count = 0;
     }

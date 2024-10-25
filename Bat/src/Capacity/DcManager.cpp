@@ -592,10 +592,12 @@ void DcManager::StartDetect(){
                     std::lock_guard<std::mutex> lk(mtx_chs_);
                     SPDLOG_INFO("charge dcdc, add:{0} type:{1}", add, type);
                     charge_dcdcs_[add] = dc;
+                    ch_count_ += 1;
                 }else if(DC_DISCHARGE_TYPE == type){
                     std::lock_guard<std::mutex> lk(mtx_dischs_);
                     SPDLOG_INFO("discharge dcdc, add:{0} type:{1}", add, type);
                     discharge_dcdcs_[add] = dc;
+                    dc_count_ += 1;
                 }
             }else{
                 return;
@@ -1148,19 +1150,7 @@ bool DcManager::SwitchRoom(uint8_t v, bool isSync){
 }
 
 tuple<int,int> DcManager::GetDcCount(){
-
-    int c_size = 0;
-    int d_size = 0;
-    {
-        std::lock_guard<std::mutex> lk(mtx_chs_);
-        c_size = charge_dcdcs_.size();
-    }
-    {
-        std::lock_guard<std::mutex> lk(mtx_dischs_);
-        d_size = charge_dcdcs_.size();
-    }
-
-    return {c_size, d_size};
+    return {ch_count_, dc_count_};
 }
 
 

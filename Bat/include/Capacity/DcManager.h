@@ -156,6 +156,8 @@ private:
     std::unordered_map<int, shared_ptr<CanDCDC>> discharge_dcdcs_;
     std::atomic<bool> running_ = true;
     std::vector<std::thread> threads_;
+    std::atomic<int> dc_count_ = 0;
+    std::atomic<int> ch_count_ = 0;
 };
 }
 }
