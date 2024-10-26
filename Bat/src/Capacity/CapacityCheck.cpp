@@ -83,7 +83,7 @@ void CapacityCheck::InitTelemetry() {
     MetricManager::GetInstance().AddTelemetry(telem);
 
     AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[0].check_status, 1);
+      return make_shared<Metric>(check_info_[0].charge_status, 1);
     });
 
     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
@@ -1562,7 +1562,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
 
     std::string cont_str = conjs.dump();
     std::shared_ptr<Capacity::Event> evt = std::make_shared<Capacity::Event>(Capacity::Event{"uuid", res_id,7,3,life_cycle, 10,
-      "dtdl:event:message:LeadAcidBattery:CapacityVerificationReport;1", cont_str});
+      "dtdl:event:info:LeadAcidBattery:CapacityVerificationReport;1", cont_str});
       SPDLOG_INFO("cap_check event construct");
       SPDLOG_INFO("++++++ cap_check_event group_cnt:{0}  len:{1}  event_str:{2}",cnt, cont_str.length() , cont_str);
       MetricManager::GetInstance().PushEvent(evt);
