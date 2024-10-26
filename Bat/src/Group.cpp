@@ -1149,7 +1149,7 @@ void Group::CalGroupI() {
   if((c1 + c2 > 0) && ( 0 == groupIndex_ || 1 == groupIndex_ )){
     groupIValue_ = Capacity::Tool::MeasureCurrentAi(groupIndex_);
     groupILoad_ = iMsValue;
-    SPDLOG_DEBUG(" ++++++ group_i_test i_group  group:{0}  i_ai:{1}  i_sensor:{2}",groupIndex_, groupIValue_, iMsValue);
+    // SPDLOG_DEBUG(" ++++++ group_i_test i_group  group:{0}  i_ai:{1}  i_sensor:{2}",groupIndex_, groupIValue_, iMsValue);
   }else{
     groupIValue_ = iMsValue;
   }
