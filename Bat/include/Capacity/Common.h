@@ -97,6 +97,7 @@ struct CapCheckInfo{
     //     STATUS_BIND_ERROR = 1 << 9,
     // };
 
+    const int TIMEOUT_1000 = 1000;
     const int TIMEOUT_500 = 500;
     const int TIMEOUT_400 = 400;
     const int TIMEOUT_300 = 300;
