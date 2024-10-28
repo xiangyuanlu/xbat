@@ -1957,7 +1957,7 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["v_bus"] = info.v_bus;
             groupJson["soh"] =  info.soh;
             groupJson["i_load"] = info.i_load;
-            groupJson["error"] = info.check_failed_str;
+            groupJson["error"] = Capacity::CapCheckFailedName[info.check_failed];
             //
             int g_c_s = group->GetGroupChargeStatus();
             switch (g_c_s){

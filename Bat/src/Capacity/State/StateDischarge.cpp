@@ -422,7 +422,7 @@ CapCheckStates StateDischarge::AbortAction(){
     ExitAction();
     abort_ = false;
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+    // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().ConsCompleteEvent();

@@ -434,7 +434,7 @@ void StateK::Reset(){
 CapCheckStates StateK::ActionAfterFailure(){
     SPDLOG_INFO("------------------> K1K2 -> IDLE check failed");
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
+    // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
     time_t now = time(NULL);
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
@@ -459,7 +459,7 @@ CapCheckStates StateK::ActionAfterFailure(){
 CapCheckStates StateK::AbortAction(){
     SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+    // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
     time_t now = time(NULL);
     if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
         CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
