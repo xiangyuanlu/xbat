@@ -130,6 +130,9 @@ void CapacityCheck::InitTelemetry() {
       AddTelemetry(pid, "1_10011_0", "组1组电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].v_group, 1);
     });
+      AddTelemetry(pid, "1_10012_0", "组1组电流", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].i_group, 1);
+    });
       AddTelemetry(pid, "1_10013_0", "组1在线端电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].v_bus, 1);
     });
@@ -776,6 +779,9 @@ void CapacityCheck::InitTelemetry() {
     });
       AddTelemetry(pid, "1_20011_0", "组2组电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].v_group, 1);
+    });
+      AddTelemetry(pid, "1_20012_0", "组2组电流", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].i_group, 1);
     });
       AddTelemetry(pid, "1_20013_0", "组2在线端电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].v_bus, 1);
