@@ -18,6 +18,9 @@ CapCheckStates StateFrontDischarge::Do(){
     Config::ConfigGpio::GetInstance().Set(dos);
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::CAP_PRE_DISCHARGE;
 
+    CheckParam c_param =  CapacityCheck::GetInstance().GetParam(gno);
+    float i_out_dest = c_param.i_discharge;
+    float i_param_dis = c_param.i_discharge;
     //close
     // SPDLOG_INFO("+++ discharge in & out");
     // bool ret_2 = dcm.CloseDischargeIn();
@@ -36,8 +39,8 @@ CapCheckStates StateFrontDischarge::Do(){
     //放电模块默认开关机及默认电压限制设置已在探测阶段完成.此处不需要再设置
 
     //20A恒流输出
-    SPDLOG_INFO("+++ set discharge out i:{0}", 30);
-    bool ret = dcm.SetDischargeCurrentOut(30);
+    SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
+    bool ret = dcm.SetDischargeCurrentOut(i_out_dest);
     if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set discharge out i rsp null");
         return ActionAfterFailure();
@@ -97,7 +100,6 @@ CapCheckStates StateFrontDischarge::Do(){
         return AbortAction();
     }
 
-    float i_out_dest = 25;
     SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
     ret = dcm.SetDischargeCurrentOut(i_out_dest);
     if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
@@ -172,7 +174,7 @@ CapCheckStates StateFrontDischarge::Do(){
         SPDLOG_INFO("query current_ai:{0}", current_ai);
         CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
 
-        if(current_ai > -29){
+        if(current_ai > -(i_param_dis-1)){
             i_out_dest = i_out_dest + 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
@@ -181,7 +183,7 @@ CapCheckStates StateFrontDischarge::Do(){
                 return ActionAfterFailure();
             }
             std::this_thread::sleep_for(2000ms);         
-        }else if(current_ai < -31){
+        }else if(current_ai < -(i_param_dis+1)){
             i_out_dest = i_out_dest - 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
@@ -227,8 +229,8 @@ CapCheckStates StateFrontDischarge::Do(){
     float cur_range = ginfo.cur_range;
 
     float i_dff_allow = 0.01 * cur_range;
-    if( fabs(current_ai) < (30 - i_dff_allow)  || fabs(current_ai) > (30 + i_dff_allow)){
-        SPDLOG_INFO("------------------> FRONT_DISCHARGE -> IDLE current_ai illegal value:{0} range[{1},{2}]",current_ai,30 - i_dff_allow, 30 + i_dff_allow);
+    if( fabs(current_ai) < (i_param_dis - i_dff_allow)  || fabs(current_ai) > (i_param_dis + i_dff_allow)){
+        SPDLOG_INFO("------------------> FRONT_DISCHARGE -> IDLE current_ai illegal value:{0} range[{1},{2}]",current_ai,i_param_dis - i_dff_allow, i_param_dis + i_dff_allow);
         return ActionAfterFailure();
     }
     SPDLOG_INFO("------------> state switch to CAP_DISCHARGE");
