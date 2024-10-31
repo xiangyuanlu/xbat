@@ -252,9 +252,21 @@ DebugStep();
             tm_i_drop_b = tm_i_drop_e - 10;
         }
         SPDLOG_INFO("+++ query i_2:{0}  i_3:{1}  ai:{2}  i_dest:{3}  i_range:{4}", i_2, i_3,current_ai, i_dis, cur_range);
+        //负载异常
+        if(0.0 == i_3_last){
+            i_3_last = i_3;
+        }
+        //负载异常 3A/s
+        if(((i_3 - i_3_last)/(tm_i_drop_e - tm_i_drop_b)) > 3){ 
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::LOAD_ILL;
+            CapacityCheck::GetInstance().Invalidate(0);
+            SPDLOG_ERROR("load ill  i_3_last:{0} i_3:{1}", i_3_last, i_3);
+            return CapCheckStates::CAP_CHARGE;
+        }
+        i_3_last = i_3;
         //市电掉电,
         // if((fabs(fabs(current_ai) - fabs(i_3)) > cur_range * 0.1)   || (fabs((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
-        if(fabs(fabs(current_ai) - fabs(i_3)) > cur_range * 0.1){
+        if((fabs(current_ai) > fabs(i_3)) &&( fabs( i_3) > 5)){
             SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
@@ -275,17 +287,7 @@ DebugStep();
             return CapCheckStates::IDLE;
             //退回在线放电
         }
-        if(0.0 == i_3_last){
-            i_3_last = i_3;
-        }
-        //负载异常 3A/s
-        if(((i_3 - i_3_last)/(tm_i_drop_e - tm_i_drop_b)) > 3){ 
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::LOAD_ILL;
-            CapacityCheck::GetInstance().Invalidate(0);
-            SPDLOG_ERROR("load ill  i_3_last:{0} i_3:{1}", i_3_last, i_3);
-            return CapCheckStates::CAP_CHARGE;
-        }
-        i_3_last = i_3;
+
         last_ai = current_ai;
         tm_i_drop_b = tm_i_drop_e;
         //TODO 表格7-5
