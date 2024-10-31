@@ -85,11 +85,11 @@ void HistoryDataManager::CompressData() {
         }
         compress_file.Sync();
         compress_file.Close();
-        SPDLOG_DEBUG("Save data, date:{0} len:{1}", date, len);
+        // SPDLOG_DEBUG("Save data, date:{0} len:{1}", date, len);
     };
     std::unique_ptr<char[]> buf_ptr(new char[BuffLen_]);
     NormalBuf_ = buf_ptr.get();
-    SPDLOG_DEBUG("Save history data start");
+    // SPDLOG_DEBUG("Save history data start");
     memset(NormalBuf_, 0, BuffLen_);
     int index = 0;
     int date_code = 0;
@@ -136,11 +136,10 @@ void HistoryDataManager::CompressData() {
         saveFile(date_code, index);
     }
 
-    SPDLOG_DEBUG("Save history data end");
+    // SPDLOG_DEBUG("Save history data end");
 }
 
 string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList) {
-    SPDLOG_DEBUG("SearchRecData start");
     string jsonStr = R"({"error_code":"00","error_msg":"Succeed","data":{")";
     if (dataType <= 1) {
         jsonStr += R"(group_list":[)";
@@ -289,13 +288,11 @@ string HistoryDataManager::SearchRecData(int startTime, int endTime, int dataTyp
         delete []pFileBase;
     }
     jsonStr += R"(]}})";
-    SPDLOG_DEBUG("SearchRecData end");
     return jsonStr;
 }
 
 bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType, std::list<std::pair<int, int>> &spotList,
                                        map<int, map<int, float>> &dataMap) {
-    SPDLOG_DEBUG("SearchRecData start");
     list<string> file_paths;
     ScanDir(startTime, endTime, file_paths);
     if (file_paths.empty()) {
@@ -429,14 +426,12 @@ bool HistoryDataManager::SearchRecData(int startTime, int endTime, int dataType,
         delete []pFileBase;
     }
 
-    SPDLOG_DEBUG("SearchRecData end");
     return true;
 }
 
 
 bool HistoryDataManager::ScanDir(int startTime, int endTime, std::list<std::string> &files) {
     struct stat s;
-    SPDLOG_ERROR("storage_test path:{0}", FilePath_);
     lstat(FilePath_.c_str(),&s);
     if(!S_ISDIR(s.st_mode)){
         SPDLOG_ERROR("Path is not dir, path={0}", FilePath_.c_str());
