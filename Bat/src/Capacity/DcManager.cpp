@@ -314,7 +314,7 @@ DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
     data[2] = tmp;
 
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, I_OUT_SET, data, 4);
-    auto rsp = req->Wait(TIMEOUT_500);
+    auto rsp = req->Wait(TIMEOUT_1000);
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
