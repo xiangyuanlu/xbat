@@ -339,7 +339,7 @@ static void RloadLanguage(){
     st_cap_discharge =  language.Get("ST_CAP_DISCHARGE");
     st_cap_wait =  language.Get("ST_CAP_WAIT");
     st_cap_charge =  language.Get("ST_CAP_CHARGE");
-    st_cap_charge =  language.Get("CAP_CHECK");
+    cap_check =  language.Get("CAP_CHECK");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
