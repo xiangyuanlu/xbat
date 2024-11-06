@@ -161,23 +161,23 @@ CapCheckStates StateChargeConstI::Do(){
         float i_2 = dcm.GetDischargeCurrentOut();
 
         SPDLOG_INFO("+++ i_2:{0}  i_3:{1}  current_ai:{2}", i_2, i_3, current_ai);
-        //power loss
-        if(current_ai < 0){
-            SPDLOG_INFO("------------> CAP_CHARGE -> idle because power loss i_3:{0}  ai:{1}", i_3, current_ai);
-            dcm.CloseChargeOut();
-            std::this_thread::sleep_for(100ms);
-            dcm.CloseChargeIn();
-            std::this_thread::sleep_for(100ms);
+        // //power loss
+        // if(current_ai < 0){
+        //     SPDLOG_INFO("------------> CAP_CHARGE -> idle because power loss i_3:{0}  ai:{1}", i_3, current_ai);
+        //     dcm.CloseChargeOut();
+        //     std::this_thread::sleep_for(100ms);
+        //     dcm.CloseChargeIn();
+        //     std::this_thread::sleep_for(100ms);
 
-            Config::IoBody do1{"DO1_OUT",0};
-            vector<Config::IoBody> dos{do1};
-            Config::ConfigGpio::GetInstance().Set(dos);
-            SPDLOG_INFO("+++ set DO1_OUT to 0");
-            // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
-            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
-            return CapCheckStates::IDLE;
-        }
+        //     Config::IoBody do1{"DO1_OUT",0};
+        //     vector<Config::IoBody> dos{do1};
+        //     Config::ConfigGpio::GetInstance().Set(dos);
+        //     SPDLOG_INFO("+++ set DO1_OUT to 0");
+        //     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+        //     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+        //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+        //     return CapCheckStates::IDLE;
+        // }
 
         SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可

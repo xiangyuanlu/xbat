@@ -153,22 +153,22 @@ CapCheckStates StateChargeSmall::Do(){
 
         SPDLOG_INFO("+++ current_ai:{0}", current_ai);
         //power loss
-        if(current_ai < 0){
-            SPDLOG_INFO("------------> CAP_CHARGE -> idle because power loss ai:{0}", current_ai);
-            dcm.CloseChargeOut();
-            std::this_thread::sleep_for(100ms);
-            dcm.CloseChargeIn();
-            std::this_thread::sleep_for(100ms);
+        // if(current_ai < 0){
+        //     SPDLOG_INFO("------------> CAP_CHARGE -> idle because power loss ai:{0}", current_ai);
+        //     dcm.CloseChargeOut();
+        //     std::this_thread::sleep_for(100ms);
+        //     dcm.CloseChargeIn();
+        //     std::this_thread::sleep_for(100ms);
 
-            Config::IoBody do1{"DO1_OUT",0};
-            vector<Config::IoBody> dos{do1};
-            Config::ConfigGpio::GetInstance().Set(dos);
-            SPDLOG_INFO("+++ set DO1_OUT to 0");
-            // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
-            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
-            return CapCheckStates::IDLE;
-        }
+        //     Config::IoBody do1{"DO1_OUT",0};
+        //     vector<Config::IoBody> dos{do1};
+        //     Config::ConfigGpio::GetInstance().Set(dos);
+        //     SPDLOG_INFO("+++ set DO1_OUT to 0");
+        //     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
+        //     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+        //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+        //     return CapCheckStates::IDLE;
+        // }
 
     }
 

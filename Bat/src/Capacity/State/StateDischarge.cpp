@@ -44,22 +44,23 @@ CapCheckStates StateDischarge::Do(){
     std::this_thread::sleep_for(100ms);
     
     DebugStep();
-    SPDLOG_INFO("+++ set discharge out i:{0}", i_next);
-    bool ret = dcm.SetDischargeCurrentOut(i_next);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
-        SPDLOG_ERROR("------------------> Discharge -> charge set charge out i rsp null");
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
-        return ActionAfterFailure();
-    }
+    bool ret = false;
+    // SPDLOG_INFO("+++ set discharge out i:{0}", i_next);
+    // bool ret = dcm.SetDischargeCurrentOut(i_next);
+    // if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    //     SPDLOG_ERROR("------------------> Discharge -> charge set charge out i rsp null");
+    //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
+    //     return ActionAfterFailure();
+    // }
 
-    std::this_thread::sleep_for(1000ms);
-    SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
-    ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
-        SPDLOG_INFO("set discharge out vol return false jump to charge wait");
-        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
-        return ActionAfterFailure();
-    }
+    // std::this_thread::sleep_for(1000ms);
+    // SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
+    // ret = dcm.SetDischargeVolOut(v_bus + 1);
+    // if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    //     SPDLOG_INFO("set discharge out vol return false jump to charge wait");
+    //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
+    //     return ActionAfterFailure();
+    // }
     // std::this_thread::sleep_for(20000ms);
     for (int i = 0; i < 5; i++){ 
         bool ret_5 = dcm.QueryTemp();
@@ -266,27 +267,27 @@ DebugStep();
         i_3_last = i_3;
         //市电掉电,
         // if((fabs(fabs(current_ai) - fabs(i_3)) > cur_range * 0.1)   || (fabs((current_ai - last_ai)/(tm_i_drop_e - tm_i_drop_b)) >= 3)){
-        if((fabs(current_ai) > fabs(i_3)) &&( fabs( i_3) > 5)){
-            SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
-            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
-            CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
-            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
-            RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
-            RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
-            CapacityCheck::GetInstance().Invalidate(0);
-            CapacityCheck::GetInstance().ConsCompleteEvent();
-            dcm.CloseDischargeOut();
-            std::this_thread::sleep_for(100ms);
-            dcm.CloseDischargeIn();
+        // if((fabs(current_ai) > fabs(i_3)) &&( fabs( i_3) > 5)){
+        //     SPDLOG_INFO("power loss i_2:{0} i_3:{1}  ai:{2}  last_ai:{3}  t_len:{4}", i_2, i_3, current_ai, last_ai, tm_i_drop_e - tm_i_drop_b);
+        //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+        //     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+        //     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+        //     RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
+        //     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
+        //     CapacityCheck::GetInstance().Invalidate(0);
+        //     CapacityCheck::GetInstance().ConsCompleteEvent();
+        //     dcm.CloseDischargeOut();
+        //     std::this_thread::sleep_for(100ms);
+        //     dcm.CloseDischargeIn();
 
-            Config::IoBody do1{"DO1_OUT",0};
-            vector<Config::IoBody> dos{do1};
-            Config::ConfigGpio::GetInstance().Set(dos);
-            SPDLOG_INFO("+++ set DO1_OUT to 0");
+        //     Config::IoBody do1{"DO1_OUT",0};
+        //     vector<Config::IoBody> dos{do1};
+        //     Config::ConfigGpio::GetInstance().Set(dos);
+        //     SPDLOG_INFO("+++ set DO1_OUT to 0");
 
-            return CapCheckStates::IDLE;
-            //退回在线放电
-        }
+        //     return CapCheckStates::IDLE;
+        //     //退回在线放电
+        // }
 
         last_ai = current_ai;
         tm_i_drop_b = tm_i_drop_e;
