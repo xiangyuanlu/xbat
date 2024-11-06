@@ -47,7 +47,11 @@ class CapacityCheck{
     CapCheckStates GetDestState(int gno = -1);
     ChargeStatus GetChargeStatus(int gno = -1);
     CapCheckStates GetCheckStatus(int gno = -1);
-
+    //call when creat group
+    void InitAllTelemetry();
+    void InitGroup1Telemetry();
+    void InitGroup2Telemetry();
+    void InitCapTelemetry(int gno);
   private:
   //store State, key is CapCheckStates
     unordered_map<CapCheckStates, shared_ptr<StateBiz>,EnumClassHash > states_;
@@ -70,6 +74,8 @@ class CapacityCheck{
     int valuePushMax_;
 //mqttt north
   void InitTelemetry();
+  void InitTelemetryV1();
+
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
                     function<shared_ptr<Metric>()> getter);
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,

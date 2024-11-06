@@ -1002,6 +1002,12 @@ void Group::InitTelemetry() {
         }
         return rc;
       });
+
+      if(0 == access("/proc/net/can",F_OK)){
+        if(0 ==groupIndex_ || 1 == groupIndex_){
+          Capacity::CapacityCheck::GetInstance().InitCapTelemetry(groupIndex_);
+        }
+      }
 }
 
 void Group::AddTelemetry(string pid, string id, string name, string vtype, string unit,

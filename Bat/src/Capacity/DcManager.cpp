@@ -197,13 +197,13 @@ DcOpError CanDCDC::QueryVoltageOut(bool isSync){
     memset(data, 0, 4);
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x01, V_OUT_GET,data, 4);
 
-    auto rsp = req->Wait(TIMEOUT_100);
+    auto rsp = req->Wait(TIMEOUT_1000);
     if(nullptr != rsp){
         v_out = rsp->GetFloat4();;
         return DcOpError::OP_SUCCESS;
     }else{
         can_bus_->RetrySync(req);
-        rsp = req->Wait(TIMEOUT_500);
+        rsp = req->Wait(TIMEOUT_1000);
         if(nullptr != rsp){
             v_out = rsp->GetFloat4();
             return DcOpError::OP_SUCCESS;
