@@ -165,6 +165,47 @@ void CapacityCheck::InitGroup1Telemetry(){
                      sign = args;
                      return 0;
     });
+
+    AddTelemetry(pid, "3_11_0", "组1核容开始时间", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].time_start), 1);
+    });
+    AddTelemetry(pid, "1_10014_0", "组1核容结束时间", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].time_stop), 1);
+    });
+
+    AddTelemetry(pid, "1_10011_0", "组1组电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].v_group), 1);
+    });
+
+    AddTelemetry(pid, "1_10012_0", "组1组电流", "float", "A", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].i_group), 1);
+    });
+    AddTelemetry(pid, "1_10013_0", "组1在线端电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].v_bus), 1);
+    });
+    AddTelemetry(pid, "1_10015_0", "组1SOC", "float", "", [&]() -> shared_ptr<Metric> {
+      int soc = 99;
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      if(nullptr != group){
+        auto[bat_size, grp_i, grp_v, ch_status, remain_vol, remain_tm] = group->GetGroupData();
+        soc = remain_vol;
+      }
+      return make_shared<Metric>(float(soc), 1);
+    });
+
+    AddTelemetry(pid, "1_10016_0", "组1SOH", "float", "", [&]() -> shared_ptr<Metric> {
+      int soh = 99;
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      if(nullptr != group){
+        auto[bat_size, grp_i, grp_v, ch_status, remain_vol, remain_tm] = group->GetGroupData();
+        soh = remain_tm;
+      }
+      return make_shared<Metric>(float(soh), 1);
+    });
+    AddTelemetry(pid, "1_10017_0", "组1负载电流", "float", "A", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[0].i_load), 1);
+    });
+
     AddTelemetry("orphan", "task_id", "核容task_id", "string", "",
                  [&]() -> shared_ptr<Metric> { return make_shared<Metric>(task_id, 1); },
                  [&](string args) -> int {
@@ -1390,8 +1431,8 @@ void CapacityCheck::InitGroup2Telemetry(){
 }
 
 void CapacityCheck::InitTelemetry(){
-  InitGroup1Telemetry();
-  InitGroup2Telemetry();
+  // InitGroup1Telemetry();
+  // InitGroup2Telemetry();
 }
 
 // void CapacityCheck::InitTelemetry()
@@ -1408,7 +1449,12 @@ void CapacityCheck::InitTelemetryV1() {
     MetricManager::GetInstance().AddTelemetry(telem);
 
     AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[0].charge_status, 1);
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      int sts = 0;
+      if (nullptr != group ){
+        sts = group->GetGroupChargeStatus();
+      }
+      return make_shared<Metric>(sts, 1);
     });
 
     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
@@ -2829,6 +2875,13 @@ void CapacityCheck::ConsCompleteEvent(int gno){
       details.push_back(dt);
       dt["name"] = "0_18_1_1008_0";
       dt["value"] = std::to_string(rd->v_group_stop);
+      details.push_back(dt);
+      dt["name"] = "0_18_3_11_0";
+      dt["value"] = std::to_string(check_info_[0].time_start);
+      details.push_back(dt);
+      dt["name"] = "0_18_1_10014_0";
+      dt["value"] = std::to_string(check_info_[0].time_stop);
+      details.push_back(dt);
     }else{
       dt["name"] = "0_18_2_20015_0";
       dt["value"] = CapCheckFailedName[rd->reason];
@@ -2841,6 +2894,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
       details.push_back(dt);
       dt["name"] = "0_18_1_2008_0";
       dt["value"] = std::to_string(rd->v_group_stop);
+      details.push_back(dt);
     }
     json history = json::array();
 //终止时单体电压&电池组电压信息
