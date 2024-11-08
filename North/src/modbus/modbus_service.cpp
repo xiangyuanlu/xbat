@@ -84,7 +84,7 @@ int ModbusService::Start() {
   if (protocol_ == N_Modbus_TCP) {
     socket_ = -1;
     auto data = Xbat::Util::Network::GetNetWork();
-    auto ipaddr= Xbat::Util::Network::IpFormat(std::get<0>(data));
+    auto ipaddr= "0.0.0.0";
     if(0 == access("/proc/net/can",F_OK)){
         if(1 == Xbat::Util::Network::GetBondStatus()){
           auto net_info = Xbat::Util::Network::GetNetWorkByName("bond0");
