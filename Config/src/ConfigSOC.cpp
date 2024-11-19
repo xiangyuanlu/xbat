@@ -1,4 +1,6 @@
 #include <ConfigSOC.h>
+#include <spdlog/spdlog.h>
+
 namespace Xbat {
 namespace Config {
 
@@ -14,6 +16,7 @@ string StripRight(const string &srcStr, const string &delStr) {
 }
 
 ConfigSOC::ConfigSOC(string fpath) {
+    SPDLOG_DEBUG("soc_param soc_file:{0}", m_socFile);
     m_socFile = fpath;
     m_parseResult = true;
     m_k_small_1hr = 0;//时率小于1hr温度系数
@@ -170,6 +173,10 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
             error_info = tempC;
         }
     }
+    list<SocParam>::iterator itt = m_socParam.begin();
+    for (; itt != m_socParam.end(); itt++) {
+        SPDLOG_DEBUG("soc_param t:{0}  v:{1}  i:{2}  k:{3}", itt->T, itt->V, itt->I, itt->k);
+    }
 }
 
 void ConfigSOC::ParseV(OpenXLSX::XLDocument &doc) {
@@ -270,6 +277,7 @@ float ConfigSOC::CountAllVol(float vol_std, float i_load, float env_t) {
     SocParam lParam;
     SocParam hParam;
     SocParam mParam;
+
     list<SocParam>::iterator iter = m_socParam.begin();
     for (; iter != m_socParam.end(); iter++) {
         if (iter->I > i_load && iter->I < hParam.I) {
@@ -283,6 +291,10 @@ float ConfigSOC::CountAllVol(float vol_std, float i_load, float env_t) {
             break;
         }
     }
+
+    SPDLOG_DEBUG("soc_param lParam t:{0}  v:{1}  i:{2}  k:{3}", lParam.T, lParam.V, lParam.I, lParam.k);
+    SPDLOG_DEBUG("soc_param mParam t:{0}  v:{1}  i:{2}  k:{3}", mParam.T, mParam.V, mParam.I, mParam.k);
+    SPDLOG_DEBUG("soc_param hParam t:{0}  v:{1}  i:{2}  k:{3}", hParam.T, hParam.V, hParam.I, hParam.k);
 
     auto getFloatVol = [&](SocParam &param) {
         float fVol = -1;
