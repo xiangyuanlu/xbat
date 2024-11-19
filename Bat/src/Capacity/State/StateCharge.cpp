@@ -42,7 +42,7 @@ CapCheckStates StateCharge::Do(){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min,r_max] = group->GetDataForCapCheck();
         float t_env = (t1_v + t2_v) / 2;
         v_bat_min = v_min;
-        if(t_max > t_env + 1 ){
+        if(t_max > t_env + 5 ){
             SPDLOG_TRACE("charge wait because temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
             std::this_thread::sleep_for(1000ms);
             continue;

@@ -57,8 +57,8 @@ CapCheckStates StateChargeConstI::Do(){
     }
     std::this_thread::sleep_for(1000ms);
 
-    SPDLOG_TRACE("+++ set charge out target vol:{0}",54);
-    ret = dcm.SetChargeVolOut(54);
+    SPDLOG_TRACE("+++ set charge out target vol:{0}",54.2);
+    ret = dcm.SetChargeVolOut(54.2);
     if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge v out rsp null");
@@ -81,8 +81,8 @@ CapCheckStates StateChargeConstI::Do(){
     }
     std::this_thread::sleep_for(2000ms);
 
-    SPDLOG_TRACE("+++ set charge out target vol:{0}", 54);
-    ret = dcm.SetChargeVolOut(54);
+    SPDLOG_TRACE("+++ set charge out target vol:{0}", 54.2);
+    ret = dcm.SetChargeVolOut(54.2);
     if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge v out rsp null");
@@ -123,8 +123,8 @@ CapCheckStates StateChargeConstI::Do(){
             }
             std::this_thread::sleep_for(2000ms);
 
-            SPDLOG_TRACE("+++ set charge out target vol:{0}", 54);
-            ret = dcm.SetChargeVolOut(54);
+            SPDLOG_TRACE("+++ set charge out target vol:{0}", 54.2);
+            ret = dcm.SetChargeVolOut(54.2);
             if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NO_RSP;
                 SPDLOG_INFO("------------> CHARGE_CONST_I -> CHARGE_CONST_I set charge v out rsp null");
@@ -181,7 +181,7 @@ CapCheckStates StateChargeConstI::Do(){
 
         SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可
-        if(v_charge_out >= 54 && 0.02 * std_cap >  current_ai){
+        if(v_charge_out >= 53.8 && 0.02 * std_cap >  current_ai){
             auto &dcm = DcManager::GetInstance();
             dcm.CloseChargeOut();
             std::this_thread::sleep_for(100ms);

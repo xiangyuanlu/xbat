@@ -94,7 +94,12 @@ void CapacityCheck::InitGroup1Telemetry(){
     MetricManager::GetInstance().AddTelemetry(telem);
 
     AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[0].charge_status, 1);
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      int sts = 0;
+      if (nullptr != group ){
+        sts = group->GetGroupChargeStatus();
+      }
+      return make_shared<Metric>(sts, 1);
     });
 
     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
@@ -194,13 +199,13 @@ void CapacityCheck::InitGroup1Telemetry(){
     });
 
     AddTelemetry(pid, "1_10016_0", "组1SOH", "float", "", [&]() -> shared_ptr<Metric> {
-      int soh = 99;
-      auto group = GroupManager::GetInstance().GetGroup(0);
-      if(nullptr != group){
-        auto[bat_size, grp_i, grp_v, ch_status, remain_vol, remain_tm] = group->GetGroupData();
-        soh = remain_tm;
-      }
-      return make_shared<Metric>(float(soh), 1);
+      // int soh = 99;
+      // auto group = GroupManager::GetInstance().GetGroup(0);
+      // if(nullptr != group){
+      //   auto[bat_size, grp_i, grp_v, ch_status, remain_vol, remain_tm] = group->GetGroupData();
+      //   soh = remain_tm;
+      // }
+      return make_shared<Metric>(float(check_info_[0].soh), 1);
     });
     AddTelemetry(pid, "1_10017_0", "组1负载电流", "float", "A", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(float(check_info_[0].i_load), 1);
@@ -799,7 +804,12 @@ void CapacityCheck::InitGroup2Telemetry(){
     string pid = "0_" + to_string( XBAT_MAX_GROUP_NUM+2);
 //************************组2
     AddTelemetry(pid, "2_2001_0", "组2系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[1].check_status, 1);
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      int sts = 0;
+      if (nullptr != group ){
+        sts = group->GetGroupChargeStatus();
+      }
+      return make_shared<Metric>(sts, 1);
     });
 
     AddTelemetry(pid, "2_2002_0", "组2K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {

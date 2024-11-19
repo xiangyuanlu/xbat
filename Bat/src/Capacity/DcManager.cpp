@@ -298,6 +298,36 @@ DcOpError CanDCDC::SetVoltageOutDefault(float v, bool isSync){
 }
 
 
+// DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
+//     if(nullptr == can_bus_){
+//         return DcOpError::OP_BUS_NULL;
+//     }
+//     // SPDLOG_INFO("+++ dc set i out type:{0}  address:{1}  v:{2}", type, address, v);
+
+//     uint8_t data[4] ={0,0,0,0};
+//     memcpy(&data, &v, 4);
+//     uint8_t tmp = data[0];
+//     data[0] = data[3];
+//     data[3] = tmp;
+//     tmp = data[1];
+//     data[1] = data[2];
+//     data[2] = tmp;
+
+//     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, I_OUT_SET, data, 4);
+//     auto rsp = req->Wait(TIMEOUT_1000);
+//     if(nullptr != rsp){
+//         return DcOpError::OP_SUCCESS;
+//     }else{
+//         can_bus_->RetrySync(req);
+//         rsp = req->Wait(TIMEOUT_1000);
+//         if(nullptr != rsp){
+//             return DcOpError::OP_SUCCESS;
+//         }
+//         return DcOpError::OP_RSP_NULL;
+//     }
+// }
+
+//this fun will be stucked when no rsp
 DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
     if(nullptr == can_bus_){
         return DcOpError::OP_BUS_NULL;
@@ -315,9 +345,11 @@ DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
 
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, I_OUT_SET, data, 4);
     auto rsp = req->Wait(TIMEOUT_1000);
+
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        std::this_thread::sleep_for(9000ms);       //dcdc need 9s to address
         can_bus_->RetrySync(req);
         rsp = req->Wait(TIMEOUT_1000);
         if(nullptr != rsp){
