@@ -159,7 +159,9 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
             continue;
         }
 
-        auto cell_i = i_sheet.cell(j + title_row, i + 1);
+        // auto cell_i = i_sheet.cell(j + title_row, i + 1);
+        //i in vec start at 0
+        auto cell_i = i_sheet.cell(j + title_row + 1, i + 1 + 1);
         if (cell_i.value().type() == OpenXLSX::XLValueType::Empty) {
             continue;
         }
@@ -279,6 +281,7 @@ float ConfigSOC::CountAllVol(float vol_std, float i_load, float env_t) {
     SocParam mParam;
 
     list<SocParam>::iterator iter = m_socParam.begin();
+    hParam = *iter;
     for (; iter != m_socParam.end(); iter++) {
         if (iter->I > i_load && iter->I < hParam.I) {
             hParam = *iter;
