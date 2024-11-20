@@ -1812,6 +1812,8 @@ void Group::GetBatAllVolumeAndTime() {
     }
 
     float fVol = soc_->CountAllVol(groupInfo_.std_cap, load_i, fT);
+    // float fVol = soc_->CountAllVol(groupInfo_.std_cap, 20, fT);
+    SPDLOG_TRACE("soc calc: std_cap:{0} temp:{1}  vol:{2}",groupInfo_.std_cap, fT, fVol);
     if (bat->allDischargeVolume_ <= 0.00001) {
       bat->allDischargeVolume_ = fVol;
     }
