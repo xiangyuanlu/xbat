@@ -52,6 +52,7 @@ class CapacityCheck{
     void InitGroup1Telemetry();
     void InitGroup2Telemetry();
     void InitCapTelemetry(int gno);
+    void InitState();
   private:
   //store State, key is CapCheckStates
     unordered_map<CapCheckStates, shared_ptr<StateBiz>,EnumClassHash > states_;
@@ -65,7 +66,7 @@ class CapacityCheck{
     CheckParam check_param_[2];
     CapCheckInfo check_info_[2];
 
-    int32_t group_no_;
+    int32_t group_no_ = 0;    //this product default check group is 0
     string sn;
     string key_check_;
     string id_ukey_;

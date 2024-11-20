@@ -45,9 +45,11 @@ CapacityCheck::CapacityCheck(){
   thread workThread(&CapacityCheck::workLoop, this);
   thread ebThread(&CapacityCheck::EmergencyButton, this);
   // thread teleThread(&CapacityCheck::InitAllTelemetry, this);
+  thread initStateThread(&CapacityCheck::InitState, this);
+
   threads_.push_back(std::move(ebThread));
   threads_.push_back(std::move(workThread));
-  // threads_.push_back(std::move(teleThread));
+  threads_.push_back(std::move(initStateThread));
 
   // DcManager& dc_mgr = DcManager::GetInstance();
   valuePushMax_ = Config::ConfigGlobal::GetInstance().GetValuePushMax();
@@ -3021,6 +3023,8 @@ int CapacityCheck::SetParam(const CheckParam& param){
 
 void CapacityCheck::InitParam(){
     auto& configGroup = Config::ConfigGroup::GetInstance();
+    group_no_ = configGroup.GetCapCheckGroupId();
+
     for (int i = 0; i < 2;i++){
       auto [i_d, v_d, v_g, v_b, t_b, tm_dis] = configGroup.GetCapCheckParam(i);
       check_param_[i].i_discharge = i_d ;
@@ -3030,6 +3034,29 @@ void CapacityCheck::InitParam(){
       check_param_[i].t_bat_thr = t_b;
       check_param_[i].time_discharge = tm_dis;
     }
+}
+
+void CapacityCheck::InitState(){
+  SPDLOG_INFO("init dido and dc at start");
+  std::this_thread::sleep_for(13000ms);       //wait dc detect
+  Config::IoBody do1{"DO1_OUT",1};
+  Config::IoBody do2{"DO2_OUT",0};
+  vector<Config::IoBody> dos{do1, do2};
+  Config::ConfigGpio::GetInstance().Set(dos);
+
+  auto &dcm = DcManager::GetInstance();
+  dcm.CloseDischargeIn();
+  std::this_thread::sleep_for(100ms);
+  dcm.CloseDischargeOut();
+  std::this_thread::sleep_for(100ms);
+  dcm.CloseChargeOut();
+  std::this_thread::sleep_for(100ms);
+  dcm.CloseChargeIn();
+
+  std::lock_guard<std::mutex> lk(mtx_state_);
+  state_cur_ = states_[CapCheckStates::IDLE];
+  state_dest_idx_ = CapCheckStates::IDLE;
+  CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
 }
 
 CheckParam CapacityCheck::GetParam(int gno){
