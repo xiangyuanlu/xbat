@@ -650,6 +650,8 @@ tuple<float, float> ConfigGroup::GetAiCaliParam(int groupId){
 int ConfigGroup::SetCapCheckParam(int groupId, float i_dis, float vol_dis, float v_g_thr, float v_b_thr, float t_b_thr, float tm){
 
   std::unique_lock<mutex> lk(mtxFile_);
+  tableToml_.insert_or_assign("cap_check_groupid", groupId);
+
   auto group = GetGroupTable(groupId);
   if (!group) {
     return -1;
@@ -680,6 +682,10 @@ tuple<float, float, float, float, float, float> ConfigGroup::GetCapCheckParam(in
   float tm = (*group)["capcheck"]["time_discharge"].value_or(0.0f);
 
   return {i_d, v_d, v_g, v_b, t_b, tm};
+}
+
+int ConfigGroup::GetCapCheckGroupId(){
+    return tableToml_["cap_check_groupid"].value_or(0);
 }
 
 int ConfigGroup::SetCapSoh(int groupId, int soh){
