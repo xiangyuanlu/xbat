@@ -69,11 +69,17 @@ class RecordManager {
     std::list<std::shared_ptr<VoltagePoint>> GetGroupVPoints(int64_t tm);
     std::list<std::shared_ptr<VoltageBat>> GetBatVPoints(int64_t tm);
 
+    int RecordStartV1(int gno, int64_t tm_s, uint32_t ip);
+    void SavePointV1();
+    void SaveRecordXlsxV1();
+    int RecordCompleteV1(int64_t tm_end, uint8_t rson);
+
   private:
     std::mutex mtxRecord_;
     Record record_;
     std::list<std::shared_ptr<Record>> records_;
     std::string rcd_file_;
+    std::mutex mtx_file_;
     bool recording = false;
 };
 }  // namespace Xbat

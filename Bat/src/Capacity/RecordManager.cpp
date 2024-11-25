@@ -42,12 +42,17 @@ static const std::string COL_PARAM_V_B = "param_v_bat";
 static const std::string COL_PARAM_TEMP = "param_temp_bat";
 static const std::string COL_PARAM_TM = "param_tm";
 
-static const std::string COL_V_GROUP = "v_group";
-static const std::string COL_V_BUS = "v_bus";
-static const std::string COL_TIME = "time";
+static const std::string COL_V_GROUP = "组电压(V)";
+static const std::string COL_V_BUS = "母线电压(V)";
+static const std::string COL_TIME = "时间";
 
 static const std::string COL_INDEX = "no";
 static const std::string COL_V_BAT = "v_bat";
+
+static const std::string SHEET_CAP_DETAIL = "Record";
+// static const std::string SHEET_GROUP_DATA = "电池组数据";
+static const std::string SHEET_GROUP_DATA = "Group";
+static const std::string SHEET_BAT_DATA = "Bat";
 
 using namespace Xbat::Util;
 using namespace OpenXLSX;
@@ -196,7 +201,35 @@ RecordManager::RecordManager() {
     }
 }
 
-int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
+// int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
+//     record_.group = gno;
+//     record_.tm_start = tm_s;
+//     record_.ip = ip;
+//     record_.is_legal = true;
+//     record_.param = CapacityCheck::GetInstance().GetParam(gno);
+
+//     std::string tm_str = Util::UtilTime::TimestampToString(tm_s,3);
+//     rcd_file_ = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+
+//     SPDLOG_INFO("cap_check record file creat:{0}", rcd_file_);
+
+//     XLDocument doc;
+//     doc.create(rcd_file_);
+//     auto wbk = doc.workbook();
+//     wbk.cloneSheet("Sheet1","Record");
+//     wbk.cloneSheet("Sheet1","Group");
+//     wbk.cloneSheet("Sheet1","Bat");
+//     wbk.deleteSheet("Sheet1");
+//     doc.save();
+//     doc.close();
+//     thread thd(&RecordManager::SavePoint, this);
+//     thd.detach();
+//     return 0;
+// }
+
+
+
+int RecordManager::RecordStartV1(int gno, int64_t tm_s, uint32_t ip){
     record_.group = gno;
     record_.tm_start = tm_s;
     record_.ip = ip;
@@ -217,6 +250,32 @@ int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
     wbk.deleteSheet("Sheet1");
     doc.save();
     doc.close();
+    thread thd(&RecordManager::SavePointV1, this);
+    thd.detach();
+    return 0;
+}
+
+int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
+    record_.group = gno;
+    record_.tm_start = tm_s;
+    record_.ip = ip;
+    record_.is_legal = true;
+    record_.param = CapacityCheck::GetInstance().GetParam(gno);
+
+    std::string tm_str = Util::UtilTime::TimestampToString(tm_s,3);
+    rcd_file_ = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+
+    SPDLOG_INFO("cap_check record file creat:{0}", rcd_file_);
+
+    XLDocument doc;
+    doc.create(rcd_file_);
+    auto wbk = doc.workbook();
+    wbk.cloneSheet("Sheet1",SHEET_CAP_DETAIL);
+    wbk.cloneSheet("Sheet1",SHEET_GROUP_DATA);
+    wbk.cloneSheet("Sheet1",SHEET_BAT_DATA);
+    wbk.deleteSheet("Sheet1");
+    doc.save();
+    doc.close();
     thread thd(&RecordManager::SavePoint, this);
     thd.detach();
     return 0;
@@ -230,16 +289,41 @@ int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, fl
     return 0;
 }
 
+// int RecordManager::RecordComplete(int64_t tm_end, uint8_t rson){
+//     if(true == record_.is_legal){
+//         record_.tm_end = tm_end;
+//         record_.reason = rson;
+//         auto rd = make_shared<Record>(record_);
+//         records_.push_back(rd);
+//         SaveRecordXlsx();
+//         record_.is_legal =false;
+//     }
+//     return 0;
+// }
+
 int RecordManager::RecordComplete(int64_t tm_end, uint8_t rson){
     if(true == record_.is_legal){
         record_.tm_end = tm_end;
         record_.reason = rson;
+        record_.r_str = CapCheckFailedName[rson];
         auto rd = make_shared<Record>(record_);
         records_.push_back(rd);
         SaveRecordXlsx();
         record_.is_legal =false;
     }
-    return 0;    
+    return 0;
+}
+
+int RecordManager::RecordCompleteV1(int64_t tm_end, uint8_t rson){
+    if(true == record_.is_legal){
+        record_.tm_end = tm_end;
+        record_.reason = rson;
+        auto rd = make_shared<Record>(record_);
+        records_.push_back(rd);
+        SaveRecordXlsxV1();
+        record_.is_legal =false;
+    }
+    return 0;
 }
 
 int RecordManager::DeleteRecord(int group, int64_t startT){
@@ -283,7 +367,7 @@ void RecordManager::SaveRecordXlsx(){
     SPDLOG_INFO("------ save record to file :{0}",rcd_file_);
     XLDocument doc;
     doc.open(rcd_file_);
-    auto wks = doc.workbook().worksheet("Record");
+    auto wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
     wks.cell(XLCellReference("A1")).value() = COL_GROUP;
     wks.cell(XLCellReference("B1")).value() = COL_TM_START;
     wks.cell(XLCellReference("C1")).value() = COL_TM_END;
@@ -305,7 +389,7 @@ void RecordManager::SaveRecordXlsx(){
         record_.param.vol_discharge,record_.param.v_group_thr,record_.param.v_bat_thr, record_.param.t_bat_thr,
         record_.param.time_discharge};
 
-    wks = doc.workbook().worksheet("Bat");
+    wks = doc.workbook().worksheet(SHEET_BAT_DATA);
     wks.cell(XLCellReference("A1")).value() = COL_INDEX;
     wks.cell(XLCellReference("B1")).value() = COL_V_BAT;
 
@@ -332,6 +416,82 @@ void RecordManager::SaveRecordXlsx(){
     doc.save();
     doc.close();
 }
+
+void RecordManager::SaveRecordXlsxV1(){
+    //记录开始就要有文件,还要核容过程中的组电压信息
+    if (!FileTool::FileExists(rcd_file_.c_str())) {
+        SPDLOG_ERROR("record file not exist file:{0}",rcd_file_);
+        return;
+    }
+    SPDLOG_INFO("------ save record to file :{0}",rcd_file_);
+    std::lock_guard<std::mutex> lk(mtx_file_);
+    XLDocument doc;
+    doc.open(rcd_file_);
+    auto wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
+    int row_idx = 1;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容信息"};
+    wks.row(row_idx++).values() = std::vector<std::string> {"开始时间",Util::UtilTime::TimestampToString(record_.tm_start,0)};
+    wks.row(row_idx++).values() = std::vector<std::string> {"结束时间",Util::UtilTime::TimestampToString(record_.tm_end,0)};
+    std::string tmp_str = "蓄电池组" + std::to_string(record_.group + 1);
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容设备",tmp_str};
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止原因",record_.r_str};
+    row_idx++;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容参数"};
+    tmp_str = fmt::format("{:.{}f}", record_.param.i_discharge, 3) + "A";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电电流",tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.param.time_discharge, 3) + "小时";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电时长", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.param.vol_discharge, 3) + "Ah";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电容量", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.param.v_group_thr, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"组终止电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.param.v_bat_thr, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"单体终止电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.param.t_bat_thr, 3) + "℃";
+    wks.row(row_idx++).values() = std::vector<std::string> {"单体温度上限", tmp_str};
+
+    row_idx++;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容数据"};
+    tmp_str = fmt::format("{:.{}f}", record_.tm_len, 3) + "小时";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电时长",tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.volume, 3) + "Ah";
+    wks.row(row_idx++).values() = std::vector<std::string> {"已放容量", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.v_group_stop, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止组电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", record_.v_bat_min_stop, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止单体电压", tmp_str};
+
+    wks = doc.workbook().worksheet(SHEET_BAT_DATA);
+    row_idx = 1;
+    wks.row(row_idx++).values() = std::vector<std::string> {"电池编号","终止单体电压(V)"};
+
+
+    GroupManager& grp_mgr = GroupManager::GetInstance();
+    auto group = grp_mgr.GetGroup(record_.group);
+    if(nullptr == group){
+        doc.save();
+        doc.close();
+        return;
+    }
+
+    int b_size = group->GetBatsSize();
+    for(int i = 1; i <= b_size; i++){
+        auto bat = group->GetBattery(i);
+        if(nullptr != bat){
+            auto[vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] =
+            bat->GetMeasureData();
+            std::string id_str = std::to_string(i);
+            std::string val_str =fmt::format("{:.{}f}", vValue_, 3);
+            wks.row(row_idx++).values() = std::vector<std::string> {id_str,val_str};
+        }else{
+            SPDLOG_ERROR("get bat nullptr group_no:{0}  bat_no:{1}",record_.group, i);
+        }
+    }
+
+    doc.save();
+    doc.close();
+}
+
 
 // std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size, int num,const std::string& lg){
 //     std::list<std::shared_ptr<Record>> rt;
@@ -376,7 +536,7 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
     for(auto& f : files){
         string f_path =r_path + f;
         doc.open(f_path);
-        auto wks = doc.workbook().worksheet("Record");
+        auto wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
         int row_count = wks.rowCount();
         int col_count = wks.columnCount();
         if(row_count <2 || col_count < 15){
@@ -493,6 +653,69 @@ void RecordManager::SavePoint(){
         std::this_thread::sleep_for(60000ms); //一分钟一个点
   }
 }
+
+void RecordManager::SavePointV1(){
+    auto &ins = CapacityCheck::GetInstance();
+
+    XLDocument doc;
+    doc.open(rcd_file_);
+    int index = 1;
+    auto wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
+
+    wks.row(index++).values() = std::vector<std::string> {COL_TIME, COL_V_BUS, COL_V_GROUP};
+
+    doc.save();
+    doc.close();
+
+    while (record_.is_legal){
+        {
+            CapCheckInfo info =  ins.GetCheckInfo(record_.group);
+
+            time_t tm = std::time(nullptr);
+            std::string tm_str = Util::UtilTime::TimestampToString(tm, 0);
+            std::string vb_str = fmt::format("{:.{}f}", info.v_bus, 3);
+            std::string vg_str = fmt::format("{:.{}f}", info.v_group, 3);
+            std::lock_guard<std::mutex> lk(mtx_file_);
+            doc.open(rcd_file_);
+            auto wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
+            wks.row(index++).values() = std::vector<double> {(double)tm, info.v_bus, info.v_group};
+            doc.save();
+            doc.close();
+        }
+        std::this_thread::sleep_for(60000ms); //一分钟一个点
+  }
+}
+
+// void RecordManager::SavePointV1(){
+//     auto &ins = CapacityCheck::GetInstance();
+
+//     XLDocument doc;
+//     doc.open(rcd_file_);
+//     auto wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
+//     int index = 1;
+//     wks.row(index++).values() = std::vector<std::string> {COL_TIME, COL_V_BUS, COL_V_GROUP};
+//     doc.save();
+//     doc.close();
+
+//     while (record_.is_legal){
+//         CapCheckInfo info =  ins.GetCheckInfo(record_.group);
+
+//         time_t tm = std::time(nullptr);
+//         std::string tm_str = Util::UtilTime::TimestampToString(tm, 0);
+//         std::string vb_str = fmt::format("{:.{}f}", info.v_bus, 3);
+//         std::string vg_str = fmt::format("{:.{}f}", info.v_group, 3);
+//         SPDLOG_TRACE("write group idx:{0}  tm:{1}  vb:{2}  vg:{3}", index, tm_str, vb_str, vg_str);
+//         doc.open(rcd_file_);
+//         wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
+//         wks.row(index++).values() = std::vector<std::string> {tm_str, vb_str, vg_str};
+//         doc.save();
+//         doc.close();
+//         SPDLOG_TRACE("write group end");
+
+//         std::this_thread::sleep_for(60000ms); //一分钟一个点
+//   }
+// }
+
 
 std::list<std::shared_ptr<VoltagePoint>> RecordManager::GetGroupVPoints(int64_t tm){
     std::list<std::shared_ptr<VoltagePoint>> list;
