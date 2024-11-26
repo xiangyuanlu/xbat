@@ -55,6 +55,8 @@ public:
 
     int GetDischargeTime();
 
+    float CountAllVolV1(float vol_std, float i_load, float env_t);
+
 private:
     void ParseExl();
 
@@ -64,8 +66,18 @@ private:
 
     void ParseT(OpenXLSX::XLDocument &doc);
 
+    void ParseExlV1();
+
+    void ParseIV1(OpenXLSX::XLDocument &doc);
+
+    void ParseVV1(OpenXLSX::XLDocument &doc);
+
+    void ParseTV1(OpenXLSX::XLDocument &doc);
+
     string m_socFile;
     list<SocParam> m_socParam;
+    list<SocParam> m_socParamThres;
+    list<SocParam> m_socParamV1;
     bool m_parseResult;//文件解析结果
     string error_info;//解析错误原因
     float m_k_small_1hr;//时率小于1hr温度系数
