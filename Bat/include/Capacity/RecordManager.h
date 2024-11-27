@@ -7,6 +7,22 @@
 namespace Xbat {
 namespace Capacity {
 
+
+struct VoltagePoint{
+  public:
+    VoltagePoint(float vb, float vg, int64_t tt):v_bus(vb), v_group(vg), tm(tt){}
+    float v_bus;
+    float v_group;
+    int64_t tm;
+};
+
+struct VoltageBat{
+  public:
+    VoltageBat(int idx, float v_b):no(idx), v(v_b){}
+    int no;
+    float v;
+};
+
 class Record {
 public:
   Record(const char* buf, int& index);  
@@ -28,21 +44,8 @@ public:
   string r_str;
   bool is_legal = false;
   CheckParam param;
-};
-
-struct VoltagePoint{
-  public:
-    VoltagePoint(float vb, float vg, int64_t tt):v_bus(vb), v_group(vg), tm(tt){}
-    float v_bus;
-    float v_group;
-    int64_t tm;
-};
-
-struct VoltageBat{
-  public:
-    VoltageBat(int idx, float v_b):no(idx), v(v_b){}
-    int no;
-    float v;
+  std::list<std::shared_ptr<VoltagePoint>> vg_list;
+  std::list<std::shared_ptr<VoltageBat>> vb_list;
 };
 
 //业务
@@ -73,6 +76,8 @@ class RecordManager {
     void SavePointV1();
     void SaveRecordXlsxV1();
     int RecordCompleteV1(int64_t tm_end, uint8_t rson);
+    std::string GetRecordFileV1(int64_t tm = 0);
+    std::shared_ptr<Record> GetRecordSpecial(int group, int64_t tm);
 
   private:
     std::mutex mtxRecord_;

@@ -612,6 +612,139 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
     return rt;
 }
 
+//complete record special
+std::shared_ptr<Record> RecordManager::GetRecordSpecial(int group, int64_t tm){
+    std::shared_ptr<Record> rt = nullptr;
+
+    std::string tm_str = Util::UtilTime::TimestampToString(tm,3);
+    string file = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
+    if (!FileTool::FileExists(file.c_str())) {
+        SPDLOG_ERROR("GetRecordSpecial, record file not exist file:{0}",file);
+        return rt;
+    }
+
+    Record record_tmp;
+
+    XLDocument doc;
+    doc.open(file);
+
+    auto wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
+    int row_count = wks.rowCount();
+    int col_count = wks.columnCount();
+
+    for (int r = 2; r <= row_count; r++) {
+
+        float v_group = 0;
+        float v_bus = 0;
+        int64_t tm = 0;
+        auto cell1 = wks.cell(r, 1);//i_sheet->getCell(r, 1);
+        if (cell1.value().type() != OpenXLSX::XLValueType::Empty) {
+            v_group = std::stof(cell1.value().getString());
+        }
+        auto cell2 = wks.cell(r, 2);//i_sheet->getCell(r, 1);
+        if (cell2.value().type() != OpenXLSX::XLValueType::Empty) {
+            v_bus = std::stof(cell2.value().getString());
+        }
+        auto cell3 = wks.cell(r, 3);//i_sheet->getCell(r, 1);
+        if (cell3.value().type() != OpenXLSX::XLValueType::Empty) {
+            tm = strtoll(cell3.value().getString().c_str(),NULL,10);
+        }
+
+        std::shared_ptr<VoltagePoint> ptr = std::make_shared<VoltagePoint>(v_bus,v_group,tm);
+        record_tmp.vg_list.push_back(ptr);
+    }
+
+    wks = doc.workbook().worksheet(SHEET_BAT_DATA);
+    row_count = wks.rowCount();
+    col_count = wks.columnCount();
+    for (int r = 2; r <= row_count ; r++) {
+        int no = 0;
+        float v = 0;
+        auto cell1 = wks.cell(r, 1);//i_sheet->getCell(r, 1);
+        if (cell1.value().type() != OpenXLSX::XLValueType::Empty) {
+            no = std::stoi(cell1.value().getString());
+        }
+        auto cell2 = wks.cell(r, 2);//i_sheet->getCell(r, 1);
+        if (cell2.value().type() != OpenXLSX::XLValueType::Empty) {
+            v = std::stof(cell2.value().getString());
+        }
+        std::shared_ptr<VoltageBat> ptr = std::make_shared<VoltageBat>(no,v);
+        record_tmp.vb_list.push_back(ptr);
+    }
+
+    wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
+    row_count = wks.rowCount();
+    col_count = wks.columnCount();
+    if(row_count <2 || col_count < 15){
+        SPDLOG_ERROR("record file:{0} Detail Record too short", file);
+        return rt;
+    }
+
+    auto cell = wks.cell(2, 1);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.group = std::stoi(cell.value().getString());
+    }
+    cell = wks.cell(2, 2);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.tm_start = std::stoll(cell.value().getString());
+    }
+    cell = wks.cell(2, 3);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.tm_end = std::stoll(cell.value().getString());
+    }
+    cell = wks.cell(2, 4);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.tm_len = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 5);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.volume = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 6);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.ip = std::stoll(cell.value().getString());
+    }
+    cell = wks.cell(2, 7);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.v_group_stop = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 8);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.v_bat_min_stop = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 9);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.reason = std::stoi(cell.value().getString());
+    }
+    cell = wks.cell(2, 10);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.i_discharge = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 11);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.vol_discharge = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 12);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.v_group_thr = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 13);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.v_bat_thr = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 14);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.t_bat_thr = std::stof(cell.value().getString());
+    }
+    cell = wks.cell(2, 15);
+    if (OpenXLSX::XLValueType::Empty != cell.value().type()) {
+        record_tmp.param.time_discharge = std::stof(cell.value().getString());
+    }
+    rt = make_shared<Record>(record_tmp);
+
+    return rt;
+}
+
 std::shared_ptr<Record> RecordManager::GetLastRecord(){
     if(records_.empty()){
         return nullptr;
@@ -627,6 +760,93 @@ std::string RecordManager::GetRecordFile(int64_t tm){
     }
     return rt;
 }
+
+
+std::string RecordManager::GetRecordFileV1(int64_t tm){
+    std::shared_ptr<Record> rcd = GetRecordSpecial(0, tm);
+    if(nullptr == rcd){
+        return "";
+    }
+
+    std::string file_exp = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + "export.xlsx";
+    if (FileTool::FileExists(file_exp.c_str())) {
+        FileTool::RemoveFile(file_exp.c_str());
+    }
+
+    XLDocument doc;
+    doc.create(file_exp);
+    auto wbk = doc.workbook();
+    wbk.addWorksheet(SHEET_CAP_DETAIL);
+    wbk.addWorksheet(SHEET_GROUP_DATA);
+    wbk.addWorksheet(SHEET_BAT_DATA);
+    wbk.deleteSheet("Sheet1");
+    auto wks = doc.workbook().worksheet("核容明细");
+
+    int row_idx = 1;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容信息"};
+    wks.row(row_idx++).values() = std::vector<std::string> {"开始时间",Util::UtilTime::TimestampToString(rcd->tm_start,0)};
+    wks.row(row_idx++).values() = std::vector<std::string> {"结束时间",Util::UtilTime::TimestampToString(rcd->tm_end,0)};
+    std::string tmp_str = "蓄电池组" + std::to_string(rcd->group + 1);
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容设备",tmp_str};
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止原因",Capacity::CapCheckFailedName[rcd->reason]};
+
+    row_idx++;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容参数"};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.i_discharge, 3) + "A";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电电流",tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.time_discharge, 3) + "小时";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电时长", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.vol_discharge, 3) + "Ah";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电容量", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.v_group_thr, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"组终止电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.v_bat_thr, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"单体终止电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->param.t_bat_thr, 3) + "℃";
+    wks.row(row_idx++).values() = std::vector<std::string> {"单体温度上限", tmp_str};
+
+    row_idx++;
+    wks.row(row_idx++).values() = std::vector<std::string> {"核容数据"};
+    tmp_str = fmt::format("{:.{}f}", rcd->tm_len, 3) + "小时";
+    wks.row(row_idx++).values() = std::vector<std::string> {"放电时长",tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->volume, 3) + "Ah";
+    wks.row(row_idx++).values() = std::vector<std::string> {"已放容量", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->v_group_stop, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止组电压", tmp_str};
+    tmp_str = fmt::format("{:.{}f}", rcd->v_bat_min_stop, 3) + "V";
+    wks.row(row_idx++).values() = std::vector<std::string> {"终止单体电压", tmp_str};
+
+    wks = doc.workbook().worksheet("电池组数据");
+    row_idx = 1;
+    wks.row(row_idx++).values() = std::vector<std::string> {COL_TIME, COL_V_BUS, COL_V_GROUP};
+    for(auto& vg_ptr : rcd->vg_list){
+        if(nullptr == vg_ptr){
+            continue;
+        }
+        std::string tm_str = Util::UtilTime::TimestampToString(vg_ptr->tm, 0);
+        std::string vb_str = fmt::format("{:.{}f}", vg_ptr->v_bus, 3);
+        std::string vg_str = fmt::format("{:.{}f}", vg_ptr->v_group, 3);
+        wks.row(row_idx++).values() = std::vector<std::string> {tm_str, vg_str, vg_str};
+    }
+
+    wks = doc.workbook().worksheet("电池数据");
+    row_idx = 1;
+    wks.row(row_idx++).values() = std::vector<std::string> {"电池编号","终止单体电压(V)"};
+
+    for(auto& vg_ptr : rcd->vb_list){
+        if(nullptr == vg_ptr){
+            continue;
+        }
+        std::string vb_str = fmt::format("{:.{}f}", vg_ptr->v, 3);
+        wks.row(row_idx++).values() = std::vector<std::string> {std::to_string(vg_ptr->no), vb_str};
+    }
+
+    doc.save();
+    doc.close();
+
+    return file_exp;
+}
+// SaveRecordXlsxV1()
 
 void RecordManager::SavePoint(){
     auto &ins = CapacityCheck::GetInstance();
@@ -766,7 +986,7 @@ std::list<std::shared_ptr<VoltageBat>> RecordManager::GetBatVPoints(int64_t tm){
     }
     XLDocument doc;
     doc.open(file);
-    auto wks = doc.workbook().worksheet("Bat");
+    auto wks = doc.workbook().worksheet(SHEET_BAT_DATA);
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
     for (int r = 2; r <= row_count ; r++) {

@@ -126,8 +126,8 @@ WebAPI::WebAPI() {
         server->set_http_handler<GET>("/and/", [](request &req, response &res) { res.redirect("/and/index.html"); });
         server->set_http_handler<GET>("/download/cap_check_record.xlsx", [](request &req, response &res) {
         int64_t tm = req.get_query_value<int64_t>("time_start");
-        std::string rcd_file = Capacity::RecordManager::GetInstance().GetRecordFile(tm);
-        SPDLOG_ERROR("++++++++++++++++ record file:{0}", rcd_file);
+        // std::string rcd_file = Capacity::RecordManager::GetInstance().GetRecordFile(tm);
+        std::string rcd_file = Capacity::RecordManager::GetInstance().GetRecordFileV1(tm);
 
         if (access(rcd_file.c_str(), F_OK) != 0) {
             return;
