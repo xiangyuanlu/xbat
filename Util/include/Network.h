@@ -44,10 +44,12 @@ public:
   static string GetGatewayName(const string &network_name);
   static string GetMacByName(const string &network_name);
   static int GetStatusByName(const string &network_name);
-  static tuple<string, string, string, string> GetNetWorkByName(
-      const string &network_name);
-  static bool SetNetwork(const string &name, const string &ip,
-                         const string &mask, const string &gateway, int status);
+  static tuple<string, string, string, string> GetNetWorkByName(const string &network_name);
+  static bool SetNetwork(const string &name, const string &ip, const string &mask, const string &gateway, int status);
+
+  static bool SetNetworkV1(const string &name, const string &ip, const string &mask, const string &gateway, int status);
+  static bool SetBondStatusV1(int status);
+
   static int GetBondStatus();
   static bool SetBondStatus(int status);
   static bool CheckIpLocal(const string &ip);
