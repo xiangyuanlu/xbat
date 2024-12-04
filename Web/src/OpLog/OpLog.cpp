@@ -111,9 +111,7 @@ void OpLog::WriteOpLog(const string &user, const string &module_n, const string 
     bool has_header = true;
 
     int64_t tm_s = std::time(NULL);
-    SPDLOG_DEBUG("------------ write_log time:{0}", tm_s);
     std::string tm_file = Xbat::Util::UtilTime::TimestampToString(tm_s, 1);
-
 
     std::string rcd_file_ = Xbat::Config::ConfigSystem::GetInstance().GetOpLogFilePath() + tm_file + ".csv";
     if (!Xbat::Util::FileTool::FileExists(rcd_file_.c_str())) {
