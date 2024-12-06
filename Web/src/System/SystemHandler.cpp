@@ -1415,7 +1415,7 @@ void setNetwork(request &req, response &res) {
       return;
     }
     if(0 == access("/proc/net/can",F_OK)){
-      if (Network::SetNetwork(sInterfaceId, address, netmask, gateway, status)) {
+      if (Network::SetNetworkV1(sInterfaceId, address, netmask, gateway, status)) {
         rJs["error_code"] = "00";
         rJs["error_msg"] = "Okay";
         res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
