@@ -9,7 +9,7 @@ namespace Capacity {
 class StateIdle : public StateBiz{
 public:
     CapCheckStates Do() override;
-    CapCheckStates Abort() override;
+    CapCheckStates Abort(uint8_t type = 0) override;
     CapCheckStates GetState() override;
     void SetCapCheck(std::shared_ptr<CapacityCheck> cc) override;
 
@@ -22,7 +22,7 @@ public:
 private:
     std::weak_ptr<CapacityCheck> capcheck_;
     CapCheckStates state_; // enum
-    bool abort_ = false;
+    uint8_t abort_ = 0;
     int group_no_;
 };
 

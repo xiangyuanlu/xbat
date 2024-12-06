@@ -237,8 +237,8 @@ CapCheckStates StateChargeConstI::Do(){
     }
 }
 
-CapCheckStates StateChargeConstI::Abort(){
-    abort_ = true;
+CapCheckStates StateChargeConstI::Abort(uint8_t type){
+    abort_ = type;
     return CapCheckStates::CHARGE_CONST_I;
 }
 
@@ -270,7 +270,7 @@ CapCheckStates StateChargeConstI::ActionAfterFailure(){
 }
 
 CapCheckStates StateChargeConstI::AbortAction(){
-    abort_ = false;
+    abort_ = 0;
     return CapCheckStates::CHARGE_CONST_I;
 }
 

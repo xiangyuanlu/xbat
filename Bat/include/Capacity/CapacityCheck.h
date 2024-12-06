@@ -36,7 +36,7 @@ class CapacityCheck{
     //   state_cur_ = D1->Do();
     // }
     void CapCheck(int gno, string &ip);
-    void StopCheck(int gno);
+    void StopCheck(int gno, uint8_t type = 1);
 
 //for CapCheckInfo only
     CapCheckInfo& GetCheckInfo(int gno = -1);

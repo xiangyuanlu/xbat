@@ -14,7 +14,7 @@ public:
         //满足,return StateD1, StateD1要是CapicityCheck中保存的那个
         //不满足, return StateIdle
     // }
-    CapCheckStates Abort() override;
+    CapCheckStates Abort(uint8_t type = 0) override;
     CapCheckStates GetState() override;
     void SetCapCheck(std::shared_ptr<CapacityCheck> cc) override;
 
@@ -37,7 +37,7 @@ private:
     uint8_t alarm_k2_ = 0;
     float range_i;
     std::weak_ptr<CapacityCheck> capcheck_;
-    bool abort_ = false;
+    uint8_t abort_ = 0;
     bool already_failed_ = false;
 };
 

@@ -177,8 +177,8 @@ CapCheckStates StateChargeSmall::Do(){
     return CapCheckStates::CHARGE_CONST_I;
 }
 
-CapCheckStates StateChargeSmall::Abort(){
-    abort_ = true;
+CapCheckStates StateChargeSmall::Abort(uint8_t type){
+    abort_ = type;
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
     return CapCheckStates::IDLE;
 }

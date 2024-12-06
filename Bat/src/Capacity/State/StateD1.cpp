@@ -5,7 +5,7 @@ namespace Capacity {
 
 
 CapCheckStates StateD1::Do(){
-    abort_ = false;
+    abort_ = 0;
     SPDLOG_INFO("--------------------------------start D Check---");
     auto &dcm = DcManager::GetInstance();
     dcm.SwitchRoom(2);
@@ -52,7 +52,7 @@ CapCheckStates StateD1::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -65,13 +65,13 @@ CapCheckStates StateD1::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
     std::this_thread::sleep_for(3000ms);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -82,7 +82,7 @@ CapCheckStates StateD1::Do(){
     }
 
     std::this_thread::sleep_for(2000ms);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     time_t tm_start = time(NULL);
@@ -100,7 +100,7 @@ CapCheckStates StateD1::Do(){
         }
         std::this_thread::sleep_for(1000ms);
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
 
@@ -113,7 +113,7 @@ CapCheckStates StateD1::Do(){
         // std::this_thread::sleep_for(20000ms);
         // do not sleep 20s one_time
         for(int i=0; i<5;i++){
-            if(true == abort_){
+            if(0 != abort_){
                 return AbortAction();
             }
 
@@ -156,7 +156,7 @@ CapCheckStates StateD1::Do(){
         CapacityCheck::GetInstance().Invalidate(0);
         std::this_thread::sleep_for(100ms);
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
         float current_ai = Tool::MeasureCurrentAi(gno);
@@ -194,7 +194,7 @@ CapCheckStates StateD1::Do(){
         }
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -249,7 +249,9 @@ CapCheckStates StateD1::Do(){
 
 CapCheckStates StateD1::ActionAfterFailure(){
     ExitAction();
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+    if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+    }
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().ConsCompleteEvent();
     CapacityCheck::GetInstance().Invalidate(0);
@@ -257,9 +259,9 @@ CapCheckStates StateD1::ActionAfterFailure(){
 }
 
 
-CapCheckStates StateD1::Abort(){
+CapCheckStates StateD1::Abort(uint8_t type){
     SPDLOG_INFO("++++++ recv abort");
-    abort_ = true;
+    abort_ = type;
     return CapCheckStates::IDLE;
 }
 
@@ -269,12 +271,17 @@ CapCheckStates StateD1::GetState(){
 
 CapCheckStates StateD1::AbortAction(){
     ExitAction();
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    if(1 == abort_){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    }else{
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+    }
     CapacityCheck::GetInstance().ConsCompleteEvent();
     CapacityCheck::GetInstance().Invalidate(0);
-    abort_ = false;
-    SPDLOG_ERROR("------------------> D1 -> IDLE abort is true");
+    abort_ = 0;
+    SPDLOG_ERROR("------------------> D1 -> IDLE abort is:{0}", abort_);
     return CapCheckStates::IDLE;
 }
 

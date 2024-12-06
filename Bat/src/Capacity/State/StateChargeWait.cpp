@@ -8,7 +8,7 @@ CapCheckStates StateChargeWait::Do(){
     return CapCheckStates::IDLE;
 }
 
-CapCheckStates StateChargeWait::Abort(){
+CapCheckStates StateChargeWait::Abort(uint8_t type){
     return CapCheckStates::IDLE;
 }
 

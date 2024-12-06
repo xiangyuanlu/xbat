@@ -8,6 +8,8 @@
 #include <UtilString.h>
 #include <OpenXLSX.hpp>
 #include <unistd.h>
+#include "NorthManager.h"
+#include <ConfigNorth.h>
 
 using json = nlohmann::json;
 using namespace std;
@@ -321,7 +323,7 @@ void CapacityCheck::InitGroup1Telemetry(){
                      string ip = "192.168.0.1";
                      CapCheck(0, ip);
                    }else if(0 == sw){
-                     StopCheck(0);
+                     StopCheck(0,1);
                    }
                   return 0;
     });
@@ -332,7 +334,7 @@ void CapacityCheck::InitGroup1Telemetry(){
                    if(1 == sw){
                      KdCheck(0);
                    }else if(0 == sw){
-                     StopCheck(0);
+                     StopCheck(0, 1);
                    }
                   return 0;
     });
@@ -969,7 +971,7 @@ void CapacityCheck::InitGroup2Telemetry(){
                      string ip = "192.168.0.1";
                      CapCheck(1, ip);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(1, 1);
                    }
                   return 0;
     });
@@ -980,7 +982,7 @@ void CapacityCheck::InitGroup2Telemetry(){
                    if(1 == sw){
                      KdCheck(1);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(1, 1);
                    }
                   return 0;
     });
@@ -1645,7 +1647,7 @@ void CapacityCheck::InitTelemetryV1() {
                      string ip = "192.168.0.1";
                      CapCheck(0, ip);
                    }else if(0 == sw){
-                     StopCheck(0);
+                     StopCheck(0, 1);
                    }
                   return 0;
     });
@@ -1656,7 +1658,7 @@ void CapacityCheck::InitTelemetryV1() {
                    if(1 == sw){
                      KdCheck(0);
                    }else if(0 == sw){
-                     StopCheck(0);
+                     StopCheck(0, 1);
                    }
                   return 0;
     });
@@ -2277,7 +2279,7 @@ void CapacityCheck::InitTelemetryV1() {
                      string ip = "192.168.0.1";
                      CapCheck(1, ip);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(1, 1);
                    }
                   return 0;
     });
@@ -2288,7 +2290,7 @@ void CapacityCheck::InitTelemetryV1() {
                    if(1 == sw){
                      KdCheck(1);
                    }else if(0 == sw){
-                     StopCheck(1);
+                     StopCheck(1, 1);
                    }
                   return 0;
     });
@@ -3109,12 +3111,11 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::IDLE;
     group_no_ = gno;
-    SPDLOG_ERROR("+++++++ after CapCheck");
 }
 
-void CapacityCheck::StopCheck(int gno){
+void CapacityCheck::StopCheck(int gno, uint8_t type){
   if(nullptr != state_cur_){
-    state_dest_idx_ = state_cur_->Abort();
+    state_dest_idx_ = state_cur_->Abort(type);
   }
 }
 
@@ -3210,6 +3211,7 @@ void CapacityCheck::workLoop(){
 
 void CapacityCheck::EmergencyButton(){
   int count = 0;
+  int north_count = 0;
   while (running_){
     if( 0 == Config::ConfigGpio::GetInstance().IN("DI0_IN")){
       count = 0;
@@ -3217,8 +3219,18 @@ void CapacityCheck::EmergencyButton(){
     count++;
     if(count > 5){
       SPDLOG_INFO("EmergencyButton StopCheck gno:{0}", group_no_);
-      StopCheck(group_no_);
+      StopCheck(group_no_,1);
       count = 0;
+    }
+
+    if(true == XNorth::NorthManager::GetInstance().GetConnectStatus()){
+      north_count = 0;
+    }
+    north_count++;
+    if((true == Config::ConfigNorth::GetInstance().GetCapCheckSwitch()) && north_count > 3){
+      SPDLOG_INFO("north connect false, north_count:{0}", north_count);
+      StopCheck(group_no_,2);
+      north_count = 0;
     }
     std::this_thread::sleep_for(1000ms);
   }

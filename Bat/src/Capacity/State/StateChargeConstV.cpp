@@ -107,8 +107,8 @@ CapCheckStates StateChargeConstV::Do(){
     return CapCheckStates::IDLE;
 }
 
-CapCheckStates StateChargeConstV::Abort(){
-    abort_ = true;
+CapCheckStates StateChargeConstV::Abort(uint8_t type){
+    abort_ = type;
     return CapCheckStates::IDLE;
 }
 

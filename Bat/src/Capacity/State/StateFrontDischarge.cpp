@@ -46,13 +46,13 @@ CapCheckStates StateFrontDischarge::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
     std::this_thread::sleep_for(1000ms);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     ret = dcm.QueryVoltageOutDischarge();
@@ -74,11 +74,11 @@ CapCheckStates StateFrontDischarge::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     std::this_thread::sleep_for(1000ms);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     // //???采集电池组电流
@@ -92,11 +92,11 @@ CapCheckStates StateFrontDischarge::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     std::this_thread::sleep_for(2000ms);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -107,11 +107,11 @@ CapCheckStates StateFrontDischarge::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     std::this_thread::sleep_for(1000ms);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -134,7 +134,7 @@ CapCheckStates StateFrontDischarge::Do(){
         CapacityCheck::GetInstance().Invalidate(0);
         SPDLOG_TRACE("after query dc temp max:{0}", temp);
         std::this_thread::sleep_for(4000ms);
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
     }
@@ -160,7 +160,7 @@ CapCheckStates StateFrontDischarge::Do(){
     float v_dc_in = dcm.GetDischargeVolIn();
     SPDLOG_INFO("query discharge vol in v_bat:{0}", v_dc_in);
     std::this_thread::sleep_for(1000ms);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -194,7 +194,7 @@ CapCheckStates StateFrontDischarge::Do(){
             std::this_thread::sleep_for(2000ms);         
         }
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
 
@@ -215,7 +215,7 @@ CapCheckStates StateFrontDischarge::Do(){
         std::this_thread::sleep_for(1000ms);
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -248,8 +248,8 @@ CapCheckStates StateFrontDischarge::ActionAfterFailure(){
     // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
 }
 
-CapCheckStates StateFrontDischarge::Abort(){
-    abort_ = true;
+CapCheckStates StateFrontDischarge::Abort(uint8_t type){
+    abort_ = type;
     return CapCheckStates::IDLE;
 }
 
@@ -259,11 +259,17 @@ CapCheckStates StateFrontDischarge::GetState(){
 
 CapCheckStates StateFrontDischarge::AbortAction(){
     ExitAction();
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    if(1 == abort_){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    }else{
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+    }
+
     CapacityCheck::GetInstance().ConsCompleteEvent();
     CapacityCheck::GetInstance().Invalidate(0);
-    abort_ = false;
+    abort_ = 0;
     return CapCheckStates::IDLE;
 }
 

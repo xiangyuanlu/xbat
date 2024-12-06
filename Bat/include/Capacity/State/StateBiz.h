@@ -25,7 +25,7 @@ public:
 //do dcMgr
     virtual ~StateBiz();
     virtual CapCheckStates Do() = 0;
-    virtual CapCheckStates Abort() = 0;
+    virtual CapCheckStates Abort(uint8_t type = 0) = 0;
     virtual CapCheckStates GetState() = 0;
     virtual void SetCapCheck(std::shared_ptr<CapacityCheck> cc) = 0;
     //清理状态,告警,数据(D1电流 K1内阻)

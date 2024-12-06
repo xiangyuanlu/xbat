@@ -22,6 +22,7 @@ CapCheckStates StateCharge::Do(){
 
     // CapacityCheck::GetInstance().GetCheckInfo().k2_k3_status = "闭合";
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_WAIT_CHARGE;
+    CapacityCheck::GetInstance().Invalidate(0);
 
     SPDLOG_INFO("+++ close discharge out");
     bool ret = dcm.CloseDischargeOut();
@@ -74,6 +75,7 @@ CapCheckStates StateCharge::Do(){
     float v_charge_out = dcm.GetChargeVolOut();
     //todo invalidate
     SPDLOG_TRACE("+++ after query charge out vol as v_bus:{0}", v_charge_out);
+    CapacityCheck::GetInstance().Invalidate(0);
 
     std::this_thread::sleep_for(100ms);
 
@@ -89,8 +91,8 @@ CapCheckStates StateCharge::Do(){
     return ActionAfterFailure();
 }
 
-CapCheckStates StateCharge::Abort(){
-    abort_ = true;
+CapCheckStates StateCharge::Abort(uint8_t type){
+    abort_ = type;
     return CapCheckStates::CHARGE_SMALL;
 }
 
@@ -125,7 +127,7 @@ CapCheckStates StateCharge::ActionAfterFailure(){
 }
 
 CapCheckStates StateCharge::AbortAction(){
-    abort_ = false;
+    abort_ = 0;
     return CapCheckStates::CHARGE_SMALL;
 }
 

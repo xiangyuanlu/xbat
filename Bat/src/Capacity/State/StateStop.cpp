@@ -7,7 +7,7 @@ CapCheckStates StateStop::Do(){
     return CapCheckStates::IDLE;
 }
 
-CapCheckStates StateStop::Abort(){
+CapCheckStates StateStop::Abort(uint8_t type){
     return CapCheckStates::IDLE;
 }
 

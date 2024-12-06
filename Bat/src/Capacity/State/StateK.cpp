@@ -206,7 +206,7 @@ CapCheckStates StateK::Do(){
     Config::ConfigGpio::GetInstance().Set(dos);
     SPDLOG_INFO("+++ set DO1_OUT to 0");
     SPDLOG_INFO("+++ set DO2_OUT to 0");
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     //close
@@ -227,7 +227,7 @@ CapCheckStates StateK::Do(){
     float v_charge_out = dcm.GetChargeVolOut();
     SPDLOG_TRACE("after query charge dc out vol:{0}", v_charge_out);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -241,12 +241,12 @@ CapCheckStates StateK::Do(){
     SPDLOG_TRACE("after query charge vol in as v_bus:{0}", v_bus);
     CapacityCheck::GetInstance().GetCheckInfo().v_bus = v_bus;
     CapacityCheck::GetInstance().Invalidate(0);
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
     float current_ai = Tool::MeasureCurrentAi(gno);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -258,7 +258,7 @@ CapCheckStates StateK::Do(){
     }
     std::this_thread::sleep_for(100ms);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -269,7 +269,7 @@ CapCheckStates StateK::Do(){
         return ActionAfterFailure();
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -281,7 +281,7 @@ CapCheckStates StateK::Do(){
     }
     std::this_thread::sleep_for(2000ms);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -306,7 +306,7 @@ CapCheckStates StateK::Do(){
     //30
     while (tm_end -tm_start < 30){
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
 
@@ -335,7 +335,7 @@ CapCheckStates StateK::Do(){
         }
         v_bus = dcm.GetChargeVolIn();
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
 
@@ -357,7 +357,7 @@ CapCheckStates StateK::Do(){
         CapacityCheck::GetInstance().Invalidate(0);
 
 
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
 
@@ -370,7 +370,7 @@ CapCheckStates StateK::Do(){
                 return ActionAfterFailure();
             }
 
-            if(true == abort_){
+            if(0 != abort_){
                 return AbortAction();
             }
             std::this_thread::sleep_for(1000ms);
@@ -379,13 +379,13 @@ CapCheckStates StateK::Do(){
         }
     }
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
     std::this_thread::sleep_for(1000ms);
 
-    if(true == abort_){
+    if(0 != abort_){
         return AbortAction();
     }
 
@@ -409,9 +409,9 @@ CapCheckStates StateK::Do(){
 }
 
 //return the dst state
-CapCheckStates StateK::Abort(){
+CapCheckStates StateK::Abort(uint8_t type){
     SPDLOG_INFO("++++++ recv abort");
-    abort_ = true;
+    abort_ = type;
     return CapCheckStates::IDLE;
 }
 
@@ -433,11 +433,13 @@ void StateK::Reset(){
 
 CapCheckStates StateK::ActionAfterFailure(){
     SPDLOG_INFO("------------------> K1K2 -> IDLE check failed");
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
-    // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
+    if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SELF_CHECK_FAILED;
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::SELF_CHECK_FAILED];
+        time_t now = time(NULL);
+        CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
+    }
     CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-    time_t now = time(NULL);
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = now;
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_FULLCHARGE;
     int gno = CapacityCheck::GetInstance().GetGroupNo();
@@ -458,7 +460,7 @@ CapCheckStates StateK::ActionAfterFailure(){
 
 CapCheckStates StateK::AbortAction(){
     SPDLOG_INFO("------------------> K1K2 -> IDLE abort is true");
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    // CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
     // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
     time_t now = time(NULL);
     if(CapacityCheck::GetInstance().GetCheckInfo().time_start > 0){
@@ -476,10 +478,16 @@ CapCheckStates StateK::AbortAction(){
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
     }
-    RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
+    if(1 == abort_){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+        RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
+    }else{
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
+        RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::NORTH_ERROR);
+    }
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();
-    abort_ = false;
+    abort_ = 0;
     return CapCheckStates::IDLE;
 }
 

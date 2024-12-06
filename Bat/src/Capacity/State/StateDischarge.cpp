@@ -75,7 +75,7 @@ CapCheckStates StateDischarge::Do(){
         CapacityCheck::GetInstance().Invalidate(0);
         SPDLOG_TRACE("after query dc temp max:{0}", temp);
         std::this_thread::sleep_for(4000ms);
-        if(true == abort_){
+        if(0 != abort_){
             return AbortAction();
         }
     }
@@ -95,7 +95,7 @@ CapCheckStates StateDischarge::Do(){
     float i_3_last = 0.0;
     while (true){
         //after set 100
-        if(true == abort_){
+        if(0 != abort_){
             SPDLOG_INFO(" ++++++ abort receive");
             return AbortAction();
         }
@@ -423,12 +423,17 @@ CapCheckStates StateDischarge::ActionAfterFailure(){
 
 CapCheckStates StateDischarge::AbortAction(){
     ExitAction();
-    abort_ = false;
-    CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-    // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+    if(1 == abort_){
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+        // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    }else{
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+    }
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
-    RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
     CapacityCheck::GetInstance().ConsCompleteEvent();
+    abort_ = 0;
     CapacityCheck::GetInstance().Invalidate(0);
     return CapCheckStates::CAP_CHARGE;
 }
@@ -463,8 +468,8 @@ void StateDischarge::ExitAction(){
 }
 
 
-CapCheckStates StateDischarge::Abort(){
-    abort_ = true;
+CapCheckStates StateDischarge::Abort(uint8_t type){
+    abort_ = type;
     return CapCheckStates::IDLE;
 }
 
