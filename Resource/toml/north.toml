@@ -1,5 +1,6 @@
 AllProtocolEnable = false
 CurProtocol = "Modbus-TCP"
+CapCheckSwitch = false
 
 [Sleep]
 configStatus = 0 #是否启动休眠功能

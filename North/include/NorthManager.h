@@ -23,6 +23,7 @@ enum NorthSleepStatus {
 class NorthManager {
 public:
     static NorthManager &GetInstance();
+    bool GetConnectStatus();
 
 private:
     NorthManager();
@@ -34,7 +35,6 @@ private:
     NorthManager &operator=(const NorthManager &) = delete;
 
     int StopNorth(string name);
-
 public:
     int SetSleepConfig(int status, int time);
     int GetSleepStatus();

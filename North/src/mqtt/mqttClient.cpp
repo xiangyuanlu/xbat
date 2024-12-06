@@ -8,6 +8,8 @@
 #include <G3000Manager.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include "Capacity/CapacityCheck.h"
+
 namespace Xbat {
 
 namespace XNorth {
@@ -404,6 +406,10 @@ int MqttClient::Stop() {
 
 void MqttClient::CheckIPWhiteList() {
     return;
+}
+
+bool MqttClient::GetConnectStatus() {
+    return connectStatus_;
 }
 
 int MqttClient::GetLastNorthTime() {

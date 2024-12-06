@@ -6,6 +6,7 @@
 #include <vector>
 #include <thread>
 #include <Monitor/MetricManager.h>
+#include <atomic>
 
 namespace Xbat {
 namespace XNorth {
@@ -23,7 +24,7 @@ public:
     int GetLastNorthTime();
 
     void CheckIPWhiteList();
-
+    bool GetConnectStatus();
 protected:
     void on_connect(int rc) override;
     void on_disconnect(int rc) override;
@@ -68,7 +69,7 @@ private:
 
     std::string password_;
     bool regOK_ = false;
-    bool connectStatus_ = false;
+    std::atomic<bool> connectStatus_ = false;
     std::string token_;
 
     char buffer_[512 * 1024];

@@ -15,6 +15,7 @@ target_include_directories(${TARGET_NAME} PUBLIC
         "include"
         "${CMAKE_CURRENT_SOURCE_DIR}/../ThirdParty/cinatra/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/../North/src/mqtt/Protobuf"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../North/include"
         )
 
 target_compile_features(${TARGET_NAME} PRIVATE cxx_std_17)

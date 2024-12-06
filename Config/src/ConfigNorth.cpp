@@ -200,5 +200,9 @@ int ConfigNorth::SetSleepStatus(int status) {
     return 0;
 }
 
+bool ConfigNorth::GetCapCheckSwitch() {
+    return tableToml_["CapCheckSwitch"].value_or(false);
+}
+
 }
 }

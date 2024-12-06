@@ -43,6 +43,8 @@ public:
     int GetSleepStatus();
 
     int SetSleepStatus(int status);
+
+    bool GetCapCheckSwitch();
 private:
     ConfigNorth();
 

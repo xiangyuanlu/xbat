@@ -14,6 +14,7 @@ public:
 
     virtual void CheckIPWhiteList() {};
 
+    virtual bool GetConnectStatus() {return true;};
 };
 }
 }

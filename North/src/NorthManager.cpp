@@ -134,6 +134,13 @@ int NorthManager::StopNorth(string name) {
     return 0;
 }
 
+bool NorthManager::GetConnectStatus(){
+    if(mpNorth_.count(N_MQTT) > 0){
+        return mpNorth_[N_MQTT]->GetConnectStatus();
+    }
+    return true;
+}
+
 void NorthManager::CheckNorthSleep() {
     GroupManager& groupMgr = GroupManager::GetInstance();
     auto &nConfig = ConfigNorth::GetInstance();
