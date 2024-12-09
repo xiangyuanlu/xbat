@@ -442,36 +442,16 @@ json Group::GetData() {
   }
   js["charge_status"] = chargeStatus_;
   if (soc_ != nullptr) {
-    js["remain_volume"] = remainVolume_;
+    if (remainVolume_ >= 0) {
+      js["remain_volume"] = remainVolume_;
+    } else {
+      js["remain_volume"] = "NA";
+    }
+
     if (remainTime_ >= 0) {
       js["remain_discharge_time"] = remainTime_;
-        if (groupIValue_ > ERROR_DATA_VALUE+1) {
-            js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
-        } else {
-            js["i_group"] = "NA";
-        }
-    }
-
-    if (groupVValue_ > ERROR_DATA_VALUE+1) {
-        js["v_group"] = UtilString::FloatToString(groupVValue_, 3);
     } else {
-        js["v_group"] = nl;
-    }
-    js["charge_status"] = chargeStatus_;
-    if (soc_ != nullptr) {
-        if (remainVolume_ >= 0) {
-            js["remain_volume"] = remainVolume_;
-        } else {
-            js["remain_volume"] = "NA";
-        }
-
-        if (remainTime_ >= 0) {
-            js["remain_discharge_time"] = remainTime_;
-        } else {
-            js["remain_discharge_time"] = "NA";
-        }
-    } else {
-      js["remain_discharge_time"] = "--";
+      js["remain_discharge_time"] = "NA";
     }
   } else {
     js["remain_volume"] = "--";
@@ -479,6 +459,67 @@ json Group::GetData() {
   }
   return js;
 }
+
+// json Group::GetData() {
+//   json js;
+//   json nl;
+//   js["group"] = groupIndex_;
+//   js["count"] = batterys_.size();
+
+//   if (iSensors_.empty()) {
+//     js["i_group"] = nl;
+//   } else {
+//     if (groupIValue_ > ERROR_DATA_VALUE + 1) {
+//       js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
+//     } else {
+//       js["i_group"] = "NA";
+//     }
+//   }
+
+//   if (groupVValue_ > ERROR_DATA_VALUE + 1) {
+//     js["v_group"] = UtilString::FloatToString(groupVValue_, 3);
+//   } else {
+//     js["v_group"] = nl;
+//   }
+//   js["charge_status"] = chargeStatus_;
+//   if (soc_ != nullptr) {
+//     js["remain_volume"] = remainVolume_;
+//     if (remainTime_ >= 0) {
+//       js["remain_discharge_time"] = remainTime_;
+//         if (groupIValue_ > ERROR_DATA_VALUE+1) {
+//             js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
+//         } else {
+//             js["i_group"] = "NA";
+//         }
+//     }
+
+//     if (groupVValue_ > ERROR_DATA_VALUE+1) {
+//         js["v_group"] = UtilString::FloatToString(groupVValue_, 3);
+//     } else {
+//         js["v_group"] = nl;
+//     }
+//     js["charge_status"] = chargeStatus_;
+//     if (soc_ != nullptr) {
+//         if (remainVolume_ >= 0) {
+//             js["remain_volume"] = remainVolume_;
+//         } else {
+//             js["remain_volume"] = "NA";
+//         }
+
+//         if (remainTime_ >= 0) {
+//             js["remain_discharge_time"] = remainTime_;
+//         } else {
+//             js["remain_discharge_time"] = "NA";
+//         }
+//     } else {
+//       js["remain_discharge_time"] = "--";
+//     }
+//   } else {
+//     js["remain_volume"] = "--";
+//     js["remain_discharge_time"] = "--";
+//   }
+//   return js;
+// }
 
 tuple<int, float, float, int, int, int> Group::GetGroupData() {
   return {batterys_.size(), groupIValue_, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
@@ -1811,9 +1852,8 @@ void Group::GetBatAllVolumeAndTime() {
       if (fT <= ERROR_DATA_VALUE + 1) fT = 25;// 使用默认温度25进行计算
     }
 
-    float fVol = soc_->CountAllVol(groupInfo_.std_cap, load_i, fT);
-    // float fVol = soc_->CountAllVol(groupInfo_.std_cap, 20, fT);
-    SPDLOG_TRACE("soc calc: std_cap:{0} temp:{1}  vol:{2}",groupInfo_.std_cap, fT, fVol);
+    // float fVol = soc_->CountAllVol(groupInfo_.std_cap, load_i, fT);
+    float fVol = soc_->CountAllVolV1(groupInfo_.std_cap, load_i, fT);
     if (bat->allDischargeVolume_ <= 0.00001) {
       bat->allDischargeVolume_ = fVol;
     }
@@ -1849,7 +1889,7 @@ float Group::GetCapVol(float i_load, float temp){
   }
 
   SPDLOG_DEBUG(" ++++++  before get all volume std_cap:{0}, i_load:{1}, temp:{2}", groupInfo_.std_cap,i_load,temp);
-  return soc_->CountAllVol(groupInfo_.std_cap, i_load, temp);
+  return soc_->CountAllVolV1(groupInfo_.std_cap, i_load, temp);
 }
 
 //更新剩余电量和剩余时间
