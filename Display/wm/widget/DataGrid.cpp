@@ -93,26 +93,30 @@ void DataGrid::OnDraw()
     disp->SetPen(0, 1);
 
 
-    auto step = (0 == this->itemNum)? 0 : 128 / this->itemNum;
-    auto len = (0 == this->itemNum)? 128 : 128 / this->itemNum;
+    auto step = (this->itemNum < 2)? 0 : 128 / this->itemNum;
+    auto len = (this->itemNum < 2)? 128 : 128 / this->itemNum;
 
     for (int i = 0; i < this->itemNum; i++)
     {
         // disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
         // disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
         if(-1 != this->itemXPos[i]){
-            disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
-            disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
+            disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
+            disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
+            // disp->DrawText(this->itemsHeader[i], this->itemXPos[i], y, 64);
+            // disp->DrawText(this->itemsValue[i], this->itemXPos[i], y+16, 64);
         }else{
-            disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
-            disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
+            disp->DrawText(this->itemsHeader[i], x + i*step, y, len);
+            disp->DrawText(this->itemsValue[i], x + i*step, y+16, len);
+            // disp->DrawText(this->itemsHeader[i], x + i*step, y, 64);
+            // disp->DrawText(this->itemsValue[i], x+i*step, y+16, 64);
         }
     }
 }
 
 void DataGrid::ProcessKey(int kMod, int keyVal)
 {    
-    SPDLOG_TRACE("------1 DataGrid ProcessKey, kmod:{0} val:{1} mod:{2} xM:{3} x:{4} yM:{5} y:{6}", kMod, keyVal, this->mod, xMax,xNum,yMax,yNum);
+    SPDLOG_TRACE("------2 DataGrid ProcessKey, kmod:{0} val:{1} mod:{2} xM:{3} x:{4} yM:{5} y:{6}", kMod, keyVal, this->mod, xMax,xNum,yMax,yNum);
 
     if (1 == kMod)
     { //1 == key_down  up+ down-
