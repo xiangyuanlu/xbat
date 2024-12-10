@@ -227,6 +227,7 @@ static string st_cap_discharge = "-";
 static string st_cap_wait =  "-";
 static string st_cap_charge =  "-";
 static string cap_check = "-";
+static string addressing = "-";
 
 static void RloadLanguage(){
     auto &language = ConfigLanguage::GetInstance();
@@ -340,6 +341,7 @@ static void RloadLanguage(){
     st_cap_wait =  language.Get("ST_CAP_WAIT");
     st_cap_charge =  language.Get("ST_CAP_CHARGE");
     cap_check =  language.Get("CAP_CHECK");
+    addressing =  language.Get("ADDRESSING");
 }
 //   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
 //                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
@@ -689,7 +691,7 @@ XbmUIV3::XbmUIV3()
 
 //auto test need input gno first, so parent should be wingno
     this->wRAutoTest = wm->CreateWindow("RAutoTest");
-    this->wRAutoTest->SetParent(this->wRManualTest);
+    this->wRAutoTest->SetParent(this->wRTest);
     this->lbRAutoTest = new ListBox(this->wRAutoTest, 0, 0, 128, 32, true);
     this->lbRAutoTest->AddItem((char*)input_cycle.c_str());
     this->lbRAutoTest->AddItem((char*)input_time.c_str());
@@ -1602,11 +1604,14 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         SPDLOG_TRACE("------ before lbRTest select index:{0}", index);
         switch (index)
         {
-        case 0:     //网络设置
+        case 0:
         case 1:
             teRManualTest->ClearText();
             this->wRManualTest->Show();
         break;
+        // case 1:
+        //     this->wRAutoTest->Show();
+        // break;
 
         default:
             break;
@@ -1623,7 +1628,8 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
 
         std::string tm_str = fmt::format("{0:0>2}", tm_h)+ ":" + fmt::format("{0:0>2}", tm_m);
         string cyc_str = fmt::format("{0:0>2}", cyc);
-
+        // std::string tm_str = "23:00";
+        // string cyc_str = "30";
         switch (index)
         {
         case 0:
@@ -1758,7 +1764,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             auto status = xbus->GetXbusStatus();
             if (status == XBUS_FREE) {
                 //自动编址之前  删除包含端口的组
-                lPortSel->SetText((input_illegal + "...").c_str());     //编址中...
+                lPortSel->SetText((addressing + "...").c_str());     //编址中...
                 xbus->ExcAutoAddress();
                 while (true) {
                     status = xbus->GetXbusStatus();
