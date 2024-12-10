@@ -1455,7 +1455,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             string mask  = std::get<1>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd bond close ip:{0} mask:{1} gw:{2}", ip, mask, gw);
-            Network::SetNetwork("eth0", ip, mask, gw, 0);
+            Network::SetNetworkV1("eth0", ip, mask, gw, 0);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
             break;
@@ -1467,7 +1467,7 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
             string mask  = std::get<1>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd bond open ip:{0} mask:{1} gw:{2}", ip, mask, gw);
-            Network::SetNetwork("bond0", ip, mask, gw, 1);
+            Network::SetNetworkV1("bond0", ip, mask, gw, 1);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
             break;
@@ -1867,7 +1867,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string mask  = std::get<1>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd ip_set card:{0} ip:{1}  mask:{2} gw:{3}", card, set_val, mask, gw);
-            Network::SetNetwork(card, set_val, mask, gw, b_status);
+            Network::SetNetworkV1(card, set_val, mask, gw, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
@@ -1884,7 +1884,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string mask  = std::get<1>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd ip_set card:{0} ip:{1}  mask:{2} gw:{3}", card, set_val, mask, gw);
-            Network::SetNetwork(card, set_val, mask, gw, b_status);
+            Network::SetNetworkV1(card, set_val, mask, gw, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
@@ -1901,7 +1901,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string ip  = std::get<0>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd mask_set card:{0} ip:{1}  mask:{2} gw:{3}", card,ip, set_val, gw);
-            Network::SetNetwork(card, ip, set_val, gw, b_status);
+            Network::SetNetworkV1(card, ip, set_val, gw, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
@@ -1918,7 +1918,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string ip  = std::get<0>(network);
             string gw = std::get<2>(network);
             SPDLOG_INFO("lcd mask_set card:{0} ip:{1}  mask:{2} gw:{3}", card,ip, set_val, gw);
-            Network::SetNetwork(card, ip,set_val, gw, b_status);
+            Network::SetNetworkV1(card, ip,set_val, gw, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
@@ -1935,7 +1935,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string ip  = std::get<0>(network);
             string mask = std::get<1>(network);
             SPDLOG_INFO("lcd gateway_set card:{0} ip:{1}  mask:{2} gw:{3}", card, ip, mask, set_val);
-            Network::SetNetwork(card, ip, mask, set_val, b_status);
+            Network::SetNetworkV1(card, ip, mask, set_val, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
@@ -1952,7 +1952,7 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             string ip  = std::get<0>(network);
             string mask = std::get<1>(network);
             SPDLOG_INFO("lcd gateway_set card:{0} ip:{1}  mask:{2} gw:{3}", card, ip, mask, set_val);
-            Network::SetNetwork(card, ip,mask, set_val, b_status);
+            Network::SetNetworkV1(card, ip,mask, set_val, b_status);
             lNetSetResult->SetText( set_ok.c_str());
             wNetSetResult->Show();
         }
