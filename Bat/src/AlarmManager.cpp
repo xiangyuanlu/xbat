@@ -101,63 +101,63 @@ std::string AlarmInfo::GetContent(const std::string &lg) {
   switch (alarmType_) {
     case ALARM_R_CHANGE_TOO_LARGE:
       //content = "内阻变化率过大,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "%";
-      content = language.Get(lg,"R_CHANGE_RATE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "%";
+      content = language.Get(lg,"R_CHANGE_RATE_EX")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "%";
       break;
     case ALARM_R_EQUILIBRIUM_TOO_LARGE:
       //content = "内阻均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
-      content = language.Get(lg,"R_IMBLANCE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
+      content = language.Get(lg,"R_IMBLANCE_EX")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "mΩ";
       break;
     // 0x20 电压告警
     case ALARM_V_FC_TOO_LARGE:  //浮充电压过大
       //content = "浮充电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"V_FLOAT_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_FLOAT_EX")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_FC_TOO_SMALL:  //浮充电压过小
       //content = "浮充电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"V_FLOAT_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_FLOAT_IN")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_CHARGE_TOO_LARGE:  //充电电压过大
 //      content = "充电电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"V_CHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_CHARGE_EX")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_DISCHARGE_TOO_SMALL:  //放电电压过小
-      content = language.Get(lg,"V_DISCHARGE_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_DISCHARGE_IN")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       //content = "放电电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_EQUILIBRIUM_TOO_LARGE:  //电压均衡度过大
       //content = "电压均衡度过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"V_IMBLANCE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"V_IMBLANCE_EX")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_LARGE:  //组电压过大
       //content = "组电压过大,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"GV_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"GV_EX")+ "," +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
     case ALARM_V_GROUP_TOO_SMALL:  //组电压过小
       // content = "组电压过小,触发值:" + UtilString::FloatToString(alarmValue_, 3) + "V";
-      content = language.Get(lg,"GV_IN")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
+      content = language.Get(lg,"GV_IN")+","+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 3) + "V";
       break;
 
       // 0x40 温度告警
     case ALARM_T_BATTERY_TOO_LARGE:
       // content = "电池温度过高,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
-      content = language.Get(lg,"BAT_TEMP_H")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"BAT_TEMP_H")+ "," +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_BATTERY_TOO_SMALL:
       //content = "电池温度过低,触发值:" + UtilString::FloatToString(alarmValue_, 1) + "℃";
-      content = language.Get(lg,"BAT_TEMP_L")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
+      content = language.Get(lg,"BAT_TEMP_L")+ ","  +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 1) + "℃";
       break;
     case ALARM_T_CHARGE_TOO_LARGE:
       // content = "电池温度变化率过高,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
-      content = language.Get(lg,"BAT_TEMP_CHANGE_RATE_H")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
+      content = language.Get(lg,"BAT_TEMP_CHANGE_RATE_H")+ "," +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "℃/S";
       break;
       // 0x60 电流告警
     case ALARM_I_CHARGE_TOO_LARGE:
       // content = "充电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
-      content = language.Get(lg,"I_CHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
+      content = language.Get(lg,"I_CHARGE_EX")+ "," +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
     case ALARM_I_DISCHARGE_TOO_LARGE:
       // content = "放电电流过大,触发值:" + UtilString::FloatToString(alarmValue_, 2) + "A";
-      content = language.Get(lg,"I_DISCHARGE_EX")+language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
+      content = language.Get(lg,"I_DISCHARGE_EX")+ "," +language.Get(lg,"TRIGGER_V_COLON") + UtilString::FloatToString(alarmValue_, 2) + "A";
       break;
     case ALARM_SENSOR_SLEEP_FAIL:
       // content += "模块休眠失败";
