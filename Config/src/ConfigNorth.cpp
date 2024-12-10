@@ -6,8 +6,13 @@ namespace Xbat {
 namespace Config {
 
 ConfigNorth::ConfigNorth() {
-    PeelFile("north.toml");
-    fullPath_ = CurrentDir() + "/Config/north.toml";
+    if(0 == access("/proc/net/can",F_OK)){
+        PeelFile("gpio_v3.toml");
+        fullPath_ = CurrentDir() + "/Config/gpio_v3.toml";
+    }else{
+        PeelFile("north.toml");
+        fullPath_ = CurrentDir() + "/Config/north.toml";
+    }
     tableToml_ = toml::parse_file(fullPath_);
 }
 

@@ -1,0 +1,39 @@
+AllProtocolEnable = false
+CurProtocol = "Modbus-TCP"
+CapCheckSwitch = false
+
+[Sleep]
+configStatus = 0 #是否启动休眠功能
+sleepStatus = 0 #弃用
+time = 30
+
+
+[[MQTT]]
+ip = ""
+port = 0
+name = ""
+id = ""
+
+[Modbus-TCP]
+port = 502
+byteModel = 1 # 0:CDAB 1:DCBA 2:ABCD 3:BADC
+
+[Modbus-RTU]
+slave_addr = 1
+com = "/dev/ttyS5"
+baudrate = 9600
+data_format = "8、N、1"
+byteModel = 1
+
+[Modbus-RTU-S]
+slave_addr = 1
+com = "/dev/ttyS5"
+baudrate = 9600
+data_format = "8、N、1"
+byteModel = 1
+
+[SNMP]
+port = 161
+snmp_version = "SNMPv2c"
+snmp_write = "private"
+snmp_read = "public"
