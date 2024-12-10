@@ -1,6 +1,7 @@
 #include <ConfigNorth.h>
 #include "../../Bat/include/XbatDefine.h"
 #include <UtilFile.h>
+#include <unistd.h>
 
 namespace Xbat {
 namespace Config {
