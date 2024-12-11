@@ -20,14 +20,14 @@ byteModel = 1 # 0:CDAB 1:DCBA 2:ABCD 3:BADC
 
 [Modbus-RTU]
 slave_addr = 1
-com = "/dev/ttyS5"
+com = "/dev/ttyUSB0"
 baudrate = 9600
 data_format = "8、N、1"
 byteModel = 1
 
 [Modbus-RTU-S]
 slave_addr = 1
-com = "/dev/ttyS5"
+com = "/dev/ttyUSB0"
 baudrate = 9600
 data_format = "8、N、1"
 byteModel = 1
