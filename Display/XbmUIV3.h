@@ -142,6 +142,10 @@ private:
     TextEditV3 *teRManualTest;
     widget::Label *lRManualTest;
 
+    Window *wRRAutoTestSuper;
+    TextEditV3 *teRAutoTestSuper;
+    widget::Label *lRAutoTestSuper;
+
     Window *wRAutoTest;
     ListBox *lbRAutoTest;
     Window *wRAutoTestTime;

@@ -672,10 +672,11 @@ XbmUIV3::XbmUIV3()
     this->wRTest = wm->CreateWindow("RTest");
     this->wRTest->SetParent(this->wProjectSet);
     this->lbRTest = new ListBox(this->wRTest, 0, 0, 128, 32, true);
-    this->lbRTest->AddItem((char*)r_manual_test.c_str());   //[1]ip地址
-    this->lbRTest->AddItem((char*)r_auto_test.c_str());  //[2]子网掩码
-    this->lbRTest->AddEventHandler(this);    //
+    this->lbRTest->AddItem((char*)r_manual_test.c_str());
+    this->lbRTest->AddItem((char*)r_auto_test.c_str());
+    this->lbRTest->AddEventHandler(this);
     this->wRTest->AddWidget(this->lbRTest);
+
 
 //this win will be used as wingno
     this->wRManualTest = wm->CreateWindow("RManualTest");
@@ -689,9 +690,20 @@ XbmUIV3::XbmUIV3()
     this->lRManualTest=new widget::Label(this->wRManualTest, 0, 16, 128, 16);
     this->wRManualTest->AddWidget(this->lRManualTest);
 
+    this->wRRAutoTestSuper = wm->CreateWindow("RManualTest");
+    this->wRRAutoTestSuper->SetParent(this->wRTest);
+    this->teRAutoTestSuper = new TextEditV3(this->wRRAutoTestSuper, 0, 0, 128, 16);
+    this->teRAutoTestSuper->SetTipMessage((char*)input_g_num.c_str());
+    this->teRAutoTestSuper->SetMaxInputLength(2);
+    this->teRAutoTestSuper->SetDefaultText("01");
+    this->teRAutoTestSuper->AddEventHandler(this);
+    this->wRRAutoTestSuper->AddWidget(this->teRAutoTestSuper);
+    this->lRAutoTestSuper=new widget::Label(this->wRRAutoTestSuper, 0, 16, 128, 16);
+    this->wRRAutoTestSuper->AddWidget(this->lRAutoTestSuper);
+
 //auto test need input gno first, so parent should be wingno
     this->wRAutoTest = wm->CreateWindow("RAutoTest");
-    this->wRAutoTest->SetParent(this->wRTest);
+    this->wRAutoTest->SetParent(this->wRRAutoTestSuper);
     this->lbRAutoTest = new ListBox(this->wRAutoTest, 0, 0, 128, 32, true);
     this->lbRAutoTest->AddItem((char*)input_cycle.c_str());
     this->lbRAutoTest->AddItem((char*)input_time.c_str());
@@ -1605,20 +1617,25 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         switch (index)
         {
         case 0:
-        case 1:
             teRManualTest->ClearText();
             this->wRManualTest->Show();
         break;
-        // case 1:
-        //     this->wRAutoTest->Show();
-        // break;
+        case 1:
+            teRAutoTestSuper->ClearText();
+            this->wRRAutoTestSuper->Show();
+        break;
 
         default:
             break;
         }
     }else if (w == this->lbRAutoTest){
-        int gno = parseInt(teRManualTest->GetText().c_str());
+        int gno = parseInt(teRAutoTestSuper->GetText().c_str());
+        SPDLOG_INFO("set R auto test gno:{0}", gno);
         auto group = GroupManager::GetInstance().GetGroup(gno - 1);
+        if(nullptr == group){
+            SPDLOG_ERROR("set R auto test gno:{0} group is null", gno);
+            return;
+        }
         auto rinfo = group->GetRCollectParam();
         int cyc = std::get<0>(rinfo);
         int tm_s = std::get<1>(rinfo);
@@ -1822,7 +1839,19 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             };
             std::thread th(rTestHandler, iGroup - 1);
             th.detach();
-        }else{
+        }
+        // }else{
+        //     wRAutoTest->Show();
+        // }
+    }else if(w==teRAutoTestSuper){
+        SPDLOG_INFO("------R Test type:{0}", lbRTest->GetSelectIndex());
+        if(1 == lbRTest->GetSelectIndex()){
+            int iGroup = parseInt(txt);
+            auto group = GroupManager::GetInstance().GetGroup(iGroup-1);
+            if (nullptr == group){
+                lRAutoTestSuper->SetText(input_illegal.c_str());    //输入非法
+                return;
+            }
             wRAutoTest->Show();
         }
     }else if(w==teRAutoTestCycle){
@@ -1830,13 +1859,18 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
         if(cycle < 7 || cycle > 60){    //web check condition
             lRAutoTestCycle->SetText(input_illegal.c_str());    //内阻测试成功
         }else{
-            string gno_str = teRManualTest->GetText();
+            string gno_str = teRAutoTestSuper->GetText();
             int gno = parseInt(gno_str.c_str());
+            SPDLOG_INFO("r auto test cycyl group:{0}", gno_str);
             auto group = GroupManager::GetInstance().GetGroup(gno - 1);
+            if(nullptr == group){
+                lRAutoTestCycle->SetText(input_illegal.c_str());
+                return;
+            }
             auto rinfo = group->GetRCollectParam();
             int tm_s = std::get<1>(rinfo);
             group->SetParam(cycle, tm_s);
-            lRAutoTestCycle->SetText(set_ok.c_str());    //内阻测试成功
+            lRAutoTestCycle->SetText(set_ok.c_str());
             SPDLOG_INFO("R Test set cycle group:{0}  cycle:{1}", gno, cycle);
         }
     }else if(w==teRAutoTestTime){
@@ -1851,9 +1885,14 @@ void XbmUIV3::OnInputFinished(Widget *w, char *txt)
             lRAutoTestTime->SetText(input_illegal.c_str());    //内阻测试成功
         }else{
             int tm = h_int * 3600 + m_int * 60;
-            string gno_str = teRManualTest->GetText();
+            string gno_str = teRAutoTestSuper->GetText();
             int gno = parseInt(gno_str.c_str());
+            SPDLOG_INFO("r auto test time group:{0}", gno_str);
             auto group = GroupManager::GetInstance().GetGroup(gno - 1);
+            if(nullptr == group){
+                lRAutoTestTime->SetText(input_illegal.c_str());
+                return;
+            }
             auto rinfo = group->GetRCollectParam();
             int cyc_s = std::get<0>(rinfo);
             group->SetParam(cyc_s, tm);
