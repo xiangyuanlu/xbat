@@ -1080,7 +1080,7 @@ void AlarmManager::workLoop() {
         FileTool::MakeParentPath(realAlarmFile.c_str());
       }
       if (buf != nullptr) {
-        realAlarmFile += "RealAlarmData";
+        realAlarmFile += "/RealAlarmData";
         fstream out(realAlarmFile, ios::out | ios::binary);
         if (out.is_open()) {
           out.write(buf, len);
