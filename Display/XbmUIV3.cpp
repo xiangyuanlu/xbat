@@ -1496,10 +1496,10 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
         wNetSetResult->Show();
     }else if (w == this->lbRestore){
         SPDLOG_TRACE("------ listbox select restore");
-        // G3000Manager::GetInstance().RestoreFactory();
         wNetSetResult->SetParent(wRestore);
         lNetSetResult->SetText( restarting.c_str());
         wNetSetResult->Show();
+        G3000Manager::GetInstance().RestoreFactory();
     }else if (w == this->lbLV2){
         switch (index)
         {

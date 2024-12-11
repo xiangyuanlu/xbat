@@ -445,7 +445,11 @@ void G3000Manager::RestoreFactory() {
         system(string("rm -rf " + filePath).c_str());
 
         SPDLOG_ERROR("start restore");
-        system("reboot");
+        if(0 == access("/proc/net/can",F_OK)){
+            system("sudo reboot");
+        }else{
+            system("reboot");
+        }
     };
     std::thread rebootThread(rebootHandler);
     rebootThread.join();
