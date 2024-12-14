@@ -17,6 +17,7 @@
 #include <Shell.h>
 #include <UtilString.h>
 #include <vector>
+#include <dirent.h>
 
 #define XBAT_MAX_GROUP_NUM 16 //从0开始
 
@@ -511,6 +512,43 @@ static string formatBlockSize(const string &src, const string &sUnit) {
   return rtn;
 }
 
+// json G3000Manager::GetStorageInfo() {
+//     json js;
+//     json jsarray = json::array();
+//     string result = "";
+//     Shell::ExecCmdWithResultOriginal("df -k", result);
+
+//     vector<string> lineStr;
+//     lineStr = UtilString::splitString(result, "\n");
+
+//     for (string &line : lineStr) {
+//         vector<string> tempV = UtilString::splitString(line, " ");
+//         if (tempV.size() >= 6) {
+//             if (tempV[5].find("/home") != string::npos) {
+//                 json js;
+//                 js["name"] = "home";
+//                 js["description"] = "Disk";
+//                 js["size"] = formatBlockSize(tempV[1], "M");
+//                 js["used"] = formatBlockSize(tempV[2], "M");
+//                 js["avaliable"] = formatBlockSize(tempV[3], "M");
+//                 jsarray.push_back(js);
+//             }
+
+//             if (tempV[5].find("/media") != string::npos) {
+//                 json js;
+//                 js["name"] = "mnt";
+//                 js["description"] = "TF Card";
+//                 js["size"] = formatBlockSize(tempV[1], "M");
+//                 js["used"] = formatBlockSize(tempV[2], "M");
+//                 js["avaliable"] = formatBlockSize(tempV[3], "M");
+//                 jsarray.push_back(js);
+//             }
+//         }
+//     }
+//     js["blocks"] = jsarray;
+//     return js;
+// }
+
 json G3000Manager::GetStorageInfo() {
     json js;
     json jsarray = json::array();
@@ -519,7 +557,9 @@ json G3000Manager::GetStorageInfo() {
 
     vector<string> lineStr;
     lineStr = UtilString::splitString(result, "\n");
-
+    float tf_sall = 0;
+    float tf_suse = 0;
+    float tf_savi = 0;
     for (string &line : lineStr) {
         vector<string> tempV = UtilString::splitString(line, " ");
         if (tempV.size() >= 6) {
@@ -534,41 +574,93 @@ json G3000Manager::GetStorageInfo() {
             }
 
             if (tempV[5].find("/media") != string::npos) {
-                json js;
-                js["name"] = "mnt";
-                js["description"] = "TF Card";
-                js["size"] = formatBlockSize(tempV[1], "M");
-                js["used"] = formatBlockSize(tempV[2], "M");
-                js["avaliable"] = formatBlockSize(tempV[3], "M");
-                jsarray.push_back(js);
+                tf_sall = std::stof(tempV[1]);
+                tf_suse = std::stof(tempV[2]);
+                tf_savi = std::stof(tempV[3]);
             }
         }
+    }
+
+    string cmd_ret = "";
+    Shell::ExecCmdWithResultOriginal("cat /sys/block/mmcblk0/size", cmd_ret);
+    SPDLOG_DEBUG("v3 cmd_ret:{0}", cmd_ret);
+    int pos = cmd_ret.find_first_of("\n");
+    string cmd_value = cmd_ret.substr(0,pos);
+    SPDLOG_DEBUG("cmd_value:{0}", cmd_value);
+
+    if(string::npos == cmd_value.find_first_not_of("0123456789") ){
+        json js;
+        js["name"] = "mnt";
+        js["description"] = "TF Card";
+
+        float size_b = std::stof(cmd_ret);
+        float size_m = size_b / 2048;
+        float size_g = size_m / 1024;
+        SPDLOG_DEBUG("st size_m:{0} size_g:{1}", size_m, size_g);
+        float tf_savi_m =  tf_savi / 1024;
+        float tf_savi_g = tf_savi_m / 1024;
+
+        if(size_g >1.0){
+            js["size"] = fmt::format("{:.{}f}", size_g, 3) + "G";
+            js["avaliable"] = fmt::format("{:.{}f}", tf_savi_g, 3) + "G";
+            float used = size_g - tf_savi_g;
+            js["used"] = fmt::format("{:.{}f}", used, 3) + "G";
+        }else{
+            js["size"] = fmt::format("{:.{}f}", size_m, 3) + "M";
+            js["avaliable"] = fmt::format("{:.{}f}", tf_savi_m, 3) + "M";
+            float used = size_m - tf_savi_m;
+            js["used"] = fmt::format("{:.{}f}", used, 3) + "M";
+        }
+        jsarray.push_back(js);
+    }else{
+            SPDLOG_DEBUG("illegal");
     }
     js["blocks"] = jsarray;
     return js;
 }
 
-
 string G3000Manager::StorageFormat() {
-    // unmount
-    string umount_cmd = "umount /dev/mmcblk* 2>&1";
-    string result = Xbat::Util::Exec::RunRet(umount_cmd);
-    SPDLOG_TRACE("format umount /dev/mmcblk* ret:{0}", result);
+    std::vector<std::string> files;
+    struct dirent *diread;
 
-    if(!result.empty()){
-        return result;
+    DIR* dir= opendir("/dev");
+    if(dir != nullptr){
+        while((diread = readdir(dir)) != nullptr){
+            string f_n = diread->d_name;
+            if(string::npos != f_n.find("mmcblk0")){
+                files.push_back("/dev/" + f_n);
+            }
+        }
+        closedir(dir);
     }
 
-    string mkfs_cmd = "mkfs.ext4 /dev/mmcblk* 2>&1";
-    result = Xbat::Util::Exec::RunRet(mkfs_cmd);
-    SPDLOG_TRACE("format mkfs.ext4 /dev/mmcblk* ret:{0}", result);
+    std::sort(files.begin(), files.end(),[](std::string const& a, std::string const& b){
+    return a > b;
+    });
 
-    if(string::npos != result.find("uperblocks and filesystem accounting information: done")){
-        return result;
+    for(auto & file : files){
+        string umount_cmd = "umount -l "+ file +" 2>&1";
+        string result = Xbat::Util::Exec::RunRet(umount_cmd);
+        SPDLOG_DEBUG(" ------0 umount:{0}", umount_cmd);
     }
+
+    string cmd_ret = "";
+    Shell::ExecCmdWithResultOriginal("cat /sys/block/mmcblk0/size", cmd_ret);
+    int pos = cmd_ret.find_first_of("\n");
+    string cmd_value = cmd_ret.substr(0,pos);
+    float size_g = 0;
+    if(string::npos == cmd_value.find_first_not_of("0123456789") ){
+        float size_b = std::stof(cmd_ret);
+        size_g = size_b / 2048 / 1024;
+    }
+    int tm_wait = size_g * 600; // 600 = 0.6 * 1000
+    string mkfs_cmd = "sudo mkfs.ext4 -F /dev/mmcblk0 2>&1";
+    system(mkfs_cmd.c_str());
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(tm_wait));
 
     string mkdir_cmd = "mkdir -p /media/mmcblk0 2>&1";
-    result = Xbat::Util::Exec::RunRet(mkdir_cmd);
+    string result = Xbat::Util::Exec::RunRet(mkdir_cmd);
 
     string mount_cmd = "mount /dev/mmcblk0 /media/mmcblk0 2>&1";
     result = Xbat::Util::Exec::RunRet(mount_cmd);
