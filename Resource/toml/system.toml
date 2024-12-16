@@ -20,3 +20,6 @@ saveTime = 1800 #告警记录存储周期
 
 [rtestrecord]
 saveTime = 1800 #告警记录存储周期
+
+[oplog]
+days = 1 #告警记录存储周期

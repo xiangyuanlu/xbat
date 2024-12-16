@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <thread>
+#include <iomanip>
 
 namespace Xbat {
 namespace Util {
@@ -96,5 +97,18 @@ string UtilTime::TimestampToString(time_t t,int nType){
     }
     return strTime;
 }
+
+int64_t UtilTime::StringToTimestamp(const string &tm, int nType){
+    int64_t ret = 0;
+    std::tm t_tm = {};
+    std::istringstream ss(tm);
+    ss >> std::get_time(&t_tm,"%Y-%m-%d");
+    if(ss.fail()){
+        return ret;
+    }
+
+    return mktime(&t_tm);
+}
+
 }
 }

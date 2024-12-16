@@ -30,6 +30,7 @@ public:
 
     //超时等待函数
     static void msleep(int ms);
+    static int64_t StringToTimestamp(const string &tm, int nType = 0);
 };
 }
 }

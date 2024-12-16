@@ -295,6 +295,9 @@ string ConfigSystem::GetOpLogFilePath() {
     return path;
 }
 
+int ConfigSystem::GetOpLogDays(){
+    return tableToml_["oplog"]["days"].value_or(360);
+}
 
 string ConfigSystem::GetRTestRecordFilePath() {
     string path = tableToml_["rtestrecord"]["filePtah"].value_or("");

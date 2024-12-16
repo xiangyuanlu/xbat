@@ -147,22 +147,31 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
     std::string date_end = time_end.substr(0, pos);
 
     std::string r_path = Xbat::Config::ConfigSystem::GetInstance().GetOpLogFilePath();
-
+    int days = Xbat::Config::ConfigSystem::GetInstance().GetOpLogDays();
+    int secs = days * 24 *3600;
     std::vector<std::string> files;
     struct dirent *diread;
 
     DIR* dir= opendir(r_path.c_str());
+    int64_t tm_now = std::time(NULL);
     if(dir != nullptr){
         while((diread = readdir(dir)) != nullptr){
             string f_n = diread->d_name;
             string name_only = f_n.substr(0, f_n.find_last_of("."));
             string type_only = f_n.substr(f_n.find_last_of(".") + 1);
-            SPDLOG_DEBUG(" ++++++++++++++ file name:{0}  type:{1}", name_only, type_only);
+            if("csv" == type_only){
+                int64_t file_stamp = Xbat::Util::UtilTime::StringToTimestamp(name_only);
+                if(0 != file_stamp && tm_now - file_stamp > secs){
+                    string f_path =r_path + f_n;
+                    Xbat::Util::FileTool::RemoveFile(f_path.c_str());
+                    SPDLOG_TRACE("oplog delet file:{0}", f_path);
+                }
+            }
             if(("csv" != type_only) ||(name_only < date_begin) || (name_only > date_end)){
-                SPDLOG_DEBUG(" ++++++++++++++ skip");
                 continue;
             }
             files.push_back(diread->d_name);
+            SPDLOG_TRACE("oplog catch file:{0}", diread->d_name);
         }
         closedir(dir);
     }
