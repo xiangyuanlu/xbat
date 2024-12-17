@@ -76,12 +76,14 @@ void handleWhitelist(request& req, response& res) {
   }
   res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 
-  string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
-  std::string r_addr = r_host.substr(0, r_host.find(":"));
-  auto lgv = req.get_header_value("Accept-language");
-  std::string lg = {lgv.begin(), lgv.end()};
-  auto& language = ConfigLanguage::GetInstance();
-  OpLog::GetInstance().WriteOpLog("admin", "NET_CONFIG", "IP_WHITE", r_addr,"IP_WHITE_CONFIG", op_rst, "",lg);
+  if (req.get_method() != "GET") {
+    string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
+    std::string r_addr = r_host.substr(0, r_host.find(":"));
+    auto lgv = req.get_header_value("Accept-language");
+    std::string lg = {lgv.begin(), lgv.end()};
+    auto& language = ConfigLanguage::GetInstance();
+    OpLog::GetInstance().WriteOpLog("admin", "NET_CONFIG", "IP_WHITE", r_addr,"IP_WHITE_CONFIG", op_rst, "",lg);
+  }
 }
 
 void handleNetWork(request& req, response& res) {
@@ -352,7 +354,7 @@ void handleOperation(request& req, response& res) {
     auto rebootHandler = [&]() {
       // 等待1000ms，足够回复resp给网页的时间
       std::this_thread::sleep_for(1000ms);
-      SPDLOG_ERROR("start reboot");
+      SPDLOG_INFO("start reboot");
       if(0 == access("/proc/net/can",F_OK)){
         system("sudo reboot");
       }else{
