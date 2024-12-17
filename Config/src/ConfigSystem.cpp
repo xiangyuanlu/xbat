@@ -223,7 +223,7 @@ int ConfigSystem::GetRTestRecordSaveTime() {
 string ConfigSystem::GetAlarmFilePath() {
     string path = tableToml_["alarm"]["filePtah"].value_or("");
     if (path == "") {
-        path = CurrentDir() + "/Data/AlarmData";
+        path = CurrentDir() + "/Data/AlarmData/";
     }
 
     if (access(path.c_str(), F_OK) != 0) {
@@ -281,17 +281,40 @@ string ConfigSystem::GetCapCheckFilePath() {
     return path;
 }
 
+// string ConfigSystem::GetOpLogFilePath() {
+//     string path = tableToml_["oplog"]["filePtah"].value_or("");
+//     if (path == "") {
+//         path = CurrentDir() + "Data/OpLog/";
+//     }
+
+//     if (access(path.c_str(), F_OK) != 0) {
+//         string cmd = "mkdir -p " + path;
+//         system(cmd.c_str());
+//     }
+
+//     return path;
+// }
+
 string ConfigSystem::GetOpLogFilePath() {
     string path = tableToml_["oplog"]["filePtah"].value_or("");
+    string path_pre = CurrentDir();
+    if("TF" == GetHistoryPos()){
+        path_pre = "/media/mmcblk0";
+        if(0 == access("/proc/net/can",F_OK)){
+            string cmd = "sudo chown xbrother:xbrother /media/mmcblk0";
+            system(cmd.c_str());
+        }
+    }
     if (path == "") {
-        path = CurrentDir() + "Data/OpLog/";
+        path = path_pre + "/Data/OpLog/";
     }
 
     if (access(path.c_str(), F_OK) != 0) {
         string cmd = "mkdir -p " + path;
         system(cmd.c_str());
+        chmod(path.c_str(), 0750);
+        // chmod((path_pre + "/Data").c_str(), 0750);
     }
-
     return path;
 }
 

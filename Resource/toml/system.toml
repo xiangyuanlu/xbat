@@ -14,6 +14,7 @@ status = 1 #0关闭历史记录存储， 1 打开
 PeriodTime = 900 #非放电状态下历史记录存储周期（s）
 DCPeriodTime = 10 #放电下历史记录存储周期（s）
 pos = "Disk" #Disk or TF
+days = 180
 
 [discharge]
 saveTime = 1800 #告警记录存储周期
