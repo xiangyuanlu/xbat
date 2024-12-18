@@ -796,7 +796,14 @@ void handleLog(request& req, response& res) {
   }
 }
 
+static int64_t last_bk = 0;
 void HandleSystemBackup(request& req, response& res) {
+  int64_t tm_now = std::time(NULL);
+  if(0!= last_bk && tm_now - last_bk <3){
+      return;
+  }
+  last_bk = tm_now;
+
   string curPath = ConfigGlobal::GetInstance().CurrentDir();
   string downloadPath = curPath + "/www/download/";
   if (access(downloadPath.c_str(), F_OK) != 0) {

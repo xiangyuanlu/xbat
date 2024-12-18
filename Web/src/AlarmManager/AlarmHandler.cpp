@@ -90,8 +90,14 @@ void handleAlarmLighting(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
-
+static int64_t tm_last = 0;
 void HandleExportAlarm(request& req, response& res, const std::string&lg) {
+    int64_t tm_now = std::time(NULL);
+    if(0!= tm_last && tm_now - tm_last <3){
+        return;
+    }
+    tm_last = tm_now;
+
     int32_t group = req.get_query_value<int32_t>("group");
 
     int32_t time_start = 0;

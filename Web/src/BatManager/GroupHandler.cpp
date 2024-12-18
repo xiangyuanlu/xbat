@@ -484,6 +484,7 @@ void handleImportParam(request& req, response& res) {
     OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "DISCHARGE_PARAM", r_addr,"PARAM_IMPORT", "SUCCESS", "",lg);
 }
 
+static int64_t last_param_d = 0;
 //参数导出
 void handleExportParam(request& req, response& res) {
     int32_t gId = req.get_query_value<int32_t>("group");
@@ -492,6 +493,12 @@ void handleExportParam(request& req, response& res) {
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
     }
+
+    int64_t tm_now = std::time(NULL);
+    if(0!= last_param_d && tm_now - last_param_d <3){
+        return;
+    }
+    last_param_d = tm_now;
 
     fileDir += "group_param.xlsx";
     if (access(fileDir.c_str(), F_OK) == 0) {
@@ -643,7 +650,14 @@ void handleGroupCollectH(request& req, response& res) {
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+static int64_t last_th_d = 0;
 void handleExportThreshold(request& req, response& res,const std::string&lg) {
+    int64_t tm_now = std::time(NULL);
+    if(0!= last_th_d && tm_now - last_th_d <3){
+        return;
+    }
+    last_th_d = tm_now;
+
     auto& gMsg = GroupManager::GetInstance();
     string fileDir = ConfigGroup::GetInstance().CurrentDir() + "/www/download/";
 
@@ -1263,7 +1277,14 @@ void HandleExportCapCheckRecord(request& req, response& res, const std::string&l
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
 }
 
+static int64_t tm_ex_his = 0;
 void HandleExportHistory(request& req, response& res, const std::string&lg) {
+    int64_t tm_now = std::time(NULL);
+    if(0!= tm_ex_his && tm_now - tm_ex_his <3){
+        return;
+    }
+    tm_ex_his = tm_now;
+
     json rJson;
     int32_t time_start = req.get_query_value<int32_t>("time_start");
     int32_t time_end = req.get_query_value<int32_t>("time_end");
@@ -1446,7 +1467,14 @@ void HandleExportHistory(request& req, response& res, const std::string&lg) {
     //                         language.Get(lg, "EXPORT"), language.Get(lg, "SUCCESS"), "");
 }
 
+static int64_t last_calif = 0;
 void handleCaliFile(request& req, response& res, const std::string&lg) {
+    int64_t tm_now = std::time(NULL);
+    if(0!= last_calif && tm_now - last_calif <3){
+        return;
+    }
+    last_calif = tm_now;
+
     string fileDir = ConfigGlobal::GetInstance().CurrentDir() + "/www/download/";
     if (access(fileDir.c_str(), F_OK) != 0) {
         mkdir(fileDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP);
