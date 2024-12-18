@@ -392,8 +392,14 @@ void handleOperation(request& req, response& res) {
 //        if (remove(filePath.c_str()) != 0) {
 //
 //        }
+        filePath = ConfigSystem::GetInstance().GetOpLogFilePath();
+        system(string("rm -rf " + filePath).c_str());
+        filePath = ConfigSystem::GetInstance().GetDischargeFilePath();
+        system(string("rm -rf " + filePath).c_str());
+        filePath = ConfigSystem::GetInstance().GetRTestRecordFilePath();
+        system(string("rm -rf " + filePath).c_str());
 
-      SPDLOG_ERROR("start restore");
+      SPDLOG_INFO("start restore");
       if(0 == access("/proc/net/can",F_OK)){
         system("sudo reboot");
       }else{

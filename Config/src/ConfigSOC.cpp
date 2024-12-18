@@ -178,7 +178,7 @@ void ConfigSOC::ParseI(OpenXLSX::XLDocument &doc) {
     }
     list<SocParam>::iterator itt = m_socParam.begin();
     for (; itt != m_socParam.end(); itt++) {
-        SPDLOG_DEBUG("soc_param t:{0}  v:{1}  i:{2}  k:{3}", itt->T, itt->V, itt->I, itt->k);
+        SPDLOG_DEBUG("soc_param v_stop t:{0}  v:{1}  i:{2}  k:{3}", itt->T, itt->V, itt->I, itt->k);
     }
 }
 
@@ -407,13 +407,14 @@ void ConfigSOC::ParseIV1(OpenXLSX::XLDocument &doc) {
     }
     list<SocParam>::iterator itt = m_socParamV1.begin();
     for (; itt != m_socParamV1.end(); itt++) {
-        SPDLOG_DEBUG("---v1--- soc_param t:{0}  v:{1}  i:{2}  k:{3}", itt->T, itt->V, itt->I, itt->k);
+        SPDLOG_DEBUG("soc_param i_data t:{0}  v:{1}  i:{2}  k:{3}", itt->T, itt->V, itt->I, itt->k);
     }
 }
 
 void ConfigSOC::ParseVV1(OpenXLSX::XLDocument &doc) {
     auto v_sheet = doc.workbook().worksheet("截止电压数据表");
     int row_count = v_sheet.rowCount();
+
     for (int r = 3; r < row_count; r++) {
         auto cell_time = v_sheet.cell(r, 2);
         auto cell_v = v_sheet.cell(r, 3);
