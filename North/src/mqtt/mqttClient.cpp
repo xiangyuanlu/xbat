@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include "Capacity/CapacityCheck.h"
+#include <Exec.h>
 
 namespace Xbat {
 
@@ -54,6 +55,21 @@ MqttClient::MqttClient(string cid, string host, int port, string name)
     ra.set_name(name.c_str());
     auto net = Util::Network::GetNetWork();
     string ip = std::get<0>(net);
+    if(0 == access("/proc/net/can",F_OK)){
+        string card = "eth1";
+        string result = Util::Exec::Run("cat /sys/class/net/eth0/operstate");
+        if(std::string::npos != result.find("up")){
+            card = "eth0";
+        }
+
+        result = Util::Exec::Run("cat /sys/class/net/bond0/operstate");
+        if(std::string::npos != result.find("up")){
+            card = "bond0";
+        }
+        ip = Util::Network::GetIpByName(card);
+    }
+    SPDLOG_TRACE("mqtt ip:{0}",ip);
+
     ra.set_addr(ip);
 
     password_ = ra.SerializeAsString();
