@@ -213,7 +213,9 @@ void handleAddGroup(request& req, response& res) {
                 }
 
                 //计算放电容量
-                float fCe = soc.CountAllVol(info.std_vol, info.load_cur, fT);
+                float fCe = soc.CountAllVolV1(info.std_vol, info.load_cur, fT);
+                SPDLOG_INFO("soc count fce:{0}  std_cap:{1}", fCe, info.std_cap);
+
                 if (fCe <= 0.000001) {
                     errMsg = "CHECK_FAILED_CANNOT_CALC_DISCHARGE_CAP";
                     break;
@@ -875,7 +877,13 @@ void handleImportThreshold(request& req, response& res) {
                 break;
             }
             groupId = atoi(rowFields[0]) -1; //导入时组号要减1 导出时组号要加1
-            if(-1 == groupId || rowCount < 15){ //必须有至少15列,才可以保证对rowFields的读取不越界
+
+            int rowCountMin = 14;
+            if(XbusManager::GetInstance().GetXbus(0)->GetProtocol() >= SensorVersion::V_3_1){
+                rowCountMin = 15;
+            }
+
+            if(-1 == groupId || rowCount < rowCountMin){
                 file_legal = false;
                 break;
             }
