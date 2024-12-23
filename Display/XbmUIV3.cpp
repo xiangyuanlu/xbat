@@ -468,7 +468,7 @@ XbmUIV3::XbmUIV3()
     this->lbProjectSet->AddItem((char*)auto_addr_2.c_str());    //自动编址
     this->lbProjectSet->AddItem((char*)r_test_3.c_str());       //内阻测试
     this->lbProjectSet->AddItem((char*)res_factory.c_str());    //恢复出厂
-    this->lbProjectSet->AddItem((char*)change_passwd.c_str());    //修改密码
+    // this->lbProjectSet->AddItem((char*)change_passwd.c_str());    //修改密码
 
     this->lbProjectSet->AddEventHandler(this);
     this->wProjectSet->AddWidget(this->lbProjectSet);
