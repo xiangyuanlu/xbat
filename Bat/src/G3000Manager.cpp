@@ -94,29 +94,44 @@ int G3000Manager::SetRelayConfig(int relay) {
 }
 
 int G3000Manager::GetRelayStatus() {
-    int status = ConfigGpio::GetInstance().IN("Relay");
+    int status = 0;
+    if(0 != access("/proc/net/can",F_OK)){
+        status = ConfigGpio::GetInstance().IN("Relay");
+    }else{
+        status = ConfigGpio::GetInstance().IN("DO1_OUT");
+    }
     if (status < 0) status = 0;
     return status;
 }
 
+//in chinese product, Relay = do1
 int G3000Manager::SetRelayStatus(int status) {
     auto& gpio = ConfigGpio::GetInstance();
-    if (gpio.IN("Relay_97") < 0) {
-        return 1;
-    }
-
-    if (status) {
-        gpio.OUT("Relay", 1);
-        gpio.OUT("Relay_97", 0);
-        gpio.OUT("Relay_98", 1);
-        std::this_thread::sleep_for(20ms);
-        gpio.OUT("Relay_98", 0);
-    } else {
-        gpio.OUT("Relay", 0);
-        gpio.OUT("Relay_97", 0);
-        gpio.OUT("Relay_98", 1);
-        std::this_thread::sleep_for(20ms);
-        gpio.OUT("Relay_98", 0);
+    if(0 != access("/proc/net/can",F_OK)){
+        if (gpio.IN("Relay_97") < 0) {
+            return 1;
+        }
+        if (status) {
+            gpio.OUT("Relay", 1);
+            gpio.OUT("Relay_97", 0);
+            gpio.OUT("Relay_98", 1);
+            std::this_thread::sleep_for(20ms);
+            gpio.OUT("Relay_98", 0);
+        } else {
+            gpio.OUT("Relay", 0);
+            gpio.OUT("Relay_97", 0);
+            gpio.OUT("Relay_98", 1);
+            std::this_thread::sleep_for(20ms);
+            gpio.OUT("Relay_98", 0);
+        }
+    }else{//set do1
+        int val = status;
+        if(0 != val){
+            val = 1;
+        }
+        Config::IoBody do1{"DO1_OUT",val};
+        vector<Config::IoBody> dos{do1};
+        Config::ConfigGpio::GetInstance().Set(dos);
     }
     return 0;
 }
@@ -209,14 +224,18 @@ void G3000Manager::workLoop() {
             if (relayConfig_) {
                 SetRelayStatus(1);
             }
-            auto& gpio = ConfigGpio::GetInstance();
-            gpio.OUT("Alarm_173", 0);
+            if(0 != access("/proc/net/can",F_OK)){
+                auto& gpio = ConfigGpio::GetInstance();
+                gpio.OUT("Alarm_173", 0);
+            }
         }else{
             if (relayConfig_) {
                 SetRelayStatus(0);
             }
-            auto& gpio = ConfigGpio::GetInstance();
-            gpio.OUT("Alarm_173", 1);
+            if(0 != access("/proc/net/can",F_OK)){
+                auto& gpio = ConfigGpio::GetInstance();
+                gpio.OUT("Alarm_173", 1);
+            }
         }
 
         UpdateMetric(0);
