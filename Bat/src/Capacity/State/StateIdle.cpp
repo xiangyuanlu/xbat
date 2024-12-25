@@ -28,6 +28,9 @@ CapCheckStates StateIdle::Do(){
         soh_last = soh;
     }
     }}
+    if(INIT_DATA_VALUE == soh_last || ERROR_DATA_VALUE == soh_last){
+        soh_last = 100;
+    }
     CapacityCheck::GetInstance().GetCheckInfo().soh = soh_last;
     CapacityCheck::GetInstance().Invalidate(0);
 
