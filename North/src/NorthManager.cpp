@@ -176,17 +176,17 @@ void NorthManager::CheckNorthSleep() {
 
         if (sleepStatus_ == S_Status_Normal && curTime - lastNorthTime_ > checkIntervalTime_*60 &&
         curTime - lastSetSleepTime_ > checkIntervalTime_*60) {//当前状态为唤醒状态，且长时间没采集数据，设置全部模块休眠
-            SPDLOG_ERROR("Set Xbus Sleep.");
+            SPDLOG_INFO("Set Xbus Sleep.");
             //当前状态处于唤醒状态，执行休眠
             int rc = groupMgr.SetSleepStatus(SensorSleepStatus::SENSOR_SLEEP, true);
             if (rc != 0) {//执行失败，将全部模块唤醒
                 lastSetSleepTime_ = std::time(nullptr);
-                SPDLOG_ERROR("Set Xbus Sleep Failed.");
+                SPDLOG_INFO("Set Xbus Sleep Failed.");
             } else {
                 lastSetSleepTime_ = 0;
                 sleepStatus_ = S_Status_Sleep;
                 nConfig.SetSleepStatus(sleepStatus_);
-                SPDLOG_ERROR("Set Xbus Sleep Success.");
+                SPDLOG_INFO("Set Xbus Sleep Success.");
             }
         }
 
