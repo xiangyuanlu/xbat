@@ -365,6 +365,15 @@ void ConfigSystem::SetHistoryInfo(int ch_t, int dis_t, string &p){
     }
 }
 
+void ConfigSystem::SetHistoryPos(string &pos){
+    auto info = tableToml_["history"].as_table();
+    if (info) {
+        info->insert_or_assign("pos", pos);
+        FileChange();
+        Save();
+    }
+}
+
 string ConfigSystem::GetHistoryPos(){
     return tableToml_["history"]["pos"].value_or("Disk");
 }

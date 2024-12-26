@@ -605,9 +605,9 @@ json G3000Manager::GetStorageInfo() {
     SPDLOG_DEBUG("v3 cmd_ret:{0}", cmd_ret);
     int pos = cmd_ret.find_first_of("\n");
     string cmd_value = cmd_ret.substr(0,pos);
-    SPDLOG_DEBUG("cmd_value:{0}", cmd_value);
+    SPDLOG_DEBUG("cmd_value:{0} len:{1}", cmd_value, cmd_value.length());
 
-    if(string::npos == cmd_value.find_first_not_of("0123456789") ){
+    if((0 != cmd_value.length()) &&( string::npos == cmd_value.find_first_not_of("0123456789")) ){
         json js;
         js["name"] = "mnt";
         js["description"] = "TF Card";
@@ -632,7 +632,9 @@ json G3000Manager::GetStorageInfo() {
         }
         jsarray.push_back(js);
     }else{
-            SPDLOG_DEBUG("illegal");
+        string str = "Disk";
+        ConfigSystem::GetInstance().SetHistoryPos(str);
+        SPDLOG_DEBUG("tf card illegal");
     }
     js["blocks"] = jsarray;
     return js;
