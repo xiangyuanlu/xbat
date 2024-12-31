@@ -111,12 +111,12 @@ bool Network::SetNetworkV1(const string &name, const string &ip, const string &m
         SPDLOG_ERROR ("ip bond start mac:{0}  len:{1}", mac_str, mac_str.length());
     }
     content += "\n";
-    content += "pre-up echo active-backup >/sys/class/net/bond0/bonding/mode\n";
-    content += "pre-up echo 100 >/sys/class/net/bond0/bonding/miimon\n";
-    content += "pre-up echo +eth0 >/sys/class/net/bond0/bonding/slaves\n";
-    content += "pre-down echo +eth0 >/sys/class/net/bond0/bonding/slaves\n";
-    content += "pre-up echo +eth1 >/sys/class/net/bond0/bonding/slaves\n";
-    content += "pre-down echo +eth1 >/sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-up echo active-backup > /sys/class/net/bond0/bonding/mode\n";
+    content += "pre-up echo 100 > /sys/class/net/bond0/bonding/miimon\n";
+    content += "pre-up echo +eth0 > /sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-down echo -eth0 > /sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-up echo +eth1 > /sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-down echo -eth1 > /sys/class/net/bond0/bonding/slaves\n";
 
     Exec::Run("touch /etc/network/interfaces_bond");
     Exec::Run("chmod 777 /etc/network/interfaces_bond");
