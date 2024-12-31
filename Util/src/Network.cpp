@@ -103,11 +103,14 @@ bool Network::SetNetworkV1(const string &name, const string &ip, const string &m
       content += "gateway " + gateway + "\n";
     }
     string mac_card = "eth0";
-    string mac_str = GetMacByName("mac_card");
+    string mac_str = GetMacByName(mac_card);
     SPDLOG_TRACE("net set bond mac:{0}  len:{1}", mac_str, mac_str.length());
     if(mac_str.length() >= 17) {
-        content += "pre-up ifconfig bond0 hw ether " + mac_str + "\n\n";
+        content += "pre-up ifconfig bond0 hw ether " + mac_str + "\n";
+    }else{
+        SPDLOG_ERROR ("ip bond start mac:{0}  len:{1}", mac_str, mac_str.length());
     }
+    content += "\n";
     content += "pre-up echo active-backup >/sys/class/net/bond0/bonding/mode\n";
     content += "pre-up echo 100 >/sys/class/net/bond0/bonding/miimon\n";
     content += "pre-up echo +eth0 >/sys/class/net/bond0/bonding/slaves\n";
@@ -201,10 +204,10 @@ bool Network::SetNetworkV1(const string &name, const string &ip, const string &m
     content += "auto eth1\niface eth1 inet static\n";
     addNetString("eth1");
 
-    content += "\nauto vcan0\niface vcan0 inet manual\n";
-    content += "pre-up /sbin/ip link add dev $IFACE type vcan\n";
-    content += "up /sbin/ip link set up $IFACE\n";
-    content += "down /sbin/ip link set down $IFACE\n";
+    // content += "\nauto vcan0\niface vcan0 inet manual\n";
+    // content += "pre-up /sbin/ip link add dev $IFACE type vcan\n";
+    // content += "up /sbin/ip link set up $IFACE\n";
+    // content += "down /sbin/ip link set down $IFACE\n";
 
     Exec::Run("touch " + interface);
     Exec::Run("chmod 777 " + interface);
@@ -275,11 +278,11 @@ bool Network::SetBondStatusV1(int status) {
   };
 
   if (status == 1) {  //切换到bond
-    checkFile("misc/S30bond", "/etc/init.d/S30bond");
-    Exec::Run("chmod +x /etc/init.d/S30bond");
+    // checkFile("misc/S30bond", "/etc/init.d/S30bond");
+    // Exec::Run("chmod +x /etc/init.d/S30bond");
     Exec::Run("ln -sf /etc/network/interfaces_bond /etc/network/interfaces");
   } else if (status == 0) {  //切换到normal
-    Exec::Run("rm -rf /etc/init.d/S30bond");
+    // Exec::Run("rm -rf /etc/init.d/S30bond");
     Exec::Run("ln -sf /etc/network/interfaces_normal /etc/network/interfaces");
   }
   //等待超时再重启
