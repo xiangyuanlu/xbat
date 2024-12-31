@@ -102,11 +102,18 @@ bool Network::SetNetworkV1(const string &name, const string &ip, const string &m
     if (gateway.size() >= 7) {
       content += "gateway " + gateway + "\n";
     }
-
-    content += "\nauto vcan0\niface vcan0 inet manual\n";
-    content += "pre-up /sbin/ip link add dev $IFACE type vcan\n";
-    content += "up /sbin/ip link set up $IFACE\n";
-    content += "down /sbin/ip link set down $IFACE\n";
+    string mac_card = "eth0";
+    string mac_str = GetMacByName("mac_card");
+    SPDLOG_TRACE("net set bond mac:{0}  len:{1}", mac_str, mac_str.length());
+    if(mac_str.length() >= 17) {
+        content += "pre-up ifconfig bond0 hw ether " + mac_str + "\n\n";
+    }
+    content += "pre-up echo active-backup >/sys/class/net/bond0/bonding/mode\n";
+    content += "pre-up echo 100 >/sys/class/net/bond0/bonding/miimon\n";
+    content += "pre-up echo +eth0 >/sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-down echo +eth0 >/sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-up echo +eth1 >/sys/class/net/bond0/bonding/slaves\n";
+    content += "pre-down echo +eth1 >/sys/class/net/bond0/bonding/slaves\n";
 
     Exec::Run("touch /etc/network/interfaces_bond");
     Exec::Run("chmod 777 /etc/network/interfaces_bond");
@@ -790,11 +797,8 @@ bool Network::SetBondStatus(int status) {
   };
 
   if (status == 1) {  //切换到bond
-    checkFile("misc/S30bond", "/etc/init.d/S30bond");
-    Exec::Run("chmod +x /etc/init.d/S30bond");
     Exec::Run("ln -sf /etc/network/interfaces_bond /etc/network/interfaces");
   } else if (status == 0) {  //切换到normal
-    Exec::Run("rm -rf /etc/init.d/S30bond");
     Exec::Run("ln -sf /etc/network/interfaces_normal /etc/network/interfaces");
   }
 
