@@ -287,7 +287,7 @@ bool Network::SetBondStatusV1(int status) {
   }
   //等待超时再重启
   auto rebootHandler = [&]() {
-    std::this_thread::sleep_for(  std::chrono::seconds(20));  // 等待2s，足够回复resp给网页的时间
+    std::this_thread::sleep_for(  std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
     string cmd = "reboot";
     if(0 == access("/proc/net/can",F_OK)){
       cmd = "sudo " + cmd;
@@ -756,9 +756,7 @@ bool Network::SetNetwork(const string &name, const string &ip,  const string &ma
 
   SetBondStatus(status);
   //等待超时再重启
-  auto rebootHandler = [&]() {
-    std::this_thread::sleep_for(
-        std::chrono::seconds(20));  // 等待2s，足够回复resp给网页的时间
+  auto rebootHandler = [&]() { std::this_thread::sleep_for(std::chrono::seconds(2));  // 等待2s，足够回复resp给网页的时间
     string cmd = "reboot";
     if(0 == access("/proc/net/can",F_OK)){
       cmd = "sudo " + cmd;
