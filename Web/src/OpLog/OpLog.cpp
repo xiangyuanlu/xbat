@@ -13,6 +13,12 @@
 #include <dirent.h>
 
 using namespace std;
+
+bool sortStartTime(const S_OpLog& d1,
+                   const S_OpLog& d2) {
+  return d1.time > d2.time;
+}
+
 OpLog::OpLog():stmt_update_(nullptr), stmt_get_list_(nullptr) {}
 
 OpLog::~OpLog() {}
@@ -219,6 +225,8 @@ std::list<S_OpLog> OpLog::GetOpLog(int64_t timeGt, int64_t timeLt, int32_t page,
         }
     }
     ttl = total;
+
+    rt_list.sort(sortStartTime);
     return rt_list;
 }
 
