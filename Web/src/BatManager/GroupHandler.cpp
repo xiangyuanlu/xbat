@@ -117,7 +117,8 @@ void handleAddGroup(request& req, response& res) {
         string msg = "";
         if (i_port_index < 0 || i_port_index > XBAT_MAX_XBUS_NUM ||
             v_port_index < 0 || v_port_index > XBAT_MAX_XBUS_NUM) {
-            msg = "Add failed, xbus port error";
+            msg = language.Get(lg, "GROUP_ADD_XBUS_PORT_ERROR");
+            // msg = "Add failed, xbus port error";
         }
 
         //获取电池列表
@@ -132,13 +133,14 @@ void handleAddGroup(request& req, response& res) {
             batSize += size;
             auto xbus = XbusManager::GetInstance().GetXbus(port);
             if (!xbus) {//校验端口是否正确
-                msg = "Add failed, xbus port error";
+                msg = language.Get(lg, "GROUP_ADD_XBUS_PORT_ERROR");
                 break;
             }
 
             auto sensorNum = xbus->GetSensorNum();
             if (start_addr + size - 1> std::get<0>(sensorNum)) {//校验模块数量是否超过端口下传感器数量
-                msg = "Add failed, xbus" + to_string(port+1) + "bat num error";
+                msg = language.Get(lg, "ADD_FAILED") + ", xbus"+ to_string(port+1) + language.Get(lg, "BAT_NUM_ERROR");
+                // msg = "Add failed, xbus" + to_string(port+1) + "bat num error";
                 break;
             }
 
@@ -147,18 +149,21 @@ void handleAddGroup(request& req, response& res) {
                 if (sensor) {
                     int sg = sensor->GetGroup();
                     if (sg >= 0 && sg != groupId) {
-                        msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is used";
+                        msg = language.Get(lg, "ADD_FAILED") + ", xbus"+ to_string(port+1) +"bat:" + to_string(j) + language.Get(lg, "IS_USED");
+                        // msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is used";
                         break;
                     }
                 } else {
-                    msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is null";
+                    msg = language.Get(lg, "ADD_FAILED") + ", xbus"+ to_string(port+1) +"bat:" + to_string(j) + language.Get(lg, "IS_NULL");
+                    // msg = "Add failed, xbus" + to_string(port+1) + " bat:" + to_string(j) + "is null";
                     break;
                 }
             }
         }
 
         if (v_index == 0 && iSensorList.empty() && batSize == 0) {//校验全部模块数量是否为0
-            msg = "Add failed, sensor is null";
+            msg = language.Get(lg, "ADD_FAILED") + ", sensor "+ language.Get(lg, "IS_NULL");
+            // msg = "Add failed, sensor is null";
         }
 
         if (msg != "") {
@@ -173,7 +178,7 @@ void handleAddGroup(request& req, response& res) {
     } catch (const std::exception& e) {
         json rJson;
         rJson["error_code"] = "99";
-        rJson["error_msg"] = "Add failed, param error";
+        rJson["error_msg"] = language.Get(lg, "ADD_FAILED") + " "+ language.Get(lg, "PARAM_ERROR");
         OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE", "MOD_GROUP", r_addr,"PARAM_ERROR","FAILED", "",lg);
         res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
         return;
