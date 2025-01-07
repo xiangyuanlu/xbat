@@ -77,8 +77,9 @@ add_subdirectory(Bat)
 add_subdirectory(Web)
 add_subdirectory(North)
 add_subdirectory(Display)
-add_subdirectory(DbConfig)
+# add_subdirectory(DbConfig)
 
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
-target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread spdlog)
+# target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread spdlog)
+target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread spdlog)

@@ -31,7 +31,7 @@
 #include <AlarmManager.h>
 #include "XbmUI.h"
 #include <cmrc/cmrc.hpp>
-#include <db.h>
+// #include <db.h>
 #include "XbmUIV3.h"
 #include <RTestRecordManager.h>
 #include <DischargeManager.h>
@@ -311,7 +311,7 @@ int main(int argc, char** argv) {
     if (p.exist("oldVersion")) {//旧版本升级，替换脚本,读取数据库文件，将配置还原
         ReplaceScript();
         remove("/usr/bin/xbm.sh");
-        ReadDbToToml();
+        // ReadDbToToml();
         system("sync");
         system("reboot");
         return 0;
