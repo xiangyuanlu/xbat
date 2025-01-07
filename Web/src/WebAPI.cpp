@@ -99,8 +99,8 @@ WebAPI::WebAPI() {
         server_ssl->set_upload_dir(up_dir);
         server_ssl->set_download_check(download_check);
 
-        server_ssl->set_http_handler<GET>(
-            "/", [](request &req, response &res) { res.redirect("/index.html"); });
+        server_ssl->set_http_handler<GET>( "/", [](request &req, response &res) { res.redirect("/index.html"); });
+        server->set_http_handler<GET>("/and/", [](request &req, response &res) { res.redirect("/and/index.html"); });
 
         InitAuthSsl(server_ssl);
         InitXbusHandlerSsl(server_ssl);
