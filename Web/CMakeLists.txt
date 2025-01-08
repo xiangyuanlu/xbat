@@ -6,10 +6,11 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(asio)
 include(cinatra)
 include(fmt)
-include(openssl)
-include(sqlite3)
+# include(openssl)
+# include(sqlite3)
 include(csvparser)
 
+find_package(OpenSSL REQUIRED)
 
 target_include_directories(
         ${TARGET_NAME}
@@ -23,11 +24,11 @@ target_link_libraries(
         xbatconfig
         bat
         north
-        sqlite3
+        # sqlite3
         resource_csv
         resource_ssl
         asio
-        ssl
+        OpenSSL::SSL
         cinatra
         fmt
         csv

@@ -2,7 +2,7 @@
 #define XWEB_OPLOG_H
 #include <string>
 #include <vector>
-#include <sqlite3.h>
+// #include <sqlite3.h>
 #include <list>
 
 #include <cinatra/nlohmann_json.hpp>
@@ -52,9 +52,9 @@ public:
 
 
 private:
-    sqlite3* db_;  // Sqlite数据库
-    sqlite3_stmt* stmt_update_;
-    sqlite3_stmt* stmt_get_list_;
+    // sqlite3* db_;  // Sqlite数据库
+    // sqlite3_stmt* stmt_update_;
+    // sqlite3_stmt* stmt_get_list_;
     OpLog();
     ~OpLog();
 };
