@@ -4,7 +4,7 @@
 #include <functional>
 
 #include "../Widget.h"
-
+#include <string>
 namespace display
 {
 
