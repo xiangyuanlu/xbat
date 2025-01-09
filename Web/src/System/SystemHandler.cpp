@@ -18,6 +18,8 @@
 #include "Capacity/Common.h"
 #include <ConfigGpio.h>
 #include <set>
+#include <Transfer/XbusManager.h>
+
 using namespace nlohmann;
 using namespace Xbat;
 using namespace Xbat::Config;
@@ -727,6 +729,21 @@ void handleSleepConfig(request& req, response& res) {
     js["time"] = std::get<1>(data);
     rJson["data"] = js;
   } else {
+    auto xbus = Transfer::XbusManager::GetInstance().GetXbus(0);
+    if(nullptr == xbus) {
+      rJson["error_code"] = "99";
+      rJson["error_msg"] = "xbus not found";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
+    }
+
+    if(xbus->GetProtocol() < 3){
+      rJson["error_code"] = "99";
+      rJson["error_msg"] = "xbus version do not support sleep";
+      res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+      return;
+    }
+
     auto body = req.body();
     string bodyStr = string(body.begin(), body.end());
     json js = json::parse(bodyStr.c_str());
