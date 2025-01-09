@@ -86,5 +86,5 @@ target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 # target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread spdlog)
 target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread spdlog)
 
-target_link_libraries(${TARGET_NAME}  PRIVATE -Wl,-Bstatic z -Wl,-Bdynamic)
+# target_link_libraries(${TARGET_NAME}  PRIVATE -Wl,-Bstatic z -Wl,-Bdynamic)
 target_link_options(${TARGET_NAME} PRIVATE -static)
