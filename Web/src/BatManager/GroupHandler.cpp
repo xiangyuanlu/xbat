@@ -2233,20 +2233,20 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
     server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
     //discharge
-    server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
-    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge, check_host{},log_user{});  //放电记录
+    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord, check_host{},log_user{});
 //for cap_check test only
-    server->set_http_handler<GET>("/api/v4/bat/group/cap_check/test", handleCheckCap,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/debug_param", handleCapCheckDebugParam,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/group/cap_check/test", handleCheckCap, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/debug_param", handleCapCheckDebugParam, check_host{},log_user{});
 
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_test", handleCapCheckKdTest,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/list", handleCapCheckRecordList,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/detail", handleCapCheckRecordDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_test", handleCapCheckKdTest, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/list", handleCapCheckRecordList, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/detail", handleCapCheckRecordDetail, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali, check_host{},log_user{});
 }
 
 void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
@@ -2274,18 +2274,18 @@ void InitGroupManagerSsl(std::shared_ptr<cinatra::http_ssl_server> server){
     server->set_http_handler<POST>("/api/v3/bat/cali/import", handleCaliFileImport, check_host{}, log_user{});//批量校准
     server->set_http_handler<POST>("/api/v3/bat/data/group/r_init", handleGroupRinit,check_host{});//初始值设置
     //discharge
-    server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge,log_user{});  //放电记录
-    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/data/group/discharge", handleDischarge, check_host{},log_user{});  //放电记录
+    server->set_http_handler<GET>("/api/v4/bat/data/group/r_test_record", handleRTestRecord, check_host{},log_user{});
 
-    server->set_http_handler<GET>("/api/v4/bat/group/cap_check/test", handleCheckCap,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/debug_param", handleCapCheckDebugParam,log_user{});
+    server->set_http_handler<GET>("/api/v4/bat/group/cap_check/test", handleCheckCap, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/debug_param", handleCapCheckDebugParam, check_host{},log_user{});
 
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_test", handleCapCheckKdTest,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/list", handleCapCheckRecordList,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/detail", handleCapCheckRecordDetail,log_user{});
-    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali,log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/param", handleCapCheckParam, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/kd_test", handleCapCheckKdTest, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/start", handleCapCheckStart, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/stop", handleCapCheckStop, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/detail", handleCapCheckDetail, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/list", handleCapCheckRecordList, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/history/detail", handleCapCheckRecordDetail, check_host{},log_user{});
+    server->set_http_handler<GET, POST>("/api/v4/bat/group/cap_check/Cali", handleCapCheckCali, check_host{},log_user{});
 }
