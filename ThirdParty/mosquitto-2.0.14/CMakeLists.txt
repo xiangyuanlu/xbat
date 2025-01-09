@@ -33,6 +33,7 @@ option(WITH_TLS_PSK
 option(WITH_EC
 	"Include Elliptic Curve support (requires WITH_TLS)?" OFF)
 if (WITH_TLS)
+	set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
 	find_package(OpenSSL REQUIRED)
 	add_definitions("-DWITH_TLS")
 

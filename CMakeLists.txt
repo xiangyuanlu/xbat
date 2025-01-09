@@ -1,6 +1,8 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.24)
 
 set(TARGET_NAME xbat)
+set(CMAKE_FIND_LIBRARY_SUFFIXES ".a" CACHE STRING "use static library")
+
 project(xbat-V3.1)
 add_executable(${TARGET_NAME})
 
@@ -83,3 +85,6 @@ target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
 # target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread spdlog)
 target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread spdlog)
+
+target_link_libraries(${TARGET_NAME}  PRIVATE -Wl,-Bstatic z -Wl,-Bdynamic)
+target_link_options(${TARGET_NAME} PRIVATE -static)

@@ -35,6 +35,8 @@ else()
 endif()
 
 if (ENABLE_SSL)
+
+set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
 find_package(OpenSSL REQUIRED)
 endif()
 if (ENABLE_CLIENT_SSL)
@@ -42,6 +44,7 @@ if (ENABLE_CLIENT_SSL)
 endif()
 
 if (ENABLE_GZIP)
+set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
 	find_package(ZLIB REQUIRED)
 endif()
 
