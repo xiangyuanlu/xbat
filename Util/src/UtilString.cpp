@@ -3,6 +3,7 @@
 #include <sstream>
 #include <iomanip>
 #include <math.h>
+#include <algorithm>
 
 namespace Xbat {
 namespace Util {
@@ -179,6 +180,15 @@ uint32_t UtilString::IpToUint(string &ip){
     ret = ret | tmp;
 
     return ret;
+}
+
+bool CharCompare(char c1, char c2){
+    return std::tolower(c1) == std::tolower(c2);
+}
+
+bool UtilString::SubStrInsensitive(const string &src, const string &sub){
+    auto it = std::search(src.begin(), src.end(),sub.begin(),sub.end(), CharCompare);
+    return it != src.end();
 }
 
 }

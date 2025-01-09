@@ -35,6 +35,7 @@ public:
 
     static string IpToStr(uint32_t ip);
     static uint32_t IpToUint(string &ip);
+    static bool SubStrInsensitive(const string &src, const string &sub);
 };
 }
 }
