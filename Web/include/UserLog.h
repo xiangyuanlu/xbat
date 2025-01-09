@@ -4,6 +4,7 @@
 #include <cinatra.hpp>
 #include <cinatra/nlohmann_json.hpp>
 #include <ConfigGlobal.h>
+#include <UtilString.h>
 
 using namespace cinatra;
 using json = nlohmann::json;
@@ -34,6 +35,18 @@ struct check_host {
             return true;
         }
 
+        auto pms = req.queries();
+        for (auto p : pms) {
+            string param_val = string(p.second);
+            if(true == Xbat::Util::UtilString::SubStrInsensitive(param_val,"http") || true == Xbat::Util::UtilString::SubStrInsensitive(param_val,"script")){
+                SPDLOG_ERROR("param illegal param:{0} value:{1}",string(p.first), param_val);
+                json rJs;
+                rJs["error_code"] = "-98";
+                rJs["error_msg"] = "url or param illegal";
+                res.set_status_and_content(status_type::unauthorized, rJs.dump(), req_content_type::json);
+                return false;
+            }
+        }
 
         bool t_out = false;
         int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
