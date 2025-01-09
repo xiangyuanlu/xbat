@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include <cstdint>
+
 using namespace std;
 
 namespace Xbat {

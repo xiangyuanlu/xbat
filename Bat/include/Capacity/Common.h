@@ -5,6 +5,8 @@
 #include <memory>
 #include <mutex>
 #include <list>
+#include <string>
+
 namespace Xbat {
 enum ChargeStatus {GROUP_FULLCHARGE, GROUP_CHARGE, GROUP_DISCHARGE, GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
@@ -15,7 +17,10 @@ namespace Capacity {
     const uint16_t DC_DISCHARGE_TYPE = 0X60;
     //核容需要,阶段分得更细
     enum CapCheckStates {STOP,IDLE, K1K2, D1, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
-    const std::string CapCheckStatusName[16] = {"核容停止","空闲", "KD测试", "KD测试","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
+    const std::string CapCheckStatusName[16] = {"核容停止","空闲", "KD测试", "KD测试","核容预放电","核容放电",
+    "补充等待","核容充电","涓流充电","恒流充电","恒压充电",
+    "","","","",""};
+    
     struct EnumClassHash{
         template <typename T>
         std::size_t operator()(T t)const{
@@ -28,10 +33,15 @@ namespace Capacity {
         NORTH_ERROR,BAT_V_ILL,V_BOTTOM, BAT_T_ILL ,BAT_R_ILL ,EVN_TEMP_ILL,V_BUS_ILL, I_WAVE, V_GROUP_BOTTOM};
     const std::string CapCheckFailedName[27] = {"-","dc回包错误","放电时长达到阈值","放电容量达到阈值","DC模块温度异常","自检失败","手动停止",
         "紧急停止", "预放电失败","放电失败","触发用户阈值","电池能量不足","核容电流不足","市电掉电","负载异常","南向通信异常",
-        "北向通信异常","单体电池电压异常","单体电压达到截止电压", "单体电池温度异常","单体电池内阻异常", "环境温度异常","母线电压异常", "恒流失败", "组电压达到截止电压"};
+        "北向通信异常","单体电池电压异常","单体电压达到截止电压", "单体电池温度异常","单体电池内阻异常", "环境温度异常","母线电压异常", "恒流失败", "组电压达到截止电压",
+        "","",
+        };
 
     enum DcOpError {OP_SUCCESS, OP_BUS_NULL, OP_RSP_NULL, OP_TIME_OUT, OP_DATA_ERROR };
-    const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR"};
+    const std::string DcOpErrStr[16] = {"SUCCESS", "BUS_NULL","OP_RSP_NULL", "TIME_OUT", "DATA_ERROR",
+    
+    "","","","","","","","","","","",    
+    };
 
 
 struct StateK1Info{
