@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
 set(TARGET_NAME xbat)
 project(xbat-V3.1)
@@ -82,4 +83,4 @@ add_subdirectory(Display)
 target_compile_definitions(${TARGET_NAME} PRIVATE SPDLOG_ACTIVE_LEVEL=0)
 
 # target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util dbConfig breakpad_client pthread spdlog)
-target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread spdlog)
+target_link_libraries(${TARGET_NAME} PRIVATE resource_misc web display bat north util breakpad_client pthread spdlog dl)

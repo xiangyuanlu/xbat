@@ -5,6 +5,7 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(cinatra)
 include(fmt)
 # include(openssl)
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
 find_package(OpenSSL REQUIRED)
 target_include_directories(${TARGET_NAME} PUBLIC "include" )

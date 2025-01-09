@@ -9,6 +9,7 @@ include(fmt)
 # include(openssl)
 # include(sqlite3)
 include(csvparser)
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
 find_package(OpenSSL REQUIRED)
 

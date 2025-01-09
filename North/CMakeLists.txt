@@ -1,5 +1,6 @@
 set(TARGET_NAME north)
 add_library(${TARGET_NAME})
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)
 

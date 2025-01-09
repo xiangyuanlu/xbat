@@ -1,5 +1,6 @@
 set(TARGET_NAME display)
 add_library(${TARGET_NAME})
+set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
 set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(fmt)
