@@ -363,6 +363,10 @@ context::context(context::method m)
     asio::detail::throw_error(ec, "context");
   }
 
+  set_options(no_tlsv1);
+  set_options(no_tlsv1_1);
+  set_options(no_tlsv1_2);
+
   set_options(no_compression);
 }
 
