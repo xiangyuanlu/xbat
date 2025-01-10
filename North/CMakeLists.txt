@@ -39,6 +39,6 @@ target_sources(${TARGET_NAME} PRIVATE
         )
 
 target_link_libraries(${TARGET_NAME} PRIVATE
-        bat modbus snmp xbatconfig spdlog resource_csv crypto
+        bat modbus snmp xbatconfig spdlog resource_csv
         protobuf::libprotobuf ${PKG_MOSQUITTO_LIBRARIES} pthread -lstdc++fs -latomic mosquittopp_static)
 message(STATUS "mqtt 11 ${PKG_MOSQUITTO_LIBRARIES}")
