@@ -12,7 +12,7 @@ port = 80
 upload_path = "/xbrother/data/upload"
 bruteForce = 1
 timeout_sec = 600
-safe_mod = 0 #1 ssl
+safe_mod = 1 #1 ssl
 port_enhance = 443
 
 [watchdog]
