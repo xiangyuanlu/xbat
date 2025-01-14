@@ -2,6 +2,8 @@
 #include <spdlog/spdlog.h>
 #include <math.h>
 #include <unistd.h>
+#include <ConfigGpio.h>
+
 
 const float I_FACTOR_D = 58.0f;
 
@@ -1117,6 +1119,12 @@ bool DcManager::InitDc(){
         return rt;
     }
     rt = true;
+
+    Config::IoBody do1{"DO1_OUT",1};
+    Config::IoBody do2{"DO2_OUT",0};
+    vector<Config::IoBody> dos{do1, do2};
+    Config::ConfigGpio::GetInstance().Set(dos);
+
     {
         std::lock_guard<std::mutex> lk(mtx_chs_);
         for(auto &item : charge_dcdcs_){

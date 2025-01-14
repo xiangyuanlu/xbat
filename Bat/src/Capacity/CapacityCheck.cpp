@@ -3041,10 +3041,10 @@ void CapacityCheck::InitParam(){
 void CapacityCheck::InitState(){
   SPDLOG_INFO("init dido and dc at start");
   std::this_thread::sleep_for(13000ms);       //wait dc detect
-  Config::IoBody do1{"DO1_OUT",1};
-  Config::IoBody do2{"DO2_OUT",0};
-  vector<Config::IoBody> dos{do1, do2};
-  Config::ConfigGpio::GetInstance().Set(dos);
+  // Config::IoBody do1{"DO1_OUT",1};
+  // Config::IoBody do2{"DO2_OUT",0};
+  // vector<Config::IoBody> dos{do1, do2};
+  // Config::ConfigGpio::GetInstance().Set(dos);
 
   auto &dcm = DcManager::GetInstance();
   dcm.CloseDischargeIn();
