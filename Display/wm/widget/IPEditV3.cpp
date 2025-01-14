@@ -102,7 +102,7 @@ void IPEditV3::ProcessKey(int kMod, int keyVal)
 void IPEditV3::SetIP(const char *ip)
 {
     strcpy(this->ip, ip);
-    // this->caretIndex = 0;
+    this->caretIndex = 0;
     this->win->Redraw();
 }
 
