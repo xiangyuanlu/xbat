@@ -984,7 +984,11 @@ void handleLcdLanguage(request& req, response& res) {
 tuple<string, bool, int>  CheckOnline(const string& ip){
   auto client = cinatra::client_factory::instance().new_client();
   // http://192.168.2.250/download/alarm_threshold.csv
-  std::string uri = "http://" + ip +"/api/v4/system/gateway/online";
+  string http_pre ="http://";
+  if(1 == ConfigGlobal::GetInstance().GetSafeMod()){
+    http_pre = "https://";
+  }
+  std::string uri = http_pre + ip +"/api/v4/system/gateway/online";
   response_data result = client->get(uri, 1);
   auto body = result.resp_body;
   string bodyStr = string(body.begin(), body.end());
@@ -1006,7 +1010,11 @@ tuple<string, bool, int>  CheckOnline(const string& ip){
 bool SyncFriends(const string& ip, const json& fred){
   auto client = cinatra::client_factory::instance().new_client();
   // http://192.168.2.250/download/alarm_threshold.csv
-  std::string url = "http://" + ip +"/api/v4/system/online";
+  string http_pre ="http://";
+  if(1 == ConfigGlobal::GetInstance().GetSafeMod()){
+    http_pre = "https://";
+  }
+  std::string url = http_pre + ip +"/api/v4/system/online";
   response_data result = client->post(url, fred, req_content_type::json,1);
 
   auto body = result.resp_body;
