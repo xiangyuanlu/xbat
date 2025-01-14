@@ -1371,6 +1371,9 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
                 auto network = Network::GetNetWorkByName(card.c_str());
                 string ip  = std::get<0>(network);
                 string ip_f = Network::IpFormat(ip);
+                if(ip_f.empty()){
+                    ip_f = "192.168.005.249";
+                }
                 this->teIP1->SetIP(ip_f.c_str());
                 this->wIP1->Show();
                 break;
@@ -1382,6 +1385,9 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
                     auto network = Network::GetNetWorkByName("eth1");
                     string tmp  = std::get<0>(network);
                     ip = Network::IpFormat(tmp);
+                }
+                if(ip.empty()){
+                    ip = "192.168.088.249";
                 }
                 this->teIP2->SetIP(ip.c_str());
                 this->wIP2->Show();
@@ -1402,6 +1408,9 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
                 auto network = Network::GetNetWorkByName(card.c_str());
                 string mask_o  = std::get<1>(network);
                 string mask = Network::IpFormat(mask_o);
+                if(mask.empty()){
+                    mask = "255.255.255.000";
+                }
                 this->teMask1->SetIP(mask.c_str());
                 this->wMask1->Show();
                 break;
@@ -1413,6 +1422,9 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
                     auto network = Network::GetNetWorkByName("eth1");
                     string mask_o  = std::get<1>(network);
                     mask = Network::IpFormat(mask_o);
+                }
+                if(mask.empty()){
+                    mask = "255.255.255.000";
                 }
                 this->teMask2->SetIP(mask.c_str());
                 this->wMask2->Show();
@@ -1431,19 +1443,25 @@ void XbmUIV3::OnItemSelected(Widget *w, int index)
                 auto network = Network::GetNetWorkByName(card.c_str());
                 string gw_o  = std::get<2>(network);
                 string gw = Network::IpFormat(gw_o);
+                if(gw.empty()){
+                    gw = "192.168.005.001";
+                }
                 this->teGate1->SetIP(gw.c_str());
                 this->wGate1->Show();
                 break;
             }
         case 1:
         {
-            string mask = "";
+            string gw = "";
             if(0 == b_status){
                 auto network = Network::GetNetWorkByName("eth1");
-                string mask_o  = std::get<2>(network);
-                mask = Network::IpFormat(mask_o);
+                string gw_o  = std::get<2>(network);
+                gw = Network::IpFormat(gw_o);
             }
-            this->teGate2->SetIP(mask.c_str());
+            if(gw.empty()){
+                gw = "192.168.088.001";
+            }
+            this->teGate2->SetIP(gw.c_str());
             this->wGate2->Show();
             break;
         }
