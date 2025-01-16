@@ -50,7 +50,10 @@ void handleLogin(request& req, response& res) {
 
         json data;
         data["id"] = "1";
-        data["name"] = "系统管理员";
+        json jsname;
+        jsname["cn"] = "系统管理员";
+        jsname["en"] = "Administator";
+        data["name"] = jsname;
         data["account"] = "admin";
         data["session"] = session->get_id();
         rJs["data"] = data;
