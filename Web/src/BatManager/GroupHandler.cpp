@@ -981,7 +981,10 @@ void handleGroupSummary(request& req, response& res) {
 void handleGroupDetail(request& req, response& res) {
     json rJson;
     if (req.get_method() == "GET") {
-        int32_t group = req.get_query_value<int32_t>("group");
+        int32_t group = -1;
+        if (!req.get_query_value("group").empty()){
+            group = req.get_query_value<int32_t>("group");
+        }
         int32_t number = req.get_query_value<int32_t>("number");
         int32_t size = req.get_query_value<int32_t>("size");
 
