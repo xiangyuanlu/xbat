@@ -524,6 +524,10 @@ bool SystemUpdate() {
   if (versionOld != "") {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
+  string lg_f = curDir +"xbat/Config/language.toml";
+  if(0 == access(lg_f.c_str() ,F_OK)){
+    system(string("rm -rf " + lg_f).c_str());
+  }
   system(string("mv " + upgradeDir + " " + curDir + versionNew).c_str());
   system(string("chmod 550 "+ curDir + versionNew + "/xbat").c_str());
   system(string("chmod 750 "+ curDir + versionNew + "/www").c_str());
