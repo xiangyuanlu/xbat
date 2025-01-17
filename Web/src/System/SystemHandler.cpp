@@ -189,7 +189,7 @@ void handleTempThreshold(request& req, response& res) {
 
   float t_max = js["t_max"].get<float>();
   float t_min = js["t_min"].get<float>();
-  if (t_min >= t_max) {
+  if ( 0!= t_max && t_min >= t_max) {
     rJs["error_code"] = "99";
     rJs["error_msg"] = "Failed";
     OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD",  "FAILED", "",lg);
@@ -199,8 +199,9 @@ void handleTempThreshold(request& req, response& res) {
   int relay_alarm = js["relay_alarm"].get<int>();
   auto& g3000 = G3000Manager::GetInstance();
   g3000.SetRelayConfig(relay_alarm);
-  g3000.SetTempThreshold(t_max, t_min);
-
+  if( 0!=t_min ){
+    g3000.SetTempThreshold(t_max, t_min);
+  }
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
   OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD", "SUCCESS", "",lg);
