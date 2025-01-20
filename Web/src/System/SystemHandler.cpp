@@ -525,7 +525,7 @@ bool SystemUpdate() {
   if (versionOld != "") {
     system(string("rm -rf " + curDir + "XBM*").c_str());
   }
-  string lg_f = curDir +"xbat/Config/language.toml";
+  string lg_f = curDir +"Config/language.toml";
   if(0 == access(lg_f.c_str() ,F_OK)){
     system(string("rm -rf " + lg_f).c_str());
   }
@@ -1014,6 +1014,9 @@ tuple<string, bool, int>  CheckOnline(const string& ip){
 
 bool SyncFriends(const string& ip, const json& fred){
   auto client = cinatra::client_factory::instance().new_client();
+  if(nullptr == client){
+    return false;
+  }
   // http://192.168.2.250/download/alarm_threshold.csv
   string http_pre ="http://";
   if(1 == ConfigGlobal::GetInstance().GetSafeMod()){
@@ -1021,6 +1024,11 @@ bool SyncFriends(const string& ip, const json& fred){
   }
   std::string url = http_pre + ip +"/api/v4/system/online";
   response_data result = client->post(url, fred, req_content_type::json,1);
+  if(200 == result.status){
+    return true;
+  }else {
+    return false;
+  }
 
   auto body = result.resp_body;
 
@@ -1217,7 +1225,7 @@ void handleSystemOnline(request& req, response& res) {
       js["self"] = false;
       jsList.push_back(js);
     }
-    jsData["total"] = all_f.size();
+    jsData["total"] = all_f.size() + 1;
     jsData["list"] = jsList;
     rJson["data"] = jsData;
   }
