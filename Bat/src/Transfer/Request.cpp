@@ -162,9 +162,16 @@ Request::~Request() {
   }
 }
 
-int Request::Address() { return address_; }
+int Request::Address() {
+    int req_addr = frm_[1];
+    req_addr = (req_addr << 8) | frm_[2];
+    if(0x80 == frm_[2]) {   // group i module, response no cmd
+        return req_addr;
+    }
+    req_addr = (req_addr << 8) | frm_[3];
 
-
+    return req_addr;
+}
 
 void Request::Ack(char *frm, int num) {
   std::lock_guard<std::mutex> lk(mtx_);

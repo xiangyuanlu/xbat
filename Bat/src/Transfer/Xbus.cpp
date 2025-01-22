@@ -294,9 +294,17 @@ int Xbus::setBaudrate() {
 }
 
 int Xbus::setReq(int addr, shared_ptr<Request> reqNew) {
+  // if(0 == (addr & 0xFFFF00)){
+  //   return -1;
+  // }
+  //broadcast, alarm, aweak, no need rsp
+  if(0xB0 == addr || 0xB6 == addr) {
+    return -1;
+  }
   std::unique_lock<mutex> lk(mtxAllReqs_);
   reqs_[addr] = nullptr;
   reqs_[addr] = reqNew;
+  SPDLOG_TRACE("int set req addr:{0}", addr);
   return 0;
 }
 
@@ -320,7 +328,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
-  setReq(addr, req);
+  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
+  setReq(req->Address(), req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   shared_ptr<Response> resp = nullptr;
   if (cmd == 0x11) {
@@ -340,7 +349,8 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
-  setReq(addr, req);
+  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
+  setReq(req->Address(), req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   auto resp = req->Wait(TIMEOUT_1K);
   return resp;
@@ -358,7 +368,8 @@ shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
   if (cmd == 0x35) {
     addr = rAddr > iAddr ? rAddr : iAddr;
   }
-  setReq(addr, req);
+  setReq(req->Address(), req);
+  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   return req;
 }
@@ -494,13 +505,24 @@ void Xbus::recvLoop() {
         auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
-          auto req0 = getReq(0);
-          if (req0 != nullptr) {
-            setReq(0, nullptr);
-            req0->Ack(frm, frmLen);
+          int req_addr = frm[1];
+          req_addr = (req_addr << 8) | frm[2];
+          req_addr = (req_addr << 8) | frm[3];
+          if(0x30 == frm[3]){   //addressing req_addr is diff from rsp_addr
+            req_addr = frm[3];
+          }else if(0x80 == frm[2]){   //i mod rsp no cmd
+            req_addr = frm[1];
+            req_addr = (req_addr << 8) | frm[2];          
           }
 
-          auto req = getReq(frm[0]);
+          SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+          // auto req0 = getReq(req_addr);
+          // if (req0 != nullptr) {
+          //   setReq(req_addr, nullptr);
+          //   req0->Ack(frm, frmLen);
+          // }
+
+          auto req = getReq(req_addr);
           if (req != nullptr) {
             req->Ack(frm, frmLen);
           }
@@ -539,23 +561,34 @@ void Xbus::recvLoop() {
               addr = frm[0];
               if (addr > 0) addr += 0x8000;
           }
-          bool isAck = false;
-          auto req0 = getReq(0);
-          if (req0 != nullptr) {
-            setReq(0, nullptr);
-            req0->Ack(frm, frmLen);
-            SPDLOG_DEBUG("XBUS{0} Ack 0", portIndex_ + 1);
-            isAck = true;
+          int req_addr = frm[1];
+          req_addr = (req_addr << 8) | frm[2];
+          req_addr = (req_addr << 8) | frm[3];
+          if(0x30 == frm[3]){   //addressing req_addr is diff from rsp_addr
+            req_addr = frm[3];
+          }else if(0x80 == frm[2]){   //i mod rsp no cmd
+            req_addr = frm[1];
+            req_addr = (req_addr << 8) | frm[2];          
           }
 
-          auto req = getReq(addr);
+          bool isAck = false;
+          // auto req0 = getReq(req_addr);
+          // if (req0 != nullptr) {
+          //   setReq(req_addr, nullptr);
+          //   req0->Ack(frm, frmLen);
+          //   SPDLOG_DEBUG("XBUS{0} Ack 0", portIndex_ + 1);
+          //   isAck = true;
+          // }
+
+          SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+          auto req = getReq(req_addr);
           if (req != nullptr) {
             req->Ack(frm, frmLen);
             isAck = true;
           }
 
           if (!isAck) {
-            SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, addr);
+            SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, req_addr);
           }
           if(0 == access("/proc/net/can",F_OK)){
             frmLen = 0;
@@ -602,6 +635,7 @@ void Xbus::workLoop() {
       }
       serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
       setReq(reqRealtime_->Address(), reqRealtime_);
+      SPDLOG_TRACE("------> saveReq add:{0}", reqRealtime_->Address());
 //            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
 
       reqRealtime_->Wait(tWait);
