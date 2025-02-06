@@ -1120,7 +1120,7 @@ bool DcManager::InitDc(){
     }
     rt = true;
 
-    Config::IoBody do1{"DO1_OUT",1};
+    Config::IoBody do1{"DO1_OUT",0};
     Config::IoBody do2{"DO2_OUT",0};
     vector<Config::IoBody> dos{do1, do2};
     Config::ConfigGpio::GetInstance().Set(dos);
