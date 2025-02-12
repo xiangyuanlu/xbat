@@ -288,6 +288,28 @@ DebugStep();
         //     return CapCheckStates::IDLE;
         //     //退回在线放电
         // }
+        //----------------------------------------------------------------
+        //i_bat > 1.1*i_discharge       i_bat AI1
+        if((fabs(current_ai) >= fabs(i_3)) &&( fabs( current_ai) > 1.1 * c_param.i_discharge)){
+            SPDLOG_INFO("cap discharge power loss current_ai:{0}  i_3:{1}  i_param:{2}", current_ai, i_3, c_param.i_discharge);
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+            CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+            RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
+            RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
+            CapacityCheck::GetInstance().Invalidate(0);
+            CapacityCheck::GetInstance().ConsCompleteEvent();
+            dcm.CloseDischargeOut();
+            std::this_thread::sleep_for(100ms);
+            dcm.CloseDischargeIn();
+
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
+            SPDLOG_INFO("+++ set DO1_OUT to 0");        //go to discharge
+
+            return CapCheckStates::IDLE;
+        }
 
         last_ai = current_ai;
         tm_i_drop_b = tm_i_drop_e;
