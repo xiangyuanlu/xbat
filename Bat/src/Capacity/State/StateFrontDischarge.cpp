@@ -56,6 +56,18 @@ CapCheckStates StateFrontDischarge::Do(){
         return AbortAction();
     }
     ret = dcm.QueryVoltageOutDischarge();
+    if(false == ret){
+        SPDLOG_ERROR("query Voltage Out Discharge rsp null, will retry after sleep 10s");
+        int i = 0;
+        while(i < 6){
+            ret = dcm.QueryVoltageOutDischarge();
+            i = i + 1;
+            if(true == ret){
+                break;
+            }
+        }
+        std::this_thread::sleep_for(2000ms);
+    }
     if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis vol out rsp null");
         return ActionAfterFailure();
