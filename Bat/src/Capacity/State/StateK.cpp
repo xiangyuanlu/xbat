@@ -300,6 +300,8 @@ CapCheckStates StateK::Do(){
         return ActionAfterFailure();
     }
 
+    auto gparam = group->GetGroupParam();
+
     float i_diff = 1;
     time_t tm_start = std::time(nullptr);
     time_t tm_end = tm_start;
@@ -313,9 +315,9 @@ CapCheckStates StateK::Do(){
         tm_end = std::time(nullptr);
         current_ai = Tool::MeasureCurrentAi(gno);
         float i_3 = group->GetGroupILoad();
-        SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}", i_3, current_ai);
+        SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}  param_dc:{2}", i_3, current_ai, gparam.dc_cur);
 
-        if(fabs( current_ai) > fabs(i_3)){
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
             SPDLOG_ERROR("------------------> K1K2 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
             return ActionAfterFailure();
         }
@@ -387,6 +389,15 @@ CapCheckStates StateK::Do(){
 
     if(0 != abort_){
         return AbortAction();
+    }
+    //ai : i_bat    i_3:iload
+    current_ai = Tool::MeasureCurrentAi(gno);
+    float i_3 = group->GetGroupILoad();
+    SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}  param_dc:{2}", i_3, current_ai, gparam.dc_cur);
+
+    if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+        SPDLOG_ERROR("------------------> K1K2 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+        return ActionAfterFailure();
     }
 
     CapacityCheck::GetInstance().GetCheckInfo().r_k1 =fabs((v_bus - v_charge_out) / i_diff);
