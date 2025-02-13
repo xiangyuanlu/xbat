@@ -89,6 +89,8 @@ CapCheckStates StateD1::Do(){
     time_t tm_emd = tm_start;
     //30
     auto group = GroupManager::GetInstance().GetGroup(gno);
+    auto gparam = group->GetGroupParam();
+
     while (tm_emd -tm_start < 30){
         tm_emd = std::time(nullptr);
 
@@ -119,7 +121,7 @@ CapCheckStates StateD1::Do(){
 
             float current_ai = Tool::MeasureCurrentAi(gno);
             float i_3 = group->GetGroupILoad();
-            if(fabs( current_ai) > fabs(i_3)){
+            if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
                 SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
                 return ActionAfterFailure();
             }
@@ -161,7 +163,7 @@ CapCheckStates StateD1::Do(){
         }
         float current_ai = Tool::MeasureCurrentAi(gno);
         float i_3 = group->GetGroupILoad();
-        if(fabs( current_ai) > fabs(i_3)){
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
             SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
             return ActionAfterFailure();
         }
