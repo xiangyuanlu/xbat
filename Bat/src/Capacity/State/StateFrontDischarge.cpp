@@ -176,6 +176,12 @@ CapCheckStates StateFrontDischarge::Do(){
         return AbortAction();
     }
 
+    auto group = GroupManager::GetInstance().GetGroup(gno);
+    if(nullptr == group){
+        SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE gno:{0} group get nullptr", gno);
+        return ActionAfterFailure();
+    }
+
     time_t tm_start = time(NULL);
     time_t tm_emd = tm_start;
     float current_ai = 0;
@@ -185,6 +191,12 @@ CapCheckStates StateFrontDischarge::Do(){
         current_ai = Tool::MeasureCurrentAi(gno);   //负
         SPDLOG_INFO("query current_ai:{0}", current_ai);
         CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
+
+        float i_3 = group->GetGroupILoad();
+        if((fabs(current_ai) >= fabs(i_3)) &&( fabs( current_ai) > 1.1 * 20)){
+            SPDLOG_INFO("cap discharge power loss current_ai:{0}  i_3:{1}  i_threshold:{2}", current_ai, i_3, 22);
+            return ActionAfterFailure();
+        }
 
         if(current_ai > -(i_param_dis-1)){
             i_out_dest = i_out_dest + 1;
@@ -231,12 +243,6 @@ CapCheckStates StateFrontDischarge::Do(){
         return AbortAction();
     }
 
-
-    auto group = GroupManager::GetInstance().GetGroup(gno);
-    if(nullptr == group){
-        SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE gno:{0} group get nullptr", gno);
-        return ActionAfterFailure();
-    }
     auto ginfo = group->GetGroupInfo();
     float cur_range = ginfo.cur_range;
 

@@ -74,7 +74,7 @@ CapCheckStates StateChargeSmall::Do(){
         return CapCheckStates::CHARGE_SMALL;
     }
     std::this_thread::sleep_for(10000ms);
-
+    auto gparam = group->GetGroupParam();
 
     while(true){
 
@@ -169,7 +169,16 @@ CapCheckStates StateChargeSmall::Do(){
         //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
         //     return CapCheckStates::IDLE;
         // }
+        float i_3 = group->GetGroupILoad();
 
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+            SPDLOG_ERROR("------------------> charge small -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
+            SPDLOG_INFO("+++ set DO1_OUT to 0");
+            return CapCheckStates::IDLE;
+        }
     }
 
     SPDLOG_INFO("------------------------>  state switch to CHARGE_CONST_I");

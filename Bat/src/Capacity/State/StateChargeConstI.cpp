@@ -47,6 +47,7 @@ CapCheckStates StateChargeConstI::Do(){
     //涓流充电
     float i_out_target = 0.2 * std_cap;
 
+    auto gparam = group->GetGroupParam();
 
     SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
     bool ret = dcm.SetChargeCurrentOut(i_out_target);
@@ -178,6 +179,22 @@ CapCheckStates StateChargeConstI::Do(){
         //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
         //     return CapCheckStates::IDLE;
         // }
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+            SPDLOG_ERROR("------------------> charge const I -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            dcm.CloseChargeOut();
+            std::this_thread::sleep_for(100ms);
+            dcm.CloseChargeIn();
+            std::this_thread::sleep_for(100ms);
+
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
+            SPDLOG_INFO("+++ set DO1_OUT to 0");
+
+            CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
+            return CapCheckStates::IDLE;
+        }
 
         SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可

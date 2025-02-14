@@ -37,6 +37,7 @@ CapCheckStates StateCharge::Do(){
         return ActionAfterFailure();
     }
     float v_bat_min = 9999;
+    auto gparam = group->GetGroupParam();
     //等待温度
     while(true) {
         auto [t1_v, t2_v, relay_sts] = g3000_mgr.GetEnvData();
@@ -51,6 +52,32 @@ CapCheckStates StateCharge::Do(){
             SPDLOG_INFO("CHARGE_WAIT to CHARGE temp t1_env:{0}  t2_env:{1}  t_max:{2}", t1_v, t2_v, t_max);
             break;
         }
+
+        float current_ai = Tool::MeasureCurrentAi(gno);
+        float i_3 = group->GetGroupILoad();
+        SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}  param_dc:{2}", i_3, current_ai, gparam.dc_cur);
+
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+            SPDLOG_ERROR("------------------> charge wait -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            Config::IoBody do1{"DO1_OUT",0};
+            vector<Config::IoBody> dos{do1};
+            Config::ConfigGpio::GetInstance().Set(dos);
+            SPDLOG_INFO("+++ set DO1_OUT to 0");
+            return CapCheckStates::IDLE;
+        }
+    }
+
+    float current_ai = Tool::MeasureCurrentAi(gno);
+    float i_3 = group->GetGroupILoad();
+    SPDLOG_TRACE(" +++ i_3:{0}  ai:{1}  param_dc:{2}", i_3, current_ai, gparam.dc_cur);
+
+    if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+        SPDLOG_ERROR("------------------> charge wait -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+        Config::IoBody do1{"DO1_OUT",0};
+        vector<Config::IoBody> dos{do1};
+        Config::ConfigGpio::GetInstance().Set(dos);
+        SPDLOG_INFO("+++ set DO1_OUT to 0");
+        return CapCheckStates::IDLE;
     }
 
     ret = dcm.QueryVoltageInCharge();
