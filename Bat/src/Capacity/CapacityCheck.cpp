@@ -266,6 +266,9 @@ void CapacityCheck::InitGroup1Telemetry(){
     AddTelemetry(pid, "1_10010_0", "组1核容装终止时核容电流", "float", "A", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].i_group, 1);
     });
+    AddTelemetry(pid, "1_11999_0", "组1电池额定容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].volume, 1);
+    });
     AddTelemetry(pid, "2_1016_0", "组1核容装电池组电压告警", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(0, 1);
     });
@@ -913,6 +916,9 @@ void CapacityCheck::InitGroup2Telemetry(){
     });
     AddTelemetry(pid, "1_20010_0", "组2核容装终止时核容电流", "float", "A", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].i_group, 1);
+    });
+    AddTelemetry(pid, "1_22999_0", "组2电池额定容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].volume, 1);
     });
     AddTelemetry(pid, "2_2016_0", "组2核容装电池组电压告警", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(0, 1);
