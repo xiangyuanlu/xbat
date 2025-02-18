@@ -2144,28 +2144,41 @@ void XbmUIV3::runLoop()
                 auto cap_check_s = Capacity::CapacityCheck::GetInstance().GetChargeStatus();
                 switch(cap_check_s){
                     case 0:
+                        str1 += monitor;
+                        str2 = dev_state + ":" + st_full_charge;
+                        break;
                     case 1:
+                        str1 += monitor;
+                        str2 = dev_state + ":" + st_charge;
+                        break;
                     case 2:
+                        str1 += monitor;
+                        str2 = dev_state + ":" + st_discharge;
+                        break;
                     case 3:
+                        str1 += monitor;
+                        str2 = dev_state + ":" + st_bat_offline;
+                        break;
                     case 4:
                         str1 += monitor;
-                    break;
+                        str2 = dev_state + ":" + st_r_test;
+                        break;
                     case 5:
                         str1 += cap_check;
                         str2 = dev_state + ":" + st_cap_check;
-                    break;
+                        break;
                     case 6:
                         str1 += cap_check;
                         str2 = dev_state + ":" + st_cap_discharge;
-                    break;
+                        break;
                     case 7:
                         str1 += cap_check;
                         str2 = dev_state + ":" + st_cap_wait;
-                    break;
+                        break;
                     case 8:
                         str1 += cap_check;
                         str2 = dev_state + ":" + st_cap_charge;
-                    break;
+                        break;
                     default:
                     break;
                 }
@@ -2175,7 +2188,7 @@ void XbmUIV3::runLoop()
             this->wSystem->Show();
             std::this_thread::sleep_for(3000ms);
             //std::this_thread::sleep_for(120000ms);
-
+// {GROUP_FULLCHARGE, GROUP_CHARGE, GROUP_DISCHARGE, GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
         } else {
             //当前非概览页面，检测时间，如果2min无操作则跳回概览页面
             if (UtilTime::GetSystemTimeCount() - timeCount > 120) {
