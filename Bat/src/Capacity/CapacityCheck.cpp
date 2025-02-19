@@ -106,6 +106,10 @@ void CapacityCheck::InitGroup1Telemetry(){
       return make_shared<Metric>(sts, 1);
     });
 
+    // AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
+    //   return make_shared<Metric>(check_info_[0].charge_status, 1);
+    // });
+
     AddTelemetry(pid, "2_1002_0", "组1K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
       int s = 0;
       int charge_s = check_info_[0].charge_status;
@@ -819,6 +823,10 @@ void CapacityCheck::InitGroup2Telemetry(){
       return make_shared<Metric>(sts, 1);
     });
 
+    // AddTelemetry(pid, "2_2001_0", "组2系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
+    //   return make_shared<Metric>(check_info_[1].charge_status, 1);
+    // });
+
     AddTelemetry(pid, "2_2002_0", "组2K1开关状态", "int", "", [&]() -> shared_ptr<Metric> {
       int s = 0;
       int charge_s = check_info_[1].charge_status;
@@ -856,6 +864,12 @@ void CapacityCheck::InitGroup2Telemetry(){
     });
     AddTelemetry(pid, "1_2005_0", "组2装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].temp_inner, 1);
+    });
+    AddTelemetry(pid, "3_1011_0", "组2核容开始时间", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[1].time_start), 1);
+    });
+    AddTelemetry(pid, "1_10018_0", "组2核容结束时间", "float", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(float(check_info_[1].time_stop), 1);
     });
       AddTelemetry(pid, "1_20011_0", "组2组电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].v_group, 1);

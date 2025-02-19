@@ -286,7 +286,7 @@ DcOpError CanDCDC::SetVoltageOutDefault(float v, bool isSync){
     data[2] = tmp;
 
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, V_OUT_SET_DEFAULT,data, 4);
-    auto rsp = req->Wait(TIMEOUT_100);
+    auto rsp = req->Wait(TIMEOUT_1000);
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
@@ -346,14 +346,16 @@ DcOpError CanDCDC::SetCurrentOut(float v, bool isSync){
     data[2] = tmp;
 
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, I_OUT_SET, data, 4);
-    auto rsp = req->Wait(TIMEOUT_1000);
+    auto rsp = req->Wait(TIMEOUT_2000);
 
     if(nullptr != rsp){
         return DcOpError::OP_SUCCESS;
     }else{
+        SPDLOG_ERROR("dc set i out rsp null sleep 9s and retry, type:{0}  address:{1}  v:{2}", type, address, v);
         std::this_thread::sleep_for(9000ms);       //dcdc need 9s to address
+        SPDLOG_INFO("dc set i out before retry");
         can_bus_->RetrySync(req);
-        rsp = req->Wait(TIMEOUT_1000);
+        rsp = req->Wait(TIMEOUT_2000);
         if(nullptr != rsp){
             return DcOpError::OP_SUCCESS;
         }
