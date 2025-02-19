@@ -26,7 +26,7 @@ CapCheckStates StateFrontDischarge::Do(){
     // bool ret_2 = dcm.CloseDischargeIn();
     // bool ret_4 = dcm.CloseDischargeOut();
     bool ret_5 = dcm.QueryTemp();
-    if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
     // if(false == ret_5){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
         return ActionAfterFailure();
@@ -41,7 +41,7 @@ CapCheckStates StateFrontDischarge::Do(){
     //20A恒流输出
     SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
     bool ret = dcm.SetDischargeCurrentOut(i_out_dest);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set discharge out i rsp null");
         return ActionAfterFailure();
     }
@@ -68,7 +68,7 @@ CapCheckStates StateFrontDischarge::Do(){
         }
         std::this_thread::sleep_for(2000ms);
     }
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis vol out rsp null");
         return ActionAfterFailure();
     }
@@ -81,7 +81,7 @@ CapCheckStates StateFrontDischarge::Do(){
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis vol out rsp null");
         return ActionAfterFailure();
     }
@@ -99,7 +99,7 @@ CapCheckStates StateFrontDischarge::Do(){
     // CapacityCheck::GetInstance().GetCheckInfo().i_group = current_ai;
 
     SPDLOG_INFO("+++ open discharge in & out");
-    if(false == dcm.OpenDischargeIn() || false == dcm.OpenDischargeOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == dcm.OpenDischargeIn() || false == dcm.OpenDischargeOut()||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE open dis in&out rsp null");
         return ActionAfterFailure();
     }
@@ -114,7 +114,7 @@ CapCheckStates StateFrontDischarge::Do(){
 
     SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
     ret = dcm.SetDischargeCurrentOut(i_out_dest);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
         return ActionAfterFailure();
     }
@@ -129,7 +129,7 @@ CapCheckStates StateFrontDischarge::Do(){
 
     SPDLOG_INFO("+++ set discharge out vol:{0}", v_bus + 1);
     ret = dcm.SetDischargeVolOut(v_bus + 1);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out vol rsp null");
         return ActionAfterFailure();
     }
@@ -137,7 +137,7 @@ CapCheckStates StateFrontDischarge::Do(){
 //    std::this_thread::sleep_for(20000ms);
     for (int i = 0; i < 5; i++){
         bool ret_5 = dcm.QueryTemp();
-        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
             return ActionAfterFailure();
         }
@@ -152,7 +152,7 @@ CapCheckStates StateFrontDischarge::Do(){
     }
 
     ret = dcm.QueryVoltageOutDischarge();
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis out vol rsp null");
         return ActionAfterFailure();
     }
@@ -164,7 +164,7 @@ CapCheckStates StateFrontDischarge::Do(){
     std::this_thread::sleep_for(100ms);
 
     ret = dcm.QueryVoltageInDischarge();
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query dis in vol rsp null");
         return ActionAfterFailure();
     }
@@ -202,7 +202,7 @@ CapCheckStates StateFrontDischarge::Do(){
             i_out_dest = i_out_dest + 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
-            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                 SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
                 return ActionAfterFailure();
             }
@@ -211,7 +211,7 @@ CapCheckStates StateFrontDischarge::Do(){
             i_out_dest = i_out_dest - 1;
             SPDLOG_INFO("+++ set discharge out i:{0}", i_out_dest);
             ret = dcm.SetDischargeCurrentOut(i_out_dest);
-            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                 SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE set dis out i rsp null");
                 return ActionAfterFailure();
             }
@@ -223,7 +223,7 @@ CapCheckStates StateFrontDischarge::Do(){
         }
 
         ret_5 = dcm.QueryTemp();
-        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> FRONT_DISCHARGE -> IDLE query temp rsp null");
             return ActionAfterFailure();
         }

@@ -51,7 +51,7 @@ CapCheckStates StateChargeConstI::Do(){
 
     SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
     bool ret = dcm.SetChargeCurrentOut(i_out_target);
-    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge i out rsp null or south error");
         return ActionAfterFailure();
@@ -60,7 +60,7 @@ CapCheckStates StateChargeConstI::Do(){
 
     SPDLOG_TRACE("+++ set charge out target vol:{0}",54.2);
     ret = dcm.SetChargeVolOut(54.2);
-    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge v out rsp null or south error");
         return ActionAfterFailure();
@@ -75,7 +75,7 @@ CapCheckStates StateChargeConstI::Do(){
 
     SPDLOG_TRACE("+++ set charge out target i:{0}", i_out_target);
     ret = dcm.SetChargeCurrentOut(i_out_target);
-    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge i out rsp null or south error");
         return ActionAfterFailure();
@@ -84,7 +84,7 @@ CapCheckStates StateChargeConstI::Do(){
 
     SPDLOG_TRACE("+++ set charge out target vol:{0}", 54.2);
     ret = dcm.SetChargeVolOut(54.2);
-    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
         SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I set charge v out rsp null or south error");
         return ActionAfterFailure();
@@ -106,7 +106,7 @@ CapCheckStates StateChargeConstI::Do(){
         }
 
         ret = dcm.QueryChargeCurrentOut();
-        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             SPDLOG_INFO("------------> CAP_CHARGE_SMALL -> CHARGE_CONST_I query charge i out rsp null or south error");
             return ActionAfterFailure();
@@ -126,7 +126,7 @@ CapCheckStates StateChargeConstI::Do(){
 
             SPDLOG_TRACE("+++ set charge out target vol:{0}", 54.2);
             ret = dcm.SetChargeVolOut(54.2);
-            if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+            if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 SPDLOG_INFO("------------> CHARGE_CONST_I -> CHARGE_CONST_I set charge v out rsp null or south error");
                 return ActionAfterFailure();
@@ -136,7 +136,7 @@ CapCheckStates StateChargeConstI::Do(){
 
 
         ret = dcm.QueryVoltageOutCharge();
-        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             SPDLOG_INFO("------------> CHARGE_CONST_I -> CHARGE_CONST_I query charge v out rsp null or south error");
             return ActionAfterFailure();
@@ -146,7 +146,7 @@ CapCheckStates StateChargeConstI::Do(){
 
 
         ret = dcm.QueryTemp();
-        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_INFO("+++ query temp no rsp");
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             SPDLOG_INFO("------------> CAP_CHARGE_SMALL-> CHARGE_CONST_I query temp rsp null or south error");
@@ -212,7 +212,7 @@ CapCheckStates StateChargeConstI::Do(){
                 time_t tm_e = std::time(nullptr);
                 t_diff = tm_e - tm_b;
                 ret = dcm.QueryVoltageOutCharge();
-                if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+                if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                     SPDLOG_INFO("------------> CAP_CHARGE -> CHARGE_CONST_I query charge v out rsp null or south error");
                     return ActionAfterFailure();

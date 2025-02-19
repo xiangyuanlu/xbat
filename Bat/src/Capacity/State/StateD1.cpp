@@ -24,7 +24,7 @@ CapCheckStates StateD1::Do(){
     CapacityCheck::GetInstance().GetCheckInfo().check_status = CapCheckStates::D1;
 
     bool ret_5 = dcm.QueryTemp();
-    if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE  query temp rsp null");
         return ActionAfterFailure();
     }
@@ -34,7 +34,7 @@ CapCheckStates StateD1::Do(){
     std::this_thread::sleep_for(100ms);
 
     bool ret = dcm.QueryVoltageInCharge();
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE query charge in vol rsp null");
         return ActionAfterFailure();
     }
@@ -47,7 +47,7 @@ CapCheckStates StateD1::Do(){
 
     SPDLOG_INFO("+++ set charge out i:{0}", 20);
     ret = dcm.SetChargeCurrentOut(20);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE set charge out i rsp null");
         return ActionAfterFailure();
     }
@@ -60,7 +60,7 @@ CapCheckStates StateD1::Do(){
 
     SPDLOG_INFO("+++ set charge out vol:{0}", v_bus + 1);
     ret = dcm.SetChargeVolOut(v_bus + 1);
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE set charge out vol0 rsp null");
         return ActionAfterFailure();
     }
@@ -76,7 +76,7 @@ CapCheckStates StateD1::Do(){
     }
 
     SPDLOG_INFO("+++ open charge in & out");
-    if(false == dcm.OpenChargeIn() || false == dcm.OpenChargeOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == dcm.OpenChargeIn() || false == dcm.OpenChargeOut()||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE open charge in & out rsp null");
         return ActionAfterFailure();
     }
@@ -96,7 +96,7 @@ CapCheckStates StateD1::Do(){
 
         SPDLOG_INFO("+++ set charge out i:{0}", 20);
         bool ret = dcm.SetChargeCurrentOut(20);
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> D1 -> IDLE set charge out i rsp null");
             return ActionAfterFailure();
         }
@@ -108,7 +108,7 @@ CapCheckStates StateD1::Do(){
 
         SPDLOG_INFO("+++ set charge out vol:{0}", v_bus + 1);
         ret = dcm.SetChargeVolOut(v_bus + 1);
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> D1 -> IDLE set charge out vol rsp null");
             return ActionAfterFailure();
         }
@@ -127,7 +127,7 @@ CapCheckStates StateD1::Do(){
             }
 
             bool ret_5 = dcm.QueryTemp();
-            if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+            if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                 SPDLOG_ERROR("------------------> D1 -> IDLE  query temp rsp null");
                 return ActionAfterFailure();
             }
@@ -137,7 +137,7 @@ CapCheckStates StateD1::Do(){
         }
 
         ret = dcm.QueryVoltageInCharge();
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> D1 -> IDLE query charge in vol rsp null");
             return ActionAfterFailure();
         }
@@ -147,7 +147,7 @@ CapCheckStates StateD1::Do(){
         std::this_thread::sleep_for(100ms);
 
         ret = dcm.QueryVoltageOutCharge();
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> D1 -> IDLE query charge out vol rsp null");
             return ActionAfterFailure();
         }
@@ -171,7 +171,7 @@ CapCheckStates StateD1::Do(){
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
         CapacityCheck::GetInstance().Invalidate(0);
 
-        if(false == dcm.QueryChargeCurrentOut()||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+        if(false == dcm.QueryChargeCurrentOut()||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             return ActionAfterFailure();
         }
         float i_dc_out = dcm.GetChargeCurrentOut();
@@ -186,7 +186,7 @@ CapCheckStates StateD1::Do(){
             //通过k1的电流为20A
             SPDLOG_TRACE("+++ set charge out 20+ai to:{0}", 20+current_ai);
             ret = dcm.SetChargeCurrentOut(20 + current_ai);
-            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+            if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out i rsp null");
                 return ActionAfterFailure();
             }
@@ -201,14 +201,14 @@ CapCheckStates StateD1::Do(){
     }
 
     ret = dcm.QueryVoltageOutCharge();
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE 10 rsp null");
         return ActionAfterFailure();
     }
     float v_charge_out = dcm.GetChargeVolOut();
 
     ret = dcm.QueryVoltageInCharge();
-    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize()){
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
         SPDLOG_ERROR("------------------> D1 -> IDLE query charge in vol rsp null");
         return ActionAfterFailure();
     }
