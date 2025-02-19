@@ -535,7 +535,13 @@ std::list<std::shared_ptr<Record>> RecordManager::GetRecords(int group, int size
 
     for(auto& f : files){
         string f_path =r_path + f;
+        if(std::string::npos != f_path.find("export") ){
+            continue;
+        }
         doc.open(f_path);
+        if(false == doc.workbook().worksheetExists(SHEET_CAP_DETAIL)){
+            continue;
+        }
         auto wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
         int row_count = wks.rowCount();
         int col_count = wks.columnCount();
@@ -627,7 +633,10 @@ std::shared_ptr<Record> RecordManager::GetRecordSpecial(int group, int64_t tm){
 
     XLDocument doc;
     doc.open(file);
-
+    if(false == doc.workbook().worksheetExists(SHEET_GROUP_DATA)){
+        SPDLOG_ERROR("GetRecordSpecial, record sheet not exist SHEET_GROUP_DATA");
+        return rt;
+    }
     auto wks = doc.workbook().worksheet(SHEET_GROUP_DATA);
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
@@ -654,6 +663,10 @@ std::shared_ptr<Record> RecordManager::GetRecordSpecial(int group, int64_t tm){
         record_tmp.vg_list.push_back(ptr);
     }
 
+    if(false == doc.workbook().worksheetExists(SHEET_BAT_DATA)){
+        SPDLOG_ERROR("GetRecordSpecial, record sheet not exist SHEET_BAT_DATA");
+        return rt;
+    }
     wks = doc.workbook().worksheet(SHEET_BAT_DATA);
     row_count = wks.rowCount();
     col_count = wks.columnCount();
@@ -670,6 +683,11 @@ std::shared_ptr<Record> RecordManager::GetRecordSpecial(int group, int64_t tm){
         }
         std::shared_ptr<VoltageBat> ptr = std::make_shared<VoltageBat>(no,v);
         record_tmp.vb_list.push_back(ptr);
+    }
+
+    if(false == doc.workbook().worksheetExists(SHEET_CAP_DETAIL)){
+        SPDLOG_ERROR("GetRecordSpecial, record sheet not exist SHEET_CAP_DETAIL");
+        return rt;
     }
 
     wks = doc.workbook().worksheet(SHEET_CAP_DETAIL);
@@ -948,6 +966,9 @@ std::list<std::shared_ptr<VoltagePoint>> RecordManager::GetGroupVPoints(int64_t 
     }
     XLDocument doc;
     doc.open(file);
+    if(false == doc.workbook().worksheetExists("Group")){
+        return list;
+    }
     auto wks = doc.workbook().worksheet("Group");
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
@@ -986,6 +1007,9 @@ std::list<std::shared_ptr<VoltageBat>> RecordManager::GetBatVPoints(int64_t tm){
     }
     XLDocument doc;
     doc.open(file);
+    if(false == doc.workbook().worksheetExists(SHEET_BAT_DATA)){
+        return list;
+    }
     auto wks = doc.workbook().worksheet(SHEET_BAT_DATA);
     int row_count = wks.rowCount();
     int col_count = wks.columnCount();
