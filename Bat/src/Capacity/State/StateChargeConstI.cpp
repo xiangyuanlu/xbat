@@ -198,7 +198,7 @@ CapCheckStates StateChargeConstI::Do(){
 
         SPDLOG_INFO("+++ after query temp:{0} v_charge_out:{1} ai:{2}", dc_temp, v_charge_out, current_ai);
         //达到恒流充电结束条件,继续充60s即可
-        if(v_charge_out >= 53.8 && 0.02 * std_cap >  current_ai){
+        if(v_charge_out >= 53.5 && 0.02 * std_cap >  current_ai){
             auto &dcm = DcManager::GetInstance();
             dcm.CloseChargeOut();
             std::this_thread::sleep_for(100ms);
