@@ -2040,10 +2040,18 @@ void handleCapCheckDetail(request& req, response& res) {
             devJson["temperature"] = info.temp_inner;
             devJson["r_k1"] = info.r_k1;
             devJson["i_k1"] = info.i_k1;
-            devJson["alarm_k1"] = (info.alarm_k1 == "正常") ? 0:1;
+            if("-" == info.alarm_k1){
+                devJson["alarm_k1"] = -1;
+            }else{
+                devJson["alarm_k1"] = (info.alarm_k1 == "正常") ? 0:1;
+            }
             devJson["v_d1"] = info.v_d1;
             devJson["i_d1"] = info.i_d1;
-            devJson["alarm_d1"] = (info.alarm_d1 == "正常") ? 0:1;
+            if("-" == info.alarm_d1){
+                devJson["alarm_d1"] = -1;
+            }else{
+                devJson["alarm_d1"] = (info.alarm_d1 == "正常") ? 0:1;
+            }
             dataJson["group_info"] = groupJson;
             dataJson["cap_check_device"] = devJson;
             rJson["data"] = dataJson;
