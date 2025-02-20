@@ -42,9 +42,13 @@ static const std::string COL_PARAM_V_B = "param_v_bat";
 static const std::string COL_PARAM_TEMP = "param_temp_bat";
 static const std::string COL_PARAM_TM = "param_tm";
 
-static const std::string COL_V_GROUP = "组电压(V)";
-static const std::string COL_V_BUS = "母线电压(V)";
-static const std::string COL_TIME = "时间";
+// static const std::string COL_V_GROUP = "组电压(V)";
+// static const std::string COL_V_BUS = "母线电压(V)";
+// static const std::string COL_TIME = "时间";
+
+static const std::string COL_V_GROUP = "v_group";
+static const std::string COL_V_BUS = "v_bus";
+static const std::string COL_TIME = "time";
 
 static const std::string COL_INDEX = "no";
 static const std::string COL_V_BAT = "v_bat";
@@ -794,9 +798,9 @@ std::string RecordManager::GetRecordFileV1(int64_t tm){
     XLDocument doc;
     doc.create(file_exp);
     auto wbk = doc.workbook();
-    wbk.addWorksheet(SHEET_CAP_DETAIL);
-    wbk.addWorksheet(SHEET_GROUP_DATA);
-    wbk.addWorksheet(SHEET_BAT_DATA);
+    wbk.addWorksheet("核容明细");
+    wbk.addWorksheet("电池组数据");
+    wbk.addWorksheet("电池数据");
     wbk.deleteSheet("Sheet1");
     auto wks = doc.workbook().worksheet("核容明细");
 
@@ -836,7 +840,8 @@ std::string RecordManager::GetRecordFileV1(int64_t tm){
 
     wks = doc.workbook().worksheet("电池组数据");
     row_idx = 1;
-    wks.row(row_idx++).values() = std::vector<std::string> {COL_TIME, COL_V_BUS, COL_V_GROUP};
+    wks.row(row_idx++).values() = std::vector<std::string> {"时间", "母线电压(V)", "组电压(V)"};
+    // wks.row(row_idx++).values() = std::vector<std::string> {COL_TIME, COL_V_BUS, COL_V_GROUP};
     for(auto& vg_ptr : rcd->vg_list){
         if(nullptr == vg_ptr){
             continue;
