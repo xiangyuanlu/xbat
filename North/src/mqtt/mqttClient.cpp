@@ -406,9 +406,13 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
             rst->set_value(sv);
         }
         int size_s = ptsRsp.ByteSize();
+        memset(buffer_, 0, 512 * 1024);
         ptsRsp.SerializeToArray(buffer_, size_s);
 
-        publish(NULL, (topicCapacitySetMetricResp_ + msgID + "/OK").c_str(), size_s, buffer_, 1);
+        std::string pub_topic = topicCapacitySetMetricResp_ + msgID + "/OK";
+        SPDLOG_INFO("response before pub topic:{0}  size:{1} rsp:{2}", pub_topic, size_s, ptsRsp.DebugString());
+        publish(NULL, pub_topic.c_str(), size_s, buffer_, 1);
+        SPDLOG_INFO("response after pub topic:{0}  size:{1} buffer_:{2}", pub_topic, size_s, buffer_);
     } 
 }
 

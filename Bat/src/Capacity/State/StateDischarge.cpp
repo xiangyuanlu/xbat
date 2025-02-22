@@ -443,16 +443,38 @@ CapCheckStates StateDischarge::ActionAfterFailure(){
     return CapCheckStates::CAP_CHARGE;
 }
 
+    //type 1:网关手动,2:紧急按钮, 3:北向中断  4:ke中断
 CapCheckStates StateDischarge::AbortAction(){
     ExitAction();
-    if(1 == abort_){
+    switch (abort_)
+    {
+    case 1:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-        // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
         RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
-    }else{
+        break;
+    case 2:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::EMERGENT_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::EMERGENT_STOP);
+        break;
+    case 3:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
         RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+        break;
+    case 4:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::KE_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::KE_STOP);
+        break;
+    default:
+        break;
     }
+    // if(1 == abort_){
+    //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
+    //     // CapacityCheck::GetInstance().GetCheckInfo().check_failed_str = CapCheckFailedName[CapCheckFailed::USER_STOP];
+    //     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+    // }else{
+    //     CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
+    //     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+    // }
     CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::CAP_CHARGE;
     CapacityCheck::GetInstance().ConsCompleteEvent();
     abort_ = 0;

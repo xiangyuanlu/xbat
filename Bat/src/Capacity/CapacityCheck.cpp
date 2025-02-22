@@ -255,7 +255,7 @@ void CapacityCheck::InitGroup1Telemetry(){
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "1_1006_0", "组1核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[0].volume_dis, 1);
+      return make_shared<Metric>(check_info_[0].volume_dis /3600 , 1);
     });
 
     AddTelemetry(pid, "1_1007_0", "组1核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
@@ -330,7 +330,7 @@ void CapacityCheck::InitGroup1Telemetry(){
                      string ip = "192.168.0.1";
                      CapCheck(0, ip);
                    }else if(0 == sw){
-                     StopCheck(0,1);
+                     StopCheck(0,4);
                    }
                   return 0;
     });
@@ -341,7 +341,7 @@ void CapacityCheck::InitGroup1Telemetry(){
                    if(1 == sw){
                      KdCheck(0);
                    }else if(0 == sw){
-                     StopCheck(0, 1);
+                     StopCheck(0, 4);
                    }
                   return 0;
     });
@@ -916,7 +916,7 @@ void CapacityCheck::InitGroup2Telemetry(){
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "1_2006_0", "组2核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[1].volume_dis, 1);
+      return make_shared<Metric>(check_info_[1].volume_dis / 3600, 1);
     });
 
     AddTelemetry(pid, "1_2007_0", "组2核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
@@ -991,7 +991,7 @@ void CapacityCheck::InitGroup2Telemetry(){
                      string ip = "192.168.0.1";
                      CapCheck(1, ip);
                    }else if(0 == sw){
-                     StopCheck(1, 1);
+                     StopCheck(1, 4);
                    }
                   return 0;
     });
@@ -1002,7 +1002,7 @@ void CapacityCheck::InitGroup2Telemetry(){
                    if(1 == sw){
                      KdCheck(1);
                    }else if(0 == sw){
-                     StopCheck(1, 1);
+                     StopCheck(1, 4);
                    }
                   return 0;
     });
@@ -1595,7 +1595,7 @@ void CapacityCheck::InitTelemetryV1() {
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "1_1006_0", "组1核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[0].volume_dis, 1);
+      return make_shared<Metric>(check_info_[0].volume_dis / 3600, 1);
     });
 
     AddTelemetry(pid, "1_1007_0", "组1核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
@@ -2227,7 +2227,7 @@ void CapacityCheck::InitTelemetryV1() {
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "1_2006_0", "组2核容装终止时已放电容量", "float", "Ah", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(check_info_[1].volume_dis, 1);
+      return make_shared<Metric>(check_info_[1].volume_dis / 3600, 1);
     });
 
     AddTelemetry(pid, "1_2007_0", "组2核容装终止时已放电时间", "float", "h", [&]() -> shared_ptr<Metric> {
@@ -3229,6 +3229,8 @@ void CapacityCheck::workLoop(){
   }
 }
 
+    //type 1:网关手动,2:紧急按钮, 3:北向中断  4:ke中断
+
 void CapacityCheck::EmergencyButton(){
   int count = 0;
   int north_count = 0;
@@ -3239,7 +3241,7 @@ void CapacityCheck::EmergencyButton(){
     count++;
     if(count > 5){
       SPDLOG_INFO("EmergencyButton StopCheck gno:{0}", group_no_);
-      StopCheck(group_no_,1);
+      StopCheck(group_no_,2);
       count = 0;
     }
 
@@ -3249,7 +3251,7 @@ void CapacityCheck::EmergencyButton(){
     north_count++;
     if((true == Config::ConfigNorth::GetInstance().GetCapCheckSwitch()) && north_count > 3){
       SPDLOG_INFO("north connect false, north_count:{0}", north_count);
-      StopCheck(group_no_,2);
+      StopCheck(group_no_,3);
       north_count = 0;
     }
     std::this_thread::sleep_for(1000ms);

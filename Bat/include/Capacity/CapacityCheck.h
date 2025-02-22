@@ -36,6 +36,7 @@ class CapacityCheck{
     //   state_cur_ = D1->Do();
     // }
     void CapCheck(int gno, string &ip);
+    //type 1:网关手动,2:紧急按钮, 3:北向中断  4:ke中断
     void StopCheck(int gno, uint8_t type = 1);
 
 //for CapCheckInfo only
