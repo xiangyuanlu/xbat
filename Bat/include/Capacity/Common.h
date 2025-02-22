@@ -130,7 +130,8 @@ struct CapCheckInfo{
     const uint16_t VT_VERSION = 0x0056;
     const uint16_t VT_SWITCH_IN = 0x0035;
     const uint16_t VT_SWITCH_OUT = 0x0030;
-
+    const uint16_t ALARM_GET = 0x0040;
+    const uint16_t ALARM_SET = 0x0031;
     //DCDC VALUE_TYPE
     const uint16_t VT_TEMPERATURE = 0X04;
     // const uint16_t VT_AC_V = 0X05;
@@ -145,6 +146,9 @@ struct CapCheckInfo{
     const uint16_t I_OUT_GET = 0X02;
     const uint16_t POWER_SET_DEFAULT = 0X18;
     const uint16_t POWER_OFF_DEFAULT = 0X2E;
+
+
+
 
     const uint8_t FRAM_DATA_SIZE = 64;
 

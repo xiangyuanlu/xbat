@@ -509,6 +509,52 @@ DcOpError CanDCDC::QueryTemp(bool isSync){
     }
 }
 
+uint32_t CanDCDC::QueryAlarm(bool isSync){
+    if(nullptr == can_bus_){
+        return DcOpError::OP_BUS_NULL;
+    }
+    uint8_t data[4];
+    memset(data, 0, 4);
+    SPDLOG_INFO(" - - - qurey alarm");
+    auto req = can_bus_->QuerySync(type ,0xF0, address, 0x01, ALARM_GET, data, 4);
+
+    auto rsp = req->Wait(TIMEOUT_100);
+    if(nullptr != rsp){
+            return rsp->GetUint4();;
+    }else{
+        // can_bus_->RetrySync(req);
+        // rsp = req->Wait(TIMEOUT_500);
+        // if(nullptr != rsp){
+        //     return DcOpError::OP_SUCCESS;
+        // }
+        return 1111;
+    }
+}
+
+DcOpError CanDCDC::ResetAlarm(bool isSync){
+    if(nullptr == can_bus_){
+        return DcOpError::OP_BUS_NULL;
+    }
+
+    // SPDLOG_INFO("+++ dc close in type:{0}  address:{1}", type, address);
+    uint8_t data[4];
+    memset(data, 0, 4);
+    data[1] = 1;
+    auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, ALARM_SET, data, 4);
+
+    auto rsp = req->Wait(TIMEOUT_100);
+    if(nullptr != rsp){
+        return DcOpError::OP_SUCCESS;
+    }else{
+        can_bus_->RetrySync(req);
+        rsp = req->Wait(TIMEOUT_500);
+        if(nullptr != rsp){
+            return DcOpError::OP_SUCCESS;
+        }
+        return DcOpError::OP_RSP_NULL;
+    }
+}
+
 
 float DcManager::GetChargeVolIn(){
     if( 0 == charge_dcdcs_.size()){
@@ -675,6 +721,11 @@ void DcManager::CalcLoop(){
             if(ret < f){
                 ret = f;
             }
+            // uint32_t alm = item.second->QueryAlarm();
+            // if(0 != alm){
+            //     SPDLOG_INFO("qurey alarm ret:{0}", alm);
+            //     item.second->ResetAlarm();
+            // }
         }
     }
     if(0 != discharge_dcdcs_.size())
@@ -685,6 +736,11 @@ void DcManager::CalcLoop(){
             if(ret < f){
                 ret = f;
             }
+            // uint32_t alm = item.second->QueryAlarm();
+            // if(0 != alm){
+            //     SPDLOG_INFO("qurey alarm ret:{0}", alm);
+            //     item.second->ResetAlarm();
+            // }
         }
     }
     t_max = ret;

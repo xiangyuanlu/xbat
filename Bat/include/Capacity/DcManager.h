@@ -57,8 +57,9 @@ public:
     DcOpError OpenIn(bool isSync = true);
     DcOpError OpenOut(bool isSync = true);
 
-    DcOpError QueryAlarm(bool isSync = true);
     DcOpError SwitchRoom(uint8_t v, bool isSync = true);
+    uint32_t QueryAlarm(bool isSync = true);
+    DcOpError ResetAlarm(bool isSync = true);
 
 private:
        std::shared_ptr<CanBus> can_bus_ = nullptr;

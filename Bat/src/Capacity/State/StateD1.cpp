@@ -175,7 +175,7 @@ CapCheckStates StateD1::Do(){
             return ActionAfterFailure();
         }
         float i_dc_out = dcm.GetChargeCurrentOut();
-        SPDLOG_TRACE("after query charge out i :{0}", i_dc_out);
+        SPDLOG_TRACE("after query charge out i :{0}  current_ai:{1}", i_dc_out, current_ai);
 
         float i_diff = i_dc_out - current_ai;
         CapacityCheck::GetInstance().GetCheckInfo().i_d1 = 20+current_ai;
@@ -194,6 +194,14 @@ CapCheckStates StateD1::Do(){
         }else{
             break;
         }
+    }
+    float i_dc_out = dcm.GetChargeCurrentOut();
+    float current_ai = Tool::MeasureCurrentAi(gno);
+    float i_diff = i_dc_out - current_ai;
+    SPDLOG_TRACE("query i i_dc_out:{0}  current_ai:{1}  i_diff:{2}", i_dc_out, current_ai, i_diff);
+    if(i_diff < 19 || i_diff > 21){
+            SPDLOG_ERROR("------------------> D1 -> i_d1 do not reach 20");
+            return ActionAfterFailure();
     }
 
     if(0 != abort_){

@@ -17,6 +17,7 @@ class DcResponse{
         std::string Dump();
         std::string DumpId();
         float GetFloat4();
+        uint32_t GetUint4();
         bool IsPtp(){return ptp;};
 
     private:

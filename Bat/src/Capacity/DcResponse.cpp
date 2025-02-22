@@ -42,5 +42,17 @@ float DcResponse::GetFloat4(){
     return f;
 }
 
+uint32_t DcResponse::GetUint4(){
+    uint32_t ret = 0;
+    uint8_t buf[4] = {0,0,0,0};
+    buf[0] = data[7];
+    buf[1] = data[6];
+    buf[2] = data[5];
+    buf[3] = data[4];
+
+    memcpy(&ret, buf, 4);
+    return ret;
+}
+
 }
 }
