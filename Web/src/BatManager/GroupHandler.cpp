@@ -2159,7 +2159,7 @@ void handleCapCheckRecordList(request& req, response& res) {
             record["ip"] = Util::UtilString::IpToStr(r->ip);
             record["v_group_stop"] = fmt::format("{:.3f}", r->v_group_stop );
             record["v_bat_stop"] = fmt::format("{:.3f}", r->v_bat_min_stop );
-            record["reason"] =r->reason < 26 ? Capacity::CapCheckFailedName[r->reason] : Capacity::CapCheckFailedName[0];
+            record["reason"] =r->reason < 27 ? Capacity::CapCheckFailedName[r->reason] : Capacity::CapCheckFailedName[0];
             json param;
             param["i_discharge"] = fmt::format("{:.3f}", r->param.i_discharge);
             param["vol_discharge"] = fmt::format("{:.3f}", r->param.vol_discharge);
