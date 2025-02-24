@@ -531,7 +531,7 @@ uint32_t CanDCDC::QueryAlarm(bool isSync){
     }
 }
 
-DcOpError CanDCDC::ResetAlarm(bool isSync){
+DcOpError CanDCDC::ResetAlarm(uint16_t alarm_type, bool isSync){
     if(nullptr == can_bus_){
         return DcOpError::OP_BUS_NULL;
     }
@@ -540,7 +540,7 @@ DcOpError CanDCDC::ResetAlarm(bool isSync){
     uint8_t data[4];
     memset(data, 0, 4);
     data[1] = 1;
-    auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, ALARM_SET, data, 4);
+    auto req = can_bus_->QuerySync(type ,0xF0, address, 0x03, alarm_type, data, 4);
 
     auto rsp = req->Wait(TIMEOUT_100);
     if(nullptr != rsp){
@@ -721,11 +721,11 @@ void DcManager::CalcLoop(){
             if(ret < f){
                 ret = f;
             }
-            // uint32_t alm = item.second->QueryAlarm();
-            // if(0 != alm){
-            //     SPDLOG_INFO("qurey alarm ret:{0}", alm);
-            //     item.second->ResetAlarm();
-            // }
+            uint32_t alm = item.second->QueryAlarm();
+            if(0 != (alm & 0x80000000)){
+                SPDLOG_ERROR("get charge v_large_alarm  type:{0}  add:{1} ret:{2}", item.second->GetType(), item.second->GetAddr(), ret);
+                item.second->ResetAlarm(ALARM_SET);
+            }
         }
     }
     if(0 != discharge_dcdcs_.size())
@@ -736,16 +736,16 @@ void DcManager::CalcLoop(){
             if(ret < f){
                 ret = f;
             }
-            // uint32_t alm = item.second->QueryAlarm();
-            // if(0 != alm){
-            //     SPDLOG_INFO("qurey alarm ret:{0}", alm);
-            //     item.second->ResetAlarm();
-            // }
+            uint32_t alm = item.second->QueryAlarm();
+            if(0 != (alm & 0x80000000)){
+                SPDLOG_ERROR("get dis v_large_alarm  type:{0}  add:{1} ret:{2}", item.second->GetType(), item.second->GetAddr(), ret);
+                item.second->ResetAlarm(ALARM_SET);
+            }
         }
     }
     t_max = ret;
     // SPDLOG_ERROR("------ after calc ttemp:{0}", t_max);
-    std::this_thread::sleep_for(1000ms);
+    std::this_thread::sleep_for(2000ms);
     }
 }
 

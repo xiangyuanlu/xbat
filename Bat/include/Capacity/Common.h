@@ -51,6 +51,10 @@ struct StateD1Info{
 
 };
 
+const float FLOAT_MIN = -99999.0;
+const float FLOAT_MAX = 99999.0;
+const int BAT_INT_MIN = -99999;
+const int BAT_INT_MAX = 99999;
 
 struct CapCheckBatInfo{
     float v;
@@ -62,10 +66,10 @@ struct CapCheckBatInfo{
 };
 struct CapCheckInfo{
   int group;
-  float r_k1 = -99999;
-  float i_k1 = -99999;
-  float v_d1 = -99999;
-  float i_d1 = -99999;
+  float r_k1 = FLOAT_MIN;
+  float i_k1 = FLOAT_MIN;
+  float v_d1 = FLOAT_MIN;
+  float i_d1 = FLOAT_MIN;
   std::string k1_status;
   std::string k2_k3_status;
   std::string status_str;
@@ -122,10 +126,6 @@ struct CapCheckInfo{
 
     const uint8_t CHARGE_DCDC_COUNT = 2;
     const uint8_t DISCHARGE_DCDC_COUNT = 6;
-
-    const float FLOAT_MAX = 99999.0f;
-    const float FLOAT_MIN = -99999.0f;
-
 
     const uint16_t VT_VERSION = 0x0056;
     const uint16_t VT_SWITCH_IN = 0x0035;
