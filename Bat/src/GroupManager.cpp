@@ -93,8 +93,8 @@ shared_ptr<Group> GroupManager::GetGroup(int id) {
 }
 
 tuple<float, int> GroupManager::GetRemainVolumeAndTime() {
-  float capacity = -9999.0f;
-  int iTime = -9999;
+  float capacity = -99999.0f;//  Xbat::BAT_FLOAT_MIN;
+  int iTime = -99999;// Xbat::BAT_INT_MIN;
 
   for (int i = 0; i < XBAT_MAX_GROUP_NUM; i++) {
     shared_ptr<Group> gPtr = nullptr;

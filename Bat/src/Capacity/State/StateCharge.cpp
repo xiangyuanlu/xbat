@@ -36,7 +36,7 @@ CapCheckStates StateCharge::Do(){
         SPDLOG_ERROR("------------> CAP_CHARGE -> CHARGE_SMALL group get nullptr");
         return ActionAfterFailure();
     }
-    float v_bat_min = 9999;
+    float v_bat_min = FLOAT_MAX;
     auto gparam = group->GetGroupParam();
     //等待温度
     while(true) {

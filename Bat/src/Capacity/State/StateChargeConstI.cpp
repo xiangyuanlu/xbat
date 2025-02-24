@@ -243,7 +243,7 @@ CapCheckStates StateChargeConstI::Do(){
                         CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
             }else{
                 RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
-                        CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+                        CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
             }
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
             CapacityCheck::GetInstance().ConsCompleteEvent();

@@ -1521,9 +1521,11 @@ void CapacityCheck::InitTelemetryV1() {
       return make_shared<Metric>(check_info_[0].i_k1, 1);
     });
     AddTelemetry(pid, "1_1003_0", "组1D1导通压降", "float", "", [&]() -> shared_ptr<Metric> {
+      // SPDLOG_ERROR("++++++ vd1_vd1 :{0}", check_info_[0].v_d1);
       return make_shared<Metric>(check_info_[0].v_d1, 1);
     });
     AddTelemetry(pid, "1_1004_0", "组1D1导通测试电流", "float", "", [&]() -> shared_ptr<Metric> {
+      // SPDLOG_ERROR("++++++ id1_id1 :{0}", check_info_[0].i_d1);
       return make_shared<Metric>(check_info_[0].i_d1, 1);
     });
     AddTelemetry(pid, "1_1005_0", "组1装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
@@ -3098,10 +3100,10 @@ void CapacityCheck::KdCheck(int gno){
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].time_start = 0;
     check_info_[gno].time_stop = 0;
-    check_info_[gno].r_k1 = -99999;
-    check_info_[gno].i_k1 = -99999;
-    check_info_[gno].v_d1 = -99999;
-    check_info_[gno].i_d1 = -99999;
+    check_info_[gno].r_k1 = FLOAT_MIN;
+    check_info_[gno].i_k1 = FLOAT_MIN;
+    check_info_[gno].v_d1 = FLOAT_MIN;
+    check_info_[gno].i_d1 = FLOAT_MIN;
 
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
@@ -3121,10 +3123,10 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     check_info_[gno].tm_dis = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
-    check_info_[gno].r_k1 = -99999;
-    check_info_[gno].i_k1 = -99999;
-    check_info_[gno].v_d1 = -99999;
-    check_info_[gno].i_d1 = -99999;
+    check_info_[gno].r_k1 = FLOAT_MIN;
+    check_info_[gno].i_k1 = FLOAT_MIN;
+    check_info_[gno].v_d1 = FLOAT_MIN;
+    check_info_[gno].i_d1 = FLOAT_MIN;
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;

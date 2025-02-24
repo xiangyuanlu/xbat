@@ -1895,8 +1895,8 @@ float Group::GetCapVol(float i_load, float temp){
 //更新剩余电量和剩余时间
 void Group::UpdateRemainVolume() {
   if (soc_ == nullptr) {
-    remainVolume_ = -9999;
-    remainTime_ = -9999;
+    remainVolume_ = Xbat::Capacity::FLOAT_MIN;
+    remainTime_ = Xbat::Capacity::FLOAT_MIN;
     return;
   }
   auto& config = ConfigGroup::GetInstance();
@@ -1982,20 +1982,20 @@ void Group::UpdateRemainVolume() {
 
   if (chargeStatus_ == GROUP_DISCHARGE) {
     if (remainVolume_ <= 0) {
-      remainTime_ = -9999;
+      remainTime_ = Xbat::Capacity::FLOAT_MIN;
     }
   } else {
-    remainTime_ = -9999;
+    remainTime_ = Xbat::Capacity::FLOAT_MIN;
   }
 }
 
 void Group::CollectLimit(){
-  float v_min = 9999;
-  float t_max = -9999;
-  float v_max = -9999;
-  float t_min = 9999;
-  float r_rate_max = -9999;
-  float r_max = -9999;
+  float v_min = Xbat::Capacity::FLOAT_MAX;
+  float t_max = Xbat::Capacity::FLOAT_MIN;
+  float v_max = Xbat::Capacity::FLOAT_MIN;
+  float t_min = Xbat::Capacity::FLOAT_MAX;
+  float r_rate_max = Xbat::Capacity::FLOAT_MIN;
+  float r_max = Xbat::Capacity::FLOAT_MIN;
 
   float v_total = 0.0f;
   float t_total = 0.0f;

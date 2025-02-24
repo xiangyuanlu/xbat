@@ -313,14 +313,15 @@ void G3000Manager::MeasureT() {
         }
     }
     if (tempMin_ > -100) {
-        if (valueT1_ < tempMin_ && valueT1_ > -9999) {
+        // -99999.0 Xbat::BAT_FLOAT_MIN
+        if (valueT1_ < tempMin_ && valueT1_ > -99999.0) {
             auto alarm = make_shared<AlarmInfo>(-1, 1, XBAT_MAX_GROUP_NUM, 1, ALARM_T_ENV_TOO_SMALL, valueT1_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {
             AlarmManager::GetInstance().ResAlarm(-1, 1, ALARM_T_ENV_TOO_SMALL);
         }
 
-        if (valueT2_ < tempMin_ && valueT2_ > -9999) {
+        if (valueT2_ < tempMin_ && valueT2_ > -99999.0) {
             auto alarm = make_shared<AlarmInfo>(-1, 2, XBAT_MAX_GROUP_NUM, 2, ALARM_T_ENV_TOO_SMALL, valueT2_);
             AlarmManager::GetInstance().AddAlarm(alarm);
         } else {

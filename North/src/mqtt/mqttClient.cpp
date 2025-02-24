@@ -223,7 +223,11 @@ void MqttClient::MetricPublish() {
             vp->set_timestamp(m->Time());
             vp->set_status(m->State());
             vp->set_value(m->ValueTxt());
-            // SPDLOG_DEBUG(" ++++++ mqtt_push id:{0}  value:{1}", m->ID(), m->ValueTxt());
+
+            // std::string mtid = m->ID();
+            // if(string::npos != mtid.find("1_1003_0") || string::npos != mtid.find("1_1003_0")){
+            //     SPDLOG_DEBUG(" ++++++ mqtt_push id:{0}  value:{1}", m->ID(), m->ValueTxt());
+            // }
             num++;
             if (num > 1000) {
                 auto size = vb.ByteSize();
@@ -411,7 +415,8 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
 
         std::string pub_topic = topicCapacitySetMetricResp_ + msgID + "/OK";
         SPDLOG_INFO("response before pub topic:{0}  size:{1}", pub_topic, size_s);
-        publish(NULL, pub_topic.c_str(), size_s, buffer_, 1);
+        int pub_ret =  publish(NULL, pub_topic.c_str(), size_s, buffer_, 1);
+        SPDLOG_INFO("response pub ret:{0} ", pub_ret);
     } 
 }
 

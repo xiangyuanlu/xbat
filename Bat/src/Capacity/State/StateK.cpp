@@ -461,7 +461,7 @@ CapCheckStates StateK::ActionAfterFailure(){
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
-                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
     }
     RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::SELF_CHECK_FAILED);
     CapacityCheck::GetInstance().Invalidate(0);
@@ -487,7 +487,7 @@ CapCheckStates StateK::AbortAction(){
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
-                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , -99999, -99999);
+                CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
     }
     if(1 == abort_){
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
