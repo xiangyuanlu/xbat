@@ -245,8 +245,8 @@ CapCheckStates StateChargeConstI::Do(){
                 RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                         CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
             }
-            RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
-            CapacityCheck::GetInstance().ConsCompleteEvent();
+            // RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NO_FAILED);
+            // CapacityCheck::GetInstance().ConsCompleteEvent();
             // CapacityCheck::GetInstance().GetCheckInfo().k1_status = "闭合";
             CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_CHARGE;
             return CapCheckStates::IDLE;

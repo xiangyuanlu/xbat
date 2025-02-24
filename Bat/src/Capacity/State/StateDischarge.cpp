@@ -446,6 +446,7 @@ CapCheckStates StateDischarge::ActionAfterFailure(){
     //type 1:网关手动,2:紧急按钮, 3:北向中断  4:ke中断
 CapCheckStates StateDischarge::AbortAction(){
     ExitAction();
+    SPDLOG_DEBUG("dis_abort type:{0}", abort_);
     switch (abort_)
     {
     case 1:
