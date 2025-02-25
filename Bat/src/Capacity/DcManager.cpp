@@ -515,7 +515,7 @@ uint32_t CanDCDC::QueryAlarm(bool isSync){
     }
     uint8_t data[4];
     memset(data, 0, 4);
-    SPDLOG_INFO(" - - - qurey alarm");
+    // SPDLOG_INFO(" - - - qurey alarm");
     auto req = can_bus_->QuerySync(type ,0xF0, address, 0x01, ALARM_GET, data, 4);
 
     auto rsp = req->Wait(TIMEOUT_100);

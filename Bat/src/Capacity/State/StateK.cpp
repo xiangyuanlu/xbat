@@ -400,6 +400,13 @@ CapCheckStates StateK::Do(){
         return ActionAfterFailure();
     }
 
+    if(false == dcm.QueryChargeCurrentOut()||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
+        return ActionAfterFailure();
+    }
+    float i_dc_out = dcm.GetChargeCurrentOut();
+    SPDLOG_TRACE("after query charge i_out:{0}  ai:{1}", i_dc_out, current_ai);
+    i_diff = i_dc_out - current_ai;
+
     CapacityCheck::GetInstance().GetCheckInfo().r_k1 =fabs((v_bus - v_charge_out) / i_diff);
     SPDLOG_TRACE("measure i:{0}  v_bus:{1}  v_charge_out:{2}", current_ai, v_bus, v_charge_out);
     if(fabs(v_bus - v_charge_out) > 0.2||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){

@@ -91,23 +91,23 @@ CapCheckStates StateD1::Do(){
     auto group = GroupManager::GetInstance().GetGroup(gno);
     auto gparam = group->GetGroupParam();
 
+    // SPDLOG_INFO("+++ set charge out i:{0}", 20);
+    // ret = dcm.SetChargeCurrentOut(20);
+    // if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
+    //     SPDLOG_ERROR("------------------> D1 -> IDLE set charge out i rsp null");
+    //     return ActionAfterFailure();
+    // }
+    // std::this_thread::sleep_for(1000ms);
+
     while (tm_emd -tm_start < 30){
         tm_emd = std::time(nullptr);
-
-        SPDLOG_INFO("+++ set charge out i:{0}", 20);
-        bool ret = dcm.SetChargeCurrentOut(20);
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
-            SPDLOG_ERROR("------------------> D1 -> IDLE set charge out i rsp null");
-            return ActionAfterFailure();
-        }
-        std::this_thread::sleep_for(1000ms);
 
         if(0 != abort_){
             return AbortAction();
         }
 
         SPDLOG_INFO("+++ set charge out vol:{0}", v_bus + 1);
-        ret = dcm.SetChargeVolOut(v_bus + 1);
+        bool ret = dcm.SetChargeVolOut(v_bus + 1);
         if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_ERROR("------------------> D1 -> IDLE set charge out vol rsp null");
             return ActionAfterFailure();
@@ -178,7 +178,8 @@ CapCheckStates StateD1::Do(){
         SPDLOG_TRACE("after query charge out i :{0}  current_ai:{1}", i_dc_out, current_ai);
 
         float i_diff = i_dc_out - current_ai;
-        CapacityCheck::GetInstance().GetCheckInfo().i_d1 = 20+current_ai;
+        // CapacityCheck::GetInstance().GetCheckInfo().i_d1 = 20+current_ai;
+        CapacityCheck::GetInstance().GetCheckInfo().i_d1 = i_diff;
         CapacityCheck::GetInstance().Invalidate(0);
         std::this_thread::sleep_for(100ms);
 
@@ -199,6 +200,7 @@ CapCheckStates StateD1::Do(){
     float current_ai = Tool::MeasureCurrentAi(gno);
     float i_diff = i_dc_out - current_ai;
     SPDLOG_TRACE("query i i_dc_out:{0}  current_ai:{1}  i_diff:{2}", i_dc_out, current_ai, i_diff);
+    CapacityCheck::GetInstance().GetCheckInfo().i_d1 = i_diff;
     if(i_diff < 19 || i_diff > 21){
             SPDLOG_ERROR("------------------> D1 -> i_d1 do not reach 20");
             return ActionAfterFailure();
