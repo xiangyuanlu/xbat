@@ -179,11 +179,12 @@ void CapacityCheck::InitGroup1Telemetry(){
                      return 0;
     });
 
-    AddTelemetry(pid, "3_11_0", "组1核容开始时间", "float", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(float(check_info_[0].time_start), 1);
+    AddTelemetry(pid, "3_11_0", "组1核容开始时间", "string", "", [&]() -> shared_ptr<Metric> {
+      SPDLOG_ERROR("++++++ time_start gno:0 time:{0}",check_info_[0].time_start );
+      return make_shared<Metric>(std::to_string(check_info_[0].time_start), 1);
     });
-    AddTelemetry(pid, "1_10014_0", "组1核容结束时间", "float", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(float(check_info_[0].time_stop), 1);
+    AddTelemetry(pid, "1_10014_0", "组1核容结束时间", "string", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(std::to_string(check_info_[0].time_stop), 1);
     });
 
     AddTelemetry(pid, "1_10011_0", "组1组电压", "float", "V", [&]() -> shared_ptr<Metric> {
@@ -865,11 +866,11 @@ void CapacityCheck::InitGroup2Telemetry(){
     AddTelemetry(pid, "1_2005_0", "组2装置内部温度", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].temp_inner, 1);
     });
-    AddTelemetry(pid, "3_1011_0", "组2核容开始时间", "float", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(float(check_info_[1].time_start), 1);
+    AddTelemetry(pid, "3_1011_0", "组2核容开始时间", "string", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(std::to_string(check_info_[1].time_start), 1);
     });
-    AddTelemetry(pid, "1_10018_0", "组2核容结束时间", "float", "", [&]() -> shared_ptr<Metric> {
-      return make_shared<Metric>(float(check_info_[1].time_stop), 1);
+    AddTelemetry(pid, "1_10018_0", "组2核容结束时间", "string", "", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(std::to_string(check_info_[1].time_stop), 1);
     });
       AddTelemetry(pid, "1_20011_0", "组2组电压", "float", "", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[1].v_group, 1);
@@ -3098,8 +3099,8 @@ void CapacityCheck::KdCheck(int gno){
     std::lock_guard<std::mutex> lk(mtx_state_);
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
-    check_info_[gno].time_start = 0;
-    check_info_[gno].time_stop = 0;
+    check_info_[gno].time_start = BAT_INT_MIN;
+    check_info_[gno].time_stop = BAT_INT_MIN;
     check_info_[gno].r_k1 = FLOAT_MIN;
     check_info_[gno].i_k1 = FLOAT_MIN;
     check_info_[gno].v_d1 = FLOAT_MIN;
@@ -3115,11 +3116,11 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     uint32_t ip_u = Util::UtilString::IpToUint(ip);
     string ip_str = Util::UtilString::IpToStr(ip_u);
 
-    SPDLOG_ERROR("++++++++++++++++ ip_str:{0}  ip_u:{1}  ip:{2}", ip_str, ip_u, ip);
-      // CapacityCheck::GetInstance().GetCheckInfo().time_start = time(NULL);
     int64_t tm = time(NULL);
+    SPDLOG_ERROR("++++++++++++++++ ip_str:{0}  gno:{1}  ip:{2}  tm:{3}", ip_str, gno, ip, tm);
+
     check_info_[gno].time_start = tm;
-    check_info_[gno].time_stop = 0;
+    check_info_[gno].time_stop = BAT_INT_MIN;
     check_info_[gno].tm_dis = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
