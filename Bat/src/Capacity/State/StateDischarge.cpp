@@ -215,7 +215,7 @@ DebugStep();
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
                 CapacityCheck::GetInstance().Invalidate(0);
                 SPDLOG_INFO("PreCheck failed, comm alarm size not zero");
-                return CapCheckStates::CAP_CHARGE;
+                return ActionAfterFailure();
             }
             if(temp > 85){
                 SPDLOG_INFO("temp over flow dc_tmp:{0}", temp);
@@ -262,7 +262,7 @@ DebugStep();
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::LOAD_ILL;
             CapacityCheck::GetInstance().Invalidate(0);
             SPDLOG_ERROR("load ill  i_3_last:{0} i_3:{1}", i_3_last, i_3);
-            return CapCheckStates::CAP_CHARGE;
+            return ActionAfterFailure();
         }
         i_3_last = i_3;
         //市电掉电,
@@ -291,9 +291,9 @@ DebugStep();
         //----------------------------------------------------------------
         //i_bat > 1.1*i_discharge       i_bat AI1
         if((fabs(current_ai) >= fabs(i_3)) &&( fabs( current_ai) > 1.1 * c_param.i_discharge)){
-            SPDLOG_INFO("cap discharge power loss current_ai:{0}  i_3:{1}  i_param:{2}", current_ai, i_3, c_param.i_discharge);
             CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::POWER_LOSS;
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+            SPDLOG_INFO("cap discharge power loss current_ai:{0}  i_3:{1}  i_param:{2}  tm_stop:{3}", current_ai, i_3, c_param.i_discharge, CapacityCheck::GetInstance().GetCheckInfo().time_stop);
             CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
             RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
@@ -317,6 +317,7 @@ DebugStep();
         bool ret = dcm.QueryVoltageInDischarge();
         if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
             SPDLOG_INFO("query discharge i in return null jump to idle");
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::SOUTH_ERROR;
             return ActionAfterFailure();
         }
 
@@ -388,7 +389,9 @@ DebugStep();
         }
         temp = dcm.GetMaxTemp();
         if(temp > 85){
-            return CapCheckStates::CAP_CHARGE;
+            SPDLOG_INFO("+++ dc temp > 85, jump to CAP_CHARGE");
+            CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::TEMP_OVERFLOW;
+            return ActionAfterFailure();
         }
         auto [t1_v, t2_v, relay_sts] = g3000_mgr.GetEnvData();
         CapacityCheck::GetInstance().GetCheckInfo().temp_inner = temp;
@@ -425,8 +428,8 @@ DebugStep();
 DebugStep();
 
     }
-    SPDLOG_INFO("------------> state switch to CAP_CHARGE");
-    return ActionAfterFailure();
+    // SPDLOG_INFO("------------> state switch to CAP_CHARGE");
+    // return ActionAfterFailure();
 }
 
 
@@ -498,7 +501,7 @@ void StateDischarge::ExitAction(){
 
     CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
     CapacityCheck::GetInstance().UpdateCapCheckBatInfo();
-
+    SPDLOG_INFO("+++ set DO2_OUT to 0");
 
     int gno = CapacityCheck::GetInstance().GetGroupNo();
     auto group = GroupManager::GetInstance().GetGroup(gno);

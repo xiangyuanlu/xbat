@@ -180,7 +180,6 @@ void CapacityCheck::InitGroup1Telemetry(){
     });
 
     AddTelemetry(pid, "3_11_0", "组1核容开始时间", "string", "", [&]() -> shared_ptr<Metric> {
-      SPDLOG_ERROR("++++++ time_start gno:0 time:{0}",check_info_[0].time_start );
       return make_shared<Metric>(std::to_string(check_info_[0].time_start), 1);
     });
     AddTelemetry(pid, "1_10014_0", "组1核容结束时间", "string", "", [&]() -> shared_ptr<Metric> {
@@ -3242,21 +3241,15 @@ void CapacityCheck::EmergencyButton(){
       count = 0;
     }
     count++;
-    if(count > 5){
+    if(count > 3){
       SPDLOG_INFO("EmergencyButton StopCheck gno:{0}", group_no_);
       StopCheck(group_no_,2);
       count = 0;
     }
-
-    if(true == XNorth::NorthManager::GetInstance().GetConnectStatus()){
-      north_count = 0;
-    }
-    north_count++;
-    if((true == Config::ConfigNorth::GetInstance().GetCapCheckSwitch()) && north_count > 3){
-      SPDLOG_INFO("north connect false, north_count:{0}", north_count);
-      StopCheck(group_no_,3);
-      north_count = 0;
-    }
+    if(false== XNorth::NorthManager::GetInstance().GetConnectStatus()){
+        SPDLOG_ERROR("north connect status false{0}");
+        StopCheck(group_no_,3);
+     }
     std::this_thread::sleep_for(1000ms);
   }
 }
