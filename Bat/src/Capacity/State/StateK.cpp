@@ -467,7 +467,6 @@ CapCheckStates StateK::ActionAfterFailure(){
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
     CapacityCheck::GetInstance().GetCheckInfo().v_bat_stop_min = v_min;
-
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);

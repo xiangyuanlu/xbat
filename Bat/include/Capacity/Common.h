@@ -5,6 +5,8 @@
 #include <memory>
 #include <mutex>
 #include <list>
+#include <string>
+
 namespace Xbat {
 enum ChargeStatus {GROUP_FULLCHARGE, GROUP_CHARGE, GROUP_DISCHARGE, GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
@@ -15,7 +17,9 @@ namespace Capacity {
     const uint16_t DC_DISCHARGE_TYPE = 0X60;
     //核容需要,阶段分得更细
     enum CapCheckStates {STOP,IDLE, K1K2, D1, CAP_PRE_DISCHARGE,CAP_DISCHARGE, CHARGE_WAIT, CAP_CHARGE , CHARGE_SMALL, CHARGE_CONST_I, CHARGE_CONST_V};
-    const std::string CapCheckStatusName[16] = {"核容停止","空闲", "KD测试", "KD测试","核容预放电","核容放电","补充等待","核容充电","涓流充电","恒流充电","恒压充电"};
+    const std::string CapCheckStatusName[16] = {"核容停止","空闲", "KD测试", "KD测试","核容预放电","核容放电",
+    "补充等待","核容充电","涓流充电","恒流充电","恒压充电", "","","","",""};
+
     struct EnumClassHash{
         template <typename T>
         std::size_t operator()(T t)const{
