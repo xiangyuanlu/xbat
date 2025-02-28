@@ -183,7 +183,7 @@ CapCheckStates StateD1::Do(){
         CapacityCheck::GetInstance().Invalidate(0);
         std::this_thread::sleep_for(100ms);
 
-        if(i_diff < 19 || i_diff > 21){
+        if(i_diff < 18 || i_diff > 22){
             //通过k1的电流为20A
             SPDLOG_TRACE("+++ set charge out 20+ai to:{0}", 20+current_ai);
             ret = dcm.SetChargeCurrentOut(20 + current_ai);
