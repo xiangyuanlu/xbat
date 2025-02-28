@@ -269,6 +269,9 @@ int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
     std::string tm_str = Util::UtilTime::TimestampToString(tm_s,3);
     rcd_file_ = Config::ConfigSystem::GetInstance().GetCapCheckFilePath() + tm_str + ".xlsx";
 
+    if (FileTool::FileExists(rcd_file_.c_str())) {
+        FileTool::RemoveFile(rcd_file_.c_str());
+    }
     SPDLOG_INFO("cap_check record file creat:{0}", rcd_file_);
 
     XLDocument doc;
@@ -994,7 +997,9 @@ std::list<std::shared_ptr<VoltagePoint>> RecordManager::GetGroupVPoints(int64_t 
         if (cell3.value().type() != OpenXLSX::XLValueType::Empty) {
             tm = strtoll(cell3.value().getString().c_str(),NULL,10);
         }
-
+        if(0 == tm || 0 == v_group || 0 == v_bus) {
+            break;
+        }
         std::shared_ptr<VoltagePoint> ptr = std::make_shared<VoltagePoint>(v_bus,v_group,tm);
         list.push_back(ptr);
     }
