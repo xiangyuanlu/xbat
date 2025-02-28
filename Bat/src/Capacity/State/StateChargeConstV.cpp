@@ -129,7 +129,7 @@ void StateChargeConstV::Reset(){
 }
 
 void StateChargeConstV::ActionAfterFailure(){
-    CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
+    // CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
 
     Config::IoBody do1{"DO1_OUT",0};
     vector<Config::IoBody> dos{do1};

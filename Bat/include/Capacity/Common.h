@@ -95,6 +95,7 @@ struct CapCheckInfo{
   struct CapCheckBatInfo bat_info[24];
   ChargeStatus charge_status;
   int soh;
+  float v_bat_stop_min;
 };
 
     // enum SocketCanStatus

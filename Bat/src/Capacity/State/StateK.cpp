@@ -466,6 +466,8 @@ CapCheckStates StateK::ActionAfterFailure(){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+    CapacityCheck::GetInstance().GetCheckInfo().v_bat_stop_min = v_min;
+
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
@@ -492,6 +494,7 @@ CapCheckStates StateK::AbortAction(){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+        CapacityCheck::GetInstance().GetCheckInfo().v_bat_stop_min = v_min;
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);

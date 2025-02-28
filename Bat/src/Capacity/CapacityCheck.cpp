@@ -346,6 +346,28 @@ void CapacityCheck::InitGroup1Telemetry(){
                   return 0;
     });
 
+    AddTelemetry(pid, "1_10198_0", "单体最低电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      float v = FLOAT_MIN;
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        v = v_min;
+      }
+      return make_shared<Metric>(v, 1);
+    });
+    AddTelemetry(pid, "1_10197_0", "单体最低温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      float v = FLOAT_MIN;
+      auto group = GroupManager::GetInstance().GetGroup(0);
+      if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        v = t_min;
+      }
+      return make_shared<Metric>(v, 1);
+    });
+    AddTelemetry(pid, "1_10196_0", "终止时单体电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[0].v_bat_stop_min, 1);
+    });
+
     AddTelemetry(pid, "1_1011_1", "组1第1节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
       return make_shared<Metric>(check_info_[0].bat_info[0].v, 1);
     });
@@ -1005,6 +1027,28 @@ void CapacityCheck::InitGroup2Telemetry(){
                      StopCheck(1, 4);
                    }
                   return 0;
+    });
+
+    AddTelemetry(pid, "1_20198_0", "单体最低电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      float v = FLOAT_MIN;
+      auto group = GroupManager::GetInstance().GetGroup(1);
+      if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        v = v_min;
+      }
+      return make_shared<Metric>(v, 1);
+    });
+    AddTelemetry(pid, "1_20197_0", "单体最低温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+      float v = FLOAT_MIN;
+      auto group = GroupManager::GetInstance().GetGroup(1);
+      if (nullptr != group ){
+        auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
+        v = t_min;
+      }
+      return make_shared<Metric>(v, 1);
+    });
+    AddTelemetry(pid, "1_20196_0", "终止时单体电压", "float", "V", [&]() -> shared_ptr<Metric> {
+      return make_shared<Metric>(check_info_[1].v_bat_stop_min, 1);
     });
 
     AddTelemetry(pid, "1_2011_1", "组2第1节核容终止时电压", "float", "V", [&]() -> shared_ptr<Metric> {
@@ -3100,6 +3144,7 @@ void CapacityCheck::KdCheck(int gno){
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].time_start = BAT_INT_MIN;
     check_info_[gno].time_stop = BAT_INT_MIN;
+    check_info_[gno].v_bat_stop_min = FLOAT_MIN;
     check_info_[gno].r_k1 = FLOAT_MIN;
     check_info_[gno].i_k1 = FLOAT_MIN;
     check_info_[gno].v_d1 = FLOAT_MIN;
@@ -3127,6 +3172,8 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     check_info_[gno].i_k1 = FLOAT_MIN;
     check_info_[gno].v_d1 = FLOAT_MIN;
     check_info_[gno].i_d1 = FLOAT_MIN;
+    check_info_[gno].v_bat_stop_min = FLOAT_MIN;
+
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);
     state_set_ = true;

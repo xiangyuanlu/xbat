@@ -225,8 +225,11 @@ void MqttClient::MetricPublish() {
             vp->set_value(m->ValueTxt());
 
             // std::string mtid = m->ID();
-            // if(string::npos != mtid.find("1_1003_0") || string::npos != mtid.find("1_1003_0")){
-            //     SPDLOG_DEBUG(" ++++++ mqtt_push id:{0}  value:{1}", m->ID(), m->ValueTxt());
+            // //1003 v_d1   1004 i_d1   11_0核容开始时间    1_10014_0 核容结束时间     1_11999_0蓄电池容量
+            // if(string::npos != mtid.find("1_1003_0") || string::npos != mtid.find("1_1004_0") ||
+            //     string::npos != mtid.find("3_11_0") || string::npos != mtid.find("1_10014_0")||
+            // string::npos != mtid.find("1_11999_0")){
+            //     SPDLOG_DEBUG(" ++++++ push_value mqtt_push id:{0}  value:{1} float:{2}", m->ID(), m->ValueTxt(), m->ValueFloat() );
             // }
             num++;
             if (num > 1000) {

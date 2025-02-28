@@ -295,6 +295,7 @@ DebugStep();
             CapacityCheck::GetInstance().GetCheckInfo().time_stop = std::time(nullptr);
             SPDLOG_INFO("cap discharge power loss current_ai:{0}  i_3:{1}  i_param:{2}  tm_stop:{3}", current_ai, i_3, c_param.i_discharge, CapacityCheck::GetInstance().GetCheckInfo().time_stop);
             CapacityCheck::GetInstance().GetCheckInfo().charge_status = ChargeStatus::GROUP_DISCHARGE;
+            CapacityCheck::GetInstance().GetCheckInfo().v_bat_stop_min = v_min;
             RecordManager::GetInstance().RecordUpdate(tm_discharge, all_dis, gv, v_min);
             RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::POWER_LOSS);
             CapacityCheck::GetInstance().Invalidate(0);
@@ -509,6 +510,7 @@ void StateDischarge::ExitAction(){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , gv, v_min);
+        CapacityCheck::GetInstance().GetCheckInfo().v_bat_stop_min = v_min;
     }else{
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
