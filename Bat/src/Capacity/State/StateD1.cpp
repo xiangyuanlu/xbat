@@ -201,7 +201,7 @@ CapCheckStates StateD1::Do(){
     float i_diff = i_dc_out - current_ai;
     SPDLOG_TRACE("query i i_dc_out:{0}  current_ai:{1}  i_diff:{2}", i_dc_out, current_ai, i_diff);
     CapacityCheck::GetInstance().GetCheckInfo().i_d1 = i_diff;
-    if(i_diff < 19 || i_diff > 21){
+    if(i_diff < 18 || i_diff > 22){
             SPDLOG_ERROR("------------------> D1 -> i_d1 do not reach 20");
             return ActionAfterFailure();
     }

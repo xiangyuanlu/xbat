@@ -355,12 +355,12 @@ void CapacityCheck::InitGroup1Telemetry(){
       }
       return make_shared<Metric>(v, 1);
     });
-    AddTelemetry(pid, "1_10197_0", "单体最低温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+    AddTelemetry(pid, "1_10197_0", "单体最高温度", "float", "℃", [&]() -> shared_ptr<Metric> {
       float v = FLOAT_MIN;
       auto group = GroupManager::GetInstance().GetGroup(0);
       if (nullptr != group ){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
-        v = t_min;
+        v = t_max;
       }
       return make_shared<Metric>(v, 1);
     });
@@ -1038,12 +1038,12 @@ void CapacityCheck::InitGroup2Telemetry(){
       }
       return make_shared<Metric>(v, 1);
     });
-    AddTelemetry(pid, "1_20197_0", "单体最低温度", "float", "℃", [&]() -> shared_ptr<Metric> {
+    AddTelemetry(pid, "1_20197_0", "单体最高温度", "float", "℃", [&]() -> shared_ptr<Metric> {
       float v = FLOAT_MIN;
       auto group = GroupManager::GetInstance().GetGroup(1);
       if (nullptr != group ){
         auto[std_cap, gi, gv, v_min, t_max, v_level, t_level, r_rate_max, t_min, r_max] = group->GetDataForCapCheck();
-        v = t_min;
+        v = t_max;
       }
       return make_shared<Metric>(v, 1);
     });
@@ -3144,6 +3144,7 @@ void CapacityCheck::KdCheck(int gno){
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].time_start = BAT_INT_MIN;
     check_info_[gno].time_stop = BAT_INT_MIN;
+    check_info_[gno].tm_dis = BAT_INT_MIN;
     check_info_[gno].v_bat_stop_min = FLOAT_MIN;
     check_info_[gno].r_k1 = FLOAT_MIN;
     check_info_[gno].i_k1 = FLOAT_MIN;
@@ -3165,6 +3166,7 @@ void CapacityCheck::CapCheck(int gno, string &ip){
 
     check_info_[gno].time_start = tm;
     check_info_[gno].time_stop = BAT_INT_MIN;
+    check_info_[gno].tm_dis = BAT_INT_MIN;
     check_info_[gno].tm_dis = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";

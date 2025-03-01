@@ -136,7 +136,9 @@ int NorthManager::StopNorth(string name) {
 
 bool NorthManager::GetConnectStatus(){
     if(mpNorth_.count(N_MQTT) > 0){
-        return mpNorth_[N_MQTT]->GetConnectStatus();
+        if(nullptr != mpNorth_[N_MQTT]){
+            return mpNorth_[N_MQTT]->GetConnectStatus();
+        }
     }
     return true;
 }
