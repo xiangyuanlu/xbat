@@ -90,8 +90,11 @@ void MetricManager::PushEvent( std::shared_ptr<Capacity::Event> evt){
 
 std::shared_ptr<Capacity::Event> MetricManager::PopEvent(){
     std::shared_ptr<Capacity::Event> pev = nullptr;
-    event_que_.try_dequeue(pev);
-    return pev;
+    if (true == event_que_.try_dequeue(pev)){
+      return pev;
+    }else{
+      return nullptr;
+    }
 }
 
 }  // namespace Xbat

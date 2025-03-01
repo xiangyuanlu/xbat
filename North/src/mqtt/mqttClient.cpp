@@ -18,6 +18,7 @@ namespace XNorth {
 MqttClient::MqttClient(string cid, string host, int port, string name)
         : mosqpp::mosquittopp(cid.c_str()), port_(port), name_(name) {
     trdMonitor_ = std::thread(&MqttClient::Monitor, this);
+    threads_.push_back(std::move(trdMonitor_));
     lastNorthTime_ = 0;
     auto hts = Util::UtilString::splitString(host, ",");
 
@@ -86,7 +87,12 @@ MqttClient::MqttClient(string cid, string host, int port, string name)
 
 MqttClient::~MqttClient() {
     running_ = false;
-    trdMonitor_.join();
+    for(auto &item: threads_){
+        if(item.joinable()){
+            item.join();
+        }
+    }
+    threads_.clear();
     if (tHandle_ != 0) {
         pthread_cancel(tHandle_);
     }
@@ -189,6 +195,10 @@ void MqttClient::MetricPublish() {
     for (;;) {
         if (!running_) break;
         std::this_thread::sleep_for(50ms);
+        if(false == connectStatus_){
+            std::this_thread::sleep_for(50ms);
+            continue;
+        }
         if (sendAllTele_) {
             sendAllTele_ = false;
             teleCount = 0;
@@ -237,9 +247,11 @@ void MqttClient::MetricPublish() {
                 if (size >= sizeof(buffer_)) {
                     SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
                 } else {
-                    vb.SerializeToArray(buffer_, size);
-                    publish(NULL, topicPush_.c_str(), size, buffer_, 1);
-                    SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
+                    if(true == connectStatus_){
+                        vb.SerializeToArray(buffer_, size);
+                        publish(NULL, topicPush_.c_str(), size, buffer_, 1);
+                        SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
+                    }
                 }
                 vb.clear_valpkgs();
                 num = 0;
@@ -250,21 +262,29 @@ void MqttClient::MetricPublish() {
         if (size >= sizeof(buffer_)) {
             SPDLOG_ERROR("mqtt message to big :{0} bytes", size);
         } else {
-            vb.SerializeToArray(buffer_, size);
-            publish(NULL, topicPush_.c_str(), size, buffer_, 1);
+            if(true == connectStatus_){
+                vb.SerializeToArray(buffer_, size);
+                publish(NULL, topicPush_.c_str(), size, buffer_, 1);
+            }
             // SPDLOG_DEBUG("mqtt publish message :{0} bytes", size);
         }
     }
 }
 
 void MqttClient::EventPublish() {
-    int teleCount = 0;
-
     for (;;) {
         if (!running_) break;
         std::this_thread::sleep_for(200ms);
+        if(false == regOK_) {
+            std::this_thread::sleep_for(200ms);
+            continue;
+        }
+        std::this_thread::sleep_for(200ms);
         std::shared_ptr<Capacity::Event> event_ptr = MetricManager::GetInstance().PopEvent();
-        if (nullptr == event_ptr) continue;
+        if (nullptr == event_ptr) {
+            std::this_thread::sleep_for(200ms);
+            continue;
+        }
         xbat::Event event_pb;
         SPDLOG_INFO("mqtt after pop event");
         event_pb.set_guid(std::to_string(std::time(nullptr)));
@@ -276,23 +296,26 @@ void MqttClient::EventPublish() {
         event_pb.set_content(event_ptr->content);
         for (auto& stat : event_ptr->life_cycle){
             xbat::EventState* state_pb = event_pb.add_life_cycle();
-            state_pb->set_status(stat->status);
-            state_pb->set_timestamp(stat->timestamp);
-            state_pb->set_description(stat->description);
-            state_pb->set_suggest(stat->suggest);
-            state_pb->set_trigger(stat->trigger);
-            state_pb->set_value(stat->value);
-            state_pb->set_timestamp_ms(stat->timestamp_ms);
+            if(nullptr != stat && nullptr != state_pb ){
+                state_pb->set_status(stat->status);
+                state_pb->set_timestamp(stat->timestamp);
+                state_pb->set_description(stat->description);
+                state_pb->set_suggest(stat->suggest);
+                state_pb->set_trigger(stat->trigger);
+                state_pb->set_value(stat->value);
+                state_pb->set_timestamp_ms(stat->timestamp_ms);
+            }
         }
         auto size = event_pb.ByteSize();
-        SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
 
         if (size >= sizeof(event_buffer_)) {
             SPDLOG_ERROR("mqtt event to big :{0} bytes", size);
         } else {
-            event_pb.SerializeToArray(event_buffer_, size);
-            publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
-            SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
+            if(true == connectStatus_){
+                event_pb.SerializeToArray(event_buffer_, size);
+                publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
+                SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
+            }
         }
     }
 }
@@ -313,10 +336,10 @@ void MqttClient::on_connect(int rc) {
                 if (mq_ != nullptr) {
                     thread trdPublish(&MqttClient::MetricPublish, this);
                     tHandle_ = trdPublish.native_handle();
-                    trdPublish.detach();
+                    threads_.push_back(std::move(trdPublish));
 
                     thread evtPublish(&MqttClient::EventPublish, this);
-                    evtPublish.detach();
+                    threads_.push_back(std::move(evtPublish));
                 }
             }
         }

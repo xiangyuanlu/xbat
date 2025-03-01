@@ -77,6 +77,7 @@ private:
 
     bool sendAllTele_;
     int lastNorthTime_;
+    std::vector<std::thread> threads_;
 };
 
 }
