@@ -2138,10 +2138,15 @@ void XbmUIV3::runLoop()
                 str1 += normal; //正常
             }
             string str2 = alarm_info+ ":" + to_string(size);    //告警信息:
-            if(c1 >0 || c2 > 0){
+            if( true){
+            // if(c1 >0 || c2 > 0){
                 str2 = str1;
                 str1 = work_mod + ":";
-                auto cap_check_s = Capacity::CapacityCheck::GetInstance().GetChargeStatus();
+//                GetGroupChargeStatus()
+                auto group = GroupManager::GetInstance().GetGroup(0);
+                if(nullptr != group)
+                {
+                auto cap_check_s = group->GetGroupChargeStatus();
                 switch(cap_check_s){
                     case 0:
                         str1 += monitor;
@@ -2181,6 +2186,7 @@ void XbmUIV3::runLoop()
                         break;
                     default:
                     break;
+                }
                 }
             }
             this->lbSystem->SetItem(0, (char*)str1.c_str());
