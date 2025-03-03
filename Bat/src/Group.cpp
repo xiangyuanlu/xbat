@@ -1379,23 +1379,32 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
     int b_size = batterys_.size();
     if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
+      // float v_level = groupVValue_ / b_size;
+      // float v_level_last = groupVValueLast_ / b_size;
+      // if ((v_level_last > v_top) &&(v_level < v_button)){
+      //       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
+      // }
+
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
-      // if ((v_level_last > v_top) &&(v_level < v_button) &&(fabs(current_ai) < 2)){
-      if ((v_level_last > v_top) &&(v_level < v_button)){
+      if (v_level - v_level_last < -0.1f){
             chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
     }
   }else{
         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
   }
-  if(chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE){
+  static int last_time = 0;
+  auto curTime = UtilTime::GetSystemTimeCount();
+
+  if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
     groupVValueLast_ = groupVValue_;
+    last_time = curTime;
   }
 
   //判断是否离线    groupVValue_  groupIValue_
         // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-  auto curTime = UtilTime::GetSystemTimeCount();
+  // auto curTime = UtilTime::GetSystemTimeCount();
   // auto &cc = CapacityCheck::GetInstance().GetCheckInfo()
   // auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
   // //如果有核容,要以核容为准.
