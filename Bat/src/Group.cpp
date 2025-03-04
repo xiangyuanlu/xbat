@@ -1356,6 +1356,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     return false;  //休眠状态，不更时间
   }
   auto& mgr = DischargeManager::GetInstance();
+  static ChargeStatus last_stat = ChargeStatus::GROUP_FULLCHARGE;
 
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
@@ -1387,7 +1388,8 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
-      if (v_level - v_level_last < -0.1f){
+      // SPDLOG_DEBUG("-------- v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
+      if (v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
             chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
     }
@@ -1400,6 +1402,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
     groupVValueLast_ = groupVValue_;
     last_time = curTime;
+    last_stat = chargeStatus_;
   }
 
   //判断是否离线    groupVValue_  groupIValue_
