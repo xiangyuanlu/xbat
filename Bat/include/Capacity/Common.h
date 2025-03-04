@@ -89,8 +89,8 @@ struct CapCheckInfo{
   float t_bat_max;
   int64_t time_start = BAT_INT_MIN;
   int64_t time_stop = BAT_INT_MIN;
-  float temp_inner;
-  float i_load; //group 的i电流
+  float temp_inner = FLOAT_MIN;
+  float i_load = FLOAT_MIN; //group 的i电流
   CapCheckFailed check_failed;
   std::string check_failed_str;  //异常终止原因
   int rc_act = 1;

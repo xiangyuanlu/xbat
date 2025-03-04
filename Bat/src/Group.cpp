@@ -1388,8 +1388,8 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 
       float v_level = groupVValue_ / b_size;
       float v_level_last = groupVValueLast_ / b_size;
-      // SPDLOG_DEBUG("-------- v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
       if (v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
+            SPDLOG_INFO("offline_catch v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
             chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
       }
     }
