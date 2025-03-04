@@ -2041,14 +2041,14 @@ void handleCapCheckDetail(request& req, response& res) {
             devJson["r_k1"] = info.r_k1;
             devJson["i_k1"] = info.i_k1;
             if("-" == info.alarm_k1){
-                devJson["alarm_k1"] = -1;
+                devJson["alarm_k1"] = -99999;
             }else{
                 devJson["alarm_k1"] = (info.alarm_k1 == "正常") ? 0:1;
             }
             devJson["v_d1"] = info.v_d1;
             devJson["i_d1"] = info.i_d1;
             if("-" == info.alarm_d1){
-                devJson["alarm_d1"] = -1;
+                devJson["alarm_d1"] = -99999;
             }else{
                 devJson["alarm_d1"] = (info.alarm_d1 == "正常") ? 0:1;
             }

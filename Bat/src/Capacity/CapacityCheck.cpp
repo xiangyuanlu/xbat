@@ -227,6 +227,9 @@ void CapacityCheck::InitGroup1Telemetry(){
     });
     AddTelemetry(pid, "2_1008_0", "组1接触器K1告警", "string", "", [&]() -> shared_ptr<Metric> {
       int s = (check_info_[0].alarm_k1 == "正常") ? 0:1;
+      if(check_info_[0].alarm_k1 == "-"){
+        s = -99999;
+      }
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "2_1009_0", "组1核容装置通讯告警", "int", "", [&]() -> shared_ptr<Metric> {
@@ -238,6 +241,9 @@ void CapacityCheck::InitGroup1Telemetry(){
     });
     AddTelemetry(pid, "2_10011_0", "组1二极管D1告警", "int", "", [&]() -> shared_ptr<Metric> {
       int s = (check_info_[0].alarm_d1 == "正常") ? 0:1;
+      if(check_info_[0].alarm_d1 == "-"){
+        s = -99999;
+      }
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "2_10012_0", "组1第1个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
@@ -910,6 +916,9 @@ void CapacityCheck::InitGroup2Telemetry(){
     });
     AddTelemetry(pid, "2_2008_0", "组2接触器K1告警", "string", "", [&]() -> shared_ptr<Metric> {
       int s = (check_info_[1].alarm_k1 == "正常") ? 0:1;
+      if(check_info_[0].alarm_k1 == "-"){
+        s = -99999;
+      }
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "2_2009_0", "组2核容装置通讯告警", "int", "", [&]() -> shared_ptr<Metric> {
@@ -921,6 +930,9 @@ void CapacityCheck::InitGroup2Telemetry(){
     });
     AddTelemetry(pid, "2_20011_0", "组2二极管D1告警", "int", "", [&]() -> shared_ptr<Metric> {
       int s = (check_info_[1].alarm_d1 == "正常") ? 0:1;
+      if(check_info_[0].alarm_d1 == "-"){
+        s = -99999;
+      }
       return make_shared<Metric>(s, 1);
     });
     AddTelemetry(pid, "2_20012_0", "组2第1个干节点告警", "int", "", [&]() -> shared_ptr<Metric> {
@@ -3162,7 +3174,7 @@ void CapacityCheck::KdCheck(int gno){
     check_info_[gno].i_k1 = FLOAT_MIN;
     check_info_[gno].v_d1 = FLOAT_MIN;
     check_info_[gno].i_d1 = FLOAT_MIN;
-
+    check_info_[gno].charge_status = ChargeStatus::CAP_CHECK;
     state_set_ = true;
     state_cur_ = states_[CapCheckStates::K1K2];
     state_dest_idx_ = CapCheckStates::CAP_PRE_DISCHARGE;
@@ -3187,6 +3199,7 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     check_info_[gno].v_d1 = FLOAT_MIN;
     check_info_[gno].i_d1 = FLOAT_MIN;
     check_info_[gno].v_bat_stop_min = FLOAT_MIN;
+    check_info_[gno].charge_status = ChargeStatus::CAP_CHECK;
 
     RecordManager::GetInstance().RecordStart(gno, tm, ip_u);
     std::lock_guard<std::mutex> lk(mtx_state_);

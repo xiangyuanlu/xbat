@@ -78,8 +78,8 @@ struct CapCheckInfo{
   std::string k2_k3_status;
   std::string status_str;
   CapCheckStates check_status;
-  std::string alarm_k1;
-  std::string alarm_d1;
+  std::string alarm_k1 = "-";
+  std::string alarm_d1 = "-";
   float volume;
   float volume_dis;
   float v_group;
@@ -95,7 +95,7 @@ struct CapCheckInfo{
   std::string check_failed_str;  //异常终止原因
   int rc_act = 1;
   int alarm_comm = 0;
-  int64_t tm_dis = BAT_INT_MIN;
+  int64_t tm_dis = BAT_INT_MIN * 3600;
   struct CapCheckBatInfo bat_info[24];
   ChargeStatus charge_status;
   int soh;
