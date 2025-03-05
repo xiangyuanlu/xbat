@@ -1904,6 +1904,14 @@ float Group::GetCapVol(float i_load, float temp){
   return soc_->CountAllVolV1(groupInfo_.std_cap, i_load, temp);
 }
 
+static float i_load_legal = ERROR_DATA_VALUE;
+float Group::GetGroupILoad(){
+  if(groupILoad_ > ERROR_DATA_VALUE){
+    i_load_legal = groupILoad_;
+  }
+  return i_load_legal;
+}
+
 //更新剩余电量和剩余时间
 void Group::UpdateRemainVolume() {
   if (soc_ == nullptr) {
