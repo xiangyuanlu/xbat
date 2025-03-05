@@ -498,12 +498,26 @@ CapCheckStates StateK::AbortAction(){
         RecordManager::GetInstance().RecordUpdate(CapacityCheck::GetInstance().GetCheckInfo().tm_dis,
                 CapacityCheck::GetInstance().GetCheckInfo().volume_dis , FLOAT_MIN, FLOAT_MIN);
     }
-    if(1 == abort_){
+    switch (abort_)
+    {
+    case 1:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
-        RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::USER_STOP);
-    }else{
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
+        break;
+    case 2:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::EMERGENT_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::EMERGENT_STOP);
+        break;
+    case 3:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
-        RecordManager::GetInstance().RecordComplete(now, CapCheckFailed::NORTH_ERROR);
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+        break;
+    case 4:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::KE_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::KE_STOP);
+        break;
+    default:
+        break;
     }
     CapacityCheck::GetInstance().Invalidate(0);
     CapacityCheck::GetInstance().ConsCompleteEvent();

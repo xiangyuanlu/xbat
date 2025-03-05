@@ -283,12 +283,26 @@ CapCheckStates StateD1::GetState(){
 
 CapCheckStates StateD1::AbortAction(){
     ExitAction();
-    if(1 == abort_){
+    switch (abort_)
+    {
+    case 1:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::USER_STOP;
         RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::USER_STOP);
-    }else{
+        break;
+    case 2:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::EMERGENT_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::EMERGENT_STOP);
+        break;
+    case 3:
         CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::NORTH_ERROR;
         RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::NORTH_ERROR);
+        break;
+    case 4:
+        CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::KE_STOP;
+        RecordManager::GetInstance().RecordComplete(time(NULL), CapCheckFailed::KE_STOP);
+        break;
+    default:
+        break;
     }
     CapacityCheck::GetInstance().ConsCompleteEvent();
     CapacityCheck::GetInstance().Invalidate(0);
