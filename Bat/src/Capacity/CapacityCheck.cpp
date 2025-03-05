@@ -333,8 +333,10 @@ void CapacityCheck::InitGroup1Telemetry(){
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
-                     string ip = "192.168.0.1";
-                     CapCheck(0, ip);
+                     auto &nConfig = Config::ConfigNorth::GetInstance();
+                     auto[ip, port, name] = nConfig.GetMqttInfo();
+                     string ip_r = ip.empty() ?  "192.168.0.1":ip;
+                     CapCheck(0, ip_r);
                    }else if(0 == sw){
                      StopCheck(0,4);
                    }
@@ -1022,8 +1024,10 @@ void CapacityCheck::InitGroup2Telemetry(){
                  [&](string args) -> int {
                    int sw = atoi(args.c_str());
                    if(1 == sw){
-                     string ip = "192.168.0.1";
-                     CapCheck(1, ip);
+                     auto &nConfig = Config::ConfigNorth::GetInstance();
+                     auto[ip, port, name] = nConfig.GetMqttInfo();
+                     string ip_r = ip.empty() ?  "192.168.0.1":ip;
+                    CapCheck(1, ip_r);
                    }else if(0 == sw){
                      StopCheck(1, 4);
                    }
@@ -3191,7 +3195,6 @@ void CapacityCheck::CapCheck(int gno, string &ip){
     check_info_[gno].time_start = tm;
     check_info_[gno].time_stop = BAT_INT_MIN;
     check_info_[gno].tm_dis = BAT_INT_MIN;
-    check_info_[gno].tm_dis = 0;
     check_info_[gno].alarm_k1 = "-";
     check_info_[gno].alarm_d1 = "-";
     check_info_[gno].r_k1 = FLOAT_MIN;
