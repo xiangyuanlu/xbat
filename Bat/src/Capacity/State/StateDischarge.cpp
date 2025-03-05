@@ -195,7 +195,7 @@ DebugStep();
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_V_ILL;
                 return ActionAfterFailure();
             }
-            if(t_max - t_level > 5){
+            if(t_max - t_level > 5 || t_max > 85){
                 SPDLOG_INFO("bat temp too high t_max:{0}  t_level:{1}", t_max, t_level);
                 CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_T_ILL;
                 CapacityCheck::GetInstance().Invalidate(0);
@@ -369,8 +369,8 @@ DebugStep();
                 SPDLOG_INFO(" --> CAP_CHARGE bat v_min too small v_min:{0}  thr:{1}  bottom:{2}", v_min, c_param.v_bat_thr, v_bottom);
                 return ActionAfterFailure();
             }
-            if(t_max > 85 || t_max > c_param.t_bat_thr){
-                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_T_ILL;
+            if(t_max > c_param.t_bat_thr){
+                CapacityCheck::GetInstance().GetCheckInfo().check_failed = CapCheckFailed::BAT_T_THRES;
                 SPDLOG_INFO("--> CAP_CHARGE bat temp overflow t_max:{0}  t_thr:{1}", t_max, c_param.t_bat_thr);
                 return ActionAfterFailure();
             }
