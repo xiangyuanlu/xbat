@@ -10,6 +10,9 @@
 #include <fcntl.h>
 #include "Capacity/CapacityCheck.h"
 #include <Exec.h>
+#include <iostream>
+#include <fstream>
+#include <UtilFile.h>
 
 namespace Xbat {
 
@@ -234,13 +237,11 @@ void MqttClient::MetricPublish() {
             vp->set_status(m->State());
             vp->set_value(m->ValueTxt());
 
-            // std::string mtid = m->ID();
+            std::string mtid = m->ID();
             // //1003 v_d1   1004 i_d1   11_0核容开始时间    1_10014_0 核容结束时间     1_11999_0蓄电池容量
-            // if(string::npos != mtid.find("1_1003_0") || string::npos != mtid.find("1_1004_0") ||
-            //     string::npos != mtid.find("3_11_0") || string::npos != mtid.find("1_10014_0")||
-            // string::npos != mtid.find("1_11999_0")){
-            //     SPDLOG_DEBUG(" ++++++ push_value mqtt_push id:{0}  value:{1} float:{2}", m->ID(), m->ValueTxt(), m->ValueFloat() );
-            // }
+            if(string::npos != mtid.find("2_1001_0")){
+                SPDLOG_DEBUG(" ++++++ push_value mqtt_push id:{0}  value:{1} float:{2}", m->ID(), m->ValueTxt(), m->ValueFloat() );
+            }
             num++;
             if (num > 1000) {
                 auto size = vb.ByteSize();
@@ -271,15 +272,24 @@ void MqttClient::MetricPublish() {
     }
 }
 
+static const std::string event_save_pth = "/xbrother/app/xbat/Data/Event/cap_event.txt";
+
 void MqttClient::EventPublish() {
     for (;;) {
         if (!running_) break;
         std::this_thread::sleep_for(200ms);
-        if(false == regOK_) {
-            std::this_thread::sleep_for(200ms);
-            continue;
-        }
-        std::this_thread::sleep_for(200ms);
+        if (Xbat::Util::FileTool::FileExists(event_save_pth.c_str()) && true == connectStatus_ && true == regOK_) {
+            std::ifstream output(event_save_pth, std::ios::out);
+            if(!output){
+                SPDLOG_ERROR("mqtt read cap_check event failed");
+                continue;
+            }
+            std::streamsize f_size = output.tellg();
+            output.read(event_buffer_, f_size);
+            output.close();
+            publish(NULL, topicPubEvent_.c_str(), f_size, event_buffer_, 1);
+            Xbat::Util::FileTool::RemoveFile(event_save_pth.c_str());
+        }else{
         std::shared_ptr<Capacity::Event> event_ptr = MetricManager::GetInstance().PopEvent();
         if (nullptr == event_ptr) {
             std::this_thread::sleep_for(200ms);
@@ -311,11 +321,22 @@ void MqttClient::EventPublish() {
         if (size >= sizeof(event_buffer_)) {
             SPDLOG_ERROR("mqtt event to big :{0} bytes", size);
         } else {
-            if(true == connectStatus_){
+            if(true == connectStatus_ && true == regOK_){
                 event_pb.SerializeToArray(event_buffer_, size);
                 publish(NULL, topicPubEvent_.c_str(), size, event_buffer_, 1);
                 SPDLOG_INFO("mqtt publish cap_check event {0} bytes", size);
+            }else{
+                std::ofstream output(event_save_pth,  std::ios::out);
+                if(!output){
+                    SPDLOG_ERROR("mqtt save cap_check event failed");
+                    continue;
+                }
+                output.write(event_buffer_, size);
+                output.close();
+                SPDLOG_INFO("mqtt save cap_check event {0} bytes", size);
+
             }
+        }
         }
     }
 }
