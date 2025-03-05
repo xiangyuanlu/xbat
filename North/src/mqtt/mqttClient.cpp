@@ -237,11 +237,11 @@ void MqttClient::MetricPublish() {
             vp->set_status(m->State());
             vp->set_value(m->ValueTxt());
 
-            std::string mtid = m->ID();
-            // //1003 v_d1   1004 i_d1   11_0核容开始时间    1_10014_0 核容结束时间     1_11999_0蓄电池容量
-            if(string::npos != mtid.find("2_1001_0")){
-                SPDLOG_DEBUG(" ++++++ push_value mqtt_push id:{0}  value:{1} float:{2}", m->ID(), m->ValueTxt(), m->ValueFloat() );
-            }
+            // std::string mtid = m->ID();
+            // // //1003 v_d1   1004 i_d1   11_0核容开始时间    1_10014_0 核容结束时间     1_11999_0蓄电池容量
+            // if(string::npos != mtid.find("2_1001_0")){
+            //     SPDLOG_DEBUG(" ++++++ push_value mqtt_push id:{0}  value:{1} float:{2}", m->ID(), m->ValueTxt(), m->ValueFloat() );
+            // }
             num++;
             if (num > 1000) {
                 auto size = vb.ByteSize();
