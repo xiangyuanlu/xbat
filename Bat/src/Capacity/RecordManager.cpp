@@ -289,7 +289,9 @@ int RecordManager::RecordStart(int gno, int64_t tm_s, uint32_t ip){
 }
 
 int RecordManager::RecordUpdate(uint32_t tm_len, uint32_t vol, float v_group, float v_bat){
-    record_.tm_len = tm_len / 3600.0;
+    if (BAT_INT_MIN != tm_len){
+        record_.tm_len = tm_len / 3600.0;
+    }
     record_.volume = vol / 3600.0;
     record_.v_group_stop = v_group;
     record_.v_bat_min_stop = v_bat;
@@ -414,6 +416,9 @@ void RecordManager::SaveRecordXlsx(){
         if(nullptr != bat){
             auto[vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] =
             bat->GetMeasureData();
+            if(vValue_ <= ERROR_DATA_VALUE){
+                continue;
+            }
             wks.row(i+1).values() = std::vector<double> {i, vValue_};
         }else{
             SPDLOG_ERROR("get bat nullptr group_no:{0}  bat_no:{1}",record_.group, i);
