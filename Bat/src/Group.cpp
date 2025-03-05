@@ -2015,8 +2015,8 @@ void Group::CollectLimit(){
 
   for (auto& bat : batterys_) {
     if (bat) {
-      auto[v, t, r, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] = bat->GetMeasureData();
-      if(v <= ERROR_DATA_VALUE || t <= ERROR_DATA_VALUE || r <= ERROR_DATA_VALUE){
+      auto[v, t, r, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] = bat->GetLegalMeasureData();
+      if(v <= ERROR_DATA_VALUE || t <= ERROR_DATA_VALUE ){
         continue;
       }
 //      <float, float, float, float>
@@ -2056,9 +2056,21 @@ void Group::CollectLimit(){
   groupLimit_.r_max = r_max;
 }
 
+static float i_legal = ERROR_DATA_VALUE;
+static float v_legal = ERROR_DATA_VALUE;
   //获取组相关数据（标准容量，组电流，组电压，单体最低电压，单体最高温度, 平均电压, 平均温度, 内阻变化率最大值, 温度最小,内组最大）
 tuple<float, float, float, float, float, float, float, float, float, float> Group::GetDataForCapCheck(){
-  return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
+
+  if(groupIValue_ > ERROR_DATA_VALUE){
+    i_legal = groupIValue_;
+  }
+  if(groupVValue_ > ERROR_DATA_VALUE){
+    v_legal = groupVValue_;
+  }
+
+  return {groupInfo_.std_cap, i_legal, v_legal, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level,
+          groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
+  // return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
 }
 
 }  // namespace Xbat

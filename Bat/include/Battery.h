@@ -23,6 +23,7 @@ class Battery : public Transfer::Transaction {
   int Invalidate(int mod) override;
 
   tuple<float, float, float, int, int, bool, float> GetMeasureData();
+  tuple<float, float, float, int, int, bool, float> GetLegalMeasureData();
   tuple<float, int, int> GetRemainData();
   tuple<float, float, float, float> GetCalcData();    //获取计算结果,电压均衡\ 内阻基准\ 内阻变化率 内阻均衡
 

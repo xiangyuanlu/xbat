@@ -160,6 +160,27 @@ tuple<float, float, float, int, int, bool, float> Battery::GetMeasureData() {
   return {vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_};
 }
 
+static float v_legal = ERROR_DATA_VALUE;
+static float t_legal = ERROR_DATA_VALUE;
+static float r_legal = ERROR_DATA_VALUE;
+
+tuple<float, float, float, int, int, bool, float> Battery::GetLegalMeasureData(){
+  if(vValue_ > ERROR_DATA_VALUE){
+    v_legal = vValue_;
+  }
+  if(tValue_ > ERROR_DATA_VALUE){
+    t_legal = tValue_;
+  }
+  if(rValue_ > ERROR_DATA_VALUE){
+    r_legal = rValue_;
+  }
+  bool rUpdate = rValueUpdate_;
+  if (rValueUpdate_) {
+    rValueUpdate_ = false;
+  }
+  return {v_legal, t_legal, r_legal, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_};
+}
+
 tuple<float, int, int> Battery::GetRemainData() {
     if (remainVolume_ > 0) {
         return {remainVolume_, remainTime_, soh_};

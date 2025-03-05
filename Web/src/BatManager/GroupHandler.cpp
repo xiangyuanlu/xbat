@@ -1992,6 +1992,9 @@ void handleCapCheckDetail(request& req, response& res) {
             groupJson["time_start"] = info.time_start;
             groupJson["time_stop"] = info.time_stop;
             groupJson["time_len"] = info.tm_dis / 3600.0;
+            if(-99999 == info.tm_dis){
+                groupJson["time_len"] = info.tm_dis;
+            }
             groupJson["volume_total"] = info.volume;
             groupJson["volume_dis"] = info.volume_dis / 3600;
             groupJson["v_group"] = info.v_group;

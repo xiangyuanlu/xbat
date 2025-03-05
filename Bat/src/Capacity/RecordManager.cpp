@@ -415,10 +415,10 @@ void RecordManager::SaveRecordXlsx(){
         auto bat = group->GetBattery(i);
         if(nullptr != bat){
             auto[vValue_, tValue_, rValue_, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] =
-            bat->GetMeasureData();
-            if(vValue_ <= ERROR_DATA_VALUE){
-                continue;
-            }
+            bat->GetLegalMeasureData();
+            // if(vValue_ <= ERROR_DATA_VALUE){
+            //     continue;
+            // }
             wks.row(i+1).values() = std::vector<double> {i, vValue_};
         }else{
             SPDLOG_ERROR("get bat nullptr group_no:{0}  bat_no:{1}",record_.group, i);

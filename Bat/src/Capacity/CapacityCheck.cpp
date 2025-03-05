@@ -2867,7 +2867,7 @@ void CapacityCheck::UpdateCapCheckBatInfo(int gno){
           SPDLOG_ERROR("bat get nullptr, group no is:{0}", i+1);
           continue;
         }
-        auto [v_bat, t_bat, r_bat, lmt_bat, lmrt_bat, r_up_bat, t_rate_bat] = bat->GetMeasureData();
+        auto [v_bat, t_bat, r_bat, lmt_bat, lmrt_bat, r_up_bat, t_rate_bat] = bat->GetLegalMeasureData();
         check_info_[groupno].bat_info[i].v = v_bat;
         check_info_[groupno].bat_info[i].t = t_bat;
       }
@@ -2904,6 +2904,7 @@ void CapacityCheck::ConsCompleteEvent(int gno){
     groupno = group_no_;
   }
 
+  auto dumy = GetCheckInfo(gno);
   std::shared_ptr<Record> rd = RecordManager::GetInstance().GetLastRecord();
   if(nullptr != rd){
     auto cycle_cell = std::make_shared<EventState>(EventState{1,rd->tm_start,"cap check complete","","","",0});
