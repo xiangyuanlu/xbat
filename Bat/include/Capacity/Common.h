@@ -97,7 +97,7 @@ struct CapCheckInfo{
   int alarm_comm = 0;
   int64_t tm_dis = BAT_INT_MIN;
   struct CapCheckBatInfo bat_info[24];
-  ChargeStatus charge_status;
+  ChargeStatus charge_status = GROUP_FULLCHARGE;
   int soh;
   float v_bat_stop_min;
 };

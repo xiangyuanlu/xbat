@@ -98,10 +98,12 @@ void CapacityCheck::InitGroup1Telemetry(){
     MetricManager::GetInstance().AddTelemetry(telem);
 
     AddTelemetry(pid, "2_1001_0", "组1系统工作状态", "int", "", [&]() -> shared_ptr<Metric> {
-      auto group = GroupManager::GetInstance().GetGroup(0);
-      int sts = 0;
-      if (nullptr != group ){
-        sts = group->GetGroupChargeStatus();
+      int sts = GetCheckInfo(0).charge_status;
+      if (sts < ChargeStatus::CAP_CHECK){
+        auto group = GroupManager::GetInstance().GetGroup(0);
+        if (nullptr != group ){
+          sts = group->GetGroupChargeStatus();
+        }
       }
       return make_shared<Metric>(sts, 1);
     });

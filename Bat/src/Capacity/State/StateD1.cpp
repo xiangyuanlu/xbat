@@ -99,6 +99,38 @@ CapCheckStates StateD1::Do(){
     // }
     // std::this_thread::sleep_for(1000ms);
 
+    SPDLOG_INFO("+++ set charge out vol:{0}", v_bus + 1);
+    ret = dcm.SetChargeVolOut(v_bus + 1);
+    if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
+        SPDLOG_ERROR("------------------> D1 -> IDLE set charge out vol rsp null");
+        return ActionAfterFailure();
+    }
+
+
+    // std::this_thread::sleep_for(20000ms);
+    // do not sleep 20s one_time
+    for(int i=0; i<5;i++){
+        if(0 != abort_){
+            return AbortAction();
+        }
+
+        float current_ai = Tool::MeasureCurrentAi(gno);
+        float i_3 = group->GetGroupILoad();
+        if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
+            SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
+            return ActionAfterFailure();
+        }
+
+        bool ret_5 = dcm.QueryTemp();
+        if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
+            SPDLOG_ERROR("------------------> D1 -> IDLE  query temp rsp null");
+            return ActionAfterFailure();
+        }
+        float temp = dcm.GetMaxTemp();
+        SPDLOG_TRACE("after query temp :{0}", temp);
+        std::this_thread::sleep_for(4000ms);
+    }
+
     while (tm_emd -tm_start < 30){
         tm_emd = std::time(nullptr);
 
@@ -106,35 +138,7 @@ CapCheckStates StateD1::Do(){
             return AbortAction();
         }
 
-        SPDLOG_INFO("+++ set charge out vol:{0}", v_bus + 1);
-        bool ret = dcm.SetChargeVolOut(v_bus + 1);
-        if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
-            SPDLOG_ERROR("------------------> D1 -> IDLE set charge out vol rsp null");
-            return ActionAfterFailure();
-        }
-        // std::this_thread::sleep_for(20000ms);
-        // do not sleep 20s one_time
-        for(int i=0; i<5;i++){
-            if(0 != abort_){
-                return AbortAction();
-            }
 
-            float current_ai = Tool::MeasureCurrentAi(gno);
-            float i_3 = group->GetGroupILoad();
-            if((current_ai < gparam.dc_cur) && (fabs( current_ai) >= fabs(i_3))){
-                SPDLOG_ERROR("------------------> D1 -> IDLE power loss ai:{0} > i3:{1}", current_ai, i_3);
-                return ActionAfterFailure();
-            }
-
-            bool ret_5 = dcm.QueryTemp();
-            if(false == ret_5||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
-                SPDLOG_ERROR("------------------> D1 -> IDLE  query temp rsp null");
-                return ActionAfterFailure();
-            }
-            float temp = dcm.GetMaxTemp();
-            SPDLOG_TRACE("after query temp :{0}", temp);
-            std::this_thread::sleep_for(4000ms);
-        }
 
         ret = dcm.QueryVoltageInCharge();
         if(false == ret||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
@@ -191,7 +195,7 @@ CapCheckStates StateD1::Do(){
                 SPDLOG_ERROR("------------------> K1K2 -> IDLE set charge out i rsp null");
                 return ActionAfterFailure();
             }
-            std::this_thread::sleep_for(1000ms);
+            std::this_thread::sleep_for(2000ms);
         }else{
             break;
         }

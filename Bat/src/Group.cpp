@@ -1376,34 +1376,34 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     }
     
     // float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
-    float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
-    float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
-    int b_size = batterys_.size();
-    if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
-      // float v_level = groupVValue_ / b_size;
-      // float v_level_last = groupVValueLast_ / b_size;
-      // if ((v_level_last > v_top) &&(v_level < v_button)){
-      //       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
-      // }
+    // float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
+    // float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
+    // int b_size = batterys_.size();
+    // if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
+    //   // float v_level = groupVValue_ / b_size;
+    //   // float v_level_last = groupVValueLast_ / b_size;
+    //   // if ((v_level_last > v_top) &&(v_level < v_button)){
+    //   //       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
+    //   // }
 
-      float v_level = groupVValue_ / b_size;
-      float v_level_last = groupVValueLast_ / b_size;
-      if ( fabs(groupIValue_) < 5 && v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
-            SPDLOG_INFO("offline_catch v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
-            chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
-      }
-    }
+    //   float v_level = groupVValue_ / b_size;
+    //   float v_level_last = groupVValueLast_ / b_size;
+    //   if ( fabs(groupIValue_) < 5 && v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
+    //         SPDLOG_INFO("offline_catch v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
+    //         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
+    //   }
+    // }
   }else{
         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
   }
-  static int last_time = 0;
+  // static int last_time = 0;
   auto curTime = UtilTime::GetSystemTimeCount();
 
-  if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
-    groupVValueLast_ = groupVValue_;
-    last_time = curTime;
-    last_stat = chargeStatus_;
-  }
+  // if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
+  //   groupVValueLast_ = groupVValue_;
+  //   last_time = curTime;
+  //   last_stat = chargeStatus_;
+  // }
 
   //判断是否离线    groupVValue_  groupIValue_
         // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
