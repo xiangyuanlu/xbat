@@ -100,10 +100,11 @@ CapCheckStates StateChargeConstI::Do(){
         if(t_max > 85){
             dcm.CloseChargeOut();
             std::this_thread::sleep_for(1000ms);
-            continue;
-        }else{
-            dcm.OpenChargeOut();
+            return CapCheckStates::CAP_CHARGE;
         }
+        // }else{
+        //     dcm.OpenChargeOut();
+        // }
 
         ret = dcm.QueryChargeCurrentOut();
         if(false == ret ||  0 != AlarmManager::GetInstance().GetAlarmSize(ALARM_BAT_COMMUNICATION_EXCEPTION)){
