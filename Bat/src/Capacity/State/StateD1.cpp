@@ -85,8 +85,7 @@ CapCheckStates StateD1::Do(){
     if(0 != abort_){
         return AbortAction();
     }
-    time_t tm_start = time(NULL);
-    time_t tm_emd = tm_start;
+
     //30
     auto group = GroupManager::GetInstance().GetGroup(gno);
     auto gparam = group->GetGroupParam();
@@ -130,7 +129,8 @@ CapCheckStates StateD1::Do(){
         SPDLOG_TRACE("after query temp :{0}", temp);
         std::this_thread::sleep_for(4000ms);
     }
-
+    time_t tm_start = time(NULL);
+    time_t tm_emd = tm_start;
     while (tm_emd -tm_start < 30){
         tm_emd = std::time(nullptr);
 
