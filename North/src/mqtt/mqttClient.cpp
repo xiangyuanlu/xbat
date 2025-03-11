@@ -444,17 +444,38 @@ void MqttClient::on_message(const struct mosquitto_message* msg) {
         int size = points.setpoints().size();
         int rc = 0;
         auto& mm = MetricManager::GetInstance();
+        string switch_key = "";
+        string switch_val = "";
         for (int i = 0; i < size;i++){
             xbat::Setpoint pt = points.setpoints()[i];
             string rid = pt.name();
             string sv = pt.value();
+
+            if(string::npos != rid.find("3_1009_0") || string::npos != rid.find("3_2009_0")||
+               string::npos != rid.find("3_1010_0") || string::npos != rid.find("3_2010_0")){
+                switch_key = rid;
+                switch_val = sv;
+                SPDLOG_INFO("storage for last cap set metric id:{0}  value:{1}", rid,sv);
+                continue;
+            }
             SPDLOG_INFO("onmessage cap set metric id:{0}  value:{1}", rid,sv);
+
             rc = mm.SetMetric(rid, sv);
             auto rst = ptsRsp.add_results();
             rst->set_name(rid);
             xbat::Status *err = rst->mutable_error();
             err->set_code(0);
             rst->set_value(sv);
+        }
+        if("" != switch_key) {
+            SPDLOG_INFO("onmessage cap switch metric id:{0}  value:{1}", switch_key,switch_val);
+
+            int rc = mm.SetMetric(switch_key, switch_val);
+            auto rst = ptsRsp.add_results();
+            rst->set_name(switch_key);
+            xbat::Status *err = rst->mutable_error();
+            err->set_code(0);
+            rst->set_value(switch_val);
         }
         int size_s = ptsRsp.ByteSize();
         memset(buffer_, 0, 512 * 1024);
