@@ -20,14 +20,14 @@ if (WITH_STATIC_LIBRARIES)
 		${C_SRC}
 		${CPP_SRC}
 	)
+	target_include_directories(mosquittopp_static PUBLIC ".")
 	if (WITH_PIC)
 		set_target_properties(mosquittopp_static PROPERTIES
 			POSITION_INDEPENDENT_CODE 1
 		)
 	endif (WITH_PIC)
 
-	target_link_libraries(mosquittopp_static ${LIBRARIES})
-
+	target_link_libraries(mosquittopp_static libmosquitto_static ${LIBRARIES})
 	set_target_properties(mosquittopp_static PROPERTIES
 		OUTPUT_NAME mosquittopp_static
 		VERSION ${VERSION}
