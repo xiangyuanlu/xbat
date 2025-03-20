@@ -291,10 +291,11 @@ int Sensor::CaliR(float caliValue, bool isRestore) {
   if (isRestore) {
     rc = Restore(0x21);
     if (rc != 0) return -3;
+    // SetSleepStatus(SENSOR_AWAKEN);
     std::this_thread::sleep_for(3100ms);
   }
+  rc = MeasureR(true);
 
-  rc = MeasureRCal(true);
   if (rc != 0) return -4;
 
   if (rValue_ < ERROR_DATA_VALUE + 1) {
@@ -302,9 +303,10 @@ int Sensor::CaliR(float caliValue, bool isRestore) {
   }
 
   float factor = caliValue / (rValue_ * 0.01);
-  rc = Cali(0x21, 0, caliValue);
+  rc = Cali(0x21, caliValue, factor);
   if (rc != 0) return -6;
 
+  SetSleepStatus(SENSOR_AWAKEN);
   rValue_ = caliValue * 100;
   Invalidate();
   return 0;
@@ -380,6 +382,7 @@ int Sensor::RestoreR() {
   Restore(0x20);
   Restore(0x21);
   Restore(0x22);
+  SetSleepStatus(SENSOR_AWAKEN);
   return 0;
 }
 

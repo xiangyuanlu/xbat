@@ -970,7 +970,7 @@ void handleSensorCali(request& req, response& res) {
                     case 1:
                         rc = sensor->CaliR(caliValue);
                         if (rc == 0) {
-//                            std::this_thread::sleep_for(3100ms);
+                        //    std::this_thread::sleep_for(3100ms);
                             //sensor->MeasureR(true);
                             bit = 2;
                             rtValue = sensor->GetValueR();
