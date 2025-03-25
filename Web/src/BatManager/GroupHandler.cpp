@@ -1722,6 +1722,18 @@ void handleCaliFileImport(request& req, response& res) {
         }
     }
 
+    std::this_thread::sleep_for(1000ms);
+    for (auto &item : caliList) {
+        auto[cmd_type, caliValue, sensor, rc] = item;
+        if (rc != 0) continue;//恢复出厂设置失败的，则不进行校准
+        std::this_thread::sleep_for(10ms);
+        switch (cmd_type) {
+            case 0: sensor->MeasureV(true); break;
+            case 2: sensor->MeasureT(true); break;
+            default: break;
+        }
+    }
+
     for (int i=0; i<XBAT_MAX_GROUP_NUM; i++) {
         auto gPtr = groupMgr.GetGroup(i);
         if (gPtr && groupArr[i] == 1) {

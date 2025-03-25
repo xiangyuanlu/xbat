@@ -932,11 +932,13 @@ void handleSensorCali(request& req, response& res) {
                 if (sensor && sensor->GetGroup() == group) {
                     switch (cmd_type) {
                         case 0:
-                            rc = sensor->CaliV(caliValue); break;
+                            rc = sensor->CaliV(caliValue);
+                            break;
                         case 1:
                             rc = sensor->CaliR(caliValue); break;
                         case 2:
-                            rc = sensor->CaliT(caliValue); break;
+                            rc = sensor->CaliT(caliValue);
+                            break;
                         default:
                             rc = sensor->RestoreR(); break;
                     }
@@ -945,6 +947,24 @@ void handleSensorCali(request& req, response& res) {
                         caliNum++;
                     } else {
                         unCaliNum++;
+                    }
+                    std::this_thread::sleep_for(10ms);
+                }
+            }
+            //read v t after calc, so to update tvalue & vvalue
+            std::this_thread::sleep_for(1000ms);
+            for (int i = 1; i <= rNum; i++) {
+                auto sensor = xbus->GetSensor(i);
+                if (sensor && sensor->GetGroup() == group) {
+                    switch (cmd_type) {
+                        case 0:
+                            sensor->MeasureV(true);
+                            break;
+                        case 2:
+                            sensor->MeasureT(true);
+                            break;
+                        default:
+                            break;
                     }
                     std::this_thread::sleep_for(10ms);
                 }
