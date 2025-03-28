@@ -8,6 +8,24 @@
 using json = nlohmann::json;
 
 namespace Xbat {
+const int32_t STORE_FAC = 1000;
+//store to value* 1000
+typedef struct BATTERY_INFO_UNIT {
+  int32_t batIndex;
+  int32_t vValue;  //电压
+  int32_t rValue;  //内阻
+  int32_t tValue;  //温度
+  int32_t tRate;   //温度变化率
+  //计算值
+  int32_t vEquilibrium;  //电压均衡度
+  int32_t rEquilibrium;  //内阻均衡度
+  int32_t rRate;         //内阻变化率
+
+  int32_t remainVolume;        //剩余放电容量
+  int32_t remainTime;            //剩余放电时间
+  int32_t soh;                   //健康度
+}BatInfoUnit;
+
 class Battery : public Transfer::Transaction {
   friend class Group;
 
@@ -37,6 +55,7 @@ class Battery : public Transfer::Transaction {
   void SetRInit(float r, bool key = false);
   tuple<float, float, float> GetRInfo();
 
+  void InitValue(BatInfoUnit &binfo);
  private:
   void InitTelemetry();
   void AddTelemetry(string pid, string id, string name, string vtype, string unit,
@@ -80,7 +99,6 @@ class Battery : public Transfer::Transaction {
   bool r_equilibrium_too_large_ = false;  //电池均内阻衡度过大
   bool r_change_too_large_ = false;       // 内阻变化率过大
   bool t_change_too_large_ = false;       // 温度变化率过大
-
  private:
   weak_ptr<Sensor> sensor_;  //模块对象
 

@@ -73,6 +73,7 @@ public:
 
     int GetOnlineStatus();
     int GetRTestRet();
+    void InitBatData(float v, float t, float r, float tr);
 
 protected:
     int DO();

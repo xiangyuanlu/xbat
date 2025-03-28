@@ -127,13 +127,15 @@ int Battery::Invalidate(int mod) {
     }
     lastMeasureRTime_ = sensor->GetLastMsRTime();
   } else {
-    vValue_ = INIT_DATA_VALUE;
-    tValue_ = INIT_DATA_VALUE;
-    vEquilibrium_ = INIT_DATA_VALUE;
-    tRate_ = INIT_DATA_VALUE;
+    // vValue_ = INIT_DATA_VALUE;
+    // tValue_ = INIT_DATA_VALUE;
+    // vEquilibrium_ = INIT_DATA_VALUE;
+    // tRate_ = INIT_DATA_VALUE;
   }
   // SPDLOG_DEBUG("bat group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5}, rbase:{6}, rinit:{7}",
   //         group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_, fRBase_,fRInit_);
+  SPDLOG_DEBUG("battery_data group:{0} index:{1}, v:{2}, r:{3}, equ:{4}, rate:{5} mode:{6}",
+          group_, batIndex_, vValue_, rValue_, rEquilibrium_, rRate_, mod);
   //采集结果返回，所有的北向标量测点都会更新
   for (auto tele : mpTelemetry_) {
     std::shared_ptr<Metric> m = nullptr;
@@ -360,6 +362,33 @@ void Battery::AddTelemetry(string pid, string id, string name, string vtype, str
   auto telem = std::make_shared<Telemetry>(pid, id, name, vtype, unit, getter);
   mpTelemetry_[id] = telem;
   MetricManager::GetInstance().AddTelemetry(telem);
+}
+
+void Battery::InitValue(BatInfoUnit &binfo){
+
+  int32_t tmp_thres = ERROR_DATA_VALUE * STORE_FAC;
+  auto Legal = [&](int32_t tmp)->bool {
+    if(0 == tmp || tmp < tmp_thres){
+      return false;
+    }
+    return true;
+  };
+
+  auto sensor = GetSensor();
+  if (sensor) {
+    sensor->InitBatData((float)binfo.vValue / STORE_FAC, (float)binfo.tValue / STORE_FAC,
+            (float)binfo.rValue / STORE_FAC, (float)binfo.tRate / STORE_FAC);
+  }
+  if(true == Legal(binfo.vValue))           {vValue_ = (float)binfo.vValue / STORE_FAC;}
+  if(true == Legal(binfo.rValue))           {rValue_ = (float)binfo.rValue / STORE_FAC;}
+  if(true == Legal(binfo.tValue))           {tValue_ = (float)binfo.tValue / STORE_FAC;}
+  if(true == Legal(binfo.tRate))            {tRate_ = (float)binfo.tRate / STORE_FAC;}
+  if(true == Legal(binfo.vEquilibrium))     {vEquilibrium_ = (float)binfo.vEquilibrium / STORE_FAC;}
+  if(true == Legal(binfo.rEquilibrium))     {rEquilibrium_ = (float)binfo.rEquilibrium / STORE_FAC;}
+  if(true == Legal(binfo.rRate))            {rRate_ = (float)binfo.rRate / STORE_FAC;}
+  if(true == Legal(binfo.remainVolume))     {remainVolume_ = (float)binfo.remainVolume / STORE_FAC;}
+  if(true == Legal(binfo.remainTime))       {remainTime_ = (float)binfo.remainTime / STORE_FAC;}
+  if(true == Legal(binfo.soh))              {soh_ = (float)binfo.soh / STORE_FAC;}
 }
 
 }  // namespace Xbat

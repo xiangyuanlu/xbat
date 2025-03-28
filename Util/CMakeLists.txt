@@ -25,6 +25,8 @@ target_sources(${TARGET_NAME} PRIVATE
         "src/SslTools.cpp"
         "src/Shell.cpp"
         "src/SocketCan.cpp"
+        "src/xshm.cpp"
+        "src/shm_implement.cpp"
         )
 
 target_compile_features(${TARGET_NAME} PUBLIC cxx_std_17)

@@ -27,6 +27,7 @@ using defer = std::shared_ptr<void>;
 namespace Xbat {
 
 Group::Group(int index) : groupIndex_(index) {
+  InitShm();
   groupIValue_ = INIT_DATA_VALUE;
   groupVValue_ = INIT_DATA_VALUE;
   groupVValueLast_ = INIT_DATA_VALUE;
@@ -62,7 +63,7 @@ Group::Group(int index) : groupIndex_(index) {
                                                    valuePushMax_, allVolume, allTime, rInit);
     batterys_.push_back(bat);
   }
-
+  ReadShm();
   // readd and init group i (i sensor)
   int iNum = config.GetGroupISensorNum(groupIndex_);
   for (int i = 0; i < iNum; i++) {
@@ -728,7 +729,7 @@ void Group::Start() {
       int port = std::get<0>(item);
       int addr = std::get<1>(item);
       std::get<2>(item) = GetSensor(port, addr);
-    }
+  }
   }
 
   for (auto& item : vSensors_) {
@@ -1723,6 +1724,7 @@ void Group::AverageCalLoop() {
     CheckAlarmByThreshold();
     CollectLimit();
     Invalidate(0);
+    RefreshShm();
     //        long te = UtilTime::GetMillisecond();
     //        cout<<"ustime:"<<te - ts<<endl;
   }
@@ -2079,6 +2081,176 @@ tuple<float, float, float, float, float, float, float, float, float, float> Grou
   return {groupInfo_.std_cap, i_legal, v_legal, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level,
           groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
   // return {groupInfo_.std_cap, groupIValue_, groupVValue_, groupLimit_.v_min, groupLimit_.t_max, groupLimit_.v_level, groupLimit_.t_level, groupLimit_.r_rate_max, groupLimit_.t_min, groupLimit_.r_max};
+}
+
+void Group::InitShm(){
+  mSnapshot_ = GetShm("group_shm");
+  if(nullptr == mSnapshot_){
+    SPDLOG_ERROR("share memory get failed");
+    return;
+  }
+
+  mSnapshot_->SetOption("/dev/shm/", 1, SHM_BUF_DEFAULT_SIZE);
+  if (mSnapshot_->Open() < 0) {
+    SPDLOG_ERROR("InitShm open failed");
+    return;
+  }
+  SPDLOG_INFO("InitShm open success");
+}
+
+static uint32_t loopcount = 0;
+void Group::RefreshShm(){
+  loopcount ++;
+  if (loopcount > INT32_MAX){
+    loopcount = 0;
+  }
+  if(loopcount % 50 != 0){
+    return;
+  }
+  // SPDLOG_TRACE("------------in refresh shm gi:{0}  gv:{1}", groupIValue_, groupVValue_);
+  if(nullptr == mSnapshot_){
+    SPDLOG_ERROR("RefreshShm failed, mSnapshot_ is null");
+    return;
+  }
+  memset(buffer_, 0, SNAPSHORT_SIZE_GROUP);
+  int pos = 0;
+  int32_t tmp = groupIValue_ * STORE_FAC;
+  memcpy(buffer_ + pos, &tmp, 4);
+  pos += 4;
+  tmp = groupVValue_ * STORE_FAC;
+  memcpy(buffer_ + pos, &tmp, 4);
+  pos += 4;
+  tmp = remainVolume_ * STORE_FAC;
+  memcpy(buffer_ + pos, &tmp, 4);
+  pos += 4;
+  tmp = remainTime_ * STORE_FAC;
+  memcpy(buffer_ + pos, &tmp, 4);
+  pos += 4;
+  int bcount = batterys_.size();
+  memcpy(buffer_ + pos, &bcount, 4);
+  pos += 4;
+
+  // SPDLOG_TRACE("Refresh group data end pos:{0} bcount:{1}", pos, bcount);
+  BatInfoUnit batSnap;
+  memset(&batSnap, 0, sizeof(BatInfoUnit));
+  bcount = 0;
+  for (auto bat : batterys_) {
+    if(nullptr == bat){
+      SPDLOG_ERROR("Refresh shm failed because bat nullptr");
+      return;
+    }
+    batSnap.batIndex = bat->batIndex_;
+    batSnap.vValue = bat->vValue_ * STORE_FAC;
+    batSnap.rValue = bat->rValue_* STORE_FAC;
+    batSnap.tValue = bat->tValue_* STORE_FAC;
+    batSnap.tRate = bat->tRate_* STORE_FAC;
+    batSnap.vEquilibrium = bat->vEquilibrium_* STORE_FAC;
+    batSnap.rEquilibrium = bat->rEquilibrium_* STORE_FAC;
+    batSnap.rRate = bat->rRate_* STORE_FAC;
+    batSnap.remainVolume = bat->remainVolume_* STORE_FAC;
+    batSnap.remainTime = bat->remainTime_* STORE_FAC;
+    batSnap.soh = bat->soh_* STORE_FAC;
+    memcpy(buffer_ + pos, &batSnap, sizeof(BatInfoUnit));
+
+    bcount +=1;
+    pos += bcount * sizeof(BatInfoUnit);
+
+    // SPDLOG_TRACE("------>shm refresh idx:{0} v:{1} r:{2} t:{3} group:{4} batIndex:{5} pos:{6}",
+    // bat->batIndex_, bat->vValue_, bat->rValue_, bat->tValue_, groupIndex_, bat->batIndex_, pos);
+  }
+
+  int32_t offset = groupIndex_ * SNAPSHORT_SIZE_GROUP;
+  // SPDLOG_TRACE("Refresh data offset:{0}  pos:{1}", offset, pos);
+  if(nullptr != mSnapshot_){
+    mSnapshot_->Clear(offset, pos);
+    int ret = mSnapshot_->Push(buffer_ , offset, pos);
+    if(0!=ret){
+      SPDLOG_TRACE("Refresh data push error ret:{0}", ret);
+    }
+  }
+}
+
+void Group::ReadShm(){
+  if(nullptr == mSnapshot_){
+    SPDLOG_ERROR("ReadShm failed, mSnapshot_ is null");
+    return;
+  }
+  memset(buffer_, 0, SNAPSHORT_SIZE_GROUP);
+  int32_t offset = groupIndex_ * SNAPSHORT_SIZE_GROUP;
+  int32_t size = 0;
+  // SPDLOG_TRACE("<------ in readshm before pop group:{0}", groupIndex_);
+  int ret = mSnapshot_->Pop(buffer_ , offset, size);
+  // SPDLOG_TRACE("<------ in readshm pop ret:{0} size:{1}", ret, size);
+  if(ret < 0){
+    SPDLOG_ERROR("Read shm failed, shm pop return:{0}", ret);
+    return;
+  }
+  int pos = 0;
+  int32_t tmp = 0;
+  int32_t tmp_thres = ERROR_DATA_VALUE * STORE_FAC;
+  auto Legal = [&]()->bool {
+    if(0 == tmp || tmp < tmp_thres){
+      return false;
+    }
+    return true;
+  };
+
+  memcpy(&tmp, buffer_+ pos, 4);
+  // SPDLOG_TRACE("<------ read gi tmp:{0}", tmp);
+  if(true == Legal()){
+    groupIValue_ = (float)tmp / STORE_FAC;
+  }
+
+  pos += 4;
+  memcpy(&tmp, buffer_+ pos, 4);
+  // SPDLOG_TRACE("<------ read gv tmp:{0}", tmp);
+  if(true == Legal()){
+    groupVValue_ = (float)tmp / STORE_FAC;
+  }
+
+  pos += 4;
+  memcpy(&tmp, buffer_+ pos, 4);
+  if(true == Legal()){
+    remainVolume_ = tmp / STORE_FAC;
+  }
+
+  pos += 4;
+  memcpy(&tmp, buffer_+ pos, 4);
+  if(true == Legal()){
+    remainTime_ = tmp / STORE_FAC;
+  }
+
+  pos += 4;
+  memcpy(&tmp, buffer_+ pos, 4);
+  int bcount = tmp;
+
+  BatInfoUnit batSnap;
+  pos += 4;
+  // SPDLOG_TRACE("<------ shm read bat pos:{0} bcount:{1}", pos, bcount);
+  for(int i=0; i< bcount; i++){
+    pos += i*sizeof(BatInfoUnit);
+    memset(&batSnap, 0, sizeof(BatInfoUnit));
+    memcpy(&batSnap, buffer_+pos, sizeof(BatInfoUnit));
+    // SPDLOG_TRACE("<------ shm read bat in for pos:{0} batidx:{1}", pos, batSnap.batIndex);
+    auto bat = GetBattery(batSnap.batIndex);
+    if(nullptr == bat){
+      SPDLOG_ERROR("Read shm find bat failed, this shm will be droped, batidx:{0}", batSnap.batIndex);
+      return;
+    }
+    bat->InitValue(batSnap);
+    // SPDLOG_TRACE("<------ shm read idx:{0} v:{1} r:{2} t:{3} group:{4}", batSnap.batIndex, batSnap.vValue, batSnap.rValue, batSnap.tValue, groupIndex_);
+  }
+
+//code blew for test
+  // SPDLOG_TRACE("+++++++++ after init gno:{0} gi:{1} gv:{2} rv:{3} rt:{4}",  groupIndex_, groupIValue_, groupVValue_,remainVolume_, remainTime_);
+  // for(int i=0; i< bcount; i++){
+  //   auto bat = GetBattery(i+1);
+  //   if(nullptr == bat){
+  //     SPDLOG_ERROR("Read shm find bat failed, this shm will be droped, batidx:{0}", batSnap.batIndex);
+  //     return;
+  //   }
+  //   SPDLOG_TRACE("after init bat:{0} v:{1} r:{2} tv:{3} tr:{4}",  i+1, bat->vValue_, bat->rValue_, bat->tValue_, bat->tRate_);
+  //  }
 }
 
 }  // namespace Xbat

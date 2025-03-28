@@ -3,6 +3,7 @@
 #include <Battery.h>
 #include <ConfigGroup.h>
 #include <ConfigSOC.h>
+#include <xshm.h>
 
 #include <list>
 #include <tuple>
@@ -24,6 +25,8 @@ public:
 
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 
+// enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE };
+const int SNAPSHORT_SIZE_GROUP = 10 * 1024;
 class Group : public Transfer::Transaction {
  public:
   Group(int index);
@@ -110,6 +113,10 @@ class Group : public Transfer::Transaction {
   void GetBatAllVolumeAndTime();  //计算所有蓄电池总放电容量及总放电时间
   void UpdateRemainVolume();      //更新剩余电量和剩余时间
 
+  void InitShm();
+  void RefreshShm();
+  void ReadShm();
+
   bool groupRun_;       //组运行状态
   int RunThreadNum_;    //运行线程数
   int groupIndex_;      //组编号
@@ -151,6 +158,8 @@ class Group : public Transfer::Transaction {
   shared_ptr<Config::ConfigSOC> soc_;
   int startBat;
   int collectRSuccessCount_;  //内阻测试成功个数
-//初始化全部内阻、电流、电压模块，
+  IShm* mSnapshot_;
+  char buffer_[SNAPSHORT_SIZE_GROUP];
 };
+//初始化全部内阻、电流、电压模块，
 }

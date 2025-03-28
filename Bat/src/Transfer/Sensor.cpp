@@ -856,5 +856,18 @@ int Sensor::GetRTestRet(){
   return rTestRet_ ;
 }
 
+void Sensor::InitBatData(float v, float t, float r, float tcr){
+  vValue_ = v* 100;
+  auto xbus = GetXbus();
+  if (nullptr != xbus){
+    if (xbus->GetProtocol() >= SensorVersion::V_3_0) {  // V3.0
+      vValue_ = v* 1000;
+    }
+  }
+  rValue_ = r * 100;
+  tValue_ = t * 10;
+  tChangeRate_ = tcr * 100;
+}
+
 }  // namespace Transfer
 }  // namespace Xbat
