@@ -79,6 +79,23 @@ ModbusService::ModbusService(int addr, std::string com, int baudrate, std::strin
 ModbusService::~ModbusService() {}
 
 int ModbusService::Start() {
+  tuple<float, float, float, int, int, bool, float> mData;
+  tuple<float, int, int> rData;
+  tuple<float, float, float, float> cData;
+
+  for (int batIdx = 0; batIdx < 2; batIdx++) {
+    auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
+    if (bat) {
+      mData = bat->GetMeasureData();
+      rData = bat->GetRemainData();
+      cData = bat->GetCalcData();
+      SPDLOG_DEBUG("shm_test  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
+                             std::get<1>(mData), std::get<2>(mData));
+      SPDLOG_DEBUG("shm_test  bat_index:{0}  rv:{1}  rt:{2}  soh:{3}  vEq:{4}  rRate:{5}  rEq:{6}",
+                      batIdx, std::get<0>(rData),std::get<1>(rData), std::get<2>(rData), std::get<0>(cData), std::get<2>(cData), std::get<3>(cData));
+      }
+  }
+
   SPDLOG_INFO("{0} Start", protocol_.c_str());
   InitMobusRegister();
   if (protocol_ == N_Modbus_TCP) {
