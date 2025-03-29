@@ -160,6 +160,7 @@ class Group : public Transfer::Transaction {
   int collectRSuccessCount_;  //内阻测试成功个数
   IShm* mSnapshot_;
   char buffer_[SNAPSHORT_SIZE_GROUP];
+  uint32_t loopcount = 0;
 };
 //初始化全部内阻、电流、电压模块，
 }

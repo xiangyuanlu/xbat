@@ -372,8 +372,9 @@ int ShareMemory::Pop(char *data, int offset, int &size){
 
   uint32_t dataLen = *(uint32_t *)(m_pShmAddr + offset);
   uint32_t dataCRC = *(uint32_t *)(m_pShmAddr + offset + 4);
-  char *body = m_pShmAddr + 8;
+  char *body = m_pShmAddr + offset + 8;
   uint32_t crc = crc16((uint8_t *)body, dataLen);
+
   if (crc != dataCRC) {
     return -2;
   }

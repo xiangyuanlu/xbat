@@ -2098,7 +2098,6 @@ void Group::InitShm(){
   SPDLOG_INFO("InitShm open success");
 }
 
-static uint32_t loopcount = 0;
 void Group::RefreshShm(){
   loopcount ++;
   if (loopcount > INT32_MAX){
@@ -2107,7 +2106,7 @@ void Group::RefreshShm(){
   if(loopcount % 50 != 0){
     return;
   }
-  // SPDLOG_TRACE("------------in refresh shm gi:{0}  gv:{1}", groupIValue_, groupVValue_);
+  // SPDLOG_TRACE("------------02 in refresh shm groupIndex_:{0}  gi:{1}  gv:{2} ", groupIndex_, groupIValue_, groupVValue_);
   if(nullptr == mSnapshot_){
     SPDLOG_ERROR("RefreshShm failed, mSnapshot_ is null");
     return;
@@ -2180,7 +2179,7 @@ void Group::ReadShm(){
   int32_t size = 0;
   // SPDLOG_TRACE("<------ in readshm before pop group:{0}", groupIndex_);
   int ret = mSnapshot_->Pop(buffer_ , offset, size);
-  // SPDLOG_TRACE("<------ in readshm pop ret:{0} size:{1}", ret, size);
+  // SPDLOG_TRACE("<------ in readshm pop ret:{0} size:{1}  offset:{2}", ret, size, offset);
   if(ret < 0){
     SPDLOG_ERROR("Read shm failed, shm pop return:{0}", ret);
     return;
