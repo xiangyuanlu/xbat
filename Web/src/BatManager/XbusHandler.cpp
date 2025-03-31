@@ -933,11 +933,15 @@ void handleSensorCali(request& req, response& res) {
                     switch (cmd_type) {
                         case 0:
                             rc = sensor->CaliV(caliValue);
+                            bit = 3;
                             break;
                         case 1:
-                            rc = sensor->CaliR(caliValue); break;
+                            rc = sensor->CaliR(caliValue);
+                            bit = 2;
+                            break;
                         case 2:
                             rc = sensor->CaliT(caliValue);
+                            bit = 1;
                             break;
                         default:
                             rc = sensor->RestoreR(); break;
@@ -1060,6 +1064,7 @@ void handleSensorCali(request& req, response& res) {
     if (addr == 0 && sensor_type == 0) {//校准全部内阻模块
         jsData["cali"] = caliNum;
         jsData["n_cali"] = unCaliNum;
+        jsData["value"] = Util::UtilString::FloatToString(caliValue, bit);
     } else {
         jsData["value"] = Util::UtilString::FloatToString(rtValue, bit);
     }
