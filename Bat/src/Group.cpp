@@ -2103,7 +2103,7 @@ void Group::RefreshShm(){
   if (loopcount > INT32_MAX){
     loopcount = 0;
   }
-  if(loopcount % 50 != 0){
+  if(loopcount % 600 != 0){     //120s one time
     return;
   }
   // SPDLOG_TRACE("------------02 in refresh shm groupIndex_:{0}  gi:{1}  gv:{2} ", groupIndex_, groupIValue_, groupVValue_);
@@ -2129,7 +2129,7 @@ void Group::RefreshShm(){
   memcpy(buffer_ + pos, &bcount, 4);
   pos += 4;
 
-  // SPDLOG_TRACE("Refresh group data end pos:{0} bcount:{1}", pos, bcount);
+  SPDLOG_TRACE("shm_refresh group data end groupIndex_:{0} pos:{1} bcount:{2}  bsize:{3}",groupIndex_, pos, bcount, sizeof(BatInfoUnit));
   BatInfoUnit batSnap;
   memset(&batSnap, 0, sizeof(BatInfoUnit));
   bcount = 0;
@@ -2152,14 +2152,13 @@ void Group::RefreshShm(){
     memcpy(buffer_ + pos, &batSnap, sizeof(BatInfoUnit));
 
     bcount +=1;
-    pos += bcount * sizeof(BatInfoUnit);
-
-    // SPDLOG_TRACE("------>shm refresh idx:{0} v:{1} r:{2} t:{3} group:{4} batIndex:{5} pos:{6}",
-    // bat->batIndex_, bat->vValue_, bat->rValue_, bat->tValue_, groupIndex_, bat->batIndex_, pos);
+    SPDLOG_TRACE("------> shm_refresh groupIndex_:{0} bidx:{1} v:{2} r:{3} t:{4}  batIndex:{5} pos:{6}",
+    groupIndex_,bat->batIndex_, bat->vValue_, bat->rValue_, bat->tValue_, bat->batIndex_, pos);
+    pos +=  sizeof(BatInfoUnit);
   }
 
   int32_t offset = groupIndex_ * SNAPSHORT_SIZE_GROUP;
-  // SPDLOG_TRACE("Refresh data offset:{0}  pos:{1}", offset, pos);
+  SPDLOG_TRACE("shm_refresh data offset:{0}  pos:{1}", offset, pos);
   if(nullptr != mSnapshot_){
     mSnapshot_->Clear(offset, pos);
     int ret = mSnapshot_->Push(buffer_ , offset, pos);
@@ -2225,9 +2224,9 @@ void Group::ReadShm(){
 
   BatInfoUnit batSnap;
   pos += 4;
-  // SPDLOG_TRACE("<------ shm read bat pos:{0} bcount:{1}", pos, bcount);
+
+  SPDLOG_TRACE("<------ shm_read groupIndex_:{0} pos:{1} bcount:{2}",groupIndex_, pos, bcount);
   for(int i=0; i< bcount; i++){
-    pos += i*sizeof(BatInfoUnit);
     memset(&batSnap, 0, sizeof(BatInfoUnit));
     memcpy(&batSnap, buffer_+pos, sizeof(BatInfoUnit));
     // SPDLOG_TRACE("<------ shm read bat in for pos:{0} batidx:{1}", pos, batSnap.batIndex);
@@ -2237,7 +2236,10 @@ void Group::ReadShm(){
       return;
     }
     bat->InitValue(batSnap);
-    // SPDLOG_TRACE("<------ shm read idx:{0} v:{1} r:{2} t:{3} group:{4}", batSnap.batIndex, batSnap.vValue, batSnap.rValue, batSnap.tValue, groupIndex_);
+    SPDLOG_TRACE("<------ shm_read groupIndex_:{0} idx:{1} v:{2} r:{3} t:{4} ",
+      groupIndex_, batSnap.batIndex, batSnap.vValue, batSnap.rValue, batSnap.tValue);
+
+    pos += sizeof(BatInfoUnit);
   }
 
 //code blew for test
