@@ -350,7 +350,7 @@ int ConfigGroup::AddGroupBattery(int groupId, int port, int addr) {
   toml::table bat;
   bat.insert_or_assign("port", port);
   bat.insert_or_assign("addr", addr);
-  bat.insert_or_assign("r_value", 0.0f);
+  bat.insert_or_assign("r_value", -99999.0f);
   bat.insert_or_assign("r_init", 0.0f);
   bat.is_inline(true);
 
