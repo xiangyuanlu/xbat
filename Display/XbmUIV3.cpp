@@ -2187,6 +2187,8 @@ void XbmUIV3::runLoop()
                     default:
                     break;
                 }
+                }else{
+                    str1 += monitor;
                 }
             }
             this->lbSystem->SetItem(0, (char*)str1.c_str());
