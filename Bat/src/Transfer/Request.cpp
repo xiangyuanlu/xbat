@@ -163,6 +163,10 @@ Request::~Request() {
 }
 
 int Request::Address() {
+    if(0x35 == frm_[3]) {
+        return frm_[3];
+    }
+
     int req_addr = frm_[1];
     req_addr = (req_addr << 8) | frm_[2];
     if(0x80 == frm_[2]) {   // group i module, response no cmd
