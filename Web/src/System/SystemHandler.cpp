@@ -401,7 +401,7 @@ void handleOperation(request& req, response& res) {
         system(string("rm -rf " + filePath).c_str());
         filePath = ConfigSystem::GetInstance().GetRTestRecordFilePath();
         system(string("rm -rf " + filePath).c_str());
-
+        Network::ResetNetWork();
       SPDLOG_INFO("start restore");
       if(0 == access("/proc/net/can",F_OK)){
         system("sudo reboot");
