@@ -379,7 +379,8 @@ std::tuple<std::string, std::string> AlarmInfo::GetAlarmModuleAndMsg() {
       break;
       /*---以下属于系统类告警----*/
     case ALARM_T_ENV_TOO_LARGE:
-      sContent = to_string(sIndex_) + language.Get("ENV_TEMP_H");
+      // sContent = to_string(sIndex_) + language.Get("ENV_TEMP_H");
+      sContent = language.Get("ENV_TEMP_H");
       break;
     case ALARM_T_ENV_TOO_SMALL:
       sContent = language.Get("ENV_TEMP_L");
@@ -432,7 +433,8 @@ std::string AlarmInfo::GetName(const std::string &lg) {
 
   if (alarmType_ == ALARM_T_ENV_TOO_LARGE || alarmType_ == ALARM_T_ENV_TOO_SMALL) {
     // name = "环境温度-" + to_string(addr_);
-    name = language.Get(lg,"ENV_TEMP") + "-TRIGGER_V_COLON" + to_string(addr_);
+    // name = language.Get(lg,"ENV_TEMP") + "-TRIGGER_V_COLON" + to_string(addr_);
+    name = language.Get(lg,"ENV_TEMP") + to_string(addr_);
   } else if (alarmType_ == ALARM_PORT_COMMUNICATION_EXCEPTION) {
     name = "XBUS" + to_string(port_ + 1);
   }
@@ -775,9 +777,8 @@ void AlarmManager::GetRealTimeAlarm(
   std::unique_lock<mutex> lk(mtxRealAlarm_);
   realAlarmList_.sort(sortAlarmTime);
   for (auto alarm : realAlarmList_) {
-    if (group == XBAT_MAX_GROUP_NUM ||
-        group == alarm->group_) {  // 16:查询所有组、环境告警、端口通讯故障告警
-                                   // 0~15：查询单个组
+    // if (group == XBAT_MAX_GROUP_NUM || group == alarm->group_) {
+    if ( group == alarm->group_) {
       alarmList.push_back(alarm);
     }
   }
