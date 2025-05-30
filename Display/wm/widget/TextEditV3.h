@@ -47,6 +47,7 @@ public:
 
     void ClearText();
     std::string GetText();
+    void ResetXY();
 };
 
 } // namespace widget

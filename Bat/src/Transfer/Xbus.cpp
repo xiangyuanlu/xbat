@@ -510,7 +510,7 @@ void Xbus::recvLoop() {
           req_addr = (req_addr << 8) | frm[3];
           if(0x30 == frm[3] || 0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr, 0x35 double channle i mode
             req_addr = frm[3];
-          }else if(0x80 == frm[2]){   //i mod rsp no cmd
+          }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
             req_addr = frm[1];
             req_addr = (req_addr << 8) | frm[2];          
           }
@@ -566,7 +566,7 @@ void Xbus::recvLoop() {
           req_addr = (req_addr << 8) | frm[3];
           if(0x30 == frm[3] ||0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr
             req_addr = frm[3];
-          }else if(0x80 == frm[2]){   //i mod rsp no cmd
+          }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
             req_addr = frm[1];
             req_addr = (req_addr << 8) | frm[2];          
           }
