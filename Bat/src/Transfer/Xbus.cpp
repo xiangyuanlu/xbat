@@ -304,7 +304,7 @@ int Xbus::setReq(int addr, shared_ptr<Request> reqNew) {
   std::unique_lock<mutex> lk(mtxAllReqs_);
   reqs_[addr] = nullptr;
   reqs_[addr] = reqNew;
-  SPDLOG_TRACE("int set req addr:{0}", addr);
+  // SPDLOG_TRACE("int set req addr:{0}", addr);
   return 0;
 }
 
@@ -328,7 +328,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
-  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
+  // SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
   setReq(req->Address(), req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   shared_ptr<Response> resp = nullptr;
@@ -349,7 +349,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
   }
 
   serialPort_->Write(req->frm_, req->frmLen_);
-  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
+  // SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
   setReq(req->Address(), req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   auto resp = req->Wait(TIMEOUT_1K);
@@ -369,7 +369,7 @@ shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
     addr = rAddr > iAddr ? rAddr : iAddr;
   }
   setReq(req->Address(), req);
-  SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
+  // SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
   return req;
 }
@@ -515,7 +515,7 @@ void Xbus::recvLoop() {
             req_addr = (req_addr << 8) | frm[2];          
           }
 
-          SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+          // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
           // auto req0 = getReq(req_addr);
           // if (req0 != nullptr) {
           //   setReq(req_addr, nullptr);
@@ -580,7 +580,7 @@ void Xbus::recvLoop() {
           //   isAck = true;
           // }
 
-          SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+          // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
           auto req = getReq(req_addr);
           if (req != nullptr) {
             req->Ack(frm, frmLen);
@@ -635,7 +635,7 @@ void Xbus::workLoop() {
       }
       serialPort_->Write(reqRealtime_->frm_, reqRealtime_->frmLen_);
       setReq(reqRealtime_->Address(), reqRealtime_);
-      SPDLOG_TRACE("------> saveReq add:{0}", reqRealtime_->Address());
+      // SPDLOG_TRACE("------> saveReq add:{0}", reqRealtime_->Address());
 //            SetRecData((unsigned char*)reqRealtime_->frm_, reqRealtime_->frmLen_);
 
       reqRealtime_->Wait(tWait);
@@ -673,7 +673,7 @@ void Xbus::workLoop() {
       if (rSensorNum_ == 0) {
           std::this_thread::sleep_for(100ms);
       } else {
-          std::this_thread::sleep_for(10ms);
+          std::this_thread::sleep_for(50ms);
       }
   }
 }
