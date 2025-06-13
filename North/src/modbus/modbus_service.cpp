@@ -573,6 +573,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             } else {  //查找对应测点值
               auto mt = mMng.GetMetric(mp->second.resource_id);
               if (mt) {
+                // SPDLOG_TRACE("modbus_rtu_test reg:{0}  res_id:{1}  val:{2}   type:{3}", i, mp->second.resource_id, mt->ValueTxt(), mp->second.type);
                 if (E_FLOAT_L == mp->second.type) {
                   addRespFloatData(mt->ValueFloat(), i, E_FLOAT_L);
                 }else if (E_FLOAT_H == mp->second.type) {
