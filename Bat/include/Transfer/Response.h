@@ -28,6 +28,8 @@ public:
 
     bool OK();
 
+    int GetLen();
+
 private:
     char *frame_;
     int length_;

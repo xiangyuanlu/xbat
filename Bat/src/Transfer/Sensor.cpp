@@ -30,6 +30,8 @@ Sensor::Sensor(int port, int addr) : port_(port), addr_(addr) {
   alarmLigthTime_ = UtilTime::GetSystemTimeCount();
 
   errorCount_ = 0;
+  vMeasureValue_ = INIT_DATA_VALUE;
+  tMeasureValue_ = INIT_DATA_VALUE;
 }
 
 Sensor::~Sensor() {}
@@ -193,19 +195,18 @@ int Sensor::MeasureVandT() {
     cmd = 0x19;
   }
   auto resp = xbus->Query(addr_, cmd);
-  if (resp != nullptr) {
-    vValue_ = resp->GetUint16(0);
-    tValue_ = resp->GetInt16(1);
+  if (resp != nullptr && resp->GetLen() > 9) {
+    // vValue_ = resp->GetUint16(0);
+    // tValue_ = resp->GetInt16(1);
+    vMeasureValue_ = resp->GetUint16(0);
+    tMeasureValue_ = resp->GetInt16(1);
     if (cmd == 0x19) { // 0x19命令才会有温度变化率
       tChangeRate_ = resp->GetInt16(2);
     } else {
 	  tChangeRate_ = INIT_DATA_VALUE;
 	}
   } else {
-    SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp is null", port_, addr_);
-    vValue_ = ERROR_DATA_VALUE;
-    tValue_ = ERROR_DATA_VALUE;
-    tChangeRate_ = ERROR_DATA_VALUE;
+    SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp parse failed", port_, addr_);
     return -2;
   }
   return 0;
@@ -820,9 +821,19 @@ updateData_ = false;
       } else {
         while (cnt++ < tryCnt) {
           //检查范围,在tryCnt范围内,剔除跳变的数据点,要考虑放大系数.电压范围为(0.5std, 1.5std),温度范围(0,60)
-          if ((MeasureVandT() == 0) &&
-              ( (500*std_v < vValue_) && (vValue_ < 1500*std_v)) &&
-              ( (0 < tValue_)&& (tValue_ < 800))) break;
+          if ((MeasureVandT() == 0) && (500*std_v < vMeasureValue_) && (vMeasureValue_ < 1500*std_v)
+              && (0 < tMeasureValue_) && (tMeasureValue_ < 800)){
+                tValue_ = tMeasureValue_;
+                vValue_ = vMeasureValue_;
+            break;
+          }else{
+              std::this_thread::sleep_for(2000ms);
+              if(cnt == tryCnt -1){
+                SPDLOG_DEBUG("MeasureVandT  port:{0} addr:{1} group:{2} Failed", port_, addr_, group_);
+                tValue_ = ERROR_DATA_VALUE;
+                vValue_ = ERROR_DATA_VALUE;
+              }
+          }
         }
       }
     }

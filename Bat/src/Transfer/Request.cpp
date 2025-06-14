@@ -168,12 +168,17 @@ int Request::Address() {
     }
 
     int req_addr = frm_[1];
-    req_addr = (req_addr << 8) | frm_[2];
-    if(0x80 == frm_[2] || 0x90 == frm_[2]) {   // group i module, response no cmd
+    if(0xFE == frm_[1] || 0xFD == frm_[1]){
+        req_addr = (req_addr << 8) | frm_[0];
         return req_addr;
     }
-    req_addr = (req_addr << 8) | frm_[3];
-
+    else{
+        req_addr = (req_addr << 8) | frm_[2];
+        if(0x80 == frm_[2] || 0x90 == frm_[2]) {   // group i module, response no cmd
+            return req_addr;
+        }
+        req_addr = (req_addr << 8) | frm_[3];
+    }
     return req_addr;
 }
 

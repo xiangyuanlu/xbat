@@ -90,5 +90,11 @@ int Response::GetBit(int index) {
 
     return (frame_[3 + byteIndex] >> (bitIndex)) & 0x01;
 }
+
+
+int Response::GetLen(){
+    return length_;
+}
+
 }  // namespace transfer
 }  // namespace biz

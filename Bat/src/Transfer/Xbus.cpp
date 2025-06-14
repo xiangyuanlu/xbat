@@ -440,96 +440,195 @@ shared_ptr<Request> Xbus::QueryAsync(int addr, int cmd, int caliPoint, float fac
   return nullptr;
 }
 
+// void Xbus::recvLoop() {
+//   char buffer[128];
+//   char frm[256];
+//   int frmLen = 0;
+//   int length = 0;
+
+//   auto f_trace_pkg = [&](){
+//     std::array<char, 256> rh;
+//     rh.fill(0);
+//     std::memcpy(rh.data(), frm, frmLen);
+//     if(spdlog::default_logger()->level() <= spdlog::level::trace){
+//         SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+//                     spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+//     }else if (spdlog::default_logger()->level() == spdlog::level::debug){
+//         SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
+//                     spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+//     }
+//   };
+
+//   auto f_trace_buffer = [&](){
+//     // if(length > 0){
+//     //   std::array<char, 256> rh;
+//     //   rh.fill(0);
+//     //   std::memcpy(rh.data(), buffer, length);
+
+//     //   std::array<char, 256> rhf;
+//     //   rhf.fill(0);
+//     //   std::memcpy(rhf.data(), frm, frmLen);
+//     //   if(spdlog::default_logger()->level() <= spdlog::level::trace){
+//     //       SPDLOG_TRACE("XBUS{0} port rec bufer length:{1}  bufer:{2:n}", portIndex_ + 1,length,
+//     //                   spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
+//     //       SPDLOG_TRACE("XBUS{0} port rec frame frmLen:{1}  frmme:{2:n}", portIndex_ + 1,frmLen,
+//     //                   spdlog::to_hex(std::begin(rhf), std::begin(rhf) + frmLen));
+//     //   }
+//     // }
+//   };
+
+//   while (true) {
+//     length = serialPort_->Read(buffer, 128);
+// //        if (length < 0 && tempLen_ > 0) {
+// //            length = tempLen_;
+// //            memcpy(buffer, tempTest_, length);
+// //            tempLen_ = 0;
+// //        }
+//     f_trace_buffer();
+//     // if(0 == access("/proc/net/can",F_OK) && spdlog::default_logger()->level() <= spdlog::level::trace){
+//     //     std::array<char, 256> rh;
+//     //     rh.fill(0);
+//     //     std::memcpy(rh.data(), frm, frmLen);
+//     //     SPDLOG_TRACE("+++XBUS{0} port rec data {1:n}", portIndex_ + 1,
+//     //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + frmLen));
+//     // }else{
+//     //   if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+//     //     std::array<char, 256> rh;
+//     //     std::memcpy(rh.data(), buffer, length);
+//     //     SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
+//     //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
+//     //   }
+//     // }
+//     if (length <= 0) {
+//       if (frmLen >= 5) {
+//         auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
+//         auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
+//         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
+//             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+//           int req_addr = frm[1];
+//           req_addr = (req_addr << 8) | frm[2];
+//           req_addr = (req_addr << 8) | frm[3];
+//           if(0x30 == frm[3] || 0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr, 0x35 double channle i mode
+//             req_addr = frm[3];
+//           }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
+//             req_addr = frm[1];
+//             req_addr = (req_addr << 8) | frm[2];
+//           }
+
+//           // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+//           // auto req0 = getReq(req_addr);
+//           // if (req0 != nullptr) {
+//           //   setReq(req_addr, nullptr);
+//           //   req0->Ack(frm, frmLen);
+//           // }
+
+//           auto req = getReq(req_addr);
+//           if (req != nullptr) {
+//             req->Ack(frm, frmLen);
+//           }
+//         }
+//         f_trace_pkg();
+//       }
+//       frmLen = 0;
+//       if (rSensorNum_ == 0) {
+//           std::this_thread::sleep_for(100ms);
+//       } else {
+//           std::this_thread::sleep_for(10ms);
+//       }
+//       continue;
+//     }
+
+//     for (int i = 0; i < length; i++) {
+//       frm[frmLen++] = buffer[i];
+
+//       if (frmLen >= sizeof(frm)) {
+//         frmLen = 0;
+//         break;
+//       }
+//     }
+//       if (frmLen >= 5) {
+//         auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
+//         auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
+//         if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
+//             (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+//           f_trace_pkg();
+//           // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
+//           unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
+//           unsigned char ch = frm[1];
+//           if (ch == 0xFE) {
+//             addr = frm[0];
+//           } else if (ch == 0xFD) {
+//               addr = frm[0];
+//               if (addr > 0) addr += 0x8000;
+//           }
+//           int req_addr = frm[1];
+//           req_addr = (req_addr << 8) | frm[2];
+//           req_addr = (req_addr << 8) | frm[3];
+//           if(0x30 == frm[3] ||0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr
+//             req_addr = frm[3];
+//           }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
+//             req_addr = frm[1];
+//             req_addr = (req_addr << 8) | frm[2];
+//           }
+
+//           bool isAck = false;
+//           // auto req0 = getReq(req_addr);
+//           // if (req0 != nullptr) {
+//           //   setReq(req_addr, nullptr);
+//           //   req0->Ack(frm, frmLen);
+//           //   SPDLOG_DEBUG("XBUS{0} Ack 0", portIndex_ + 1);
+//           //   isAck = true;
+//           // }
+
+//           // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
+//           auto req = getReq(req_addr);
+//           if (req != nullptr) {
+//             req->Ack(frm, frmLen);
+//             isAck = true;
+//           }
+
+//           if (!isAck) {
+//             SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, req_addr);
+//           }
+//           if(0 == access("/proc/net/can",F_OK)){
+//             frmLen = 0;
+//           }
+//         }
+//         //保持非国产化版本的稳定性
+//         if(0 != access("/proc/net/can",F_OK)){
+//           frmLen = 0;
+//         }
+//       }
+//   }
+// }
+
 void Xbus::recvLoop() {
   char buffer[128];
   char frm[256];
   int frmLen = 0;
   int length = 0;
 
-  auto f_trace_pkg = [&](){
+  auto resetIter = [&]() {
+    frmLen = 0;
+    std::memset(frm,0, 256);
+    std::memset(buffer,0, 128);
+  };
+
+  auto f_trace_pkg = [&](int pos){
     std::array<char, 256> rh;
     rh.fill(0);
     std::memcpy(rh.data(), frm, frmLen);
     if(spdlog::default_logger()->level() <= spdlog::level::trace){
-        SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
-                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
     }else if (spdlog::default_logger()->level() == spdlog::level::debug){
-        SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,
-                    spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
     }
-  };
-
-  auto f_trace_buffer = [&](){
-    // if(length > 0){
-    //   std::array<char, 256> rh;
-    //   rh.fill(0);
-    //   std::memcpy(rh.data(), buffer, length);
-
-    //   std::array<char, 256> rhf;
-    //   rhf.fill(0);
-    //   std::memcpy(rhf.data(), frm, frmLen);
-    //   if(spdlog::default_logger()->level() <= spdlog::level::trace){
-    //       SPDLOG_TRACE("XBUS{0} port rec bufer length:{1}  bufer:{2:n}", portIndex_ + 1,length,
-    //                   spdlog::to_hex(std::begin(rh), std::begin(rh) + length));
-    //       SPDLOG_TRACE("XBUS{0} port rec frame frmLen:{1}  frmme:{2:n}", portIndex_ + 1,frmLen,
-    //                   spdlog::to_hex(std::begin(rhf), std::begin(rhf) + frmLen));
-    //   }
-    // }
   };
 
   while (true) {
     length = serialPort_->Read(buffer, 128);
-//        if (length < 0 && tempLen_ > 0) {
-//            length = tempLen_;
-//            memcpy(buffer, tempTest_, length);
-//            tempLen_ = 0;
-//        }
-    f_trace_buffer();
-    // if(0 == access("/proc/net/can",F_OK) && spdlog::default_logger()->level() <= spdlog::level::trace){
-    //     std::array<char, 256> rh;
-    //     rh.fill(0);
-    //     std::memcpy(rh.data(), frm, frmLen);
-    //     SPDLOG_TRACE("+++XBUS{0} port rec data {1:n}", portIndex_ + 1,
-    //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + frmLen));
-    // }else{
-    //   if (length > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-    //     std::array<char, 256> rh;
-    //     std::memcpy(rh.data(), buffer, length);
-    //     SPDLOG_TRACE("XBUS{0} frmLen:{1} port rec data {2:n}", portIndex_ + 1,frmLen,
-    //                 spdlog::to_hex(std::begin(rh),  std::begin(rh) + length));
-    //   }
-    // }
     if (length <= 0) {
-      if (frmLen >= 5) {
-        auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
-        auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
-        if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
-            (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
-          int req_addr = frm[1];
-          req_addr = (req_addr << 8) | frm[2];
-          req_addr = (req_addr << 8) | frm[3];
-          if(0x30 == frm[3] || 0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr, 0x35 double channle i mode
-            req_addr = frm[3];
-          }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
-            req_addr = frm[1];
-            req_addr = (req_addr << 8) | frm[2];          
-          }
-
-          // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
-          // auto req0 = getReq(req_addr);
-          // if (req0 != nullptr) {
-          //   setReq(req_addr, nullptr);
-          //   req0->Ack(frm, frmLen);
-          // }
-
-          auto req = getReq(req_addr);
-          if (req != nullptr) {
-            req->Ack(frm, frmLen);
-          }
-        }
-        f_trace_pkg();
-      }
-      frmLen = 0;
+      resetIter();
       if (rSensorNum_ == 0) {
           std::this_thread::sleep_for(100ms);
       } else {
@@ -540,65 +639,46 @@ void Xbus::recvLoop() {
 
     for (int i = 0; i < length; i++) {
       frm[frmLen++] = buffer[i];
-
       if (frmLen >= sizeof(frm)) {
-        frmLen = 0;
+        resetIter();
         break;
       }
     }
-      if (frmLen >= 5) {
-        auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
-        auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
-        if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff)) ||
-            (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
-          f_trace_pkg();
-          // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
-          unsigned short int addr = ((unsigned)(frm[2]) << 8) | (unsigned)(frm[1]);
-          unsigned char ch = frm[1];
-          if (ch == 0xFE) {
-            addr = frm[0];
-          } else if (ch == 0xFD) {
-              addr = frm[0];
-              if (addr > 0) addr += 0x8000;
-          }
-          int req_addr = frm[1];
+    if (frmLen >= 5) {
+      auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
+      auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
+      if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff) && (0xFE == frm[1] || 0xFD == frm[1])) ||
+          (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+        f_trace_pkg(2);
+        // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
+
+        int req_addr = frm[1];
+        if(0xFE == frm[1] || 0xFD == frm[1]){
+          req_addr = (req_addr << 8) | frm[0];
+        }else{
           req_addr = (req_addr << 8) | frm[2];
           req_addr = (req_addr << 8) | frm[3];
           if(0x30 == frm[3] ||0x35 == frm[3]){   //addressing req_addr is diff from rsp_addr
             req_addr = frm[3];
           }else if(0x80 == frm[2] || 0x90 == frm[2]){ //   //i mod rsp no cmd
             req_addr = frm[1];
-            req_addr = (req_addr << 8) | frm[2];          
-          }
-
-          bool isAck = false;
-          // auto req0 = getReq(req_addr);
-          // if (req0 != nullptr) {
-          //   setReq(req_addr, nullptr);
-          //   req0->Ack(frm, frmLen);
-          //   SPDLOG_DEBUG("XBUS{0} Ack 0", portIndex_ + 1);
-          //   isAck = true;
-          // }
-
-          // SPDLOG_TRACE("------> findReq add:{0}", req_addr);
-          auto req = getReq(req_addr);
-          if (req != nullptr) {
-            req->Ack(frm, frmLen);
-            isAck = true;
-          }
-
-          if (!isAck) {
-            SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, req_addr);
-          }
-          if(0 == access("/proc/net/can",F_OK)){
-            frmLen = 0;
+            req_addr = (req_addr << 8) | frm[2];
           }
         }
-        //保持非国产化版本的稳定性
-        if(0 != access("/proc/net/can",F_OK)){
-          frmLen = 0;
+
+        auto req = getReq(req_addr);
+        if (req != nullptr) {
+          req->Ack(frm, frmLen);
+        }else{
+          SPDLOG_ERROR("XBUS{0} Ack false addr:{1}", portIndex_ + 1, req_addr);
         }
+        resetIter();
       }
+      //保持非国产化版本的稳定性
+      // if(0 != access("/proc/net/can",F_OK)){
+      //   resetIter();
+      // }
+    }
   }
 }
 

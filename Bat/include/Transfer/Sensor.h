@@ -106,6 +106,9 @@ private:
     int errorCount_;
     int rTestRet_;
     std::atomic<bool> updateData_;
+    int vMeasureValue_;//电压值
+    int tMeasureValue_;//温度值
+
 };
 }
 }
