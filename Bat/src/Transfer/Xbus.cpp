@@ -611,7 +611,6 @@ void Xbus::recvLoop() {
   auto resetIter = [&]() {
     frmLen = 0;
     std::memset(frm,0, 256);
-    std::memset(buffer,0, 128);
   };
 
   auto f_trace_pkg = [&](int pos){
@@ -626,6 +625,7 @@ void Xbus::recvLoop() {
   };
 
   while (true) {
+    std::memset(buffer,0, 128);
     length = serialPort_->Read(buffer, 128);
     if (length <= 0) {
       resetIter();
@@ -647,8 +647,8 @@ void Xbus::recvLoop() {
     if (frmLen >= 5) {
       auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
       auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
-      if ((frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff) && (0xFE == frm[1] || 0xFD == frm[1])) ||
-          (frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))) {
+      if ((frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))||
+          (frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff) && (0xFE == frm[1] || 0xFD == frm[1])) ) {
         f_trace_pkg(2);
         // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
 
