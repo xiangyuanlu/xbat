@@ -268,6 +268,17 @@ int ConfigGroup::SetGroupThreshold(int groupId, const GroupThreshold& data) {
 
   return 0;
 }
+int ConfigGroup::DelGroupThreshold(int groupId) {
+  std::unique_lock<mutex> lk(mtxFile_);
+  auto group = GetGroupTable(groupId);
+  if (!group) {
+    return -1;
+  }
+  group->erase("threshold");
+
+  return 0;
+}
+
 
 int ConfigGroup::AddGroup(int groupId) {
   //如果已经存在组，直接返回

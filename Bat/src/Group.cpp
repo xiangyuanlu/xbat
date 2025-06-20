@@ -637,6 +637,26 @@ int Group::SetThreshold(Config::GroupThreshold& threshold) {
   return 0;
 }
 
+
+
+int Group::DelThreshold() {
+//  std::unique_lock<mutex> lk(mtxGroupConfig_);
+  auto& configGroup = Config::ConfigGroup::GetInstance();
+  configGroup.DelGroupThreshold(groupIndex_);
+  configGroup.FileChange();
+  configGroup.Save();
+  groupThreshold_ = configGroup.GetGroupThreshold(groupIndex_);
+  //------ no user use mqtt
+  // for (auto tele : mpTelemetry_) {
+  //     std::shared_ptr<Metric> m = tele.second->GetterMetric();
+  //     if (m != nullptr && tele.first[0] == '3') {
+  //         MetricManager::GetInstance().AddMetric(m);
+  //     }
+  // }
+
+  return 0;
+}
+
 shared_ptr<Sensor> Group::GetSensor(int port, int addr) {
   shared_ptr<Sensor> sensor;
   shared_ptr<Xbus> xbus = XbusManager::GetInstance().GetXbus(port);

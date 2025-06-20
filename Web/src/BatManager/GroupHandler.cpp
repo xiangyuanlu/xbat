@@ -759,7 +759,7 @@ void handleGroupThreshold(request& req, response& res) {
         }
         jsData["relay_alarm"] = relay;
         rJson["data"] = jsData;
-    } else {
+    } else if (req.get_method() == "POST") {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
         json js = json::parse(bodyStr.c_str());
@@ -807,6 +807,26 @@ void handleGroupThreshold(request& req, response& res) {
         if (group) {
             group->SetThreshold(threshold);
         }
+    }else{  //method = DELETE
+        int32_t g_id = -2;
+        if (!req.get_query_value("group").empty()) {
+            g_id = req.get_query_value<int32_t>("group");
+            auto group = GroupManager::GetInstance().GetGroup(g_id);
+            if(nullptr != group){
+                group->DelThreshold();
+            }else{
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Dekete failed, param group illegal";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            }
+
+        }else{
+            rJson["error_code"] = "99";
+            rJson["error_msg"] = "Dekete failed, no group param";
+            res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+            return;
+        }
+
     }
 
     rJson["error_code"] = "00";
@@ -2248,7 +2268,7 @@ void InitGroupManager(std::shared_ptr<cinatra::http_server> server) {
     server->set_http_handler<GET, POST>("/api/v3/bat/param/r_collect", handleGroupCollectR, check_host{}, log_user{});//内阻参数
     server->set_http_handler<GET, POST>("/api/v3/bat/param/h_collect", handleGroupCollectH, check_host{}, log_user{});//高级参数
     server->set_http_handler<POST>("/api/v3/bat/param/collect/r_test", handleGroupRTest, check_host{}, log_user{});//手动内阻测试
-    server->set_http_handler<GET, POST>("/api/v3/bat/alarm/threshold", handleGroupThreshold, check_host{}, log_user{});//告警阈值
+    server->set_http_handler<GET, POST, DEL>("/api/v3/bat/alarm/threshold", handleGroupThreshold, check_host{}, log_user{});//告警阈值
     server->set_http_handler<POST>("/api/v3/bat/alarm/import", handleImportThreshold, check_host{}, log_user{});//导入告警文件
     server->set_http_handler<GET>("/api/v3/bat/data/group/summary", handleGroupSummary,check_host{});//电池组 - 概要信息
     server->set_http_handler<GET, POST>("/api/v3/bat/data/group/detail", handleGroupDetail,check_host{});//电池组 - 详细信息

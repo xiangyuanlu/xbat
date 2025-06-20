@@ -85,6 +85,7 @@ class ConfigGroup : public Config {
   int SetGroupInfo(int groupId, const GroupInfo& data);
   int SetGroupParam(int groupId, const GroupParam& data);
   int SetGroupThreshold(int groupId, const GroupThreshold& data);
+  int DelGroupThreshold(int groupId);
 
   int AddGroup(int groupId);
   int DelGroup(int groupId);

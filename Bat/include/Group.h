@@ -58,6 +58,7 @@ class Group : public Transfer::Transaction {
   tuple<int, int> GetRCollectParam();
 
   int SetThreshold(Config::GroupThreshold &threshold);  //设置告警阀值
+  int DelThreshold();
 
   void Start();
 
