@@ -177,6 +177,8 @@ void handleNetWork(request& req, response& res) {
 
 void handleTempThreshold(request& req, response& res) {
   json rJs;
+  if (req.get_method() == "POST") {
+
   auto body = req.body();
   string bodyStr = string(body.begin(), body.end());
   json js = json::parse(bodyStr.c_str());
@@ -202,9 +204,11 @@ void handleTempThreshold(request& req, response& res) {
   if( 0!=t_min ){
     g3000.SetTempThreshold(t_max, t_min);
   }
+  OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD", "SUCCESS", "",lg);
+  }else{G3000Manager::GetInstance().DelTempThreshold();
+  }
   rJs["error_code"] = "00";
   rJs["error_msg"] = "Succeed";
-  OpLog::GetInstance().WriteOpLog("admin", "BAT_MANAGE",  "ALARM_SET", r_addr,"SET_ENV_TEMP_THRESHOLD", "SUCCESS", "",lg);
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
 }
 
@@ -1762,7 +1766,7 @@ void InitSystemHandler(std::shared_ptr<cinatra::http_server> server) {
   is_ssl = false;
   server->set_http_handler<GET, POST, DEL>("/api/v3/system/whitelist", handleWhitelist, check_host{},log_user{});  //白名单功能
   server->set_http_handler<GET, POST>("/api/v3/system/network_addr", handleNetWork, check_host{}, log_user{});                                          //网络配置
-  server->set_http_handler<POST>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
+  server->set_http_handler<POST, DEL>("/api/v3/bat/alarm/temp_threshold", handleTempThreshold, check_host{});  //设置环境温度阀值
   server->set_http_handler<GET, POST>("/api/v3/system/north_interface", handleNorth, check_host{},log_user{});  //北向处理
   server->set_http_handler<POST>("/api/v3/system/operation", handleOperation, check_host{},log_user{});  //重启or重置系统
   server->set_http_handler<POST>("/api/v3/system/sysfile_upload", handleUpdateFile, check_host{},log_user{});  //系统升级文件上传

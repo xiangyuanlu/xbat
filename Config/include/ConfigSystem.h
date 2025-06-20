@@ -31,6 +31,7 @@ public:
     tuple<float, float> GetTempThreshold();
 
     int SetTempThreshold(float t_max, float t_min);
+    int DelTempThreshold();
 
     int GetRelayConfig();
 

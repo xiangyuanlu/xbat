@@ -46,6 +46,17 @@ int ConfigSystem::SetTempThreshold(float t_max, float t_min) {
     return 0;
 }
 
+int ConfigSystem::DelTempThreshold() {
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->erase("temp_max");
+        info->erase("temp_min");
+        FileChange();
+        Save();
+    }
+    return 0;
+}
+
 int ConfigSystem::GetRelayConfig() {
     return tableToml_["G3000"]["relay"].value_or(0);
 }

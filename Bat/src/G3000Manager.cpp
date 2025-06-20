@@ -77,6 +77,15 @@ int G3000Manager::SetTempThreshold(float t_max, float t_min) {
     return 0;
 }
 
+int G3000Manager::DelTempThreshold(){
+    auto &config = ConfigSystem::GetInstance();
+    config.DelTempThreshold();
+    auto temp = config.GetTempThreshold();
+    tempMax_ = std::get<0>(temp);
+    tempMin_ = std::get<1>(temp);
+    return 0;
+}
+
 int G3000Manager::GetRelayConfig() {
     return relayConfig_;
 }
