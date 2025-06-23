@@ -94,6 +94,7 @@ class AlarmManager {
   json GetHistoryAlarm(int group, int sTime, int eTime, int size, int num, const std::string& lg = "zh-CN");
   //导出历史告警数据
   void GetHistoryAlarm(int group, int sTime, int eTime, std::string filePath, const std::string &lg = "zh-CN");
+  void DelHistoryAlarm();
   //获取实时告警数，用于判断网关是否处于告警状态和LED显示网关当前告警数量
   int GetAlarmSize() { return realAlarmList_.size(); };
   //获取指定告警类型的实时告警数量

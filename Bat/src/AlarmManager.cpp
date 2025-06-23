@@ -7,6 +7,7 @@
 #include <XbatDefine.h>
 #include <spdlog/spdlog.h>
 #include <ConfigLanguage.h>
+#include <Exec.h>
 
 #include <thread>
 
@@ -826,8 +827,7 @@ json AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime, int size,
 
   //从文件读取告警记录
   OSFile file;
-  string historyAlarmFile =
-      ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
+  string historyAlarmFile = ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
   file.OpenNormal(historyAlarmFile.c_str(), true);
   if (file.IsOpen() && file.FileSize() > 0) {
     int dataLen = file.FileSize();
@@ -1004,6 +1004,18 @@ void AlarmManager::GetHistoryAlarm(int group, int sTime, int eTime,
     }
   }
 }
+
+void AlarmManager::DelHistoryAlarm(){
+  //从本地获取告警记录
+  {
+    std::unique_lock<mutex> lk(mtxHistoryAlarm_);
+    historyAlarmList_.clear();
+  }
+  std::string h_alarms = ConfigSystem::GetInstance().GetAlarmFilePath() + "/HistoryAlarm";
+  std::string rm_h_alarm = "rm -rf " + h_alarms;
+  Exec::Run(rm_h_alarm.c_str());
+}
+
 int AlarmManager::GetAlarmSize(Xbat::AlarmType type) {
   int iCount = 0;
   std::unique_lock<mutex> lk(mtxRealAlarm_);

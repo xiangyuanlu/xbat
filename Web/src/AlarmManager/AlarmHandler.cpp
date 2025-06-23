@@ -27,6 +27,7 @@ void handleAlarmLatest(request& req, response& res) {
 }
 
 void handleAlarmHistory(request& req, response& res) {
+    if (req.get_method() == "GET") {
     int32_t number = req.get_query_value<int32_t>("number");
     int32_t size = req.get_query_value<int32_t>("size");
     int32_t group = req.get_query_value<int32_t>("group");
@@ -55,6 +56,13 @@ void handleAlarmHistory(request& req, response& res) {
     rJson["error_code"] = "00";
     rJson["error_msg"] = "Succeed";
     res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }else{//del history alarm
+        AlarmManager::GetInstance().DelHistoryAlarm();
+        json rJson;
+        rJson["error_code"] = "00";
+        rJson["error_msg"] = "Succeed";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+    }
 }
 
 void handleAlarmTime(request& req, response& res) {
@@ -139,7 +147,7 @@ void InitAlarmHandler(std::shared_ptr<cinatra::http_server> server) {
         return;
     }
     server->set_http_handler<GET>("/api/v3/bat/alarm/list/latest", handleAlarmLatest, check_host{});//实时告警 - 获取（包括所有，和过滤）
-    server->set_http_handler<GET>("/api/v3/bat/alarm/list/history", handleAlarmHistory, check_host{});//历史告警 - 根据时间过滤
+    server->set_http_handler<GET,DEL>("/api/v3/bat/alarm/list/history", handleAlarmHistory, check_host{});//历史告警 - 根据时间过滤
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/time", handleAlarmTime, check_host{}, log_user{});//告警亮灯时长设置
     server->set_http_handler<GET, POST>("/api/v3/bat/alarm/lighting", handleAlarmLighting, check_host{}, log_user{});//告警灯亮、灭设置
 }
