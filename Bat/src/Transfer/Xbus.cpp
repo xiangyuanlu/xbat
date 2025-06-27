@@ -618,9 +618,9 @@ void Xbus::recvLoop() {
     rh.fill(0);
     std::memcpy(rh.data(), frm, frmLen);
     if(spdlog::default_logger()->level() <= spdlog::level::trace){
-        SPDLOG_TRACE("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_TRACE("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
     }else if (spdlog::default_logger()->level() == spdlog::level::debug){
-        SPDLOG_DEBUG("XBUS{0} port rec frmlen:{1} frm:{2:n}", portIndex_ + 1,frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_DEBUG("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
     }
   };
 

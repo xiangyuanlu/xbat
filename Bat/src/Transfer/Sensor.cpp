@@ -207,6 +207,10 @@ int Sensor::MeasureVandT() {
 	}
   } else {
     SPDLOG_ERROR("Measure port:{0} addr:{1} v-t resp parse failed", port_, addr_);
+    if(nullptr != resp)
+    {
+      SPDLOG_ERROR("rsp dump:{0}", resp->Dump());
+    }
     return -2;
   }
   return 0;
@@ -827,7 +831,7 @@ updateData_ = false;
                 vValue_ = vMeasureValue_;
             break;
           }else{
-              std::this_thread::sleep_for(2000ms);
+              std::this_thread::sleep_for(3000ms);
               if(cnt == tryCnt -1){
                 SPDLOG_DEBUG("MeasureVandT  port:{0} addr:{1} group:{2} Failed", port_, addr_, group_);
                 tValue_ = ERROR_DATA_VALUE;
