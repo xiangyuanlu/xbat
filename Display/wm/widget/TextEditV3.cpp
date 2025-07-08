@@ -86,6 +86,9 @@ void TextEditV3::OnDraw()
 //time edit
 //number list   位数    max值
 //实时数据的上下翻的页面,也是一个控件.
+void TextEditV3::BackStep(){
+    return;
+}
 
 void TextEditV3::ProcessKey(int kMod, int keyVal)
 {

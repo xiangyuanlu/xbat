@@ -25,6 +25,7 @@ protected:
     virtual void OnDraw() = 0;
     virtual void OnTimer();
     virtual void ProcessKey(int kMod, int keyVal) = 0;
+    virtual void BackStep();
 
 public:
     void SetFocus(bool state);

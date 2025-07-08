@@ -26,6 +26,10 @@ void Widget::AddEventHandler(EventHandler *handler)
     this->eventHandler = handler;
 }
 
+void Widget::BackStep()
+{
+    return;
+}
 // namespace widget
 } // namespace wm
 } // namespace display

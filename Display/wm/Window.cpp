@@ -84,6 +84,13 @@ DisplayDevice *Window::GetDisplay()
     return this->wm->GetDispaly();
 }
 
+void Window::BackStep()
+{
+    for (int i = 0; i < widgetNum; i++){
+        this->widgts[i]->BackStep();
+    }
+}
+
 void Window::Redraw()
 {
     this->wm->RedrawWindow(this);

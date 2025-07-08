@@ -36,6 +36,7 @@ public:
 
     DisplayDevice *GetDisplay();
 
+    virtual void BackStep();
 private:
     static const int MaxWidgetNum = 5;
     WindowManager *wm;

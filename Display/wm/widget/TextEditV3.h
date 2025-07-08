@@ -35,6 +35,7 @@ protected:
     void OnDraw();
     void OnTimer();
     void ProcessKey(int kMod, int keyVal);
+    void BackStep();
 
 public:
     TextEditV3(Window *win, int x, int y, int width, int height);
