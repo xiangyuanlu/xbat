@@ -256,6 +256,9 @@ int ReplaceScript() {
     string dstPath = "/etc/init.d/S45app";
     string srcPath = "misc/S45app";
     if(0 == access("/proc/net/can",F_OK)){
+        if(0 == access(dstPath.c_str(),F_OK)){
+            remove(dstPath.c_str());
+        }
         dstPath = "/etc/init.d/S46app";
         srcPath = "misc/S46app";
     }

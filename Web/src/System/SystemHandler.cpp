@@ -541,6 +541,7 @@ bool SystemUpdate() {
 
   if(0 == access("/proc/net/can",F_OK)){
     system(string("sudo " + curDir + versionNew + "/xbat --script").c_str());
+    system(string("sudo chown xbrother:xbrother -R /xbrother/*").c_str());
   }else{
     system(string(curDir + versionNew + "/xbat --script").c_str());
   }
