@@ -1,5 +1,5 @@
 [log]
-level = 4 #trace=0,debug,info =2,warn,err,critical,off=6,
+level = 2 #trace=0,debug,info =2,warn,err,critical,off=6,
 path = "/xbrother/data/log"
 file_num = 5
 file_size = 1048576 #1MB
