@@ -1372,6 +1372,156 @@ void Group::CalAverage(bool allCal) {
   }
 }
 
+// bool Group::CalNextMesTime() {  //计算下次采集时间
+//   if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
+//     return false;  //休眠状态，不更时间
+//   }
+//   auto& mgr = DischargeManager::GetInstance();
+//   static ChargeStatus last_stat = ChargeStatus::GROUP_FULLCHARGE;
+
+//   //计算下一次采集时间，根据不同状态
+//   int cycle = 0;
+//   cycle = groupParam_.c_cycle;
+//   SPDLOG_INFO("------cap CalNextMesTime");
+//   auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
+//   if(0 == collectRStatus_){
+//     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
+//       cycle = groupParam_.c_cycle;
+//       chargeStatus_ = (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_CHARGE;
+//     } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
+//               groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+//       cycle = groupParam_.fc_cycle;
+//       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_FULLCHARGE;
+//     } else {  // discharge
+//       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_DISCHARGE;
+//       cycle = groupParam_.dc_cycle;
+//     }
+
+//     // float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
+//     // float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
+//     // float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
+//     // int b_size = batterys_.size();
+//     // if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
+//     //   // float v_level = groupVValue_ / b_size;
+//     //   // float v_level_last = groupVValueLast_ / b_size;
+//     //   // if ((v_level_last > v_top) &&(v_level < v_button)){
+//     //   //       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
+//     //   // }
+
+//     //   float v_level = groupVValue_ / b_size;
+//     //   float v_level_last = groupVValueLast_ / b_size;
+//     //   if ( fabs(groupIValue_) < 5 && v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
+//     //         SPDLOG_INFO("offline_catch v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
+//     //         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
+//     //   }
+//     // }
+//   }else{
+//         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
+//   }
+//   // static int last_time = 0;
+//   auto curTime = UtilTime::GetSystemTimeCount();
+
+//   // if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
+//   //   groupVValueLast_ = groupVValue_;
+//   //   last_time = curTime;
+//   //   last_stat = chargeStatus_;
+//   // }
+
+//   //判断是否离线    groupVValue_  groupIValue_
+//         // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
+//   // auto curTime = UtilTime::GetSystemTimeCount();
+//   // auto &cc = CapacityCheck::GetInstance().GetCheckInfo()
+//   // auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
+//   // //如果有核容,要以核容为准.
+//   // if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
+//   //   chargeStatus_ = cap_charge_status;
+//   // }
+
+//   //test charge discharge switch
+//   // static int last_time = 0;
+//   // if(curTime != last_time && curTime % 30 == 0){
+//   //   if(GROUP_FULLCHARGE == chargeStatus_){
+//   //     chargeStatus_ = GROUP_DISCHARGE;
+//   //     SPDLOG_DEBUG("---group:{0} charge_switch charge -> discharge", groupIndex_);
+//   //     }else{
+//   //       chargeStatus_ = GROUP_FULLCHARGE;
+//   //       SPDLOG_DEBUG("---group:{0} charge_switch discharge -> charge", groupIndex_);
+//   //     }
+//   //     last_time = curTime;
+//   // }
+
+//   if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
+//     CalAverage(true);
+//     collectTime_ = curTime;
+//   }
+
+//   int groupRCycle = groupParam_.r_cycle * 86400;
+//   if (groupParam_.r_next_time > 0) {  //开启内阻定期采集
+//     //修改时间后，且时间是往前修改,导致上次采集时间大于当前时间，重置内阻采集时间
+//     if (groupParam_.r_last_time > curTime) {
+//       groupParam_.r_last_time = 0;
+//       groupParam_.r_next_time =
+//           UtilTime::GetTodayMorningCount() + groupRCycle + groupParam_.r_time;
+//       auto& config = ConfigGroup::GetInstance();
+//       config.SetGroupParam(groupIndex_, groupParam_);
+//       config.FileChange();
+//       config.Save();
+//       collectRStatus_ = 0;
+//     }
+
+//     //更新下一次采集时间
+//     if (curTime > groupParam_.r_next_time) {
+//       if (groupParam_.r_last_time == 0) {
+//         groupParam_.r_last_time = -1;
+//       }
+//       groupParam_.r_next_time = groupParam_.r_next_time + groupRCycle;
+//       auto& config = ConfigGroup::GetInstance();
+//       config.SetGroupParam(groupIndex_, groupParam_);
+//       config.FileChange();
+//       config.Save();
+//     }
+
+//     // MeasureAllR中如果不满足条件可以执行内阻测试，将不会修改r_last_time，线程继续尝试，直至满足条件进行自动内阻测试
+//     //下一次采集时间和上一次采集时间差值大于一个周期，满足条件启动内阻自动测试
+//     if (groupParam_.r_last_time > 0 && groupParam_.r_next_time - groupParam_.r_last_time > groupRCycle) {
+//       if (groupParam_.r_next_time - curTime < groupRCycle) {
+//         string errMsg;
+//         MeasureAllR(2, errMsg);
+//         SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
+//       }
+//     }
+
+//     if (groupParam_.r_last_time < 0) {  //没有上一次采集时间，但已经过了周期。满足条件启动内阻自动测试
+//       string errMsg;
+//       MeasureAllR(2, errMsg);
+//       SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
+//     }
+//   }
+//   static int last_depth = -1;
+//   int depth = nullptr == soc_ ? remainVolume_ : 100 - remainVolume_;
+
+//   if(true == mgr.hasHalfDischarge(groupIndex_) && last_depth != depth) {
+//       last_depth = depth;
+//       mgr.dischargeUpdate(groupIndex_, 0, depth);
+//   }
+// //dischargeStatus
+//   if(chargeStatus_ != chargeStatusLast_){
+//     if(GROUP_DISCHARGE == chargeStatus_){
+//         // charge_changed = true;
+//         mgr.dischargeStart(groupIndex_, depth);
+//       //discharge start
+//     }else{
+//         mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
+//         last_depth = -1;
+//       //discharge end
+//     }
+//     chargeStatusLast_ = chargeStatus_;
+//   }
+// //DischargeRecord
+//   return true;
+// }
+
+
 bool Group::CalNextMesTime() {  //计算下次采集时间
   if (sleepStatus_ == SensorSleepStatus::SENSOR_SLEEP) {
     return false;  //休眠状态，不更时间
@@ -1382,6 +1532,9 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   //计算下一次采集时间，根据不同状态
   int cycle = 0;
   cycle = groupParam_.c_cycle;
+  auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+  int dc_cc = aa + bb;
+  if(dc_cc > 0){
   auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
   if(0 == collectRStatus_){
     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
@@ -1395,59 +1548,27 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_DISCHARGE;
       cycle = groupParam_.dc_cycle;
     }
-    
-    // float current_ai = Capacity::Tool::MeasureCurrentAi(groupIndex_);
-    // float v_top = groupInfo_.std_vol > 6 ? 13.5 : 2.2;
-    // float v_button = groupInfo_.std_vol > 6 ? 13 : 2.16;
-    // int b_size = batterys_.size();
-    // if ((groupVValue_ > ERROR_DATA_VALUE + 1) && (groupVValueLast_ > ERROR_DATA_VALUE + 1) ) {
-    //   // float v_level = groupVValue_ / b_size;
-    //   // float v_level_last = groupVValueLast_ / b_size;
-    //   // if ((v_level_last > v_top) &&(v_level < v_button)){
-    //   //       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
-    //   // }
-
-    //   float v_level = groupVValue_ / b_size;
-    //   float v_level_last = groupVValueLast_ / b_size;
-    //   if ( fabs(groupIValue_) < 5 && v_level - v_level_last < -0.1f && last_stat < ChargeStatus::GROUP_R_TEST){
-    //         SPDLOG_INFO("offline_catch v_last:{0}  v_cur:{1} cStatus:{2}  lastStat:{3}", v_level_last, v_level, chargeStatus_, last_stat);
-    //         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_OFFLINE;
-    //   }
-    // }
   }else{
         chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: ChargeStatus::GROUP_R_TEST;
   }
+  }else{
+  if(0 == collectRStatus_){
+    if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
+      cycle = groupParam_.c_cycle;
+    } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
+              groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+      cycle = groupParam_.fc_cycle;
+      chargeStatus_ =  GROUP_FULLCHARGE;
+    } else {  // discharge
+      chargeStatus_ =   GROUP_DISCHARGE;
+      cycle = groupParam_.dc_cycle;
+    }
+  }else{
+    chargeStatus_ =  ChargeStatus::GROUP_R_TEST;
+  }
+  }
   // static int last_time = 0;
   auto curTime = UtilTime::GetSystemTimeCount();
-
-  // if((chargeStatus_ !=  ChargeStatus::GROUP_OFFLINE) && (0 ==  curTime % 10) && (curTime != last_time)){
-  //   groupVValueLast_ = groupVValue_;
-  //   last_time = curTime;
-  //   last_stat = chargeStatus_;
-  // }
-
-  //判断是否离线    groupVValue_  groupIValue_
-        // CapacityCheck::GetInstance().GetCheckInfo().alarm_k1 = "异常";
-  // auto curTime = UtilTime::GetSystemTimeCount();
-  // auto &cc = CapacityCheck::GetInstance().GetCheckInfo()
-  // auto cap_charge_status = Capacity::CapacityCheck::GetInstance().GetCheckInfo(groupIndex_).charge_status;
-  // //如果有核容,要以核容为准.
-  // if(cap_charge_status > ChargeStatus::GROUP_R_TEST){
-  //   chargeStatus_ = cap_charge_status;
-  // }
-
-  //test charge discharge switch
-  // static int last_time = 0;
-  // if(curTime != last_time && curTime % 30 == 0){
-  //   if(GROUP_FULLCHARGE == chargeStatus_){
-  //     chargeStatus_ = GROUP_DISCHARGE;
-  //     SPDLOG_DEBUG("---group:{0} charge_switch charge -> discharge", groupIndex_);
-  //     }else{
-  //       chargeStatus_ = GROUP_FULLCHARGE;
-  //       SPDLOG_DEBUG("---group:{0} charge_switch discharge -> charge", groupIndex_);
-  //     }
-  //     last_time = curTime;
-  // }
 
   if (curTime - collectTime_ >= cycle || collectTime_ > curTime) {  //修改时间后，且时间是往前修改，立即更新采集时间
     CalAverage(true);
@@ -1519,6 +1640,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
 //DischargeRecord
   return true;
 }
+
 
 void Group::CheckAlarmByThreshold() {
   auto& aMng = AlarmManager::GetInstance();
@@ -2149,7 +2271,7 @@ void Group::RefreshShm(){
   memcpy(buffer_ + pos, &bcount, 4);
   pos += 4;
 
-  SPDLOG_TRACE("shm_refresh group data end groupIndex_:{0} pos:{1} bcount:{2}  bsize:{3}",groupIndex_, pos, bcount, sizeof(BatInfoUnit));
+  //SPDLOG_TRACE("shm_refresh group data end groupIndex_:{0} pos:{1} bcount:{2}  bsize:{3}",groupIndex_, pos, bcount, sizeof(BatInfoUnit));
   BatInfoUnit batSnap;
   memset(&batSnap, 0, sizeof(BatInfoUnit));
   bcount = 0;
@@ -2172,8 +2294,8 @@ void Group::RefreshShm(){
     memcpy(buffer_ + pos, &batSnap, sizeof(BatInfoUnit));
 
     bcount +=1;
-    SPDLOG_TRACE("------> shm_refresh groupIndex_:{0} bidx:{1} v:{2} r:{3} t:{4}  batIndex:{5} pos:{6}",
-    groupIndex_,bat->batIndex_, bat->vValue_, bat->rValue_, bat->tValue_, bat->batIndex_, pos);
+    // SPDLOG_TRACE("------> shm_refresh groupIndex_:{0} bidx:{1} v:{2} r:{3} t:{4}  batIndex:{5} pos:{6}",
+    // groupIndex_,bat->batIndex_, bat->vValue_, bat->rValue_, bat->tValue_, bat->batIndex_, pos);
     pos +=  sizeof(BatInfoUnit);
   }
 
