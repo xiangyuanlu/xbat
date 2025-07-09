@@ -539,6 +539,7 @@ bool SystemUpdate() {
   system(string("ln -f " + curDir + versionNew + "/xbat " + curDir + "xbat").c_str());
   system(string("ln -sf " + curDir + versionNew + "/www " + curDir + "www").c_str());
 
+  system(string("rm /xbrother/app/xbat/Config/global.toml").c_str());
   if(0 == access("/proc/net/can",F_OK)){
     system(string("sudo " + curDir + versionNew + "/xbat --script").c_str());
     system(string("sudo chown xbrother:xbrother -R /xbrother/*").c_str());
