@@ -397,10 +397,11 @@ int main(int argc, char** argv) {
     SPDLOG_INFO("system start");
     // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //enable first
     if(0 == access("/proc/net/can",F_OK)){
+        SPDLOG_INFO("proc/net/can access ok");
         system("sudo find /etc/ -name \"*.conf\" | xargs sudo chmod 640");   //for hw encryption
         system("sudo chmod 660 /dev/watchdog");
     }else{
-        SPDLOG_INFO("no access cna");
+        SPDLOG_INFO("proc/net/can access failed");
         system("find /etc/ -name \"*.conf\" | xargs chmod 640");   //for hw encryptio
         system("chmod 660 /dev/watchdog");
     }
