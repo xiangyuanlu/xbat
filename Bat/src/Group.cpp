@@ -2300,7 +2300,7 @@ void Group::RefreshShm(){
   }
 
   int32_t offset = groupIndex_ * SNAPSHORT_SIZE_GROUP;
-  SPDLOG_TRACE("shm_refresh data offset:{0}  pos:{1}", offset, pos);
+  // SPDLOG_TRACE("shm_refresh data offset:{0}  pos:{1}", offset, pos);
   if(nullptr != mSnapshot_){
     mSnapshot_->Clear(offset, pos);
     int ret = mSnapshot_->Push(buffer_ , offset, pos);
