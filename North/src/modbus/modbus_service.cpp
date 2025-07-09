@@ -102,20 +102,20 @@ int ModbusService::Start() {
     socket_ = -1;
     auto data = Xbat::Util::Network::GetNetWork();
     string ipaddr= "0.0.0.0";
-    if(0 == access("/proc/net/can",F_OK)){
-        if(1 == Xbat::Util::Network::GetBondStatus()){
-          auto net_info = Xbat::Util::Network::GetNetWorkByName("bond0");
-          ipaddr = Xbat::Util::Network::IpFormat(std::get<0>(net_info));
-        }else{
-          string act_eth = "eth0";
-          int eth0_s = Xbat::Util::Network::GetStatusByName("eth0");
-          if (0 == eth0_s) {
-            act_eth = "eth1";
-          }
-          auto net_info = Xbat::Util::Network::GetNetWorkByName(act_eth);
-          ipaddr = Xbat::Util::Network::IpFormat(std::get<0>(net_info));
-        }
-    }
+    // if(0 == access("/proc/net/can",F_OK)){
+    //     if(1 == Xbat::Util::Network::GetBondStatus()){
+    //       auto net_info = Xbat::Util::Network::GetNetWorkByName("bond0");
+    //       ipaddr = Xbat::Util::Network::IpFormat(std::get<0>(net_info));
+    //     }else{
+    //       string act_eth = "eth0";
+    //       int eth0_s = Xbat::Util::Network::GetStatusByName("eth0");
+    //       if (0 == eth0_s) {
+    //         act_eth = "eth1";
+    //       }
+    //       auto net_info = Xbat::Util::Network::GetNetWorkByName(act_eth);
+    //       ipaddr = Xbat::Util::Network::IpFormat(std::get<0>(net_info));
+    //     }
+    // }
 
     SPDLOG_INFO("modbus service start ip{0}", ipaddr);
 
