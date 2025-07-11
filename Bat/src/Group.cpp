@@ -743,23 +743,23 @@ tuple<float, float> Group::GetAiCaliParam(){
 }
 
 void Group::Start() {
-  for (auto& item : iSensors_) {
-    auto s = std::get<2>(item).lock();
-    if (!s) {
-      int port = std::get<0>(item);
-      int addr = std::get<1>(item);
-      std::get<2>(item) = GetSensor(port, addr);
-  }
-  }
-
-  for (auto& item : vSensors_) {
-    auto s = std::get<2>(item).lock();
-    if (!s) {
-      int port = std::get<0>(item);
-      int addr = std::get<1>(item);
-      std::get<2>(item) = GetSensor(port, addr);
-    }
-  }
+  // for (auto& item : iSensors_) {
+  //   auto s = std::get<2>(item).lock();
+  //   if (!s) {
+  //     int port = std::get<0>(item);
+  //     int addr = std::get<1>(item);
+  //     SPDLOG_ERROR("------ before i sensor GetSensor");
+  //     std::get<2>(item) = GetSensor(port, addr);
+  // }
+  // }
+  // for (auto& item : vSensors_) {
+  //   auto s = std::get<2>(item).lock();
+  //   if (!s) {
+  //     int port = std::get<0>(item);
+  //     int addr = std::get<1>(item);
+  //     std::get<2>(item) = GetSensor(port, addr);
+  //   }
+  // }
 
   for (auto bat : batterys_) {
     bat->Start();

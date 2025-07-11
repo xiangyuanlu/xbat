@@ -613,14 +613,14 @@ void Xbus::recvLoop() {
     std::memset(frm,0, 256);
   };
 
-  auto f_trace_pkg = [&](int pos){
+  auto f_trace_pkg = [&](int pos, char *pbuf, int len){
     std::array<char, 256> rh;
     rh.fill(0);
-    std::memcpy(rh.data(), frm, frmLen);
+    std::memcpy(rh.data(), pbuf, len);
     if(spdlog::default_logger()->level() <= spdlog::level::trace){
-        SPDLOG_TRACE("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_TRACE("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, len,  spdlog::to_hex(std::begin(rh), std::begin(rh) + len));
     }else if (spdlog::default_logger()->level() == spdlog::level::debug){
-        SPDLOG_DEBUG("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, frmLen,  spdlog::to_hex(std::begin(rh), std::begin(rh) + frmLen));
+        SPDLOG_DEBUG("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, len,  spdlog::to_hex(std::begin(rh), std::begin(rh) + len));
     }
   };
 
@@ -636,6 +636,7 @@ void Xbus::recvLoop() {
       }
       continue;
     }
+    // f_trace_pkg(1, buffer, length);
 
     for (int i = 0; i < length; i++) {
       frm[frmLen++] = buffer[i];
@@ -649,7 +650,7 @@ void Xbus::recvLoop() {
       auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
       if ((frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))||
           (frm[frmLen - 2] == (char)(crc1 & 0xff) && frm[frmLen - 1] == (char)((crc1 >> 8) & 0xff) && (0xFE == frm[1] || 0xFD == frm[1])) ) {
-        f_trace_pkg(2);
+        f_trace_pkg(2, frm, frmLen);
         // SPDLOG_DEBUG("XBUS{0} Recv packet check success", portIndex_ + 1);
 
         int req_addr = frm[1];
@@ -695,7 +696,6 @@ void Xbus::workLoop() {
       setBaudrate();
       xbusStatus_ = XBUS_FREE;
     }
-
     while (reqRealtime_ != nullptr) {
       if (spdlog::default_logger()->level() <= spdlog::level::trace) {
         SPDLOG_TRACE("XBUS{0} Send data {1}", portIndex_ + 1, reqRealtime_->Dump().c_str());

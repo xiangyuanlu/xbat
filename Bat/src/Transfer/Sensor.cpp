@@ -660,9 +660,12 @@ int Sensor::SetSensorRange(float range) {
   if (req == nullptr) {
     return -2;
   }
-  auto resp = req->Wait(1000);
-  if (resp == nullptr || !(resp->OK())) {
+  auto resp = req->Wait(3000);
+  if (resp == nullptr ) {
     return -3;
+  }
+  if (!resp->OK()) {
+    return -4;
   }
   return 0;
 }
