@@ -1952,6 +1952,15 @@ void handleCapCheckDebugParam(request& req, response& res) {
 
 void handleCapCheckParam(request& req, response& res) {
     json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
     Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
 
     if (req.get_method() == "GET") {
@@ -2006,6 +2015,14 @@ void handleCapCheckParam(request& req, response& res) {
 void handleCapCheckDetail(request& req, response& res) {
     json rJson;
     GroupManager& group_mgr = GroupManager::GetInstance();
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
     Capacity::CapacityCheck& cap_mgr = Capacity::CapacityCheck::GetInstance();
 
     if (req.get_method() == "GET") {
