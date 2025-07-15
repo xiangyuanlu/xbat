@@ -1878,6 +1878,14 @@ void handleCapCheckKdTest(request& req, response& res) {
     int32_t group = req.get_query_value<int32_t>("group");
 
     json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
 
     auto& mgr = Capacity::CapacityCheck::GetInstance();
     mgr.KdCheck(group);
@@ -1895,12 +1903,20 @@ void handleCapCheckKdTest(request& req, response& res) {
 
 
 void handleCapCheckStart(request& req, response& res) {
+    json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
 
     int32_t group = req.get_query_value<int32_t>("group");
-
-    json rJson;
 
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
@@ -1918,12 +1934,19 @@ void handleCapCheckStart(request& req, response& res) {
 }
 
 void handleCapCheckStop(request& req, response& res) {
+    json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
 
     int32_t group = req.get_query_value<int32_t>("group");
-
-    json rJson;
 
     auto& mgr = Capacity::CapacityCheck::GetInstance();
     mgr.StopCheck(group);
@@ -2121,6 +2144,14 @@ void handleCapCheckDetail(request& req, response& res) {
 
 void handleCapCheckCali(request& req, response& res) {
     json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
     GroupManager& groupMgr = GroupManager::GetInstance();
     if (req.get_method() == "GET") {
         // int32_t groupid = -2;
@@ -2173,6 +2204,16 @@ void handleCapCheckCali(request& req, response& res) {
 }
 
 void handleCapCheckRecordList(request& req, response& res) {
+    json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
     int32_t page = req.get_query_value<int32_t>("page");
     int32_t size = req.get_query_value<int32_t>("size");
     int32_t group = req.get_query_value<int32_t>("group");
@@ -2181,7 +2222,6 @@ void handleCapCheckRecordList(request& req, response& res) {
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
 
-    json rJson;
     json jsData;
     json jsList = json::array();
 
@@ -2233,12 +2273,21 @@ void handleCapCheckRecordList(request& req, response& res) {
 }
 
 void handleCapCheckRecordDetail(request& req, response& res) {
+    json rJson;
+    auto[aa,bb] = Capacity::DcManager::GetInstance().GetDcCount();
+    int dc_cc = aa + bb;
+    if(0 == dc_cc){
+        rJson["error_code"] = "-98";
+        rJson["error_msg"] = "no dcdc detect";
+        res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+        return;
+    }
+
     int64_t tm = req.get_query_value<int64_t>("time");
 
     auto lgv = req.get_header_value("Accept-language");
     std::string lg = {lgv.begin(), lgv.end()};
 
-    json rJson;
     json jsData;
     json jsGroupList = json::array();
     json jsBatList = json::array();
