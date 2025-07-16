@@ -154,12 +154,13 @@ json G3000Manager::GetSystemInfo() {
     if(0 == access("/proc/net/can",F_OK)){
         ver_file = "/etc/type_version.txt";
     }
-    string cmd = "cat " + ver_file + " | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'";
+    // string cmd = "cat " + ver_file + " | grep FileSystemVersion |  awk -F \"\\\"\" '{print $2}'";
+    string cmd = "cat " + ver_file + " | grep FileSystemVersion |  awk -F '\"' '{print $2}'";
 
     if (fw_version_ == "") {
         fw_version_ = Exec::Run(cmd.c_str());  //硬件版本
-        if (fw_version_.find("v") != string::npos) {
-            fw_version_ = fw_version_.substr(fw_version_.find("v"));
+        if (fw_version_.find("V") != string::npos) {
+            fw_version_ = fw_version_.substr(fw_version_.find("V"));
         } else {
             fw_version_ = "V1.0.7";
         }
