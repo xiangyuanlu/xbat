@@ -527,7 +527,12 @@ json Group::GetData() {
 // }
 
 tuple<int, float, float, int, int, int> Group::GetGroupData() {
-  return {batterys_.size(), groupIValue_, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
+  float tmp_gi = groupIValue_;
+  if(GROUP_FULLCHARGE == chargeStatus_ && groupIValue_ < 0  &&  groupIValue_ > groupInfo_.cur_range * -0.01){
+    tmp_gi = 0.01;
+  }
+
+  return {batterys_.size(), tmp_gi, groupVValue_, chargeStatus_, remainVolume_, remainTime_};
 }
 
 tuple<int, int, int, int, int, int> Group::GetAlarmData() {
@@ -849,7 +854,12 @@ void Group::InitTelemetry() {
   });
   AddTelemetry(pid, "1_0_3", "组电流", "float", "A", [&]() -> shared_ptr<Metric> {
     if (groupIValue_ > ERROR_DATA_VALUE + 1) {
-      return make_shared<Metric>(groupIValue_, 1);
+      if(GROUP_FULLCHARGE == chargeStatus_ && groupIValue_ < 0  &&  groupIValue_ > groupInfo_.cur_range * -0.01){
+        float tmp_gi = 0.01;
+        return make_shared<Metric>(tmp_gi, 1);
+      }else{
+        return make_shared<Metric>(groupIValue_, 1);
+      }
     }
     return make_shared<Metric>(groupIValue_, 30);
   });
