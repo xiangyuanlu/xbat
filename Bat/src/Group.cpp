@@ -430,7 +430,11 @@ json Group::GetData() {
     js["i_group"] = nl;
   } else {
     if (groupIValue_ > ERROR_DATA_VALUE + 1) {
-      js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
+      if(GROUP_FULLCHARGE == chargeStatus_ && groupIValue_ < 0  &&  groupIValue_ > groupInfo_.cur_range * -0.01){
+        js["i_group"] = UtilString::FloatToString(0.01, 2);
+      }else{
+        js["i_group"] = UtilString::FloatToString(groupIValue_, 1);
+      }
     } else {
       js["i_group"] = "NA";
     }
