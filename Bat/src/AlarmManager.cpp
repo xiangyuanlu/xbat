@@ -529,7 +529,8 @@ void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
     std::unique_lock<mutex> lk(mtxRealAlarm_);
     for (auto a : realAlarmList_) {
       if (a->port_ == alarm->port_ && a->addr_ == alarm->addr_ &&
-          a->alarmType_ == alarm->alarmType_) {
+          a->alarmType_ == alarm->alarmType_ &&
+          a->group_ == alarm->group_) {
         return;
       }
     }

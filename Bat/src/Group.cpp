@@ -1754,6 +1754,8 @@ void Group::CheckAlarmByThreshold() {
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_LARGE);
         bat->SetAlarm(ALARM_V_FC_TOO_LARGE, false);
+        aMng.ResAlarm(port, addr, ALARM_V_CHARGE_TOO_LARGE);
+        bat->SetAlarm(ALARM_V_CHARGE_TOO_LARGE, false);
       }
 
       if (groupThreshold_.min_fc_vol_isValid() && fv < groupThreshold_.min_fc_vol && fv > ERROR_DATA_VALUE) {  //浮充电压下限
@@ -1763,6 +1765,8 @@ void Group::CheckAlarmByThreshold() {
       } else {
         aMng.ResAlarm(port, addr, ALARM_V_FC_TOO_SMALL);
         bat->SetAlarm(ALARM_V_FC_TOO_SMALL, false);
+        aMng.ResAlarm(port, addr, ALARM_V_DISCHARGE_TOO_SMALL);
+        bat->SetAlarm(ALARM_V_DISCHARGE_TOO_SMALL, false);
       }
     }
 
