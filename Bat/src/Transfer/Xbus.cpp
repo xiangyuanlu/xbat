@@ -646,6 +646,10 @@ void Xbus::recvLoop() {
       }
     }
     if (frmLen >= 5) {
+      if (0x00 == frm[2] && 0x18 == frm[3] && frmLen < 10)
+      {
+        continue;
+      }
       auto crc1 = Xbat::Util::CRC::ComputeCRC((const uint8_t *)(frm), frmLen - 2);
       auto crc2 = Xbat::Util::CRC::CheckCRC((unsigned char *)(frm), frmLen - 2);
       if ((frm[frmLen - 2] == (char)(crc2 & 0xff) && frm[frmLen - 1] == (char)((crc2 >> 8) & 0xff))||

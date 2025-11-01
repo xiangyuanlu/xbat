@@ -431,11 +431,11 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         continue;
       }
     }
-    if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-      std::array<char, 256> rh;
-      std::memcpy(rh.data(), buff, rc);
-      SPDLOG_TRACE("ModbusService ip={0} slave={1} slave_mask={2} rec data {3:n}", ip.c_str(), mCtx.slave, mCtx.slave_mask, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
-    }
+    // if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+    //   std::array<char, 256> rh;
+    //   std::memcpy(rh.data(), buff, rc);
+    //   SPDLOG_TRACE("ModbusService ip={0} slave={1} slave_mask={2} rec data {3:n}", ip.c_str(), mCtx.slave, mCtx.slave_mask, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+    // }
 
     if (rc > 0) lastNorthTime_ = std::time(nullptr);
     memset(rsp, 0, 260);
@@ -449,12 +449,12 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       }
     }
 
-    if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-      std::array<char, 520> rh;
-      std::memcpy(rh.data(), rsp, rLen);
-      SPDLOG_TRACE("ModbusService ip={0} send data {1:n}", ip.c_str(),
-                   spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
-    }
+    // if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+    //   std::array<char, 520> rh;
+    //   std::memcpy(rh.data(), rsp, rLen);
+    //   SPDLOG_TRACE("ModbusService ip={0} send data {1:n}", ip.c_str(),
+    //                spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
+    // }
     //发送完毕后等5ms
     this_thread::sleep_for(5ms);
   }
