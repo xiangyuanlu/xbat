@@ -6,12 +6,12 @@ set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
 include(asio)
 include(cinatra)
 include(fmt)
-# include(openssl)
+include(openssl)
 # include(sqlite3)
 include(csvparser)
 set(CMAKE_FIND_LIBRARY_SUFFIXES .a)
 
-find_package(OpenSSL REQUIRED)
+# find_package(OpenSSL REQUIRED)
 
 target_include_directories(
         ${TARGET_NAME}
@@ -29,7 +29,7 @@ target_link_libraries(
         resource_csv
         resource_ssl
         asio
-        OpenSSL::SSL
+        ssl
         cinatra
         fmt
         csv
