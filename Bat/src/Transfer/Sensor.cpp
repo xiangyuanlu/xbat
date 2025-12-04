@@ -828,8 +828,7 @@ updateData_ = false;
       } else {
         while (cnt++ < tryCnt) {
           //检查范围,在tryCnt范围内,剔除跳变的数据点,要考虑放大系数.电压范围为(0.5std, 1.5std),温度范围(0,60)
-          if ((MeasureVandT() == 0) && (500*std_v < vMeasureValue_) && (vMeasureValue_ < 1500*std_v)
-              && (0 < tMeasureValue_) && (tMeasureValue_ < 800)){
+          if (MeasureVandT() == 0){
                 tValue_ = tMeasureValue_;
                 vValue_ = vMeasureValue_;
             break;
