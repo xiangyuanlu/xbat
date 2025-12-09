@@ -351,7 +351,7 @@ int ShareMemory::Pop(string &data, int offset, int &size) {
 }
 
 int ShareMemory::Push(const char *data, int offset, int size) {
-    if (data && size < 10240) {  // 8168 = 1024*8 - 24
+    if (data && size < 12264) {  // 1024*12 - 24
       if (m_pShmAddr == nullptr){
         return -1;
       }

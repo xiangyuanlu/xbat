@@ -26,7 +26,7 @@ public:
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};
 
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE };
-const int SNAPSHORT_SIZE_GROUP = 10 * 1024;
+const int SNAPSHORT_SIZE_GROUP = 12 * 1024;
 class Group : public Transfer::Transaction {
  public:
   Group(int index);
