@@ -14,6 +14,7 @@
 #include <ConfigSystem.h>
 #include <ConfigGlobal.h>
 #include <Exec.h>
+#include <G3000Manager.h>
 
 using namespace display::hw;
 using namespace Xbat;
@@ -223,6 +224,8 @@ void WindowManager::resetButtonLoop()
     }
 
     std::atomic<int> isReboot = 0;
+    std::chrono::time_point<std::chrono::steady_clock> pressStartTime;
+
     while (true)
     {
         memset(&ev, 0, sizeof(struct input_event));
@@ -237,10 +240,20 @@ void WindowManager::resetButtonLoop()
         {
             if (ev.code == 57) {
                 if (ev.value) {
+                    // 按下时立即静音继电器告警（告警清除后自动恢复）
+                    G3000Manager::GetInstance().MuteRelayAlarm();
+                    // 记录按下时间
+                    pressStartTime = std::chrono::steady_clock::now();
                     isReboot = true;
-                    std::thread rbThread(&WindowManager::rebootHandle, this, ref(isReboot));
-                    rbThread.detach();
                 } else {
+                    // 松开时检查按压时长是否超过 3 秒
+                    auto pressDuration = std::chrono::duration_cast<std::chrono::seconds>(
+                        std::chrono::steady_clock::now() - pressStartTime).count();
+                    if (pressDuration >= 3 && isReboot) {
+                        // 按压超过 3 秒，触发恢复出厂设置
+                        std::thread rbThread(&WindowManager::rebootHandle, this, ref(isReboot));
+                        rbThread.detach();
+                    }
                     isReboot = false;
                 }
             }

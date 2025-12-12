@@ -34,8 +34,11 @@ public:
     int DelTempThreshold();
 
     int GetRelayConfig();
-
     int SetRelayConfig(int relay);
+
+    // 继电器循环闪烁配置：on_duration 为 ON 持续时间(秒)，off_duration 为 OFF 持续时间(秒)
+    std::tuple<int, int> GetRelayCycleConfig();
+    int SetRelayCycleConfig(int on_duration, int off_duration);
 
     int GetAlarmLightTime();
     int GetAlarmSaveTime();

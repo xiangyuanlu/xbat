@@ -3,6 +3,7 @@
 
 #include "Widget.h"
 #include <linux/input.h>
+#include <G3000Manager.h>
 
 namespace display
 {
@@ -48,6 +49,8 @@ void Window::ProcessKey(int kMod, int kVal)
 
         if (kVal == KEY_ESC)
         {
+            // 按ESC键时静音继电器告警
+            Xbat::G3000Manager::GetInstance().MuteRelayAlarm();
             if (this->parent != nullptr)
             {
                 this->parent->Show();

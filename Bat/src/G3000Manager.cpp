@@ -31,6 +31,13 @@ G3000Manager::G3000Manager() {
     tempMax_ = std::get<0>(temp);
     tempMin_ = std::get<1>(temp);
     relayConfig_ = config.GetRelayConfig();
+
+    auto cycleConfig = config.GetRelayCycleConfig();
+    relayOnDuration_ = std::get<0>(cycleConfig);
+    relayOffDuration_ = std::get<1>(cycleConfig);
+    relayCycleStartTime_ = std::chrono::steady_clock::now();
+    relayCycleState_ = true; // 初始为 ON 状态
+
     fdT1_ = -1;
     fdT2_ = -1;
 
@@ -99,6 +106,32 @@ int G3000Manager::SetRelayConfig(int relay) {
         //取消关联时，将告警灯关闭
         SetRelayStatus(0);
     }
+    // 重新启用时，清除静音状态
+    if (relay == 1) {
+        stop_before_alarm_size_zero = false;
+    }
+    return 0;
+}
+
+void G3000Manager::MuteRelayAlarm() {
+    // 静音继电器告警：立即关闭继电器，等告警清除后自动恢复
+    stop_before_alarm_size_zero = true;
+    SetRelayStatus(0);
+}
+
+std::tuple<int, int> G3000Manager::GetRelayCycleConfig() {
+    return {relayOnDuration_, relayOffDuration_};
+}
+
+int G3000Manager::SetRelayCycleConfig(int on_duration, int off_duration) {
+    // 最小时长限制为 1 秒
+    relayOnDuration_ = std::max(on_duration, 60);
+    relayOffDuration_ = std::max(off_duration, 3600);
+    auto &config = ConfigSystem::GetInstance();
+    config.SetRelayCycleConfig(relayOnDuration_, relayOffDuration_);
+    // 重置循环计时
+    relayCycleStartTime_ = std::chrono::steady_clock::now();
+    relayCycleState_ = true;
     return 0;
 }
 
@@ -231,8 +264,34 @@ void G3000Manager::workLoop() {
         SyncTime();
 
         if (AlarmManager::GetInstance().GetAlarmSize()){
-            if (relayConfig_) {
-                SetRelayStatus(1);
+            if (relayConfig_ && !stop_before_alarm_size_zero) {
+                // 实现循环继电器控制：根据 on/off duration (秒) 交替切换继电器状态
+                auto now = std::chrono::steady_clock::now();
+                auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - relayCycleStartTime_).count();
+
+                if (relayCycleState_) {
+                    // 当前处于 ON 状态
+                    if (elapsed >= relayOnDuration_) {
+                        // 切换到 OFF 状态
+                        SetRelayStatus(0);
+                        relayCycleState_ = false;
+                        relayCycleStartTime_ = now;
+                    } else {
+                        // 保持 ON 状态
+                        SetRelayStatus(1);
+                    }
+                } else {
+                    // 当前处于 OFF 状态
+                    if (elapsed >= relayOffDuration_) {
+                        // 切换到 ON 状态
+                        SetRelayStatus(1);
+                        relayCycleState_ = true;
+                        relayCycleStartTime_ = now;
+                    } else {
+                        // 保持 OFF 状态
+                        SetRelayStatus(0);
+                    }
+                }
             }
             if(0 != access("/proc/net/can",F_OK)){
                 auto& gpio = ConfigGpio::GetInstance();
@@ -241,7 +300,12 @@ void G3000Manager::workLoop() {
         }else{
             if (relayConfig_) {
                 SetRelayStatus(0);
+                // 重置循环状态，以便下次告警时从 ON 开始
+                relayCycleState_ = true;
+                relayCycleStartTime_ = std::chrono::steady_clock::now();
             }
+            // 告警清除后，重置静音状态，下次告警时继电器可正常工作
+            stop_before_alarm_size_zero = false;
             if(0 != access("/proc/net/can",F_OK)){
                 auto& gpio = ConfigGpio::GetInstance();
                 gpio.OUT("Alarm_173", 1);

@@ -33,6 +33,13 @@ public:
     int GetRelayConfig();
     int SetRelayConfig(int relay);
 
+    // 静音继电器告警（告警清除后自动恢复）
+    void MuteRelayAlarm();
+
+    // 继电器循环闪烁配置
+    std::tuple<int, int> GetRelayCycleConfig();
+    int SetRelayCycleConfig(int on_duration, int off_duration);
+
     int GetRelayStatus();
     int SetRelayStatus(int status);
 
@@ -67,6 +74,11 @@ private:
     float tempMin_;//环境温度阀值下限
     int relayConfig_;//继电器关联告警输出配置
     int relayStatus_;//继电器开闭状态
+    int relayOnDuration_;//继电器 ON 持续时间(秒)
+    int relayOffDuration_;//继电器 OFF 持续时间(秒)
+    std::chrono::time_point<std::chrono::steady_clock> relayCycleStartTime_;//继电器循环计时起点
+    bool relayCycleState_;//继电器当前循环状态 true=ON, false=OFF
+    std::atomic<bool> stop_before_alarm_size_zero = false;
 
     int fdT1_;
     int fdT2_;

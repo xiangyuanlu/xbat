@@ -71,6 +71,23 @@ int ConfigSystem::SetRelayConfig(int relay) {
     return 0;
 }
 
+std::tuple<int, int> ConfigSystem::GetRelayCycleConfig() {
+    int on_duration = tableToml_["G3000"]["relay_on_duration"].value_or(60);    // 默认 60秒 (1分钟)
+    int off_duration = tableToml_["G3000"]["relay_off_duration"].value_or(86400); // 默认 86400秒 (24小时)
+    return {on_duration, off_duration};
+}
+
+int ConfigSystem::SetRelayCycleConfig(int on_duration, int off_duration) {
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->insert_or_assign("relay_on_duration", on_duration);
+        info->insert_or_assign("relay_off_duration", off_duration);
+        FileChange();
+        Save();
+    }
+    return 0;
+}
+
 int ConfigSystem::GetWhiteListNum() {
     auto arr =  tableToml_["whitelist"].as_array();
     if (arr != nullptr) {

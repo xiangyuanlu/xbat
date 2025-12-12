@@ -758,6 +758,9 @@ void handleGroupThreshold(request& req, response& res) {
             jsData["t_min"] = nul;
         }
         jsData["relay_alarm"] = relay;
+        std::tuple<int, int> durtime = G3000Manager::GetInstance().GetRelayCycleConfig();
+        jsData["relay_on"] = std::get<0>(durtime) / 60;
+        jsData["relay_off"] = std::get<1>(durtime) / 3600;
         rJson["data"] = jsData;
     } else if (req.get_method() == "POST") {
         auto body = req.body();
