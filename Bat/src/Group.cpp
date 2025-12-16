@@ -1569,6 +1569,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   if(0 == collectRStatus_){
     if (groupIValue_ >= groupParam_.c_cur) {  // chargeing
       cycle = groupParam_.c_cycle;
+      chargeStatus_ =  GROUP_CHARGE;
     } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
               groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
       cycle = groupParam_.fc_cycle;
