@@ -201,9 +201,11 @@ void handleTempThreshold(request& req, response& res) {
   int relay_alarm = js["relay_alarm"].get<int>();
   auto& g3000 = G3000Manager::GetInstance();
   g3000.SetRelayConfig(relay_alarm);
-  int relay_on = js.value("relay_on", 1);
-  int relay_off = js.value("relay_off", 1);
-  g3000.SetRelayCycleConfig(relay_on * 60, relay_off * 3600);
+  if(true == js.contains("relay_on")){
+    int relay_on = js.value("relay_on", 1);
+    int relay_off = js.value("relay_off", 1);
+    g3000.SetRelayCycleConfig(relay_on * 60, relay_off * 3600);
+  }
 
   if( 0!=t_min ){
     g3000.SetTempThreshold(t_max, t_min);
