@@ -1618,6 +1618,8 @@ void handleHostName(request& req, response& res) {
       rJs["error_code"] = "00";
       rJs["error_msg"] = "Okay";
       ConfigFriend::GetInstance().UpdateName(nm);
+      ConfigFriend::GetInstance().FileChange();
+      ConfigFriend::GetInstance().Save();
     }
   }
   res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
