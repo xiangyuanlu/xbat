@@ -192,9 +192,27 @@ void handleAddGroup(request& req, response& res) {
             //check file
             string errMsg = "";
             string filePath = ConfigGlobal::GetInstance().GetUploadPath() + "/group_param.xlsx";
+            string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
+            //如果没有group配置文件路径，要先创建
+            if (access(paramFileDir.c_str(), F_OK) != 0) {
+                mkdir(paramFileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+            }
+            string paramFilePath = paramFileDir + "Group" + to_string(groupId) + ".xlsx";
+
+            // 确定实际使用的文件路径：优先使用上传的文件，否则使用已有的参数文件
+            string actualFilePath = filePath;
+            bool needMoveFile = true;
+            if (access(filePath.c_str(), F_OK) != 0) {
+                // 上传文件不存在，尝试使用已有的参数文件
+                if (access(paramFilePath.c_str(), F_OK) == 0) {
+                    actualFilePath = paramFilePath;
+                    needMoveFile = false;
+                }
+            }
+
             do {
                 //0--解析出参数和参数文件
-                if (access(filePath.c_str(), F_OK) != 0) {
+                if (access(actualFilePath.c_str(), F_OK) != 0) {
                     errMsg = "LACK_DISCHARGE_PARAM_FILE";
                     break;
                 }
@@ -212,7 +230,7 @@ void handleAddGroup(request& req, response& res) {
                 }
 
                 //校验soc文件
-                ConfigSOC soc(filePath);
+                ConfigSOC soc(actualFilePath);
                 if (!soc.GetParseResult(errMsg)) {
                     break;
                 }
@@ -242,16 +260,12 @@ void handleAddGroup(request& req, response& res) {
                 return;
             }
 
-            string paramFileDir = ConfigGlobal::GetInstance().GetGroupParamFilePath();
-            //如果没有group配置文件路径，要先创建
-            if (access(paramFileDir.c_str(), F_OK) != 0) {
-                mkdir(paramFileDir.c_str(), S_IRWXU | S_IRWXG | S_IRWXO);
+            // 只有当使用上传文件时才需要移动
+            if (needMoveFile) {
+                string cmd = "mv " + filePath + " " + paramFilePath;
+                system(cmd.c_str());
             }
-            paramFileDir += "Group" + to_string(groupId) + ".xlsx";
-
-            string cmd = "mv " + filePath + " " + paramFileDir;
-            system(cmd.c_str());
-            info.soc_file = paramFileDir;
+            info.soc_file = paramFilePath;
         } else {
             info.soc_file = "";
         }
