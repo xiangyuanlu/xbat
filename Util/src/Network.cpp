@@ -39,6 +39,21 @@ tuple<string, string, string, string> Network::GetNetWork() {
 
     string mac = Exec::Run("ifconfig eth0 | grep HWaddr | awk -F ' ' '{print $5}'");
     string mask = Exec::Run("ifconfig eth0 | grep inet | awk -F ':' '{print $4}'");
+
+    // 清理 mask 和 mac 中可能存在的无效尾部字符（如换行符后的垃圾数据）
+    auto cleanupNetString = [](string& s) {
+        size_t pos = s.find('\n');
+        if (pos != string::npos) {
+            s = s.substr(0, pos);
+        }
+        // 移除末尾空白字符
+        while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\r')) {
+            s.pop_back();
+        }
+    };
+    cleanupNetString(mask);
+    cleanupNetString(mac);
+
     if(gateway.empty()){
         gateway = ip;
     }
