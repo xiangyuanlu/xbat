@@ -4,12 +4,15 @@
 #include "Widget.h"
 #include <linux/input.h>
 #include <G3000Manager.h>
+#include <chrono>
 
 namespace display
 {
 
 namespace wm
 {
+
+static std::chrono::time_point<std::chrono::steady_clock> escPressTime;
 
 Window::Window(WindowManager *wm, const char *name)
 {
@@ -46,15 +49,27 @@ void Window::ProcessKey(int kMod, int kVal)
 {
     if (kMod == 0)
     { //key_down
-
         if (kVal == KEY_ESC)
         {
-            // 按ESC键时静音继电器告警
-            Xbat::G3000Manager::GetInstance().MuteRelayAlarm();
+            // 记录ESC按下时间
+            escPressTime = std::chrono::steady_clock::now();
             if (this->parent != nullptr)
             {
                 this->parent->Show();
                 return;
+            }
+        }
+    }
+    else if (kMod == 1)
+    { //key_up
+        if (kVal == KEY_ESC)
+        {
+            // ESC释放时检查按压时长，超过1秒才静音继电器告警
+            auto pressDuration = std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - escPressTime).count();
+            if (pressDuration >= 1)
+            {
+                Xbat::G3000Manager::GetInstance().MuteRelayAlarm();
             }
         }
     }
