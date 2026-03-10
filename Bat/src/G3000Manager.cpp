@@ -108,14 +108,15 @@ int G3000Manager::SetRelayConfig(int relay) {
     }
     // 重新启用时，清除静音状态
     if (relay == 1) {
-        stop_before_alarm_size_zero = false;
+        relayMuted_ = false;
     }
     return 0;
 }
 
 void G3000Manager::MuteRelayAlarm() {
-    // 静音继电器告警：立即关闭继电器，等告警清除后自动恢复
-    stop_before_alarm_size_zero = true;
+    // 静音继电器告警：记录当前时间戳，有新告警(alarmTime_ > muteTimestamp_)或告警清除时自动恢复
+    muteTimestamp_ = UtilTime::GetSystemTimeCount();
+    relayMuted_ = true;
     SetRelayStatus(0);
 }
 
@@ -264,7 +265,19 @@ void G3000Manager::workLoop() {
         SyncTime();
 
         if (AlarmManager::GetInstance().GetAlarmSize()){
-            if (relayConfig_ && !stop_before_alarm_size_zero) {
+            // 检查是否有新告警：遍历告警列表，如果有告警的 alarmTime_ > muteTimestamp_，则取消静音
+            if (relayMuted_) {
+                std::list<std::shared_ptr<AlarmInfo>> alarmList;
+                AlarmManager::GetInstance().GetRealTimeAlarm(-1, alarmList);
+                for (const auto& alarm : alarmList) {
+                    if (alarm->alarmTime_ > muteTimestamp_) {
+                        relayMuted_ = false;
+                        break;
+                    }
+                }
+            }
+
+            if (relayConfig_ && !relayMuted_) {
                 // 实现循环继电器控制：根据 on/off duration (秒) 交替切换继电器状态
                 auto now = std::chrono::steady_clock::now();
                 auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - relayCycleStartTime_).count();
@@ -305,7 +318,7 @@ void G3000Manager::workLoop() {
                 relayCycleStartTime_ = std::chrono::steady_clock::now();
             }
             // 告警清除后，重置静音状态，下次告警时继电器可正常工作
-            stop_before_alarm_size_zero = false;
+            relayMuted_ = false;
             if(0 != access("/proc/net/can",F_OK)){
                 auto& gpio = ConfigGpio::GetInstance();
                 gpio.OUT("Alarm_173", 1);

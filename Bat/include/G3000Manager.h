@@ -78,7 +78,8 @@ private:
     int relayOffDuration_;//继电器 OFF 持续时间(秒)
     std::chrono::time_point<std::chrono::steady_clock> relayCycleStartTime_;//继电器循环计时起点
     bool relayCycleState_;//继电器当前循环状态 true=ON, false=OFF
-    std::atomic<bool> stop_before_alarm_size_zero = false;
+    std::atomic<bool> relayMuted_ = false;//继电器静音状态
+    std::atomic<int> muteTimestamp_ = 0;//静音时的时间戳(秒)
 
     int fdT1_;
     int fdT2_;
