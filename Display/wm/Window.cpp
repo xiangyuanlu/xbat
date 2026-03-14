@@ -5,6 +5,7 @@
 #include <linux/input.h>
 #include <G3000Manager.h>
 #include <chrono>
+#include <spdlog/spdlog.h>
 
 namespace display
 {
@@ -47,12 +48,20 @@ void Window::SetParent(Window *parent)
 
 void Window::ProcessKey(int kMod, int kVal)
 {
+    SPDLOG_INFO("Presskey mod:{0}  val:{1}", kMod,kVal);
     if (kMod == 0)
-    { //key_down
+    { //key_up
         if (kVal == KEY_ESC)
         {
+            // ESC释放时检查按压时长，超过1秒才静音继电器告警
+            auto pressDuration = std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::steady_clock::now() - escPressTime).count();
+            int pos = 1;
+            if (pressDuration >= 1)
+            {
+                Xbat::G3000Manager::GetInstance().MuteRelayAlarm(pos, pressDuration);
+            }
             // 记录ESC按下时间
-            escPressTime = std::chrono::steady_clock::now();
             if (this->parent != nullptr)
             {
                 this->parent->Show();
@@ -61,16 +70,10 @@ void Window::ProcessKey(int kMod, int kVal)
         }
     }
     else if (kMod == 1)
-    { //key_up
+    { //key_down
         if (kVal == KEY_ESC)
         {
-            // ESC释放时检查按压时长，超过1秒才静音继电器告警
-            auto pressDuration = std::chrono::duration_cast<std::chrono::seconds>(
-                std::chrono::steady_clock::now() - escPressTime).count();
-            if (pressDuration >= 1)
-            {
-                Xbat::G3000Manager::GetInstance().MuteRelayAlarm();
-            }
+            escPressTime = std::chrono::steady_clock::now();
         }
     }
     if (this->widgetNum > 0)

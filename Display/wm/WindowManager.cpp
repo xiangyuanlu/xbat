@@ -240,8 +240,6 @@ void WindowManager::resetButtonLoop()
         {
             if (ev.code == 57) {
                 if (ev.value) {
-                    // 按下时立即静音继电器告警（告警清除后自动恢复）
-                    G3000Manager::GetInstance().MuteRelayAlarm();
                     // 记录按下时间
                     pressStartTime = std::chrono::steady_clock::now();
                     isReboot = true;
@@ -249,10 +247,15 @@ void WindowManager::resetButtonLoop()
                     // 松开时检查按压时长是否超过 3 秒
                     auto pressDuration = std::chrono::duration_cast<std::chrono::seconds>(
                         std::chrono::steady_clock::now() - pressStartTime).count();
-                    if (pressDuration >= 3 && isReboot) {
+                    if (pressDuration >= 3 ) {
+                        // 按下时立即静音继电器告警（告警清除后自动恢复）
+                        int pos = 2;
+                        G3000Manager::GetInstance().MuteRelayAlarm(pos, pressDuration);
                         // 按压超过 3 秒，触发恢复出厂设置
-                        std::thread rbThread(&WindowManager::rebootHandle, this, ref(isReboot));
-                        rbThread.detach();
+                        if(isReboot){
+                            std::thread rbThread(&WindowManager::rebootHandle, this, ref(isReboot));
+                            rbThread.detach();
+                        }
                     }
                     isReboot = false;
                 }

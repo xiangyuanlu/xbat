@@ -113,7 +113,8 @@ int G3000Manager::SetRelayConfig(int relay) {
     return 0;
 }
 
-void G3000Manager::MuteRelayAlarm() {
+void G3000Manager::MuteRelayAlarm(int &pos, int64_t& tl) {
+    SPDLOG_INFO("muterelayAlarm pos:{0} time:{1}", pos, tl);
     // 静音继电器告警：记录当前时间戳，有新告警(alarmTime_ > muteTimestamp_)或告警清除时自动恢复
     muteTimestamp_ = UtilTime::GetSystemTimeCount();
     relayMuted_ = true;
@@ -272,6 +273,7 @@ void G3000Manager::workLoop() {
                 for (const auto& alarm : alarmList) {
                     if (alarm->alarmTime_ > muteTimestamp_) {
                         relayMuted_ = false;
+                        // relayCycleStartTime_ = std::chrono::steady_clock::now();
                         break;
                     }
                 }
