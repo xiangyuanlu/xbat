@@ -184,7 +184,7 @@ tuple<float, float, float, int, int, bool, float> Battery::GetLegalMeasureData()
 }
 
 tuple<float, int, int> Battery::GetRemainData() {
-    if (remainVolume_ > 0) {
+    if (remainVolume_ >= 0) {
         return {remainVolume_, remainTime_, soh_};
     }
     return {NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE, NOT_SUPPORT_DATA_VALUE};
