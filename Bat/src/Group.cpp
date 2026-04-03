@@ -1646,6 +1646,11 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
         mgr.dischargeStart(groupIndex_, depth);
       //discharge start
     }else{
+        if (chargeStatusLast_ == GROUP_DISCHARGE) {
+          SPDLOG_INFO("update bat soh after discharge group:{0}", groupIndex_);
+          UpdateBatSohAfterDischarge();
+          batSohPrimedOnce_ = true;
+        }
         mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
         last_depth = -1;
       //discharge end
@@ -2040,14 +2045,7 @@ void Group::GetBatAllVolumeAndTime() {
       iRemainTime = bat->allDischargeTime_;
     }
 
-    if (fVol > 0) {
-      bat->soh_ = 100 * bat->allDischargeVolume_ / fVol;
-      if (bat->soh_ > 100) {
-        bat->soh_ = 100;
-      }
-    } else {
-      bat->soh_ = 100;
-    }
+    // SOH 在放电结束(GROUP_DISCHARGE->其它状态)时由 UpdateBatSohAfterDischarge() 统一计算一次
   }
 
   remainTime_ = iRemainTime > 0 ? iRemainTime : ERROR_DATA_VALUE;
@@ -2055,8 +2053,58 @@ void Group::GetBatAllVolumeAndTime() {
   dischargeVolume_ = 0;
   dischargeTime_ = 0;
   //上次放电为非完全放电，则计算放电容量并加上标准放电记录的剩余电压差部分放电容量（未实现）
+
+  // 从未发生 GROUP_DISCHARGE 结束时，至少算一次 SOH，避免 bat->soh_ 一直为 INIT_DATA_VALUE
+  if (!batSohPrimedOnce_ && chargeStatus_ != GROUP_DISCHARGE) {
+    UpdateBatSohAfterDischarge();
+    batSohPrimedOnce_ = true;
+  }
 }
 
+// 放电结束调用一次：SOH = 实测可放容量(Ah) / 当前工况额定可放容量 fVol × 100
+void Group::UpdateBatSohAfterDischarge() {
+  if (soc_ == nullptr) {
+    return;
+  }
+  float load_i = groupInfo_.load_cur;
+  if (load_i <= 0) {
+    return;
+  }
+
+  for (auto bat : batterys_) {
+    if (nullptr == bat) {
+      continue;
+    }
+
+    float fT = bat->tValue_;
+    if (fT <= ERROR_DATA_VALUE + 1) {
+      auto sensor = bat->GetSensor();
+      if (sensor != nullptr) {
+        sensor->MeasureT(true);
+        fT = sensor->GetValueT();
+      }
+      if (fT <= ERROR_DATA_VALUE + 1) {
+        fT = 25.0f;
+      }
+    }
+
+    float fVol = soc_->CountAllVolV1(groupInfo_.std_cap, load_i, fT);
+    const float measuredAh = bat->allDischargeVolume_;
+    SPDLOG_INFO("update bat soh group:{0} bat:{1} measuredAh:{2} fVol:{3}", groupIndex_, bat->batIndex_, measuredAh, fVol);
+    if (fVol > 0.00001f && measuredAh > 0.00001f) {
+      float ratio = 100.0f * measuredAh / fVol;
+      bat->soh_ = static_cast<int>(ratio + 0.5f);
+      if (bat->soh_ > 100) {
+        bat->soh_ = 100;
+      }
+      if (bat->soh_ < 0) {
+        bat->soh_ = 0;
+      }
+    } else {
+      bat->soh_ = 100;
+    }
+  }
+}
 
 float Group::GetCapVol(float i_load, float temp){
   if (soc_ == nullptr) {
@@ -2106,6 +2154,9 @@ void Group::UpdateRemainVolume() {
 
         //电池模块已经放电达到截止电压，将放电时间和放电容量保存到数据库，存为下一次的总放电时间和总放电容量
         if (bat->vValue_ > 0 && bat->vValue_ <= stopV && fabs(stopV - bat->vValue_) < 0.2) {
+          bat->allDischargeVolume_ = dischargeVolume_ / 3600;
+          bat->allDischargeTime_ = dischargeTime_ / 60;
+          SPDLOG_INFO("update all discharge volume and time group:{0} bat:{1} volume:{2} time:{3}", groupIndex_, bat->batIndex_, bat->allDischargeVolume_, bat->allDischargeTime_);
           config.SetRSensorDischargeInfo(groupIndex_, bat->batIndex_ - 1, dischargeVolume_ / 3600, dischargeTime_ / 60);
           config.FileChange();
         }

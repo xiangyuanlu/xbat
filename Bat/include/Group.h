@@ -113,6 +113,7 @@ class Group : public Transfer::Transaction {
 
   void GetBatAllVolumeAndTime();  //计算所有蓄电池总放电容量及总放电时间
   void UpdateRemainVolume();      //更新剩余电量和剩余时间
+  void UpdateBatSohAfterDischarge();  //放电结束后计算一次 SOH
 
   void InitShm();
   void RefreshShm();
@@ -162,6 +163,7 @@ class Group : public Transfer::Transaction {
   IShm* mSnapshot_;
   char buffer_[SNAPSHORT_SIZE_GROUP];
   uint32_t loopcount = 0;
+  bool batSohPrimedOnce_ = false;  // 是否已至少算过一次 SOH（放电结束或非放电时首次 GetBatAllVolumeAndTime）
 };
 //初始化全部内阻、电流、电压模块，
 }
