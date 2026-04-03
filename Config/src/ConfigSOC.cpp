@@ -601,9 +601,9 @@ float ConfigSOC::CountAllVolV1(float vol_std, float i_load, float env_t) {
         }
     }
 
-    SPDLOG_DEBUG("---v1--- soc_param lParam t:{0}  v:{1}  i:{2}  k:{3}", lParam.T, lParam.V, lParam.I, lParam.k);
-    SPDLOG_DEBUG("---v1--- soc_param mParam t:{0}  v:{1}  i:{2}  k:{3}", mParam.T, mParam.V, mParam.I, mParam.k);
-    SPDLOG_DEBUG("---v1--- soc_param hParam t:{0}  v:{1}  i:{2}  k:{3}", hParam.T, hParam.V, hParam.I, hParam.k);
+    SPDLOG_INFO("soc_param lParam t:{0}  v:{1}  i:{2}  k:{3}", lParam.T, lParam.V, lParam.I, lParam.k);
+    SPDLOG_INFO("soc_param mParam t:{0}  v:{1}  i:{2}  k:{3}", mParam.T, mParam.V, mParam.I, mParam.k);
+    SPDLOG_INFO("soc_param hParam t:{0}  v:{1}  i:{2}  k:{3}", hParam.T, hParam.V, hParam.I, hParam.k);
 
     auto getFloatVol = [&](SocParam &param) {
         float fVol = -1;
@@ -649,7 +649,7 @@ float ConfigSOC::CountAllVolV1(float vol_std, float i_load, float env_t) {
     fCe = hParam.I * fT1 + ((lParam.I * fT0) - (hParam.I * fT1)) * (i_load - lParam.I) / (hParam.I - lParam.I);
 
     float fCe0 = fCe * (1 + lParam.k * (env_t - 25));
-    SPDLOG_DEBUG("---v1--- sco fce:{0} ", fCe0);
+    SPDLOG_INFO("soc fce:{0} ", fCe0);
 
     return fCe0;
 }
