@@ -1644,6 +1644,15 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     if(GROUP_DISCHARGE == chargeStatus_){
         // charge_changed = true;
         mgr.dischargeStart(groupIndex_, depth);
+        // 记录放电开始时各节电池电压，供 SOH 估算使用
+        batVFullAtDischargeStart_.clear();
+        for (const auto& bat : batterys_) {
+          if (bat != nullptr && bat->vValue_ > ERROR_DATA_VALUE + 1) {
+            batVFullAtDischargeStart_.push_back(bat->vValue_);
+          } else {
+            batVFullAtDischargeStart_.push_back(0);
+          }
+        }
       //discharge start
     }else{
         if (chargeStatusLast_ == GROUP_DISCHARGE) {
@@ -2061,7 +2070,9 @@ void Group::GetBatAllVolumeAndTime() {
   }
 }
 
-// 放电结束调用一次：SOH = 实测可放容量(Ah) / 当前工况额定可放容量 fVol × 100
+// 放电结束或首次初始化：SOH = 估算实际全放容量(Ah) / 当前工况额定 fVol × 100
+// 1) 电压曾到截止：分子 = allDischargeVolume_（满放实测 Ah）
+// 2) 未到截止但有放电积分：分子 = dischargedSessionAh + EstimateRemainVol（按单体电压用 SOC 表估算剩余）
 void Group::UpdateBatSohAfterDischarge() {
   if (soc_ == nullptr) {
     return;
@@ -2071,7 +2082,12 @@ void Group::UpdateBatSohAfterDischarge() {
     return;
   }
 
-  for (auto bat : batterys_) {
+  const int vParam = groupInfo_.std_vol / 2;
+  const float stopV = soc_->GetStopV(load_i) * static_cast<float>(vParam);
+  const float dischargedSessionAh = static_cast<float>(dischargeVolume_) / 3600.0f;
+
+  for (size_t bi = 0; bi < batterys_.size(); ++bi) {
+    auto bat = batterys_[bi];
     if (nullptr == bat) {
       continue;
     }
@@ -2089,10 +2105,46 @@ void Group::UpdateBatSohAfterDischarge() {
     }
 
     float fVol = soc_->CountAllVolV1(groupInfo_.std_cap, load_i, fT);
-    const float measuredAh = bat->allDischargeVolume_;
-    SPDLOG_INFO("update bat soh group:{0} bat:{1} measuredAh:{2} fVol:{3}", groupIndex_, bat->batIndex_, measuredAh, fVol);
-    if (fVol > 0.00001f && measuredAh > 0.00001f) {
-      float ratio = 100.0f * measuredAh / fVol;
+    const float measuredAhConfig = bat->allDischargeVolume_;
+
+    const bool vValid = bat->vValue_ > 0 && bat->vValue_ > ERROR_DATA_VALUE + 1;
+    const bool reachedStopV =
+        vValid && bat->vValue_ <= stopV && fabs(stopV - bat->vValue_) < 0.2f;
+
+    float numeratorAh = 0.0f;
+
+    if (reachedStopV && measuredAhConfig > 0.00001f) {
+      // 满放到截止电压：直接使用实测全放容量
+      numeratorAh = measuredAhConfig;
+      SPDLOG_INFO(
+          "soh (stopV) group:{0} bat:{1} numeratorAh:{2} fVol:{3}",
+          groupIndex_, bat->batIndex_, numeratorAh, fVol);
+    } else if (vValid && dischargedSessionAh > 0.00001f) {
+      // 未到截止但有放电积分：用 SOC 表按当前单体电压估算剩余可放 Ah
+      const float vPerCell = bat->vValue_ / static_cast<float>(vParam);
+      // 放电开始时的单体满电压
+      float vFullPerCell = 0;
+      if (bi < batVFullAtDischargeStart_.size() && batVFullAtDischargeStart_[bi] > 0) {
+        vFullPerCell = batVFullAtDischargeStart_[bi] / static_cast<float>(vParam);
+      }
+      const float estimateRemainAh =
+          soc_->EstimateRemainVol(groupInfo_.std_cap, load_i, fT, vPerCell, vFullPerCell);
+      numeratorAh = dischargedSessionAh + estimateRemainAh;
+      SPDLOG_INFO(
+          "soh (partial,soc) group:{0} bat:{1} dischargedAh:{2} estimateRemainAh:{3} "
+          "numeratorAh:{4} fVol:{5} vPerCell:{6} vFullPerCell:{7}",
+          groupIndex_, bat->batIndex_, dischargedSessionAh, estimateRemainAh,
+          numeratorAh, fVol, vPerCell, vFullPerCell);
+    } else if (measuredAhConfig > 0.00001f) {
+      // 无放电积分但配置有历史全放容量
+      numeratorAh = measuredAhConfig;
+      SPDLOG_INFO(
+          "soh (config) group:{0} bat:{1} numeratorAh:{2} fVol:{3}",
+          groupIndex_, bat->batIndex_, numeratorAh, fVol);
+    }
+
+    if (fVol > 0.00001f && numeratorAh > 0.00001f) {
+      float ratio = 100.0f * numeratorAh / fVol;
       bat->soh_ = static_cast<int>(ratio + 0.5f);
       if (bat->soh_ > 100) {
         bat->soh_ = 100;
@@ -2142,6 +2194,7 @@ void Group::UpdateRemainVolume() {
     load_i = groupInfo_.load_cur;
   }
   float stopV = soc_->GetStopV(load_i) * vParam;
+  SPDLOG_INFO("update remain volume group:{0} stopV:{1}", groupIndex_, stopV);
 
   int iRemainTime = -1;
   int iRemainVolume = -1;

@@ -57,7 +57,13 @@ public:
 
     float CountAllVolV1(float vol_std, float i_load, float env_t);
 
+    // 按 SOC 表估算：当前单体电压 v_cell 到截止电压之间，仍可放出的容量(Ah)
+    // v_full_per_cell: 放电开始时的单体电压（满电压）
+    float EstimateRemainVol(float vol_std, float i_load, float env_t,
+                            float v_cell_per_cell, float v_full_per_cell);
+
 private:
+    float GetStopVV1(float i_load);
     void ParseExl();
 
     void ParseI(OpenXLSX::XLDocument &doc);

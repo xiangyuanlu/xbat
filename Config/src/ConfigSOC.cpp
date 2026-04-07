@@ -654,6 +654,76 @@ float ConfigSOC::CountAllVolV1(float vol_std, float i_load, float env_t) {
     return fCe0;
 }
 
+float ConfigSOC::GetStopVV1(float i_load) {
+    if (m_socParamV1.empty()) {
+        return 0;
+    }
+    SocParam lParam;
+    SocParam hParam;
+    SocParam mParam;
+    auto iter = m_socParamV1.begin();
+    hParam = *iter;
+    for (; iter != m_socParamV1.end(); iter++) {
+        if (iter->I > i_load && iter->I < hParam.I) {
+            hParam = *iter;
+        }
+        if (iter->I < i_load && iter->I > lParam.I) {
+            lParam = *iter;
+        }
+        if (iter->I == i_load) {
+            mParam = *iter;
+            break;
+        }
+    }
+    if (mParam.I > 0.000001f) return mParam.V;
+    if (lParam.I <= 0.000001f) return hParam.V;
+    if (hParam.I <= 0.000001f) return lParam.V;
+    return hParam.V > lParam.V ? hParam.V : lParam.V;
+}
+
+float ConfigSOC::EstimateRemainVol(float vol_std, float i_load, float env_t,
+                                   float v_cell_per_cell, float v_full_per_cell) {
+    float C_total = CountAllVolV1(vol_std, i_load, env_t);
+    if (C_total <= 0.00001f || i_load <= 0.000001f) {
+        return 0;
+    }
+
+    float v_stop = GetStopVV1(i_load);
+    if (v_stop <= 0.00001f) {
+        v_stop = GetStopV(i_load);
+    }
+
+    float v_full = v_full_per_cell;
+    if (v_full <= v_stop + 0.001f) {
+        // 未传入有效满电压，回退到 SOC 表中最大电压
+        v_full = 0;
+        for (const auto& p : m_socParamV1) {
+            if (p.V > v_full) {
+                v_full = p.V;
+            }
+        }
+        if (v_full <= v_stop + 0.001f) {
+            v_full = v_stop + 0.25f;
+        }
+    }
+
+    if (v_cell_per_cell <= v_stop + 1e-3f) {
+        return 0;
+    }
+    if (v_cell_per_cell >= v_full - 1e-3f) {
+        return C_total;
+    }
+
+    float denom = v_full - v_stop;
+    if (denom <= 1e-6f) {
+        return C_total * 0.5f;
+    }
+    float rem = (v_cell_per_cell - v_stop) / denom * C_total;
+    if (rem < 0) rem = 0;
+    if (rem > C_total) rem = C_total;
+    return rem;
+}
+
 float ConfigSOC::GetStopV(float i_load) {
     //查找电流值拟合低点和高点
     SocParam lParam;
