@@ -128,7 +128,7 @@ std::tuple<int, int> G3000Manager::GetRelayCycleConfig() {
 int G3000Manager::SetRelayCycleConfig(int on_duration, int off_duration) {
     // 最小时长限制为 1 秒
     relayOnDuration_ = std::max(on_duration, 60);
-    relayOffDuration_ = std::max(off_duration, 3600);
+    relayOffDuration_ = std::max(off_duration, 0);
     auto &config = ConfigSystem::GetInstance();
     config.SetRelayCycleConfig(relayOnDuration_, relayOffDuration_);
     // 重置循环计时
