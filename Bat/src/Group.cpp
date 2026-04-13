@@ -1555,7 +1555,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       cycle = groupParam_.c_cycle;
       chargeStatus_ = (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_CHARGE;
     } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
-              groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+              groupIValue_ < ERROR_DATA_VALUE) {  // full charge
       cycle = groupParam_.fc_cycle;
       chargeStatus_ =  (cap_charge_status > ChargeStatus::GROUP_R_TEST) ? cap_charge_status: GROUP_FULLCHARGE;
     } else {  // discharge
@@ -1571,7 +1571,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       cycle = groupParam_.c_cycle;
       chargeStatus_ =  GROUP_CHARGE;
     } else if ((groupIValue_ < groupParam_.c_cur && groupIValue_ > groupParam_.dc_cur) ||
-              groupIValue_ <= ERROR_DATA_VALUE) {  // full charge
+              groupIValue_ < ERROR_DATA_VALUE) {  // full charge
       cycle = groupParam_.fc_cycle;
       chargeStatus_ =  GROUP_FULLCHARGE;
     } else {  // discharge
@@ -2227,11 +2227,14 @@ void Group::UpdateRemainVolume() {
           iRemainVolume = bat->remainVolume_;
         }
 
-        if (bat->remainTime_ == 0) {
-          if (bat->remainVolume_ == 0) {  //剩余容量和剩余时间同时为0，才将组剩余时间置为0
-            iRemainTime = 0;
-          }
-        } else if (iRemainTime < 0 || iRemainTime > bat->remainTime_) {
+        // if (bat->remainTime_ == 0) {
+        //   if (bat->remainVolume_ == 0) {  //剩余容量和剩余时间同时为0，才将组剩余时间置为0
+        //     iRemainTime = 0;
+        //   }
+        // } else if (iRemainTime < 0 || iRemainTime > bat->remainTime_) {
+        //   iRemainTime = bat->remainTime_;
+        // }
+        if (iRemainTime < 0 || iRemainTime > bat->remainTime_) {
           iRemainTime = bat->remainTime_;
         }
 
