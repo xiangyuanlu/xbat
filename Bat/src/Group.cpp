@@ -1632,11 +1632,10 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
       SPDLOG_DEBUG("MeasureAllR {0}", errMsg.c_str());
     }
   }
-  static int last_depth = -1;
   int depth = nullptr == soc_ ? remainVolume_ : 100 - remainVolume_;
 
-  if(true == mgr.hasHalfDischarge(groupIndex_) && last_depth != depth) {
-      last_depth = depth;
+  if(true == mgr.hasHalfDischarge(groupIndex_) && lastDepth_ != depth) {
+    lastDepth_ = depth;
       mgr.dischargeUpdate(groupIndex_, 0, depth);
   }
 //dischargeStatus
@@ -1661,7 +1660,7 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
           batSohPrimedOnce_ = true;
         }
         mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
-        last_depth = -1;
+        lastDepth_ = -1;
       //discharge end
     }
     chargeStatusLast_ = chargeStatus_;
