@@ -360,9 +360,10 @@ shared_ptr<Request> Xbus::Query(int addr, int cmd, int rAddr, int iAddr) {
   auto req = make_shared<Request>(addr, cmd, rAddr, iAddr);
   if (spdlog::default_logger()->level() <= spdlog::level::trace) {
     SPDLOG_TRACE("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
-  }else if(spdlog::default_logger()->level() == spdlog::level::debug){
-    SPDLOG_DEBUG("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
   }
+  // else if(spdlog::default_logger()->level() == spdlog::level::debug){
+  //   SPDLOG_DEBUG("XBUS{0} Send data:{1}", portIndex_ + 1, req->Dump().c_str());
+  // }
 
   serialPort_->Write(req->frm_, req->frmLen_);
   if (cmd == 0x35) {
@@ -619,9 +620,10 @@ void Xbus::recvLoop() {
     std::memcpy(rh.data(), pbuf, len);
     if(spdlog::default_logger()->level() <= spdlog::level::trace){
         SPDLOG_TRACE("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, len,  spdlog::to_hex(std::begin(rh), std::begin(rh) + len));
-    }else if (spdlog::default_logger()->level() == spdlog::level::debug){
-        SPDLOG_DEBUG("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, len,  spdlog::to_hex(std::begin(rh), std::begin(rh) + len));
     }
+    // else if (spdlog::default_logger()->level() == spdlog::level::debug){
+    //     SPDLOG_DEBUG("XBUS{0} pos{1} port rec frmlen:{2} frm:{3:n}", portIndex_ + 1,pos, len,  spdlog::to_hex(std::begin(rh), std::begin(rh) + len));
+    // }
   };
 
   while (true) {
