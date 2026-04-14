@@ -627,6 +627,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespFloatData(capacity, i);
                 break;
               case 4:  //剩余时间
+                if(iTime < 0){
+                  iTime = 0;
+                }
                 addRespInt16Data(iTime, i);
                 break;
               case 5:  //电池巡检仪故障
