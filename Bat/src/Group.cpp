@@ -2269,8 +2269,8 @@ void Group::UpdateRemainVolume() {
     int debugInterval = ConfigGlobal::GetInstance().GetDebugLogInterval();
     if (now - lastDebugTime >= debugInterval) {
       lastDebugTime = now;
-      SPDLOG_DEBUG("UpdateRemainVolume group:{0} iRemainTime:{1} iRemainVolume:{2} dischargeTime:{3} dischargeVolume:{4}",
-                   groupIndex_, iRemainTime, iRemainVolume, dischargeTime_, dischargeVolume_);
+      SPDLOG_DEBUG("updaterv group:{0} rTime:{1} rVolume:{2} disTime:{3} disVolume:{4} stopV:{5}",
+                   groupIndex_, iRemainTime, iRemainVolume, dischargeTime_, dischargeVolume_, stopV);
     }
   }
 
