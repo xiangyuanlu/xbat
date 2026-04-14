@@ -431,11 +431,11 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
         continue;
       }
     }
-    if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-      std::array<char, 256> rh;
-      std::memcpy(rh.data(), buff, rc);
-      SPDLOG_TRACE("ModbusService ip={0} slave={1} slave_mask={2} rec data {3:n}", ip.c_str(), mCtx.slave, mCtx.slave_mask, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
-    }
+    // if (rc > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+    //   std::array<char, 256> rh;
+    //   std::memcpy(rh.data(), buff, rc);
+    //   SPDLOG_TRACE("ModbusService ip={0} slave={1} slave_mask={2} rec data {3:n}", ip.c_str(), mCtx.slave, mCtx.slave_mask, spdlog::to_hex(std::begin(rh), std::begin(rh) + rc));
+    // }
 
     if (rc > 0) lastNorthTime_ = std::time(nullptr);
     memset(rsp, 0, 260);
@@ -449,12 +449,12 @@ void ModbusService::ReceiveData(modbus_t *ctx, string ip) {
       }
     }
 
-    if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
-      std::array<char, 520> rh;
-      std::memcpy(rh.data(), rsp, rLen);
-      SPDLOG_TRACE("ModbusService ip={0} send data {1:n}", ip.c_str(),
-                   spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
-    }
+    // if (rLen > 0 && spdlog::default_logger()->level() <= spdlog::level::trace) {
+    //   std::array<char, 520> rh;
+    //   std::memcpy(rh.data(), rsp, rLen);
+    //   SPDLOG_TRACE("ModbusService ip={0} send data {1:n}", ip.c_str(),
+    //                spdlog::to_hex(std::begin(rh), std::begin(rh) + rLen));
+    // }
     //发送完毕后等5ms
     this_thread::sleep_for(5ms);
   }
@@ -605,14 +605,14 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
         //电池测点地址范围
         if ((address >= GATEWAY_REG_START && address < GROUP_REG_START) ||
             (address >= GATEWAY_ENHANCE_REG_START && address <= GATEWAY_ENHANCE_REG_END)) {
-          SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
+          // SPDLOG_DEBUG("gateway read address:{0}  nb:{1} ", address, nb);
 
           auto &g3000 = Xbat::G3000Manager::GetInstance();
           auto env_d = g3000.GetEnvData();
           auto temp_threshold = g3000.GetTempThreshold();
           //获取剩余容量 剩余时间
           auto[capacity, iTime] = GroupManager::GetInstance().GetRemainVolumeAndTime();
-          SPDLOG_DEBUG("gateway  rTime:{0}  cap:{1} ", iTime, capacity);
+          // SPDLOG_DEBUG("gateway  rTime:{0}  cap:{1} ", iTime, capacity);
           int regIdx = -1;
           for (int i = address; i < address + nb;) {
             regIdx = (i < GATEWAY_REG_START )? (i-GATEWAY_ENHANCE_REG_START) :(i - GATEWAY_REG_START);
@@ -692,8 +692,8 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 cData = bat->GetCalcData();
                 bPort = bat->GetPort();
                 bAddr = bat->GetAddr();
-                SPDLOG_DEBUG("battery read  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
-                             std::get<1>(mData), std::get<2>(mData));
+                // SPDLOG_DEBUG("battery read  bat_index:{0}  v:{1}  t:{2}  r:{3} ", batIdx, std::get<0>(mData),
+                //              std::get<1>(mData), std::get<2>(mData));
                 // SPDLOG_DEBUG("battery read  bat_index:{0}  rv:{1}  rt:{2}  soh:{3}  vEq:{4}  rRate:{5}  rEq:{6}",
                 //       batIdx, std::get<0>(rData),std::get<1>(rData), std::get<2>(rData), std::get<0>(cData), std::get<2>(cData), std::get<3>(cData));
               }
@@ -902,9 +902,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             int gIdx = (i - GROUP_THRESHOLD_REG_START) / PER_GROUP_THRESHOLD_REG_COUNT;
             if (curGrp != gIdx) {
               g_threshold = Xbat::Config::ConfigGroup::GetInstance().GetGroupThreshold(gIdx);
-              SPDLOG_DEBUG(
-                  "group threshold read from config group_index:{0}  v_min:{1}  v_max:{2}  v_fc_min:{3}  v_fc_max:{4} ",
-                  gIdx, g_threshold.max_vol, g_threshold.min_vol, g_threshold.max_fc_vol, g_threshold.min_fc_vol);
+              // SPDLOG_DEBUG(
+              //     "group threshold read from config group_index:{0}  v_min:{1}  v_max:{2}  v_fc_min:{3}  v_fc_max:{4} ",
+              //     gIdx, g_threshold.max_vol, g_threshold.min_vol, g_threshold.max_fc_vol, g_threshold.min_fc_vol);
               curGrp = gIdx;
             }
 
