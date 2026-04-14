@@ -627,10 +627,13 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespFloatData(capacity, i);
                 break;
               case 4:  //剩余时间
+                {
+                int iTimeSend = iTime;
                 if(iTime < 0){
-                  iTime = 0;
+                  iTimeSend = 0;
                 }
-                addRespInt16Data(iTime, i);
+                addRespInt16Data(iTimeSend, i);
+                }
                 break;
               case 5:  //电池巡检仪故障
                 addRespInt16Data(AlarmManager::GetInstance().GetAlarmSize() > 0 ? 1 : 0, i);
@@ -843,7 +846,13 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 addRespFloatData(std::get<4>(gData), i);
                 break;
               case 8:  //分组剩余时间
-                addRespInt16Data(std::get<5>(gData), i);
+                {
+                  int rtime = std::get<5>(gData);
+                  if(rtime < 0){
+                    rtime = 0;
+                  }
+                  addRespInt16Data(rtime, i);
+                }
                 break;
               case 9:  //分组告警状态
                 i16v = 0;
