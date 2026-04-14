@@ -36,6 +36,10 @@ int ConfigGlobal::GetLogSize() {
     return tableToml_["log"]["file_size"].value_or(1024 * 1024);
 }
 
+int ConfigGlobal::GetDebugLogInterval() {
+    return tableToml_["log"]["interval"].value_or(30);
+}
+
 string ConfigGlobal::GetLogDir() {
     return tableToml_["log"]["path"].value_or("/xbrother/data/log");
 }

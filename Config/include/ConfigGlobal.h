@@ -43,6 +43,8 @@ public:
     int GetSafeMod();
     string GetWebPortEnhance();
 
+    int GetDebugLogInterval();
+
 private:
     ConfigGlobal();
 

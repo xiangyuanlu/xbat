@@ -2193,7 +2193,7 @@ void Group::UpdateRemainVolume() {
     load_i = groupInfo_.load_cur;
   }
   float stopV = soc_->GetStopV(load_i) * vParam;
-  SPDLOG_INFO("update remain volume group:{0} stopV:{1}", groupIndex_, stopV);
+  // SPDLOG_INFO("update remain volume group:{0} stopV:{1}", groupIndex_, stopV);
 
   int iRemainTime = -1;
   int iRemainVolume = -1;
@@ -2262,6 +2262,18 @@ void Group::UpdateRemainVolume() {
   }
 
   config.Save();
+
+  if (chargeStatus_ == GROUP_DISCHARGE) {
+    static long lastDebugTime = 0;
+    long now = UtilTime::GetSystemTimeCount();
+    int debugInterval = ConfigGlobal::GetInstance().GetDebugLogInterval();
+    if (now - lastDebugTime >= debugInterval) {
+      lastDebugTime = now;
+      SPDLOG_DEBUG("UpdateRemainVolume group:{0} iRemainTime:{1} iRemainVolume:{2} dischargeTime:{3} dischargeVolume:{4}",
+                   groupIndex_, iRemainTime, iRemainVolume, dischargeTime_, dischargeVolume_);
+    }
+  }
+
   if (iRemainVolume >= 0) {
     remainVolume_ = iRemainVolume;
   }
