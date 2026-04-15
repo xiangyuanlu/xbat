@@ -2282,8 +2282,10 @@ void Group::UpdateRemainVolume() {
   }
 
   if (chargeStatus_ == GROUP_DISCHARGE) {
-    if (remainVolume_ <= 0) {
+    if (remainVolume_ < 0) {
       remainTime_ = Xbat::Capacity::FLOAT_MIN;
+    }else if(0 == remainVolume_){
+      remainTime_ = 0;
     }
   } else {
     remainTime_ = Xbat::Capacity::FLOAT_MIN;
