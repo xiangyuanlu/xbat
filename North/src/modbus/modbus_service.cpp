@@ -630,7 +630,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 {
                 int iTimeSend = iTime;
                 if(iTime < 0){
-                  iTimeSend = 0;
+                  iTimeSend = 9999;
                 }
                 addRespInt16Data(iTimeSend, i);
                 }
@@ -849,7 +849,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 {
                   int rtime = std::get<5>(gData);
                   if(rtime < 0){
-                    rtime = 0;
+                    rtime = 9999;
                   }
                   addRespInt16Data(rtime, i);
                 }
