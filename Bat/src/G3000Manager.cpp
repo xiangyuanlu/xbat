@@ -280,31 +280,30 @@ void G3000Manager::workLoop() {
             }
 
             if (relayConfig_ && !relayMuted_) {
-                // 实现循环继电器控制：根据 on/off duration (秒) 交替切换继电器状态
-                auto now = std::chrono::steady_clock::now();
-                auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - relayCycleStartTime_).count();
-
-                if (relayCycleState_) {
-                    // 当前处于 ON 状态
-                    if (elapsed >= relayOnDuration_) {
-                        // 切换到 OFF 状态
-                        SetRelayStatus(0);
-                        relayCycleState_ = false;
-                        relayCycleStartTime_ = now;
-                    } else {
-                        // 保持 ON 状态
-                        SetRelayStatus(1);
-                    }
+                if (relayOffDuration_ <= 0) {
+                    // OFF 时长为 0，继电器常开
+                    SetRelayStatus(1);
                 } else {
-                    // 当前处于 OFF 状态
-                    if (elapsed >= relayOffDuration_) {
-                        // 切换到 ON 状态
-                        SetRelayStatus(1);
-                        relayCycleState_ = true;
-                        relayCycleStartTime_ = now;
+                    // 实现循环继电器控制：根据 on/off duration (秒) 交替切换继电器状态
+                    auto now = std::chrono::steady_clock::now();
+                    auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - relayCycleStartTime_).count();
+
+                    if (relayCycleState_) {
+                        if (elapsed >= relayOnDuration_) {
+                            SetRelayStatus(0);
+                            relayCycleState_ = false;
+                            relayCycleStartTime_ = now;
+                        } else {
+                            SetRelayStatus(1);
+                        }
                     } else {
-                        // 保持 OFF 状态
-                        SetRelayStatus(0);
+                        if (elapsed >= relayOffDuration_) {
+                            SetRelayStatus(1);
+                            relayCycleState_ = true;
+                            relayCycleStartTime_ = now;
+                        } else {
+                            SetRelayStatus(0);
+                        }
                     }
                 }
             }
