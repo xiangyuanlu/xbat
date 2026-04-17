@@ -269,7 +269,7 @@ void G3000Manager::workLoop() {
             // 检查是否有新告警：遍历告警列表，如果有告警的 alarmTime_ > muteTimestamp_，则取消静音
             if (relayMuted_) {
                 std::list<std::shared_ptr<AlarmInfo>> alarmList;
-                AlarmManager::GetInstance().GetRealTimeAlarm(-1, alarmList);
+                AlarmManager::GetInstance().GetRealTimeAlarm(XBAT_MAX_GROUP_NUM, alarmList);
                 for (const auto& alarm : alarmList) {
                     if (alarm->alarmTime_ > muteTimestamp_) {
                         relayMuted_ = false;

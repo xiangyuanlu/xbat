@@ -779,8 +779,8 @@ void AlarmManager::GetRealTimeAlarm(
   std::unique_lock<mutex> lk(mtxRealAlarm_);
   realAlarmList_.sort(sortAlarmTime);
   for (auto alarm : realAlarmList_) {
-    // if (group == XBAT_MAX_GROUP_NUM || group == alarm->group_) {
-    if ( group == alarm->group_) {
+    if (group == XBAT_MAX_GROUP_NUM || group == alarm->group_) {
+    // if ( group == alarm->group_) {
       alarmList.push_back(alarm);
     }
   }
