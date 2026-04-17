@@ -73,7 +73,7 @@ int ConfigSystem::SetRelayConfig(int relay) {
 
 std::tuple<int, int> ConfigSystem::GetRelayCycleConfig() {
     int on_duration = tableToml_["G3000"]["relay_on_duration"].value_or(60);    // 默认 60秒 (1分钟)
-    int off_duration = tableToml_["G3000"]["relay_off_duration"].value_or(86400); // 默认 86400秒 (24小时)
+    int off_duration = tableToml_["G3000"]["relay_off_duration"].value_or(0); // 默认 86400秒 (24小时)
     return {on_duration, off_duration};
 }
 
