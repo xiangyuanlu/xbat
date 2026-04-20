@@ -40,6 +40,9 @@ public:
     std::tuple<int, int> GetRelayCycleConfig();
     int SetRelayCycleConfig(int on_duration, int off_duration);
 
+    int GetMuteTimestamp();
+    int SetMuteTimestamp(int timestamp);
+
     int GetAlarmLightTime();
     int GetAlarmSaveTime();
     string GetAlarmFilePath();

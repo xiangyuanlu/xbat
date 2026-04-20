@@ -35,6 +35,7 @@ public:
 
     // 静音继电器告警（告警清除后自动恢复）
     void MuteRelayAlarm(int &pos, int64_t &tl);
+    int GetMuteTimestamp();
 
     // 继电器循环闪烁配置
     std::tuple<int, int> GetRelayCycleConfig();

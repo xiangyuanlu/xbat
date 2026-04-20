@@ -36,6 +36,7 @@ G3000Manager::G3000Manager() {
     relayOnDuration_ = std::get<0>(cycleConfig);
     relayOffDuration_ = std::get<1>(cycleConfig);
     relayCycleStartTime_ = std::chrono::steady_clock::now();
+    muteTimestamp_ = config.GetMuteTimestamp();
     relayCycleState_ = true; // 初始为 ON 状态
 
     fdT1_ = -1;
@@ -115,10 +116,15 @@ int G3000Manager::SetRelayConfig(int relay) {
 
 void G3000Manager::MuteRelayAlarm(int &pos, int64_t& tl) {
     SPDLOG_INFO("muterelayAlarm pos:{0} time:{1}", pos, tl);
-    // 静音继电器告警：记录当前时间戳，有新告警(alarmTime_ > muteTimestamp_)或告警清除时自动恢复
     muteTimestamp_ = UtilTime::GetSystemTimeCount();
     relayMuted_ = true;
     SetRelayStatus(0);
+    auto &config = ConfigSystem::GetInstance();
+    config.SetMuteTimestamp(muteTimestamp_);
+}
+
+int G3000Manager::GetMuteTimestamp() {
+    return muteTimestamp_;
 }
 
 std::tuple<int, int> G3000Manager::GetRelayCycleConfig() {

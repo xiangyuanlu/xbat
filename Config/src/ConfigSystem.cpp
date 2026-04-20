@@ -88,6 +88,20 @@ int ConfigSystem::SetRelayCycleConfig(int on_duration, int off_duration) {
     return 0;
 }
 
+int ConfigSystem::GetMuteTimestamp() {
+    return tableToml_["G3000"]["mute_timestamp"].value_or(0);
+}
+
+int ConfigSystem::SetMuteTimestamp(int timestamp) {
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->insert_or_assign("mute_timestamp", timestamp);
+        FileChange();
+        Save();
+    }
+    return 0;
+}
+
 int ConfigSystem::GetWhiteListNum() {
     auto arr =  tableToml_["whitelist"].as_array();
     if (arr != nullptr) {
