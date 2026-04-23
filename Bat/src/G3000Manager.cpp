@@ -251,7 +251,8 @@ int G3000Manager::SetSystemTime(string time, int time_zone) {
 int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     auto& tConfig = ConfigTime::GetInstance();
     tConfig.SetTimeSyncConfig(ip, autoUpdate);
-    if(nowUpdate) {
+    // if(nowUpdate) {
+    if(true) {
         string strCmd = "/usr/bin/ntpdate -b "+ ip+" && hwclock -uw";
         if(0 == access("/proc/net/can",F_OK)){
             strCmd = "/usr/bin/ntpdate -b "+ ip+" && sudo hwclock -uw";
