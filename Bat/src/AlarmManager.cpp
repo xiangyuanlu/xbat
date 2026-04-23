@@ -31,8 +31,8 @@ bool sortRestoreTime(const std::shared_ptr<AlarmInfo>& alarm1,
 }
 
 AlarmInfo::AlarmInfo(const char* buf, int& index) {
-  port_ = buf[index++];
-  group_ = buf[index++];
+  port_ = (signed char)buf[index++];
+  group_ = (signed char)buf[index++];
   unsigned char c1 = (unsigned)(buf[index++]);
   unsigned char c2 = (unsigned)(buf[index++]);
   addr_ = (c2 << 8) | c1;
@@ -535,6 +535,7 @@ void AlarmManager::AddAlarm(std::shared_ptr<Xbat::AlarmInfo> alarm) {
       }
     }
     realAlarmList_.push_back(alarm);
+    SaveAlarm();
   }
 
   auto xbus = XbusManager::GetInstance().GetXbus(alarm->port_);

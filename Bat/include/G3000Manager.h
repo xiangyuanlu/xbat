@@ -81,6 +81,7 @@ private:
     bool relayCycleState_;//继电器当前循环状态 true=ON, false=OFF
     std::atomic<bool> relayMuted_ = false;//继电器静音状态
     std::atomic<int> muteTimestamp_ = 0;//静音时的时间戳(秒)
+    int64_t relayOffStartTime_ = 0;//进入OFF阶段时的时间戳，用于检测新告警
 
     int fdT1_;
     int fdT2_;

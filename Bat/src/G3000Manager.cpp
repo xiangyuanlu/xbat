@@ -39,6 +39,10 @@ G3000Manager::G3000Manager() {
     muteTimestamp_ = config.GetMuteTimestamp();
     relayCycleState_ = true; // 初始为 ON 状态
 
+    if (!relayConfig_) {
+        SetRelayStatus(0);
+    }
+
     fdT1_ = -1;
     fdT2_ = -1;
 
@@ -279,7 +283,8 @@ void G3000Manager::workLoop() {
                 for (const auto& alarm : alarmList) {
                     if (alarm->alarmTime_ > muteTimestamp_) {
                         relayMuted_ = false;
-                        // relayCycleStartTime_ = std::chrono::steady_clock::now();
+                        relayCycleState_ = true;
+                        relayCycleStartTime_ = std::chrono::steady_clock::now();
                         break;
                     }
                 }
@@ -299,11 +304,22 @@ void G3000Manager::workLoop() {
                             SetRelayStatus(0);
                             relayCycleState_ = false;
                             relayCycleStartTime_ = now;
+                            relayOffStartTime_ = UtilTime::GetSystemTimeCount();
                         } else {
                             SetRelayStatus(1);
                         }
                     } else {
-                        if (elapsed >= relayOffDuration_) {
+                        // OFF阶段检查是否有新告警，有则立即切回ON
+                        std::list<std::shared_ptr<AlarmInfo>> offAlarmList;
+                        AlarmManager::GetInstance().GetRealTimeAlarm(XBAT_MAX_GROUP_NUM, offAlarmList);
+                        bool hasNewAlarm = false;
+                        for (const auto& alarm : offAlarmList) {
+                            if (alarm->alarmTime_ > relayOffStartTime_) {
+                                hasNewAlarm = true;
+                                break;
+                            }
+                        }
+                        if (hasNewAlarm || elapsed >= relayOffDuration_) {
                             SetRelayStatus(1);
                             relayCycleState_ = true;
                             relayCycleStartTime_ = now;
