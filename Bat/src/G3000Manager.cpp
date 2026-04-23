@@ -120,6 +120,9 @@ int G3000Manager::SetRelayConfig(int relay) {
 
 void G3000Manager::MuteRelayAlarm(int &pos, int64_t& tl) {
     SPDLOG_INFO("muterelayAlarm pos:{0} time:{1}", pos, tl);
+    if(relayConfig_ == 0){
+        return;
+    }
     muteTimestamp_ = UtilTime::GetSystemTimeCount();
     relayMuted_ = true;
     SetRelayStatus(0);
@@ -455,7 +458,7 @@ int G3000Manager::SyncTime() {
     int timeSync = std::get<4>(data);
     auto curTime =  std::chrono::steady_clock::now();
     auto dataDuration = std::chrono::duration_cast<std::chrono::seconds>(curTime - lastSyncTime_).count();
-    if (dataDuration > timeSync) {
+    if (dataDuration > timeSync || dataDuration < 0) {
         string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
