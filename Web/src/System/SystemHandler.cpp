@@ -204,6 +204,12 @@ void handleTempThreshold(request& req, response& res) {
   if(true == js.contains("relay_on")){
     int relay_on = js.value("relay_on", 1);
     int relay_off = js.value("relay_off", 1);
+    if(relay_on > 480 || relay_on  < 0 || relay_off <0 || relay_off > 48){
+      rJs["error_code"] = "99";
+      rJs["error_msg"] = "Failed relay_on of off illegal";
+      res.set_status_and_content(status_type::ok, rJs.dump(), req_content_type::json);
+      return;
+    }
     g3000.SetRelayCycleConfig(relay_on * 60, relay_off * 3600);
   }
 
