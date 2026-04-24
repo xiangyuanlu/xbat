@@ -253,9 +253,9 @@ int G3000Manager::SetSystemTimeSync(string ip, int autoUpdate, int nowUpdate) {
     tConfig.SetTimeSyncConfig(ip, autoUpdate);
     // if(nowUpdate) {
     if(true) {
-        string strCmd = "/usr/bin/ntpdate -b "+ ip+" && hwclock -uw";
+        string strCmd = "/usr/bin/ntpdate -t 10 -b "+ ip + " 2>&1 && hwclock -uw";
         if(0 == access("/proc/net/can",F_OK)){
-            strCmd = "/usr/bin/ntpdate -b "+ ip+" && sudo hwclock -uw";
+            strCmd = "/usr/bin/ntpdate -t 10 -b "+ ip + " 2>&1 && sudo hwclock -uw";
         }
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
@@ -453,14 +453,17 @@ int G3000Manager::SyncTime() {
         return 0;
     }
     string timeServer = std::get<0>(data);
-    if (timeServer.size() == 0) {
+    if (timeServer.empty()) {
         return 0;
     }
     int timeSync = std::get<4>(data);
     auto curTime =  std::chrono::steady_clock::now();
     auto dataDuration = std::chrono::duration_cast<std::chrono::seconds>(curTime - lastSyncTime_).count();
     if (dataDuration > timeSync || dataDuration < 0) {
-        string strCmd = "/usr/bin/ntpdate -b "+ timeServer+" && hwclock -uw";
+        string strCmd = "/usr/bin/ntpdate -t 10 -b "+ timeServer + " 2>&1 && hwclock -uw";
+        if(0 == access("/proc/net/can",F_OK)){
+            strCmd = "/usr/bin/ntpdate -t 10 -b "+ timeServer + " 2>&1 && sudo hwclock -uw";
+        }
         string result = Xbat::Util::Exec::Run(strCmd);
         SPDLOG_INFO("SyncTime:{0}", result.c_str());
         lastSyncTime_ = curTime;
