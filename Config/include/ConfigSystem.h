@@ -43,6 +43,9 @@ public:
     int GetMuteTimestamp();
     int SetMuteTimestamp(int timestamp);
 
+    bool GetRelayMuted();
+    int SetRelayMuted(bool muted);
+
     int GetAlarmLightTime();
     int GetAlarmSaveTime();
     string GetAlarmFilePath();

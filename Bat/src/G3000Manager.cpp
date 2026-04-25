@@ -37,6 +37,8 @@ G3000Manager::G3000Manager() {
     relayOffDuration_ = std::get<1>(cycleConfig);
     relayCycleStartTime_ = std::chrono::steady_clock::now();
     muteTimestamp_ = config.GetMuteTimestamp();
+    relayMuted_ = config.GetRelayMuted();
+    SPDLOG_INFO("relayMuted_:{0}", relayMuted_);
     relayCycleState_ = true; // 初始为 ON 状态
 
     if (!relayConfig_) {
@@ -103,17 +105,21 @@ int G3000Manager::GetRelayConfig() {
 }
 
 int G3000Manager::SetRelayConfig(int relay) {
+    int relayLast = relayConfig_;
     relayConfig_ = relay;
     auto &config = ConfigSystem::GetInstance();
     config.SetRelayConfig(relayConfig_);
 
     if (relay == 0) {
-        //取消关联时，将告警灯关闭
         SetRelayStatus(0);
     }
-    // 重新启用时，清除静音状态
-    if (relay == 1) {
-        relayMuted_ = false;
+    // 仅从 0→1 切换时清除静音，避免重复设置 1 时误清除
+    if (relayLast == 0 && relay == 1) {
+        if (relayMuted_) {
+            relayMuted_ = false;
+            config.SetRelayMuted(false);
+            SPDLOG_INFO("relayMuted_ set false");
+        }
     }
     return 0;
 }
@@ -128,6 +134,7 @@ void G3000Manager::MuteRelayAlarm(int &pos, int64_t& tl) {
     SetRelayStatus(0);
     auto &config = ConfigSystem::GetInstance();
     config.SetMuteTimestamp(muteTimestamp_);
+    config.SetRelayMuted(true);
 }
 
 int G3000Manager::GetMuteTimestamp() {
@@ -287,6 +294,9 @@ void G3000Manager::workLoop() {
                 for (const auto& alarm : alarmList) {
                     if (alarm->alarmTime_ > muteTimestamp_) {
                         relayMuted_ = false;
+                        SPDLOG_INFO("relayMuted_ set false in alarm muteTimestamp_:{0}", muteTimestamp_);
+                        SPDLOG_INFO(" alarm port:{0} addr:{1} value:{2} time:{3}", alarm->port_, alarm->addr_, alarm->alarmValue_, alarm->alarmTime_);
+                        ConfigSystem::GetInstance().SetRelayMuted(false);
                         relayCycleState_ = true;
                         relayCycleStartTime_ = std::chrono::steady_clock::now();
                         break;
@@ -345,7 +355,11 @@ void G3000Manager::workLoop() {
                 relayCycleStartTime_ = std::chrono::steady_clock::now();
             }
             // 告警清除后，重置静音状态，下次告警时继电器可正常工作
-            relayMuted_ = false;
+            if (relayMuted_) {
+                relayMuted_ = false;
+                SPDLOG_INFO("relayMuted_ set false in alarm clear");
+                ConfigSystem::GetInstance().SetRelayMuted(false);
+            }
             if(0 != access("/proc/net/can",F_OK)){
                 auto& gpio = ConfigGpio::GetInstance();
                 gpio.OUT("Alarm_173", 1);

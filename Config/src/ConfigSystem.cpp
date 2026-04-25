@@ -102,6 +102,20 @@ int ConfigSystem::SetMuteTimestamp(int timestamp) {
     return 0;
 }
 
+bool ConfigSystem::GetRelayMuted() {
+    return tableToml_["G3000"]["relay_muted"].value_or(false);
+}
+
+int ConfigSystem::SetRelayMuted(bool muted) {
+    auto info = tableToml_["G3000"].as_table();
+    if (info) {
+        info->insert_or_assign("relay_muted", muted);
+        FileChange();
+        Save();
+    }
+    return 0;
+}
+
 int ConfigSystem::GetWhiteListNum() {
     auto arr =  tableToml_["whitelist"].as_array();
     if (arr != nullptr) {
