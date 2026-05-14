@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <cmdline.h>
 #include <iostream>
@@ -139,6 +140,22 @@ int watchdog() {
     for (;;) {
         sleep(1);
         secNum++;
+
+        // 回收已退出的子进程，避免 zombie 堆积。
+        // 历史代码只在 /proc/<pid>/status 看到 'Z' 时把 appPid 置 -1 然后再 fork，
+        // 从未 waitpid，所以 kill -9 worker 之后 zombie 会一直挂在进程表里。
+        for (;;) {
+            int status = 0;
+            pid_t reaped = ::waitpid(-1, &status, WNOHANG);
+            if (reaped <= 0) {
+                break;
+            }
+            SPDLOG_INFO("reap child pid:{0} exit_status:{1}", reaped, status);
+            if (reaped == appPid) {
+                appPid = -1;
+            }
+        }
+
         if (fdWtd > 0) {
             ioctl(fdWtd, WDIOC_KEEPALIVE, 0);
         }
