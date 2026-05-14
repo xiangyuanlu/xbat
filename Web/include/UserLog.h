@@ -5,6 +5,7 @@
 #include <cinatra/nlohmann_json.hpp>
 #include <ConfigGlobal.h>
 #include <UtilString.h>
+#include <set>
 
 using namespace cinatra;
 using json = nlohmann::json;
@@ -69,9 +70,25 @@ struct check_host {
         // }
 
         auto url = string(req.get_url());
-        //登录时，直接返回，session未建立，不能检查session的有效性。
-        if (url.find("login") != string::npos || url.find("logout") != string::npos|| url.find("online") != string::npos) {
-            return true;
+        // 历史代码用 url.find("login")/"logout"/"online" 子串豁免认证，
+        // 风险是任何含这些子串的新接口（例如 /api/v3/system/login_history）
+        // 都会被意外匿名放行。改为显式 path 白名单。
+        // get_url() 一般不带 query，保险起见再剥一次 '?'。
+        {
+            std::string path = url;
+            auto qpos = path.find('?');
+            if (qpos != std::string::npos) {
+                path = path.substr(0, qpos);
+            }
+            static const std::set<std::string> kUnauthAllowed = {
+                "/api/v2/auth/login",
+                "/api/v2/auth/logout",
+                "/api/v4/system/online",
+                "/api/v4/system/gateway/online",
+            };
+            if (kUnauthAllowed.count(path) != 0) {
+                return true;
+            }
         }
 
         auto pms = req.queries();
