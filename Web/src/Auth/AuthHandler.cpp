@@ -97,19 +97,34 @@ void handleLogin(request& req, response& res) {
 }
 
 void handleLogout(request& req, response& res) {
-    string sessionStr = "";
+    // 1) 优先按 cookie 里的 session 登出（正常前端流程）。
+    //    历史代码只看请求 body 的 "session" 字段，body 里没带就直接返回 200，
+    //    服务端 session 仍然活着，相当于登出根本没生效。
+    {
+        auto ptr = req.get_session();
+        auto session = ptr.lock();
+        if (session != nullptr) {
+            session->remove();
+            session_manager::get().check_expire();
+        }
+    }
+
+    // 2) 兼容老调用方式：显式带 {"session":"..."} 的 body 也允许销毁对应 session。
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     if (bodyStr != "") {
         try {
             json body = json::parse(bodyStr);
             if (body.find("session") != body.end()) {
+                std::string sessionStr;
                 body["session"].get_to(sessionStr);
-                auto ptr = session_manager::get().get_session(sessionStr);
-                auto session = ptr.lock();
-                if (session != nullptr) {
-                    session->remove();
-                    session_manager::get().check_expire();
+                if (!sessionStr.empty()) {
+                    auto ptr = session_manager::get().get_session(sessionStr);
+                    auto session = ptr.lock();
+                    if (session != nullptr) {
+                        session->remove();
+                        session_manager::get().check_expire();
+                    }
                 }
             }
         } catch (const std::exception&) {
