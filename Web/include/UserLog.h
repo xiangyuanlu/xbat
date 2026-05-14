@@ -87,31 +87,40 @@ struct check_host {
             }
         }
 
-        bool t_out = false;
-        int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
-        static std::time_t t_last = std::time(0);
-        std::time_t t_now = std::time(0);
-
-        //目前 test_status用于web自动调用，以便跳转至登录页面，调用逻辑前端实现，因此不更新超时时间
-        if (string::npos != url.find("test_status")) {
-            if (t_now - t_last > t_cfg ){
-                t_out = true;
-            }
-        }else{
-            t_last = t_now;
-        }
-
         // 3) 必须携带有效 session（login/logout/online 已在上面豁免）。
         //    历史代码这里把 session 判空注释掉了，导致所有 v3/v4 接口可被匿名访问。
         auto ptr = req.get_session();
         auto session = ptr.lock();
-        if (true == t_out || session == nullptr) {
+        if (session == nullptr) {
             json rJs;
             rJs["error_code"] = "401";
             rJs["error_msg"] = "unauthorized";
             res.set_status_and_content(status_type::unauthorized, rJs.dump(),
                                         req_content_type::json);
             return false;
+        }
+
+        // 4) 每个 session 独立追踪"上次活跃时间"。
+        //    历史代码使用 static t_last 全局共享，A 用户的请求会刷新 B 用户的超时窗口，
+        //    且对单 session 也无法做空闲超时。现在把时间戳存在 session->data 里，
+        //    每个 session 自己计时；test_status 是前端心跳，只读不刷新。
+        int t_cfg = Xbat::Config::ConfigGlobal::GetInstance().GetWebTimeout();
+        std::time_t t_now = std::time(0);
+        if (!session->has("last_active")) {
+            session->set_data("last_active", t_now);
+        }
+        if (string::npos != url.find("test_status")) {
+            std::time_t t_last = session->get_data<std::time_t>("last_active");
+            if (t_now - t_last > t_cfg) {
+                json rJs;
+                rJs["error_code"] = "401";
+                rJs["error_msg"] = "unauthorized";
+                res.set_status_and_content(status_type::unauthorized, rJs.dump(),
+                                            req_content_type::json);
+                return false;
+            }
+        } else {
+            session->set_data("last_active", t_now);
         }
         return true;
     }
