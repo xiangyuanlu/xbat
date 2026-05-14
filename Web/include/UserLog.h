@@ -10,10 +10,49 @@ using namespace cinatra;
 using json = nlohmann::json;
 
 struct check_host {
+    // 拒绝任何客户端伪造的 forwarded/真实IP 头，防止经由这些头部绕过 IP 白名单 / 鉴权。
+    // 设备 Web UI 自身从不下发这些头部，外部反向代理若需透传，请在网关侧而不是 Web 服务上做。
+    static bool has_forwarded_header(request &req) {
+        static const char* kForwardedHeaders[] = {
+            "x-forwarded-for",
+            "x-forwarded-host",
+            "x-forwarded-proto",
+            "x-forwarded-port",
+            "x-forwarded",
+            "forwarded",
+            "x-real-ip",
+            "x-client-ip",
+            "x-original-forwarded-for",
+            "via",
+            "true-client-ip",
+        };
+        for (auto h : kForwardedHeaders) {
+            auto v = req.get_header_value(h);
+            if (!v.empty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     bool before(request &req, response &res) {
         string host = req.get_conn<cinatra::SSL>()->remote_address();
 //        string host = string(req.get_header_value("host"));
         host = host.substr(0, host.find(":"));
+
+        // 1) 防 IP 伪造：发现 forwarded 系头部直接拒绝，避免上游/中间件的不当透传被滥用。
+        if (has_forwarded_header(req)) {
+            SPDLOG_WARN("reject request with forwarded-style header, peer:{0} url:{1}",
+                        host, string(req.get_url()));
+            json rJs;
+            rJs["error_code"] = "-97";
+            rJs["error_msg"] = "forwarded header not allowed";
+            res.set_status_and_content(status_type::bad_request, rJs.dump(),
+                                       req_content_type::json);
+            return false;
+        }
+
+        // 2) IP 白名单（基于真实 TCP 对端地址，未读任何 HTTP 头）。
         if (Xbat::Config::ConfigSystem::GetInstance().CheckHostIp(host) != 0) {
             return false;
         }
@@ -62,10 +101,11 @@ struct check_host {
             t_last = t_now;
         }
 
+        // 3) 必须携带有效 session（login/logout/online 已在上面豁免）。
+        //    历史代码这里把 session 判空注释掉了，导致所有 v3/v4 接口可被匿名访问。
         auto ptr = req.get_session();
         auto session = ptr.lock();
-        // if (true == t_out || session == nullptr) {
-        if (true == t_out) {
+        if (true == t_out || session == nullptr) {
             json rJs;
             rJs["error_code"] = "401";
             rJs["error_msg"] = "unauthorized";

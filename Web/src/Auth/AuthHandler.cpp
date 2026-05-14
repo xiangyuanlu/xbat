@@ -18,7 +18,16 @@ void handleLogin(request& req, response& res) {
 //    auto host = req.get_header_value("host");
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
-    json body = json::parse(bodyStr.c_str());
+    json body;
+    try {
+        body = json::parse(bodyStr);
+    } catch (const std::exception&) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "bad request";
+        res.set_status_and_content(status_type::bad_request, rJs.dump(),
+                                   req_content_type::json);
+        return;
+    }
 
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
@@ -45,6 +54,15 @@ void handleLogin(request& req, response& res) {
         auto session = res.start_session();
         session->set_data("id", string("1"));
         session->set_max_age(3600);
+        // 调整 cookie 属性，使其对设备 RTC 不准 / 明文 HTTP 都健壮：
+        //   - 去掉 expires：变成 session cookie，浏览器不再依赖设备时钟判断有效期，
+        //     服务端仍以 time_stamp_(now+3600) 控制超时，不影响安全策略。
+        //   - 非 SSL 模式去掉 secure：否则浏览器在 http:// 下根本不会保存这条 cookie。
+        auto& ck = session->get_cookie();
+        ck.set_max_age(-1);
+        if (!is_ssl) {
+            ck.set_secure(false);
+        }
         rJs["error_code"] = "00";
         rJs["error_msg"] = "Succeed";
 
@@ -83,15 +101,19 @@ void handleLogout(request& req, response& res) {
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
     if (bodyStr != "") {
-        json body = json::parse(bodyStr.c_str());
-        if (body.find("session") != body.end()) {
-            body["session"].get_to(sessionStr);
-            auto ptr = session_manager::get().get_session(sessionStr);
-            auto session = ptr.lock();
-            if (session != nullptr) {
-                session->remove();
-                session_manager::get().check_expire();
+        try {
+            json body = json::parse(bodyStr);
+            if (body.find("session") != body.end()) {
+                body["session"].get_to(sessionStr);
+                auto ptr = session_manager::get().get_session(sessionStr);
+                auto session = ptr.lock();
+                if (session != nullptr) {
+                    session->remove();
+                    session_manager::get().check_expire();
+                }
             }
+        } catch (const std::exception&) {
+            // 容错：畸形请求体不应导致 5xx，按未携带 session 处理。
         }
     }
 
@@ -115,18 +137,24 @@ void handleChangePassword(request& req, response& res) {
     json rJs;
     string old_password = "";
     string new_password = "";
-    string account = "";
+    string account = "admin";
     auto sv = req.body();
     string bodyStr = string(sv.begin(), sv.end());
-    json body = json::parse(bodyStr.c_str());
-
-    if (body.find("") != body.end()) {
-        body["account"].get_to(account);
-    } else {
-        account = "admin";
+    json body;
+    try {
+        body = json::parse(bodyStr);
+        if (body.find("account") != body.end()) {
+            body["account"].get_to(account);
+        }
+        body.at("old_password").get_to(old_password);
+        body.at("new_password").get_to(new_password);
+    } catch (const std::exception&) {
+        rJs["error_code"] = "99";
+        rJs["error_msg"] = "bad request";
+        res.set_status_and_content(status_type::bad_request, rJs.dump(),
+                                   req_content_type::json);
+        return;
     }
-    body["old_password"].get_to(old_password);
-    body["new_password"].get_to(new_password);
 
     string r_host = (true == is_ssl) ? req.get_conn<cinatra::SSL>()->remote_address() : req.get_conn<cinatra::NonSSL>()->remote_address();
     std::string r_addr = r_host.substr(0, r_host.find(":"));
