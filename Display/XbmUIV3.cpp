@@ -2130,7 +2130,7 @@ void XbmUIV3::runLoop()
         auto[c1,c2] = Capacity::DcManager::GetInstance().GetDcCount();
         //当前为概览页面，3秒刷新一次
         if (this->menuLevel < 0) {
-            string str1 = dev_state+":" ;   //运行
+            string str1 = running ;   //运行
             int size = AlarmManager::GetInstance().GetAlarmSize();
             if (size) {
                 str1 += alarm_str ; //告警
@@ -2138,57 +2138,33 @@ void XbmUIV3::runLoop()
                 str1 += normal; //正常
             }
             string str2 = alarm_info+ ":" + to_string(size);    //告警信息:
-            if( true){
-            // if(c1 >0 || c2 > 0){
-                str2 = str1;
-                str1 = work_mod + ":";
 //                GetGroupChargeStatus()
-                auto group = GroupManager::GetInstance().GetGroup(0);
-                if(nullptr != group)
-                {
+            auto group = GroupManager::GetInstance().GetGroup(0);
+            if(nullptr != group)
+            {
                 auto cap_check_s = group->GetGroupChargeStatus();
-                switch(cap_check_s){
-                    case 0:
-                        str1 += monitor;
-                        str2 = dev_state + ":" + st_full_charge;
-                        break;
-                    case 1:
-                        str1 += monitor;
-                        str2 = dev_state + ":" + st_charge;
-                        break;
-                    case 2:
-                        str1 += monitor;
-                        str2 = dev_state + ":" + st_discharge;
-                        break;
-                    case 3:
-                        str1 += monitor;
-                        str2 = dev_state + ":" + st_bat_offline;
-                        break;
-                    case 4:
-                        str1 += monitor;
-                        str2 = dev_state + ":" + st_r_test;
-                        break;
-                    case 5:
-                        str1 += cap_check;
-                        str2 = dev_state + ":" + st_cap_check;
-                        break;
-                    case 6:
-                        str1 += cap_check;
-                        str2 = dev_state + ":" + st_cap_discharge;
-                        break;
-                    case 7:
-                        str1 += cap_check;
-                        str2 = dev_state + ":" + st_cap_wait;
-                        break;
-                    case 8:
-                        str1 += cap_check;
-                        str2 = dev_state + ":" + st_cap_charge;
-                        break;
-                    default:
-                    break;
-                }
-                }else{
-                    str1 += monitor;
+                if (cap_check_s >= 5) {
+                    str1 = work_mod + ":";
+                    switch(cap_check_s){
+                        case 5:
+                            str1 += cap_check;
+                            str2 = dev_state + ":" + st_cap_check;
+                            break;
+                        case 6:
+                            str1 += cap_check;
+                            str2 = dev_state + ":" + st_cap_discharge;
+                            break;
+                        case 7:
+                            str1 += cap_check;
+                            str2 = dev_state + ":" + st_cap_wait;
+                            break;
+                        case 8:
+                            str1 += cap_check;
+                            str2 = dev_state + ":" + st_cap_charge;
+                            break;
+                        default:
+                            break;
+                    }
                 }
             }
             this->lbSystem->SetItem(0, (char*)str1.c_str());
