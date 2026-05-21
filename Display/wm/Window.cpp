@@ -48,7 +48,7 @@ void Window::SetParent(Window *parent)
 
 void Window::ProcessKey(int kMod, int kVal)
 {
-    SPDLOG_INFO("Presskey mod:{0}  val:{1}", kMod,kVal);
+    // SPDLOG_INFO("Presskey mod:{0}  val:{1}", kMod,kVal);
     if (kMod == 0)
     { //key_up
         if (kVal == KEY_ESC)
