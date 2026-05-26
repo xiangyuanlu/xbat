@@ -44,6 +44,9 @@ const int GATEWAY_ENHANCE_REG_START = 1;          //网关寄存器开始地址
 const int GATEWAY_ENHANCE_REG_END = 17;
 const int GROUP_ENHANCE_REG_START = 40;          //组寄存器开始地址
 const int GROUP_ENHANCE_REG_END = 229;
+const int GROUP_LIMIT_REG_START = 232;          //组统计寄存器开始地址
+const int GROUP_LIMIT_REG_END = 360;
+const int PER_GROUP_LIMIT_REG_COUNT = 8;
 const int BAT_ENHANCE_REG_START = 400;              //电池寄存器开始地址
 const int BAT_ENHANCE_REG_END = 17040;    //400 + 26*640
 const int PER_ENHANCE_BAT_REG_COUNT = 26;
@@ -903,6 +906,55 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 rsp_length += 2;
                 rsp[rsp_length++] = 0x00;
                 i += 1;  //当前寄存器错误，直接退出循环
+                break;
+            }
+          }
+        } else if (address >= GROUP_LIMIT_REG_START && address < GROUP_LIMIT_REG_END) {
+          int curGroup = -1;
+          tuple<int, int, int, int, int, int, int, int> gLimit;
+          int gIdx = 0;
+          int regIdx = -1;
+          for (int i = address; i < address + nb;) {
+            gIdx = (i - GROUP_LIMIT_REG_START) / PER_GROUP_LIMIT_REG_COUNT;
+            if (curGroup != gIdx) {
+              auto grp = GroupManager::GetInstance().GetGroup(gIdx);
+              if (nullptr != grp) {
+                gLimit = grp->GetGroupLimitData();
+              } else {
+                gLimit = {-9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999};
+              }
+              curGroup = gIdx;
+            }
+
+            regIdx = i - GROUP_LIMIT_REG_START - gIdx * PER_GROUP_LIMIT_REG_COUNT;
+            switch (regIdx) {
+              case 0:  //单体电压最高的电池编号
+                addRespInt16Data(std::get<0>(gLimit), i);
+                break;
+              case 1:  //单体电压最低的电池编号
+                addRespInt16Data(std::get<1>(gLimit), i);
+                break;
+              case 2:  //电池温度最高的电池编号
+                addRespInt16Data(std::get<2>(gLimit), i);
+                break;
+              case 3:  //电池温度最低的电池编号
+                addRespInt16Data(std::get<3>(gLimit), i);
+                break;
+              case 4:  //电池内阻值最高电池编号
+                addRespInt16Data(std::get<4>(gLimit), i);
+                break;
+              case 5:  //电池内阻值最低电池编号
+                addRespInt16Data(std::get<5>(gLimit), i);
+                break;
+              case 6:  //组内电池电压均差值(mV)
+                addRespInt16Data(std::get<6>(gLimit), i);
+                break;
+              case 7:  //组内电池电压极差值(mV)
+                addRespInt16Data(std::get<7>(gLimit), i);
+                break;
+              default:
+                rsp_length += 2;
+                i += 1;
                 break;
             }
           }

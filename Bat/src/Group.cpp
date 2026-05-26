@@ -539,6 +539,13 @@ tuple<int, int, int, int, int, int> Group::GetAlarmData() {
   return {alarmStatus_[0], alarmStatus_[1], alarmStatus_[2], alarmStatus_[3], alarmStatus_[4], alarmStatus_[5]};
 }
 
+tuple<int, int, int, int, int, int, int, int> Group::GetGroupLimitData() {
+  return {groupLimit_.v_max_index, groupLimit_.v_min_index,
+          groupLimit_.t_max_index, groupLimit_.t_min_index,
+          groupLimit_.r_max_index, groupLimit_.r_min_index,
+          groupLimit_.v_avg_diff_mv, groupLimit_.v_range_mv};
+}
+
 int Group::GetGroupChargeStatus(){
   return chargeStatus_;
 }
