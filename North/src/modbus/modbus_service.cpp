@@ -272,6 +272,19 @@ void ModbusService::InitMobusRegister() {
       addMetric(gStr + "_1_" + to_string(j) + "_3", addr++, E_FLOAT_H, "");
     }
   }
+
+  //追加组级统计测点，放在旧寄存器表尾部，避免改变历史寄存器地址。
+  for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
+    gStr = "0_" + to_string(i);
+    addMetric(gStr + "_1_0_6", addr++, E_INT16, "");   //单体电压最高的电池编号
+    addMetric(gStr + "_1_0_7", addr++, E_INT16, "");   //单体电压最低的电池编号
+    addMetric(gStr + "_1_0_8", addr++, E_INT16, "");   //电池温度最高的电池编号
+    addMetric(gStr + "_1_0_9", addr++, E_INT16, "");   //电池温度最低的电池编号
+    addMetric(gStr + "_1_0_10", addr++, E_INT16, "");  //电池内阻值最高电池编号
+    addMetric(gStr + "_1_0_11", addr++, E_INT16, "");  //电池内阻值最低电池编号
+    addMetric(gStr + "_1_0_12", addr++, E_INT16, "");  //组内电池电压均差值(mV)
+    addMetric(gStr + "_1_0_13", addr++, E_INT16, "");  //组内电池电压极差值(mV)
+  }
 //
 //    auto addCode04Metric = [&](string id, int regAddr, E_POIT_TYPE value_type, string value) {
 //        ModbusPoit mp;

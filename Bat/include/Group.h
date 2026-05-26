@@ -13,14 +13,23 @@ namespace Xbat {
 
 class GroupLimit{
 public:
-  float v_min;
-  float v_max;
-  float v_level;
-  float t_min;
-  float t_max;
-  float t_level;
-  float r_rate_max;
-  float r_max;
+  float v_min = Xbat::Capacity::FLOAT_MAX;
+  float v_max = Xbat::Capacity::FLOAT_MIN;
+  float v_level = Xbat::Capacity::FLOAT_MIN;
+  float t_min = Xbat::Capacity::FLOAT_MAX;
+  float t_max = Xbat::Capacity::FLOAT_MIN;
+  float t_level = Xbat::Capacity::FLOAT_MIN;
+  float r_rate_max = Xbat::Capacity::FLOAT_MIN;
+  float r_max = Xbat::Capacity::FLOAT_MIN;
+  float r_min = Xbat::Capacity::FLOAT_MAX;
+  int v_max_index = -9999;
+  int v_min_index = -9999;
+  int t_max_index = -9999;
+  int t_min_index = -9999;
+  int r_max_index = -9999;
+  int r_min_index = -9999;
+  int v_avg_diff_mv = -9999;
+  int v_range_mv = -9999;
 };
 
 // enum ChargeStatus { GROUP_CHARGE, GROUP_DISCHARGE, GROUP_FULLCHARGE , GROUP_OFFLINE, GROUP_R_TEST, CAP_CHECK, CAP_DISCHARGE, CAP_WAIT_CHARGE, CAP_CHARGE};

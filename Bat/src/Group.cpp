@@ -875,6 +875,32 @@ void Group::InitTelemetry() {
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[2], 1); });
   AddTelemetry(pid, "2_0_4", "内阻不均", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[3], 1); });
+
+  AddTelemetry(pid, "1_0_6", "单体电压最高的电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.v_max_index, groupLimit_.v_max_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_7", "单体电压最低的电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.v_min_index, groupLimit_.v_min_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_8", "电池温度最高的电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.t_max_index, groupLimit_.t_max_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_9", "电池温度最低的电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.t_min_index, groupLimit_.t_min_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_10", "电池内阻值最高电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.r_max_index, groupLimit_.r_max_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_11", "电池内阻值最低电池编号", "int", "", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.r_min_index, groupLimit_.r_min_index == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_12", "组内电池电压均差值", "int", "mV", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.v_avg_diff_mv, groupLimit_.v_avg_diff_mv == -9999 ? 30 : 1);
+  });
+  AddTelemetry(pid, "1_0_13", "组内电池电压极差值", "int", "mV", [&]() -> shared_ptr<Metric> {
+    return make_shared<Metric>(groupLimit_.v_range_mv, groupLimit_.v_range_mv == -9999 ? 30 : 1);
+  });
+
   AddTelemetry(pid, "2_0_5", "组电压过高", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[4], 1); });
   AddTelemetry(pid, "2_0_6", "组电压过低", "int", "",
@@ -2299,12 +2325,21 @@ void Group::CollectLimit(){
   float t_min = Xbat::Capacity::FLOAT_MAX;
   float r_rate_max = Xbat::Capacity::FLOAT_MIN;
   float r_max = Xbat::Capacity::FLOAT_MIN;
+  float r_min = Xbat::Capacity::FLOAT_MAX;
+
+  int v_max_index = -9999;
+  int v_min_index = -9999;
+  int t_max_index = -9999;
+  int t_min_index = -9999;
+  int r_max_index = -9999;
+  int r_min_index = -9999;
 
   float v_total = 0.0f;
   float t_total = 0.0f;
   int count = 0;
 
-  for (auto& bat : batterys_) {
+  for (size_t idx = 0; idx < batterys_.size(); ++idx) {
+    auto& bat = batterys_[idx];
     if (bat) {
       auto[v, t, r, lastMeasureTime_, lastMeasureRTime_, rUpdate, tRate_] = bat->GetLegalMeasureData();
       if(v <= ERROR_DATA_VALUE || t <= ERROR_DATA_VALUE ){
@@ -2314,20 +2349,30 @@ void Group::CollectLimit(){
       //todo
       //电压均衡度,内阻基准之,内阻变化率.内阻均衡度,后续判断.
       auto [vEquilibrium_, fRBase_, rRate_, rEquilibrium_] =  bat->GetCalcData();
+      int batIndex = static_cast<int>(idx) + 1;
       if(v_min > v){
         v_min = v;
+        v_min_index = batIndex;
       }
       if(v_max < v){
         v_max = v;
+        v_max_index = batIndex;
       }
       if(t_max < t){
         t_max = t;
+        t_max_index = batIndex;
       }
       if(r_max < r){
         r_max = r;
+        r_max_index = batIndex;
+      }
+      if(r_min > r){
+        r_min = r;
+        r_min_index = batIndex;
       }
       if(t_min > t){
         t_min = t;
+        t_min_index = batIndex;
       }
       v_total += v;
       t_total += t;
@@ -2341,10 +2386,30 @@ void Group::CollectLimit(){
   groupLimit_.v_max = v_max;
   groupLimit_.t_min = t_min;
   groupLimit_.t_max = t_max;
-  groupLimit_.t_level = t_total / count;
-  groupLimit_.v_level = v_total / count;
+  if (count > 0) {
+    groupLimit_.t_level = t_total / count;
+    groupLimit_.v_level = v_total / count;
+    float avg = groupLimit_.v_level;
+    float highDiff = v_max - avg;
+    float lowDiff = avg - v_min;
+    float avgDiff = highDiff > lowDiff ? highDiff : lowDiff;
+    groupLimit_.v_avg_diff_mv = static_cast<int>(avgDiff * 1000.0f + 0.5f);
+    groupLimit_.v_range_mv = static_cast<int>((v_max - v_min) * 1000.0f + 0.5f);
+  } else {
+    groupLimit_.t_level = Xbat::Capacity::FLOAT_MIN;
+    groupLimit_.v_level = Xbat::Capacity::FLOAT_MIN;
+    groupLimit_.v_avg_diff_mv = -9999;
+    groupLimit_.v_range_mv = -9999;
+  }
   groupLimit_.r_rate_max = r_rate_max;
   groupLimit_.r_max = r_max;
+  groupLimit_.r_min = r_min;
+  groupLimit_.v_max_index = v_max_index;
+  groupLimit_.v_min_index = v_min_index;
+  groupLimit_.t_max_index = t_max_index;
+  groupLimit_.t_min_index = t_min_index;
+  groupLimit_.r_max_index = r_max_index;
+  groupLimit_.r_min_index = r_min_index;
 }
 
 static float i_legal = ERROR_DATA_VALUE;
