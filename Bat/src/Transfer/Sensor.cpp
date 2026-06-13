@@ -833,7 +833,7 @@ updateData_ = false;
                 vValue_ = vMeasureValue_;
             break;
           }else{
-              std::this_thread::sleep_for(3000ms);
+              // std::this_thread::sleep_for(3000ms);//no need to sleep so that the sensor can detect bat immeduately
               if(cnt == tryCnt -1){
                 SPDLOG_DEBUG("MeasureVandT  port:{0} addr:{1} group:{2} Failed", port_, addr_, group_);
                 tValue_ = ERROR_DATA_VALUE;
