@@ -2297,7 +2297,7 @@ void Group::UpdateRemainVolume() {
             batChargeAddVolume = maxChargeVolume;
           }
           float batRV = currentVolume + 100.0f * batChargeAddVolume / maxChargeVolume;
-          bat->remainVolume_ = batRV >= 100 ? 99 : batRV;
+          bat->remainVolume_ = batRV > 99.0f ? 99.0f : batRV;
           if (bat->allDischargeTime_ > 0) {
             bat->remainTime_ = bat->allDischargeTime_ * bat->remainVolume_ / 100;
           }
