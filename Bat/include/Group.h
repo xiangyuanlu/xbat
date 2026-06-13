@@ -143,6 +143,7 @@ class Group : public Transfer::Transaction {
   int remainTime_;            //剩余放电时间
   uint32_t dischargeVolume_;  //已放电容量
   uint32_t dischargeTime_;    //已放电时间
+  long chargeUpdateTime_;     //上次充电剩余容量更新时间
 
   float groupIValue_;          //组电流
   float groupILoad_;          //负载电流

@@ -34,6 +34,7 @@ Group::Group(int index) : groupIndex_(index) {
 
   remainVolume_ = INIT_DATA_VALUE;
   remainTime_ = INIT_DATA_VALUE;
+  chargeUpdateTime_ = 0;
 
   chargeStatus_ = GROUP_FULLCHARGE;
   chargeStatusLast_ = GROUP_FULLCHARGE;
@@ -2228,6 +2229,17 @@ void Group::UpdateRemainVolume() {
   float stopV = soc_->GetStopV(load_i) * vParam;
   // SPDLOG_INFO("update remain volume group:{0} stopV:{1}", groupIndex_, stopV);
 
+  uint32_t chargeAddVolume = 0;
+  if (chargeStatus_ == GROUP_CHARGE && groupIValue_ > ERROR_DATA_VALUE + 1) {
+    long now = UtilTime::GetSystemTimeCount();
+    if (chargeUpdateTime_ > 0 && now >= chargeUpdateTime_) {
+      chargeAddVolume = static_cast<uint32_t>((now - chargeUpdateTime_) * groupIValue_);
+    }
+    chargeUpdateTime_ = now;
+  } else {
+    chargeUpdateTime_ = 0;
+  }
+
   int iRemainTime = -1;
   int iRemainVolume = -1;
   for (auto bat : batterys_) {
@@ -2274,21 +2286,50 @@ void Group::UpdateRemainVolume() {
         break;
       }
       case GROUP_CHARGE:
-        if (groupIValue_ > ERROR_DATA_VALUE + 1) {
-          bat->remainVolume_ = 99;
-          remainVolume_ = 99;
-        } else {
-          bat->remainVolume_ = ERROR_DATA_VALUE;
-          remainVolume_ = ERROR_DATA_VALUE;
+        if (groupIValue_ > ERROR_DATA_VALUE + 1 && bat->allDischargeVolume_ > 0.00001) {
+          float currentVolume = bat->remainVolume_ >= 0 ? bat->remainVolume_ : remainVolume_;
+          if (currentVolume < 0) {
+            currentVolume = 0;
+          }
+          float maxChargeVolume = bat->allDischargeVolume_ * 3600;
+          uint32_t batChargeAddVolume = chargeAddVolume;
+          if (maxChargeVolume > 0 && batChargeAddVolume > maxChargeVolume) {
+            batChargeAddVolume = maxChargeVolume;
+          }
+          float batRV = currentVolume + 100.0f * batChargeAddVolume / maxChargeVolume;
+          bat->remainVolume_ = batRV >= 100 ? 99 : batRV;
+          if (bat->allDischargeTime_ > 0) {
+            bat->remainTime_ = bat->allDischargeTime_ * bat->remainVolume_ / 100;
+          }
+          if (iRemainVolume < 0 || iRemainVolume > bat->remainVolume_) {
+            iRemainVolume = bat->remainVolume_;
+          }
+          if (bat->remainTime_ >= 0 && (iRemainTime < 0 || iRemainTime > bat->remainTime_)) {
+            iRemainTime = bat->remainTime_;
+          }
+        } else if (bat->remainVolume_ >= 0) {
+          if (iRemainVolume < 0 || iRemainVolume > bat->remainVolume_) {
+            iRemainVolume = bat->remainVolume_;
+          }
+          if (bat->remainTime_ >= 0 && (iRemainTime < 0 || iRemainTime > bat->remainTime_)) {
+            iRemainTime = bat->remainTime_;
+          }
         }
         break;
       case GROUP_FULLCHARGE:
         if (groupIValue_ > ERROR_DATA_VALUE + 1) {
           bat->remainVolume_ = 99;
-          remainVolume_ = 99;
+          if (bat->allDischargeTime_ > 0) {
+            bat->remainTime_ = bat->allDischargeTime_ * bat->remainVolume_ / 100;
+          }
+          if (iRemainVolume < 0 || iRemainVolume > bat->remainVolume_) {
+            iRemainVolume = bat->remainVolume_;
+          }
+          if (bat->remainTime_ >= 0 && (iRemainTime < 0 || iRemainTime > bat->remainTime_)) {
+            iRemainTime = bat->remainTime_;
+          }
         } else {
           bat->remainVolume_ = ERROR_DATA_VALUE;
-          remainVolume_ = ERROR_DATA_VALUE;
         }
         break;
     }
@@ -2320,7 +2361,7 @@ void Group::UpdateRemainVolume() {
     }else if(0 == remainVolume_){
       remainTime_ = 0;
     }
-  } else {
+  } else if (chargeStatus_ != GROUP_CHARGE) {
     remainTime_ = Xbat::Capacity::FLOAT_MIN;
   }
 }
