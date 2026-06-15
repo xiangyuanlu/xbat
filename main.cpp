@@ -13,9 +13,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <cmdline.h>
+#include <chrono>
 #include <iostream>
 #include <thread>
 #include <linux/watchdog.h>
@@ -37,11 +39,64 @@
 #include <RTestRecordManager.h>
 #include <DischargeManager.h>
 #include "Capacity/CapacityCheck.h"
+#include <toml.hpp>
 
 CMRC_DECLARE(misc);
 using namespace std;
 using namespace Xbat::Config;
 int lockfd = -1;
+
+namespace {
+const int DEFAULT_LOG_LEVEL = 4;
+
+int NormalizeLogLevel(int level, int fallback = DEFAULT_LOG_LEVEL) {
+    if (level < static_cast<int>(spdlog::level::trace) ||
+        level > static_cast<int>(spdlog::level::off)) {
+        return fallback;
+    }
+    return level;
+}
+
+void ApplyLogLevel(int level) {
+    auto logLevel = static_cast<spdlog::level::level_enum>(NormalizeLogLevel(level));
+    spdlog::set_level(logLevel);
+    spdlog::flush_on(logLevel);
+
+    auto ulog = spdlog::get("user_op");
+    if (ulog != nullptr) {
+        ulog->set_level(spdlog::level::info);
+        ulog->flush_on(spdlog::level::info);
+    }
+}
+
+int ReadLogLevelFromGlobalToml(const std::string &path, int fallback) {
+    try {
+        auto table = toml::parse_file(path);
+        return NormalizeLogLevel(table["log"]["level"].value_or(fallback), fallback);
+    } catch (const std::exception &e) {
+        SPDLOG_ERROR("reload log level failed path:{0} error:{1}", path.c_str(), e.what());
+    }
+    return fallback;
+}
+
+void ReloadLogLevelIfChanged(const std::string &globalTomlPath, time_t &lastModifyTime, int &currentLogLevel) {
+    struct stat statbuf;
+    if (stat(globalTomlPath.c_str(), &statbuf) != 0 || statbuf.st_mtime == lastModifyTime) {
+        return;
+    }
+    lastModifyTime = statbuf.st_mtime;
+
+    int newLogLevel = ReadLogLevelFromGlobalToml(globalTomlPath, currentLogLevel);
+    if (newLogLevel == currentLogLevel) {
+        return;
+    }
+
+    ApplyLogLevel(newLogLevel);
+    SPDLOG_INFO("log level reload from global.toml old:{0} new:{1}", currentLogLevel, newLogLevel);
+    currentLogLevel = newLogLevel;
+}
+}
+
 // 写完minidump后的回调函数
 static bool dumpCallback(const google_breakpad::MinidumpDescriptor& descriptor,
                          void* context, bool succeeded) {
@@ -402,14 +457,21 @@ int main(int argc, char** argv) {
     logger->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
 
     auto log_level = confGbl.GetLogLevel();
-    spdlog::set_level(static_cast<spdlog::level::level_enum>(log_level));
-    spdlog::flush_on(static_cast<spdlog::level::level_enum>(log_level));
 
     auto oplog = spdlog::rotating_logger_mt(
             "user_op", confGbl.GetLogDir() + "/user_op.log", confGbl.GetLogSize(), 3);
     oplog->set_pattern("[%m-%d %H:%M:%S.%e][%t][%s:%#][%L] : %v");
     oplog->set_level(static_cast<spdlog::level::level_enum>(2));
     oplog->flush_on(static_cast<spdlog::level::level_enum>(2));
+    ApplyLogLevel(log_level);
+
+    std::string globalTomlPath = CurrentDir() + "/Config/global.toml";
+    time_t lastLogConfigModifyTime = 0;
+    struct stat logConfigStat;
+    if (stat(globalTomlPath.c_str(), &logConfigStat) == 0) {
+        lastLogConfigModifyTime = logConfigStat.st_mtime;
+    }
+    int currentLogLevel = NormalizeLogLevel(log_level);
 
     SPDLOG_INFO("system start");
     // system("sudo setcap CAP_NET_BIND_SERVICE=+eip /xbrother/app/xbat/xbat");    //enable first
@@ -444,7 +506,8 @@ int main(int argc, char** argv) {
         ui->Run();
     }
     for (;;) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        ReloadLogLevelIfChanged(globalTomlPath, lastLogConfigModifyTime, currentLogLevel);
+        std::this_thread::sleep_for(std::chrono::seconds(10));
     }
     // return 0;
 }
