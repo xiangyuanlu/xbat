@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <thread>
+#include <chrono>
 
 #include "spdlog/fmt/bin_to_hex.h"
 #include <unistd.h>
@@ -19,7 +20,18 @@ using namespace Xbat::Util;
 
 const int GPIO_HIGH = 1;
 const int GPIO_LOW = 0;
-const int TIMEOUT_1K = 1000;
+namespace {
+constexpr int DEFAULT_XBUS_QUERY_TIMEOUT = 1000;
+int xbus_query_timeout = DEFAULT_XBUS_QUERY_TIMEOUT;
+
+void ReloadXbusQueryTimeout() {
+  xbus_query_timeout = ConfigXbus::GetInstance().GetXbusQueryTimeout();
+}
+
+int XbusQueryTimeout() {
+  return xbus_query_timeout;
+}
+}
 
 namespace Xbat {
 namespace Transfer {
@@ -206,7 +218,7 @@ int Xbus::autoAddress() {
       // this is V sensor,mannul set address
       this_thread::sleep_for(std::chrono::milliseconds(2000));
       req = Query(sensorAddr, 0x35, 0, vSensorNum_ + 0x9001);
-      resp = req->Wait(TIMEOUT_1K);
+      resp = req->Wait(XbusQueryTimeout());
       if (resp == nullptr || !resp->OK()) {
         SPDLOG_ERROR("XBUS{0} AutoAddressing recv data error. send data:{1}", portIndex_ + 1, req->Dump().c_str());
         if (resp) SPDLOG_ERROR("XBUS{0} recv data {1}", portIndex_ + 1, resp->Dump().c_str());
@@ -335,7 +347,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd) {
   if (cmd == 0x11) {
     resp = req->Wait(5000);  //采集内阻时，等待时间较长
   } else {
-    resp = req->Wait(TIMEOUT_1K);
+    resp = req->Wait(XbusQueryTimeout());
   }
   return resp;
 }
@@ -352,7 +364,7 @@ shared_ptr<Response> Xbus::Query(int addr, int cmd, int baudrate) {
   // SPDLOG_TRACE("------> saveReq add:{0}", req->Address());
   setReq(req->Address(), req);
 //    SetRecData((unsigned char*)req->frm_, req->frmLen_);
-  auto resp = req->Wait(TIMEOUT_1K);
+  auto resp = req->Wait(XbusQueryTimeout());
   return resp;
 }
 
@@ -697,6 +709,8 @@ void Xbus::recvLoop() {
 void Xbus::workLoop() {
   auto &aMng = AlarmManager::GetInstance();
   while (true) {
+    ReloadXbusQueryTimeout();
+
     if (xbusStatus_ == XBUS_ADDR) {
       autoAddress();
       xbusStatus_ = XBUS_FREE;
@@ -831,7 +845,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
     this_thread::sleep_for(20ms);
     auto req = QueryAsync(00, 0x35, rAddr, iAddr);
     if (req) {
-      auto resp = req->Wait(TIMEOUT_1K);
+      auto resp = req->Wait(XbusQueryTimeout());
       if (resp != nullptr && resp->OK()) {
         rcAddr = resp->GetAddr();
         break;
@@ -850,7 +864,7 @@ int Xbus::SetSensorAddress(int type, int addr, int baudrate) {
       //根据波特率判断是否要设置波特率
       auto req = QueryAsync(rcAddr, 0xc3, baudrate);
       if (req) {
-          auto resp = req->Wait(TIMEOUT_1K);
+          auto resp = req->Wait(XbusQueryTimeout());
           if (resp == nullptr || !(resp->OK())) {
               rc = -2;
           }

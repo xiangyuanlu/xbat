@@ -1,3 +1,6 @@
+# XBUS request wait timeout in milliseconds.
+xbus_query_timeout = 1000
+
 [[xbus]]
 id = 0
 dev = "/dev/ttyS5"

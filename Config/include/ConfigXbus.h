@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Config.h>
+#include <ctime>
 
 namespace Xbat {
 namespace Config {
@@ -18,6 +19,8 @@ public:
 
     int GetProtocol(int id);
 
+    int GetXbusQueryTimeout();
+
     tuple<int, int, int> GetSensorCount(int id);
 
     bool SetSeneorCount(int id, int rNum, int iNUm, int vNum);
@@ -31,9 +34,15 @@ private:
 
     ~ConfigXbus();
 
+    void ReloadIfChanged();
+
     ConfigXbus(const ConfigXbus &) = delete;
 
     ConfigXbus &operator=(const ConfigXbus &) = delete;
+
+    time_t lastModifyTimeSec_ = 0;
+    long lastModifyTimeNsec_ = 0;
+    long long lastFileSize_ = 0;
 };
 }
 }
