@@ -755,6 +755,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_V_DISCHARGE_TOO_SMALL);
                 i16v = (0 == alarm) ? i16v : 4; //4:放电电压过小告警
                 addRespInt16Data(i16v, i);
+                break;
               case 18:  //电池温度状态
                 i16v = 0;
                 //温度上下限
@@ -763,6 +764,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 alarm = AlarmManager::GetInstance().GetAlarmSize(bPort, bAddr, ALARM_T_BATTERY_TOO_SMALL);
                 i16v = (0 == alarm) ? i16v : 2; //1:电池温度过低告警
                 addRespInt16Data(i16v, i);
+                break;
               case 19:  //电池其他告警状态
                 i16v = 0;
                 //温度变化率
