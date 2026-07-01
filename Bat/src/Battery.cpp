@@ -64,7 +64,7 @@ json Battery::GetInfo(bool r_only) {
     checkFloatData("t_rate", tRate_, 2);  //增加温度变化率
 
     if (remainVolume_ >= 0) {
-      js["remain_volume"] = remainVolume_;
+      js["remain_volume"] = static_cast<int>(remainVolume_);
     } else if (remainVolume_ > INIT_DATA_VALUE) {
       js["remain_volume"] = "NA";
     } else {
