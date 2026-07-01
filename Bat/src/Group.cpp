@@ -1674,6 +1674,9 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
   }
 //dischargeStatus
   if(chargeStatus_ != chargeStatusLast_){
+    SPDLOG_INFO("group status change group:{0} from:{1} to:{2} i:{3} remainVolume:{4}",
+                groupIndex_, static_cast<int>(chargeStatusLast_),
+                static_cast<int>(chargeStatus_), groupIValue_, remainVolume_);
     if(GROUP_DISCHARGE == chargeStatus_){
         // charge_changed = true;
         mgr.dischargeStart(groupIndex_, depth);
@@ -1940,8 +1943,8 @@ void Group::AverageCalLoop() {
     //        long ts = UtilTime::GetMillisecond();
     std::this_thread::sleep_for(200ms);
 //    std::unique_lock<mutex> lk(mtxGroupConfig_);  //避免设置参数时，与当前线程计算相冲突
-    CalNextMesTime();
     CalGroupI();
+    CalNextMesTime();
     CalGroupV();
     CalAverage(false);
     CheckAlarmByThreshold();
