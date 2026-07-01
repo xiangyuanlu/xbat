@@ -178,6 +178,7 @@ class Group : public Transfer::Transaction {
   uint32_t loopcount = 0;
   bool batSohPrimedOnce_ = false;  // 是否已至少算过一次 SOH（放电结束或非放电时首次 GetBatAllVolumeAndTime）
   std::vector<float> batVFullAtDischargeStart_;  // 放电开始时各节电池电压(V)，用于 SOH 估算
+  std::vector<float> batRemainVolumeAtDischargeStart_;  // 放电开始时各节电池剩余容量(%)
   int lastDepth_ = -1;  // 上次放电深度，每个 Group 独立
 };
 //初始化全部内阻、电流、电压模块，

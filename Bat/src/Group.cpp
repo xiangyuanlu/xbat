@@ -1677,13 +1677,28 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
     if(GROUP_DISCHARGE == chargeStatus_){
         // charge_changed = true;
         mgr.dischargeStart(groupIndex_, depth);
-        // 记录放电开始时各节电池电压，供 SOH 估算使用
+        SPDLOG_INFO("discharge start reset counters group:{0} lastStatus:{1} remainVolume:{2}",
+                    groupIndex_, static_cast<int>(chargeStatusLast_), remainVolume_);
+        // New discharge session must not inherit Ah/time counters from a previous discharge.
+        dischargeVolume_ = 0;
+        dischargeTime_ = 0;
+        chargeUpdateTime_ = 0;
+
+        // 记录放电开始时各节电池电压/SOC，供 SOH 和剩余容量估算使用
         batVFullAtDischargeStart_.clear();
+        batRemainVolumeAtDischargeStart_.clear();
         for (const auto& bat : batterys_) {
           if (bat != nullptr && bat->vValue_ > ERROR_DATA_VALUE + 1) {
             batVFullAtDischargeStart_.push_back(bat->vValue_);
           } else {
             batVFullAtDischargeStart_.push_back(0);
+          }
+          if (remainVolume_ >= 0) {
+            batRemainVolumeAtDischargeStart_.push_back(remainVolume_);
+          } else if (bat != nullptr && bat->remainVolume_ >= 0) {
+            batRemainVolumeAtDischargeStart_.push_back(bat->remainVolume_);
+          } else {
+            batRemainVolumeAtDischargeStart_.push_back(100);
           }
         }
       //discharge start
@@ -2242,6 +2257,7 @@ void Group::UpdateRemainVolume() {
 
   int iRemainTime = -1;
   int iRemainVolume = -1;
+  int batIndexForRemain = 0;
   for (auto bat : batterys_) {
     switch (chargeStatus_) {
       case GROUP_DISCHARGE: {
@@ -2258,14 +2274,31 @@ void Group::UpdateRemainVolume() {
           config.FileChange();
         }
 
-        //更新当前剩余放电容量
-        if (bat->allDischargeVolume_ == 0) {  //总容量为0，则剩余容量为100
-          bat->remainVolume_ = 100;
-        } else if (dischargeVolume_ >= bat->allDischargeVolume_ * 3600 || (bat->vValue_ > 0 && bat->vValue_ <= stopV)) {
+        //更新当前剩余放电容量：从放电开始时的SOC扣减，避免FULLCHARGE(99%)切到放电时直接从100%重算。
+        if (bat->allDischargeVolume_ <= 0.00001f) {
+          bat->remainVolume_ = (bat->remainVolume_ >= 0) ? bat->remainVolume_ : 100;
+        } else if (bat->vValue_ > 0 && bat->vValue_ <= stopV) {
           bat->remainVolume_ = 0;
         } else {
-          int batRV = 100 * (bat->allDischargeVolume_ * 3600 - dischargeVolume_) / (bat->allDischargeVolume_ * 3600);
-          bat->remainVolume_ = batRV >= 100 ? 99 : batRV;
+          float startVolume = 100.0f;
+          if (batIndexForRemain < batRemainVolumeAtDischargeStart_.size() &&
+              batRemainVolumeAtDischargeStart_[batIndexForRemain] >= 0) {
+            startVolume = batRemainVolumeAtDischargeStart_[batIndexForRemain];
+          } else if (bat->remainVolume_ >= 0) {
+            startVolume = bat->remainVolume_;
+          } else if (remainVolume_ >= 0) {
+            startVolume = remainVolume_;
+          }
+
+          float maxDischargeVolume = bat->allDischargeVolume_ * 3600.0f;
+          float dischargePercent = maxDischargeVolume > 0.00001f
+                                       ? 100.0f * dischargeVolume_ / maxDischargeVolume
+                                       : 0.0f;
+          float batRV = startVolume - dischargePercent;
+          if (batRV < 0.0f) {
+            batRV = 0.0f;
+          }
+          bat->remainVolume_ = batRV > 99.0f ? 99.0f : batRV;
         }
 
         if (iRemainVolume < 0 || iRemainVolume > bat->remainVolume_) {
@@ -2333,6 +2366,7 @@ void Group::UpdateRemainVolume() {
         }
         break;
     }
+    ++batIndexForRemain;
   }
 
   config.Save();
