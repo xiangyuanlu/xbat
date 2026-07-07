@@ -294,6 +294,16 @@ void ModbusService::InitMobusRegister() {
     gStr = "0_" + to_string(i);
     addMetric(gStr + "_2_0_7", addr++, E_INT16, "");  //组告警，bit0-5同V3.1，bit6:组电流模块通讯状态，bit7:组电压模块通讯状态
   }
+
+  //追加单节电池状态寄存器，放在已有V3.0寄存器表尾部，避免改变历史寄存器地址。
+  for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
+    gStr = "0_" + to_string(i);
+    for (int j = 1; j <= XBAT_MAX_BAT_NUM; j++) {
+      addMetric(gStr + "_2_" + to_string(j) + "_1", addr++, E_INT16, "");  //第N节电压状态
+      addMetric(gStr + "_2_" + to_string(j) + "_2", addr++, E_INT16, "");  //第N节温度状态
+      addMetric(gStr + "_2_" + to_string(j) + "_7", addr++, E_INT16, "");  //第N节告警位打包寄存器
+    }
+  }
 //
 //    auto addCode04Metric = [&](string id, int regAddr, E_POIT_TYPE value_type, string value) {
 //        ModbusPoit mp;

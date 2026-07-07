@@ -355,6 +355,17 @@ void Battery::InitTelemetry() {
                [&]() -> shared_ptr<Metric> {
                    return make_shared<Metric>((int)t_change_too_large_, 1);
                });
+  AddTelemetry(pid, "2_" + to_string(batIndex_) + "_7", "第" + to_string(batIndex_) + "节告警位打包寄存器", "int", "",
+               [&]() -> shared_ptr<Metric> {
+                   int alarmStatus = 0;
+                   alarmStatus |= t_change_too_large_ ? 1 : 0;
+                   alarmStatus |= r_change_too_large_ ? (1 << 1) : 0;
+                   alarmStatus |= v_equilibrium_too_large_ ? (1 << 2) : 0;
+                   alarmStatus |= r_equilibrium_too_large_ ? (1 << 3) : 0;
+                   int commAlarm = AlarmManager::GetInstance().GetAlarmSize(port_, addr_, ALARM_BAT_COMMUNICATION_EXCEPTION);
+                   alarmStatus |= (commAlarm > 0) ? (1 << 4) : 0;
+                   return make_shared<Metric>(alarmStatus, 1);
+               });
 }
 
 void Battery::AddTelemetry(string pid, string id, string name, string vtype, string unit,
