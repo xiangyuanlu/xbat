@@ -540,6 +540,51 @@ tuple<int, int, int, int, int, int> Group::GetAlarmData() {
   return {alarmStatus_[0], alarmStatus_[1], alarmStatus_[2], alarmStatus_[3], alarmStatus_[4], alarmStatus_[5]};
 }
 
+int Group::GetGroupAlarmStatus() {
+  int status = 0;
+
+  // Keep the bit order compatible with the V3.1 Modbus group alarm register:
+  // bit0 group voltage high, bit1 group voltage low, bit2 charge current high,
+  // bit3 discharge current high, bit4 voltage imbalance, bit5 resistance imbalance,
+  // bit6 current sensor communication status, bit7 voltage sensor communication status.
+  status |= (alarmStatus_[4] != 0 ? 1 : 0);
+  status |= (alarmStatus_[5] != 0 ? 1 : 0) << 1;
+  status |= (alarmStatus_[0] != 0 ? 1 : 0) << 2;
+  status |= (alarmStatus_[1] != 0 ? 1 : 0) << 3;
+  status |= (alarmStatus_[2] != 0 ? 1 : 0) << 4;
+  status |= (alarmStatus_[3] != 0 ? 1 : 0) << 5;
+  status |= (GetCurrentSensorAlarmStatus() != 0 ? 1 : 0) << 6;
+  status |= (GetVoltageSensorAlarmStatus() != 0 ? 1 : 0) << 7;
+
+  return status;
+}
+
+int Group::GetCurrentSensorAlarmStatus() {
+  auto& alarmManager = AlarmManager::GetInstance();
+  for (auto& item : iSensors_) {
+    int port = std::get<0>(item);
+    int addr = std::get<1>(item);
+    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0 ||
+        alarmManager.GetAlarmSize(port, addr, ALARM_BAT_MEASURE_FAIL) > 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+int Group::GetVoltageSensorAlarmStatus() {
+  auto& alarmManager = AlarmManager::GetInstance();
+  for (auto& item : vSensors_) {
+    int port = std::get<0>(item);
+    int addr = std::get<1>(item);
+    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0 ||
+        alarmManager.GetAlarmSize(port, addr, ALARM_BAT_MEASURE_FAIL) > 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 tuple<int, int, int, int, int, int, int, int> Group::GetGroupLimitData() {
   return {groupLimit_.v_max_index, groupLimit_.v_min_index,
           groupLimit_.t_max_index, groupLimit_.t_min_index,
@@ -913,6 +958,8 @@ void Group::InitTelemetry() {
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[4], 1); });
   AddTelemetry(pid, "2_0_6", "组电压过低", "int", "",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(alarmStatus_[5], 1); });
+  AddTelemetry(pid, "2_0_7", "组告警", "int", "",
+               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(GetGroupAlarmStatus(), 1); });
 
   auto SaveThresholdConfig = [&] () {
       auto& configGroup = Config::ConfigGroup::GetInstance();

@@ -288,6 +288,12 @@ void ModbusService::InitMobusRegister() {
     addMetric(gStr + "_1_0_12", addr++, E_INT16, "");  //组内电池电压均差值(mV)
     addMetric(gStr + "_1_0_13", addr++, E_INT16, "");  //组内电池电压极差值(mV)
   }
+
+  //新增03功能码组告警寄存器，追加在已有V3.0扩展寄存器末尾，避免移动旧地址。
+  for (int i = 1; i <= XBAT_MAX_GROUP_NUM; i++) {
+    gStr = "0_" + to_string(i);
+    addMetric(gStr + "_2_0_7", addr++, E_INT16, "");  //组告警，bit0-5同V3.1，bit6:组电流模块通讯状态，bit7:组电压模块通讯状态
+  }
 //
 //    auto addCode04Metric = [&](string id, int regAddr, E_POIT_TYPE value_type, string value) {
 //        ModbusPoit mp;

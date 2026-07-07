@@ -53,6 +53,9 @@ class Group : public Transfer::Transaction {
 
   //充电电流过高、放电电流过高、电压不均、内阻不均
   tuple<int, int, int, int, int, int> GetAlarmData();
+  int GetGroupAlarmStatus();
+  int GetCurrentSensorAlarmStatus();
+  int GetVoltageSensorAlarmStatus();
 
   //单体电压/温度/内阻极值编号和组内电压差值
   tuple<int, int, int, int, int, int, int, int> GetGroupLimitData();
