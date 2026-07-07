@@ -839,7 +839,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                     (address >= GROUP_ENHANCE_REG_START && address <= GROUP_ENHANCE_REG_END)) {  //电池组
           int curGroup = -1;
           tuple<int, float, float, int, int, int> gData;
-          tuple<int, float, float, int, int, int> gAlarm;
+          int groupAlarmStatus = 0;
           int batStartIndex = 0;
           int gIdx = 0;
           int regIdx = -1;
@@ -851,12 +851,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               if (nullptr != grp) {
                 //获取组相关数据（内阻模块数量，组电流，组电压，充放电状态，剩余容量，剩余时间）
                 gData = grp->GetGroupData();
-                //充电电流过高、放电电流过高、电压不均、内阻不均 组压上限 组压下限
-                gAlarm = grp->GetAlarmData();
+                groupAlarmStatus = grp->GetGroupAlarmStatus();
                 batStartIndex = grp->GetStartBat();
               } else {
                 gData = {0, -9999.0, -9999.0, 0, 0, 0};
-                gAlarm = {0, 0, 0, 0, 0, 0};
+                groupAlarmStatus = 0;
                 batStartIndex = 0;
               }
               curGroup = gIdx;
@@ -889,33 +888,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 }
                 break;
               case 9:  //分组告警状态
-                i16v = 0;
-                //电压上限 电压下限 充电电流高 放电电流高 电压不均 内组不均
-                alarm = std::get<4>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | alarm_flag;
-
-                alarm = std::get<5>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 1);
-
-                alarm = std::get<0>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 2);
-
-                alarm = std::get<1>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 3);
-
-                alarm = std::get<2>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 4);
-
-                alarm = std::get<3>(gAlarm);
-                alarm_flag = (0 == alarm) ? 0 : 1;
-                i16v = i16v | (alarm_flag << 5);
-
-                addRespInt16Data(i16v, i);
+                addRespInt16Data(groupAlarmStatus, i);
                 break;
               case 10:  //分组充放电状态
                 addRespInt16Data(std::get<3>(gData), i);
