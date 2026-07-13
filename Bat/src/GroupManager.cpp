@@ -112,8 +112,9 @@ tuple<float, int> GroupManager::GetRemainVolumeAndTime() {
 
       auto status = std::get<3>(data);
       int remainTime = std::get<5>(data);
-      if (status == GROUP_DISCHARGE && remainTime >= 0
-        && (iTime < 0 || iTime > remainTime)) {
+      if ((status == GROUP_DISCHARGE || status == GROUP_CHARGE ||
+           status == GROUP_FULLCHARGE) &&
+          remainTime >= 0 && (iTime < 0 || iTime > remainTime)) {
         iTime = remainTime;
       }
     }
