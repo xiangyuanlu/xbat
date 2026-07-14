@@ -564,8 +564,7 @@ int Group::GetCurrentSensorAlarmStatus() {
   for (auto& item : iSensors_) {
     int port = std::get<0>(item);
     int addr = std::get<1>(item);
-    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0 ||
-        alarmManager.GetAlarmSize(port, addr, ALARM_BAT_MEASURE_FAIL) > 0) {
+    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0) {
       return 1;
     }
   }
@@ -577,8 +576,7 @@ int Group::GetVoltageSensorAlarmStatus() {
   for (auto& item : vSensors_) {
     int port = std::get<0>(item);
     int addr = std::get<1>(item);
-    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0 ||
-        alarmManager.GetAlarmSize(port, addr, ALARM_BAT_MEASURE_FAIL) > 0) {
+    if (alarmManager.GetAlarmSize(port, addr, ALARM_BAT_COMMUNICATION_EXCEPTION) > 0) {
       return 1;
     }
   }
