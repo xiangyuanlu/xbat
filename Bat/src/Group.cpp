@@ -915,7 +915,9 @@ void Group::InitTelemetry() {
     return make_shared<Metric>(groupIValue_, 30);
   });
   AddTelemetry(pid, "1_0_4", "剩余容量", "float", "%",
-               [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainVolume_, 1); });
+               [&]() -> shared_ptr<Metric> {
+                 return make_shared<Metric>(static_cast<float>(remainVolume_), 1);
+               });
   AddTelemetry(pid, "1_0_5", "剩余时间", "int", "min",
                [&]() -> shared_ptr<Metric> { return make_shared<Metric>(remainTime_, 1); });
   AddTelemetry(pid, "2_0_1", "充电电流过高", "int", "",
