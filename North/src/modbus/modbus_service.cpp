@@ -518,7 +518,17 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     return 0;
   }
 
+    auto normalizeModbusValue = [](auto value) {
+        if (value == NOT_SUPPORT_DATA_VALUE ||
+            value == INIT_DATA_VALUE ||
+            value == ERROR_DATA_VALUE) {
+            return static_cast<decltype(value)>(0);
+        }
+        return value;
+    };
+
     auto addRespInt16Data = [&](int iv, int &regIndex) {
+        iv = normalizeModbusValue(iv);
         rsp[rsp_length++] = (iv >> 8) & 0xFF;
         rsp[rsp_length++] = iv & 0xFF;
         regIndex += 1;
@@ -548,6 +558,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
     };
 
     auto addRespFloatData = [&](float fv, int &regIndex, E_POIT_TYPE fType = E_FLOAT) {
+        fv = normalizeModbusValue(fv);
         uint16_t ut[2];
         int len = sizeof(uint16_t) * 2;
         switch (byteModel_) {
@@ -614,11 +625,11 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                   addRespInt16Data(mt->ValueInt(), i);
                 }
               } else {
-                  addRespInt16Data(-9999, i);
+                  addRespInt16Data(0, i);
               }
             }
           } else {
-              addRespInt16Data(-9999, i);
+              addRespInt16Data(0, i);
           }
         }
       }
@@ -662,7 +673,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 {
                 int iTimeSend = iTime;
                 if(iTime < 0){
-                  iTimeSend = 9999;
+                  iTimeSend = 0;
                 }
                 addRespInt16Data(iTimeSend, i);
                 }
@@ -713,9 +724,9 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
             if (curBat != batIdx) {
               auto bat = GroupManager::GetInstance().FindBatteryByIdx(batIdx);
               if (nullptr == bat) {
-                mData = {-9999.0, -9999.0, -9999.0, 0, 0, 0, -9999.0};
-                rData = {-9999.0, 0, 0};
-                cData = {-9999.0, -9999.0, -9999.0, -9999.0};
+                mData = {0.0, 0.0, 0.0, 0, 0, 0, 0.0};
+                rData = {0.0, 0, 0};
+                cData = {0.0, 0.0, 0.0, 0.0};
                 bPort = -1;
                 bAddr = -1;
               } else {
@@ -854,7 +865,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 groupAlarmStatus = grp->GetGroupAlarmStatus();
                 batStartIndex = grp->GetStartBat();
               } else {
-                gData = {0, -9999.0, -9999.0, 0, 0, 0};
+                gData = {0, 0.0, 0.0, 0, 0, 0};
                 groupAlarmStatus = 0;
                 batStartIndex = 0;
               }
@@ -882,7 +893,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
                 {
                   int rtime = std::get<5>(gData);
                   if(rtime < 0){
-                    rtime = 9999;
+                    rtime = 0;
                   }
                   addRespInt16Data(rtime, i);
                 }
@@ -912,7 +923,7 @@ int ModbusService::ModbusReply(const uint8_t *req, int req_length, uint8_t *rsp)
               if (nullptr != grp) {
                 gLimit = grp->GetGroupLimitData();
               } else {
-                gLimit = {-9999, -9999, -9999, -9999, -9999, -9999, -9999, -9999};
+                gLimit = {0, 0, 0, 0, 0, 0, 0, 0};
               }
               curGroup = gIdx;
             }
