@@ -1757,8 +1757,8 @@ bool Group::CalNextMesTime() {  //计算下次采集时间
           SPDLOG_INFO("update bat soh after discharge group:{0}", groupIndex_);
           UpdateBatSohAfterDischarge();
           batSohPrimedOnce_ = true;
+          mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
         }
-        mgr.dischargeUpdate(groupIndex_, UtilTime::GetSystemTimeCount(), depth);
         lastDepth_ = -1;
       //discharge end
     }

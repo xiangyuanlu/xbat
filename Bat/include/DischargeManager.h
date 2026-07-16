@@ -1,9 +1,11 @@
 #pragma once
 
 #include <cinatra/nlohmann_json.hpp>
+#include <cstddef>
 #include <list>
 #include <map>
 #include <mutex>
+#include <string>
 using json = nlohmann::json;
 
 namespace Xbat {
@@ -50,9 +52,13 @@ class DischargeManager {
   json GetJson(int group, int size, int num, int64_t sTime = 0, int64_t eTime = 0);
 
  private:
+  bool TrimRecords();
+  bool RewriteRecords(const std::string& file);
   void workLoop();
   std::mutex mtx_;
   std::list<DischargeInfo> discharges_[16];
+  std::size_t recordCount_ = 0;
+  std::size_t persistedRecordCount_ = 0;
   int saveInterval_;  //定时存储数据时间间隔
   int lastSaveTime_;   //上一次存储时间
 };
