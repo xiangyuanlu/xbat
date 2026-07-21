@@ -44,61 +44,59 @@ bool GroupThreshold::CheckGroupThreshold() {
 
 
 bool GroupThreshold::max_vol_isValid() {
-    if (max_vol < 0.001 || max_vol > 1000) return false;//(0~1000]
+    if (max_vol < 0 || max_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::min_vol_isValid() {
-    if (min_vol < 0.001 || min_vol > 1000) return false;//(0~1000]
+    if (min_vol < 0 || min_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_fc_vol_isValid() {
-    if (max_fc_vol < 0.001 || max_fc_vol > 1000) return false;//(0~1000]
+    if (max_fc_vol < 0 || max_fc_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::min_fc_vol_isValid() {
-    if (min_fc_vol < 0.001 || min_fc_vol > 1000) return false;//(0~1000]
+    if (min_fc_vol < 0 || min_fc_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_c_vol_isValid() {
-    if (max_c_vol < 0.001 || max_c_vol > 1000) return false;//(0~1000]
+    if (max_c_vol < 0 || max_c_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::min_dc_vol_isValid() {
-    if (min_dc_vol < 0.001 || min_dc_vol > 1000) return false;//(0~1000]
+    if (min_dc_vol < 0 || min_dc_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_equ_vol_isValid() {
-    if (max_equ_vol < 0.001 || max_equ_vol > 1000) return false;//(0~1000]
+    if (max_equ_vol < 0 || max_equ_vol > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_temp_isValid() {
-    if (max_temp < -100 || max_temp > 100) return false;//[-100~100]
-    if (fabs(max_temp - min_temp) < 0.01) return false;
+    if (max_temp < -100 || max_temp > 150) return false;//[-100~150]
     return true;
 }
 bool GroupThreshold::min_temp_isValid() {
-    if (min_temp < -100 || min_temp > 100) return false;//[-100~100]
-    if (fabs(max_temp - min_temp) < 0.01) return false;
+    if (min_temp < -100 || min_temp > 150) return false;//[-100~150]
     return true;
 }
 bool GroupThreshold::max_c_cur_isValid() {
-    if (max_c_cur < 0.01 || max_c_cur > 1000) return false;//[0~1000]
+    if (max_c_cur < 0 || max_c_cur > 5000) return false;//[0~5000]
     return true;
 }
 bool GroupThreshold::max_dc_cur_isValid() {
-    if (max_dc_cur < 0.01 || max_dc_cur > 1000) return false;//[0~1000]
+    if (max_dc_cur < 0 || max_dc_cur > 5000) return false;//[0~5000]
     return true;
 }
 bool GroupThreshold::max_rc_ir_isValid() {
-    if (max_equ_ir < 0.01 || max_equ_ir > 1000) return false;//[0~1000]
+    if (max_rc_ir < 0 || max_rc_ir > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_equ_ir_isValid() {
-    if (max_rc_ir < 0.01 || max_rc_ir > 100) return false;//[0~100]
+    if (max_equ_ir < 0 || max_equ_ir > 10000) return false;//[0~10000]
     return true;
 }
 bool GroupThreshold::max_t_change_isValid() {
-    if (max_t_change < 0.001 || max_t_change > 10) return false;//(0~10]
+    if (max_t_change < 0 || max_t_change > 100) return false;//[0~100]
     return true;
 }
 

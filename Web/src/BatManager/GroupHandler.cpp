@@ -43,11 +43,12 @@ static bool is_ssl = false;
 
 namespace {
 
+using ThresholdValidator = bool (GroupThreshold::*)();
+
 struct ThresholdField {
     const char* name;
     float GroupThreshold::*member;
-    float min;
-    float max;
+    ThresholdValidator validator;
 };
 
 enum class ThresholdParseResult {
@@ -57,25 +58,21 @@ enum class ThresholdParseResult {
 };
 
 constexpr std::array<ThresholdField, 14> kThresholdFields = {{
-    {"group_v_max", &GroupThreshold::max_vol, 0.0f, 10000.0f},
-    {"group_v_min", &GroupThreshold::min_vol, 0.0f, 10000.0f},
-    {"v_fc_max", &GroupThreshold::max_fc_vol, 0.0f, 10000.0f},
-    {"v_fc_min", &GroupThreshold::min_fc_vol, 0.0f, 10000.0f},
-    {"v_charge_max", &GroupThreshold::max_c_vol, 0.0f, 10000.0f},
-    {"v_discharge_min", &GroupThreshold::min_dc_vol, 0.0f, 10000.0f},
-    {"v_equilibrium_max", &GroupThreshold::max_equ_vol, 0.0f, 10000.0f},
-    {"t_max", &GroupThreshold::max_temp, -100.0f, 150.0f},
-    {"t_min", &GroupThreshold::min_temp, -100.0f, 150.0f},
-    {"t_change_max", &GroupThreshold::max_t_change, 0.0f, 100.0f},
-    {"i_charge_max", &GroupThreshold::max_c_cur, 0.0f, 5000.0f},
-    {"i_discharge_max", &GroupThreshold::max_dc_cur, 0.0f, 5000.0f},
-    {"r_change_max", &GroupThreshold::max_rc_ir, 0.0f, 10000.0f},
-    {"r_equilibrium_max", &GroupThreshold::max_equ_ir, 0.0f, 10000.0f},
+    {"group_v_max", &GroupThreshold::max_vol, &GroupThreshold::max_vol_isValid},
+    {"group_v_min", &GroupThreshold::min_vol, &GroupThreshold::min_vol_isValid},
+    {"v_fc_max", &GroupThreshold::max_fc_vol, &GroupThreshold::max_fc_vol_isValid},
+    {"v_fc_min", &GroupThreshold::min_fc_vol, &GroupThreshold::min_fc_vol_isValid},
+    {"v_charge_max", &GroupThreshold::max_c_vol, &GroupThreshold::max_c_vol_isValid},
+    {"v_discharge_min", &GroupThreshold::min_dc_vol, &GroupThreshold::min_dc_vol_isValid},
+    {"v_equilibrium_max", &GroupThreshold::max_equ_vol, &GroupThreshold::max_equ_vol_isValid},
+    {"t_max", &GroupThreshold::max_temp, &GroupThreshold::max_temp_isValid},
+    {"t_min", &GroupThreshold::min_temp, &GroupThreshold::min_temp_isValid},
+    {"t_change_max", &GroupThreshold::max_t_change, &GroupThreshold::max_t_change_isValid},
+    {"i_charge_max", &GroupThreshold::max_c_cur, &GroupThreshold::max_c_cur_isValid},
+    {"i_discharge_max", &GroupThreshold::max_dc_cur, &GroupThreshold::max_dc_cur_isValid},
+    {"r_change_max", &GroupThreshold::max_rc_ir, &GroupThreshold::max_rc_ir_isValid},
+    {"r_equilibrium_max", &GroupThreshold::max_equ_ir, &GroupThreshold::max_equ_ir_isValid},
 }};
-
-bool IsThresholdValueInRange(float value, float min, float max) {
-    return std::isfinite(value) && value >= min && value <= max;
-}
 
 ThresholdParseResult ParseThresholdField(const json& js, const ThresholdField& field,
                                          GroupThreshold& threshold) {
@@ -111,7 +108,7 @@ ThresholdParseResult ParseThresholdField(const json& js, const ThresholdField& f
         return ThresholdParseResult::Invalid;
     }
 
-    if (!IsThresholdValueInRange(value, field.min, field.max)) {
+    if (!std::isfinite(value)) {
         return ThresholdParseResult::Invalid;
     }
 
@@ -903,20 +900,32 @@ void handleGroupThreshold(request& req, response& res) {
                 }
             }
 
+            for (size_t i = 0; i < kThresholdFields.size(); ++i) {
+                if (updated[i] &&
+                    !(threshold.*(kThresholdFields[i].validator))()) {
+                    json rJson;
+                    rJson["error_code"] = "99";
+                    rJson["error_msg"] =
+                        string("Add failed, param data error: ") + kThresholdFields[i].name;
+                    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                    return;
+                }
+            }
+
             const bool invalidVolOrder =
                 (updated[0] || updated[1]) &&
-                IsThresholdValueInRange(threshold.max_vol, 0.0f, 10000.0f) &&
-                IsThresholdValueInRange(threshold.min_vol, 0.0f, 10000.0f) &&
+                threshold.max_vol_isValid() &&
+                threshold.min_vol_isValid() &&
                 threshold.max_vol <= threshold.min_vol;
             const bool invalidFcVolOrder =
                 (updated[2] || updated[3]) &&
-                IsThresholdValueInRange(threshold.max_fc_vol, 0.0f, 10000.0f) &&
-                IsThresholdValueInRange(threshold.min_fc_vol, 0.0f, 10000.0f) &&
+                threshold.max_fc_vol_isValid() &&
+                threshold.min_fc_vol_isValid() &&
                 threshold.max_fc_vol <= threshold.min_fc_vol;
             const bool invalidTempOrder =
                 (updated[7] || updated[8]) &&
-                IsThresholdValueInRange(threshold.max_temp, -100.0f, 150.0f) &&
-                IsThresholdValueInRange(threshold.min_temp, -100.0f, 150.0f) &&
+                threshold.max_temp_isValid() &&
+                threshold.min_temp_isValid() &&
                 threshold.max_temp <= threshold.min_temp;
             if (invalidVolOrder || invalidFcVolOrder || invalidTempOrder) {
                 json rJson;
