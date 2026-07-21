@@ -24,7 +24,12 @@
 
 #include <spdlog/spdlog.h>
 #include <OpLog/OpLog.h>
-#include <math.h>
+#include <array>
+#include <cerrno>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
+#include <stdexcept>
 #include "fmt/format.h"
 
 CMRC_DECLARE(csv);
@@ -35,6 +40,86 @@ using namespace Xbat::Util;
 using namespace Xbat::Config;
 
 static bool is_ssl = false;
+
+namespace {
+
+struct ThresholdField {
+    const char* name;
+    float GroupThreshold::*member;
+    float min;
+    float max;
+};
+
+enum class ThresholdParseResult {
+    Skipped,
+    Updated,
+    Invalid,
+};
+
+constexpr std::array<ThresholdField, 14> kThresholdFields = {{
+    {"group_v_max", &GroupThreshold::max_vol, 0.0f, 10000.0f},
+    {"group_v_min", &GroupThreshold::min_vol, 0.0f, 10000.0f},
+    {"v_fc_max", &GroupThreshold::max_fc_vol, 0.0f, 10000.0f},
+    {"v_fc_min", &GroupThreshold::min_fc_vol, 0.0f, 10000.0f},
+    {"v_charge_max", &GroupThreshold::max_c_vol, 0.0f, 10000.0f},
+    {"v_discharge_min", &GroupThreshold::min_dc_vol, 0.0f, 10000.0f},
+    {"v_equilibrium_max", &GroupThreshold::max_equ_vol, 0.0f, 10000.0f},
+    {"t_max", &GroupThreshold::max_temp, -100.0f, 150.0f},
+    {"t_min", &GroupThreshold::min_temp, -100.0f, 150.0f},
+    {"t_change_max", &GroupThreshold::max_t_change, 0.0f, 100.0f},
+    {"i_charge_max", &GroupThreshold::max_c_cur, 0.0f, 5000.0f},
+    {"i_discharge_max", &GroupThreshold::max_dc_cur, 0.0f, 5000.0f},
+    {"r_change_max", &GroupThreshold::max_rc_ir, 0.0f, 10000.0f},
+    {"r_equilibrium_max", &GroupThreshold::max_equ_ir, 0.0f, 10000.0f},
+}};
+
+bool IsThresholdValueInRange(float value, float min, float max) {
+    return std::isfinite(value) && value >= min && value <= max;
+}
+
+ThresholdParseResult ParseThresholdField(const json& js, const ThresholdField& field,
+                                         GroupThreshold& threshold) {
+    auto it = js.find(field.name);
+    if (it == js.end() || it->is_null()) {
+        return ThresholdParseResult::Skipped;
+    }
+
+    float value = 0.0f;
+    if (it->is_number()) {
+        value = it->get<float>();
+    } else if (it->is_string()) {
+        const string text = it->get<string>();
+        const char* begin = text.c_str();
+        while (*begin != '\0' && std::isspace(static_cast<unsigned char>(*begin))) {
+            ++begin;
+        }
+        if (*begin == '\0') {
+            return ThresholdParseResult::Skipped;
+        }
+
+        errno = 0;
+        char* end = nullptr;
+        value = std::strtof(begin, &end);
+        while (end != nullptr && *end != '\0' &&
+               std::isspace(static_cast<unsigned char>(*end))) {
+            ++end;
+        }
+        if (end == begin || end == nullptr || *end != '\0' || errno == ERANGE) {
+            return ThresholdParseResult::Invalid;
+        }
+    } else {
+        return ThresholdParseResult::Invalid;
+    }
+
+    if (!IsThresholdValueInRange(value, field.min, field.max)) {
+        return ThresholdParseResult::Invalid;
+    }
+
+    threshold.*(field.member) = value;
+    return ThresholdParseResult::Updated;
+}
+
+}  // namespace
 
 //获取全部组的概要信息
 void handleGroupList(request& req, response& res) {
@@ -780,39 +865,69 @@ void handleGroupThreshold(request& req, response& res) {
     } else if (req.get_method() == "POST") {
         auto body = req.body();
         string bodyStr = string(body.begin(), body.end());
-        json js = json::parse(bodyStr.c_str());
-        GroupThreshold threshold;
-        int groupId;
-
         try {
-            groupId = js["group"].get<int>();
-            //获取参数
-            threshold.max_vol = js["group_v_max"].get<float>();
-            threshold.min_vol = js["group_v_min"].get<float>();
-            threshold.max_fc_vol = js["v_fc_max"].get<float>();
-            threshold.min_fc_vol = js["v_fc_min"].get<float>();
-            threshold.max_c_vol = js["v_charge_max"].get<float>();
-            threshold.min_dc_vol = js["v_discharge_min"].get<float>();
-            threshold.max_equ_vol = js["v_equilibrium_max"].get<float>();
-            threshold.max_temp = js["t_max"].get<float>();
-            threshold.min_temp = js["t_min"].get<float>();
-            threshold.max_c_cur = js["i_charge_max"].get<float>();
-            threshold.max_dc_cur = js["i_discharge_max"].get<float>();
-            threshold.max_rc_ir = js["r_change_max"].get<float>();
-            threshold.max_equ_ir = js["r_equilibrium_max"].get<float>();
-            if (js.find("t_change_max") != js.end()) {
-                threshold.max_t_change = js["t_change_max"].get<float>();
-            } else {
-                threshold.max_t_change = -9999;
+            json js = json::parse(bodyStr.c_str());
+            if (!js.is_object()) {
+                throw std::invalid_argument("request body must be a JSON object");
             }
 
-            if (threshold.max_vol <= threshold.min_vol || threshold.max_fc_vol <= threshold.min_fc_vol
-                || threshold.max_temp <= threshold.min_temp) {
+            int groupId;
+            groupId = js["group"].get<int>();
+            auto group = GroupManager::GetInstance().GetGroup(groupId);
+            if (!group) {
+                json rJson;
+                rJson["error_code"] = "99";
+                rJson["error_msg"] = "Add failed, param group illegal";
+                res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                return;
+            }
+
+            GroupThreshold threshold =
+                ConfigGroup::GetInstance().GetGroupThreshold(groupId);
+            std::array<bool, kThresholdFields.size()> updated{};
+            bool hasUpdate = false;
+
+            for (size_t i = 0; i < kThresholdFields.size(); ++i) {
+                auto result = ParseThresholdField(js, kThresholdFields[i], threshold);
+                if (result == ThresholdParseResult::Invalid) {
+                    json rJson;
+                    rJson["error_code"] = "99";
+                    rJson["error_msg"] =
+                        string("Add failed, param data error: ") + kThresholdFields[i].name;
+                    res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
+                    return;
+                }
+                if (result == ThresholdParseResult::Updated) {
+                    updated[i] = true;
+                    hasUpdate = true;
+                }
+            }
+
+            const bool invalidVolOrder =
+                (updated[0] || updated[1]) &&
+                IsThresholdValueInRange(threshold.max_vol, 0.0f, 10000.0f) &&
+                IsThresholdValueInRange(threshold.min_vol, 0.0f, 10000.0f) &&
+                threshold.max_vol <= threshold.min_vol;
+            const bool invalidFcVolOrder =
+                (updated[2] || updated[3]) &&
+                IsThresholdValueInRange(threshold.max_fc_vol, 0.0f, 10000.0f) &&
+                IsThresholdValueInRange(threshold.min_fc_vol, 0.0f, 10000.0f) &&
+                threshold.max_fc_vol <= threshold.min_fc_vol;
+            const bool invalidTempOrder =
+                (updated[7] || updated[8]) &&
+                IsThresholdValueInRange(threshold.max_temp, -100.0f, 150.0f) &&
+                IsThresholdValueInRange(threshold.min_temp, -100.0f, 150.0f) &&
+                threshold.max_temp <= threshold.min_temp;
+            if (invalidVolOrder || invalidFcVolOrder || invalidTempOrder) {
                 json rJson;
                 rJson["error_code"] = "99";
                 rJson["error_msg"] = "Add failed, param data error";
                 res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
                 return;
+            }
+
+            if (hasUpdate) {
+                group->SetThreshold(threshold);
             }
         } catch (const std::exception& e) {
             json rJson;
@@ -820,10 +935,6 @@ void handleGroupThreshold(request& req, response& res) {
             rJson["error_msg"] = "Add failed, param error";
             res.set_status_and_content(status_type::ok, rJson.dump(), req_content_type::json);
             return;
-        }
-        auto group = GroupManager::GetInstance().GetGroup(groupId);
-        if (group) {
-            group->SetThreshold(threshold);
         }
     }else{  //method = DELETE
         int32_t g_id = -2;
