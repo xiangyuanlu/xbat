@@ -1,64 +1,43 @@
 variables:
-  GIT_STRATEGY: none
+  GIT_STRATEGY: fetch
+  GIT_DEPTH: "0"
+  GIT_SSL_NO_VERIFY: "true"
+  CI_TOOLCHAIN_CACHE_DIR: "/opt/xbat-ci-toolchains"
+  XBAT_SDK_URL: "http://pub.yanfa.xbrother.com/develop/compiler_tool/cpp/sdk-xbm.tgz"
+  XBAT_SDK_SHA256: "b3cb231df17eedf1eb177b45cdfa304a7db90913aff5aa9e89a74c005d51b880"
+  XBAT_CMAKE_URL: "http://pub.yanfa.xbrother.com/develop/compiler_tool/cpp/cmake-3.31.8-linux-x86_64.tar.gz"
+  XBAT_CMAKE_SHA256: "630615d8e98ac33eba7fbe472626dff5c899c85af3c024585ae109166a6909d0"
+  XBAT_GLIBC_URL: "http://pub.yanfa.xbrother.com/develop/compiler_tool/cpp/glibc-2.28-runtime-x86_64.tgz"
+  XBAT_GLIBC_SHA256: "f249ee0435bb9e8ea159ea711bd89793a7f6067b1f47a113af136e0a71366f89"
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_TAG'
+    - when: never
 
 stages:
   - build
-  - analysis
-  
-build-job:
+
+cache:
+  key: "xbat-sdk-xbm-b3cb231d"
+  policy: pull-push
+  paths:
+    - .ci-cache/toolchains/
+
+xbat-arm:
   stage: build
   tags:
     - xbat-build-check
+  timeout: 3 hours
+  before_script:
+    - bash ci/prepare_xbat_toolchain.sh
   script:
-    - echo "build code....."
-    - echo "current branch is ${CI_COMMIT_REF_NAME}"
-    - cd /root
-    - if [ -d "/root/xbat" ];then
-    -    cd /root/xbat
-    - else
-    -    git clone git@gitlab.yanfa.xbrother.com:cpp/xbat.git
-    -    cd /root/xbat
-    - fi
-    - git checkout .
-    - git checkout V3.1
-    - git pull origin
-    - git checkout $CI_COMMIT_REF_NAME
-    - git pull origin $CI_COMMIT_REF_NAME
-    - if [ -d "/root/xbat" ];then
-    -    rm -rf build
-    -    mkdir build
-    - else
-    -    mkdir build
-    - fi
-    - cd build
-    - cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=../toolchain-xbm.cmake ../
-    - make -j8
-
-analysis-job:
-  stage: analysis
-  tags:
-    - xbat-build-check
-  script:
-    - echo "analysis code....."
-    - cd /root
-    - if [ -d "/root/xbat" ];then
-    -    cd /root/xbat
-    - else
-    -    git clone git@gitlab.yanfa.xbrother.com:cpp/xbat.git
-    -    cd /root/xbat
-    - fi
-    - git checkout .
-    - git pull origin
-    - git checkout $CI_COMMIT_REF_NAME
-    - git pull origin $CI_COMMIT_REF_NAME
-    - if [ -d "/root/xbat" ];then
-    -    rm -rf build
-    -    mkdir build
-    - else
-    -    mkdir build
-    - fi
-    - cd build
-    - cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=../toolchain-xbm.cmake ../
-    - build-wrapper-linux-x86-64 --out-dir bw-outputs make -j8
-    - cd ..
-    - sonar-scanner
+    - bash ci/run_xbat_ci.sh
+  artifacts:
+    name: "xbat-arm-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}"
+    when: always
+    expire_in: 1 week
+    paths:
+      - ci-output/xbat/
+      - dist/*.tgz
+      - dist/*.md5

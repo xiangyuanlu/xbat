@@ -2,3 +2,5 @@ build/*
 build-arm/*
 dist/*
 Version/version.h
+.ci-cache/
+ci-output/
