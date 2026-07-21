@@ -54,8 +54,11 @@ struct ThresholdField {
 enum class ThresholdParseResult {
     Skipped,
     Updated,
+    Cleared,
     Invalid,
 };
+
+constexpr float kClearedThresholdValue = -99999.0f;
 
 constexpr std::array<ThresholdField, 14> kThresholdFields = {{
     {"group_v_max", &GroupThreshold::max_vol, &GroupThreshold::max_vol_isValid},
@@ -77,8 +80,12 @@ constexpr std::array<ThresholdField, 14> kThresholdFields = {{
 ThresholdParseResult ParseThresholdField(const json& js, const ThresholdField& field,
                                          GroupThreshold& threshold) {
     auto it = js.find(field.name);
-    if (it == js.end() || it->is_null()) {
+    if (it == js.end()) {
         return ThresholdParseResult::Skipped;
+    }
+    if (it->is_null()) {
+        threshold.*(field.member) = kClearedThresholdValue;
+        return ThresholdParseResult::Cleared;
     }
 
     float value = 0.0f;
@@ -91,7 +98,8 @@ ThresholdParseResult ParseThresholdField(const json& js, const ThresholdField& f
             ++begin;
         }
         if (*begin == '\0') {
-            return ThresholdParseResult::Skipped;
+            threshold.*(field.member) = kClearedThresholdValue;
+            return ThresholdParseResult::Cleared;
         }
 
         errno = 0;
@@ -882,6 +890,7 @@ void handleGroupThreshold(request& req, response& res) {
             GroupThreshold threshold =
                 ConfigGroup::GetInstance().GetGroupThreshold(groupId);
             std::array<bool, kThresholdFields.size()> updated{};
+            std::array<bool, kThresholdFields.size()> changed{};
             bool hasUpdate = false;
 
             for (size_t i = 0; i < kThresholdFields.size(); ++i) {
@@ -896,6 +905,10 @@ void handleGroupThreshold(request& req, response& res) {
                 }
                 if (result == ThresholdParseResult::Updated) {
                     updated[i] = true;
+                    changed[i] = true;
+                    hasUpdate = true;
+                } else if (result == ThresholdParseResult::Cleared) {
+                    changed[i] = true;
                     hasUpdate = true;
                 }
             }
@@ -913,17 +926,17 @@ void handleGroupThreshold(request& req, response& res) {
             }
 
             const bool invalidVolOrder =
-                (updated[0] || updated[1]) &&
+                (changed[0] || changed[1]) &&
                 threshold.max_vol_isValid() &&
                 threshold.min_vol_isValid() &&
                 threshold.max_vol <= threshold.min_vol;
             const bool invalidFcVolOrder =
-                (updated[2] || updated[3]) &&
+                (changed[2] || changed[3]) &&
                 threshold.max_fc_vol_isValid() &&
                 threshold.min_fc_vol_isValid() &&
                 threshold.max_fc_vol <= threshold.min_fc_vol;
             const bool invalidTempOrder =
-                (updated[7] || updated[8]) &&
+                (changed[7] || changed[8]) &&
                 threshold.max_temp_isValid() &&
                 threshold.min_temp_isValid() &&
                 threshold.max_temp <= threshold.min_temp;
